@@ -193,6 +193,85 @@ if ($acao === 'bienvenida' || $acao === 'bv_prueba') {   // secuencia de bienven
     foreach ([0, 1, 2] as $p) { [$as, $tx] = bv_mail($p, $pais, $em); $r[] = (bool)enviar_mail($em, $as, $tx, $pais === 'ar' ? 'Alerta Sur' : 'Aviso Sul'); }
     salir(['ok' => !in_array(false, $r, true), 'enviados' => $r]);
 }
+if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sala/): todo en un solo pedido. Solo lectura, salvo sala_cmd (orden del panel táctil a la pantalla grande)
+    if ($acao === 'sala_cmd') {
+        $c = ['id' => time() . '-' . mt_rand(100, 999), 't' => time(), 'cmd' => preg_replace('/[^a-z_]/', '', (string)($e['cmd'] ?? '')), 'arg' => mb_substr((string)($e['arg'] ?? ''), 0, 140)];
+        if ($c['cmd'] === '') salir(['ok' => false], 400);
+        escribir('sala_cmd.json', $c); salir(['ok' => true, 'cmd' => $c]);
+    }
+    $raiz = dirname(__DIR__); $dd = is_dir("$raiz/vivo/datos") ? "$raiz/vivo/datos" : "$raiz/datos";
+    $ahora = time(); $tz = new DateTimeZone('America/Argentina/Cordoba');
+    $hoy0 = (new DateTime('today', $tz))->getTimestamp();
+    $ORD = ['' => 1, 'amarillo' => 1, 'naranja' => 2, 'rojo' => 3];
+    $ciu = []; $pais_de = [];
+    foreach (json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: [] as $c) {
+        $a = json_decode(@file_get_contents("$dd/{$c['slug']}.json") ?: '', true) ?: [];
+        $w = json_decode(@file_get_contents("$dd/{$c['slug']}_tiempo.json") ?: '', true) ?: [];
+        $av = []; $niv = 0;
+        foreach ((array)($a['avisos'] ?? []) as $x) {
+            $h = strtotime((string)($x['hasta'] ?? '')) ?: 0; if ($h && $h < $ahora) continue;
+            $d = strtotime((string)($x['desde'] ?? '')) ?: 0;
+            $n = $ORD[$x['nivel'] ?? ''] ?? 1; if (!$d || $d <= $ahora + 6 * 3600) $niv = max($niv, $n);
+            $av[] = ['t' => $x['titulo_es'] ?? ($x['titulo_pt'] ?? ''), 'n' => $x['nivel'] ?? '', 'd' => $d, 'h' => $h, 'u' => $x['url'] ?? ''];
+        }
+        $pais_de[$c['slug']] = $c['pais'];
+        $ciu[$c['slug']] = ['s' => $c['slug'], 'n' => $c['nombre'], 'p' => $c['pais'], 'lat' => $c['lat'], 'lon' => $c['lon'], 'niv' => $niv, 'av' => $av,
+            'act' => strtotime((string)($a['actualizado'] ?? '')) ?: 0, 'temp' => $w['temp'] ?? null, 'ico' => $w['ahora']['ico'] ?? '', 'viento' => $w['viento_kmh'] ?? null,
+            'reg' => 0, 'reg24' => 0, 'prem' => 0];
+    }
+    // cuentas: totales, por ciudad y altas por hora (últimas 48 h). Sin emails.
+    $prem = leer('premium.json'); $cu = leer('cuentas.json');
+    $tot = ['cuentas' => 0, 'hoy' => 0, 'h24' => 0, 'd7' => 0, 'premium' => 0, 'activos24' => 0, 'ar' => 0, 'br' => 0];
+    $horas = array_fill(0, 48, 0); $altas = [];
+    foreach ($cu as $em => $c) {
+        $t = (int)($c['creado'] ?? 0); $aj = (array)($c['ajustes'] ?? []); $s = (string)($aj['c'] ?? '');
+        $p = $pais_de[$s] ?? (($aj['lang'] ?? '') === 'es' ? 'ar' : 'br');
+        $tot['cuentas']++; $tot[$p]++;
+        if ($t >= $hoy0) $tot['hoy']++; if ($t > $ahora - 86400) $tot['h24']++; if ($t > $ahora - 7 * 86400) $tot['d7']++;
+        if ((int)($c['visto'] ?? 0) > $ahora - 86400) $tot['activos24']++;
+        $k = (int)floor(($ahora - $t) / 3600); if ($k >= 0 && $k < 48) $horas[47 - $k]++;
+        $esP = (int)($prem[$em]['hasta'] ?? 0) > $ahora; if ($esP) $tot['premium']++;
+        if (isset($ciu[$s])) { $ciu[$s]['reg']++; if ($t > $ahora - 86400) $ciu[$s]['reg24']++; if ($esP) $ciu[$s]['prem']++; }
+        if ($t > $ahora - 3 * 86400) $altas[] = ['t' => $t, 'c' => $ciu[$s]['n'] ?? '', 'p' => $p];
+    }
+    // ventas (sin emails)
+    $ventas = [];
+    foreach (array_slice(leer('hotmart_eventos.json'), -60) as $x) if (in_array($x['ev'] ?? '', ['PURCHASE_APPROVED', 'PURCHASE_COMPLETE'], true))
+        $ventas[] = ['t' => (int)$x['t'], 'p' => 'br', 'plan' => (string)((leer('hotmart.json')['planes'][$x['off'] ?? '']['plan'] ?? '') ?: 'premium'), 'monto' => null];
+    foreach (array_slice(leer('mp_eventos.json'), -60) as $x) if (($x['estado'] ?? '') === 'approved')
+        $ventas[] = ['t' => (int)$x['t'], 'p' => 'ar', 'plan' => (string)($x['plan'] ?? ''), 'monto' => $x['monto'] ?? null];
+    usort($ventas, fn($a, $b) => $b['t'] <=> $a['t']);
+    // reportes de vecinos (72 h)
+    $vec = [];
+    foreach (leer('vecinos.json') as $x) if (is_array($x) && ($x['t'] ?? 0) > $ahora - 72 * 3600)
+        $vec[] = ['t' => (int)$x['t'], 'tipo' => $x['tipo'] ?? '', 'tam' => $x['tam'] ?? null, 'tx' => mb_substr((string)($x['tx'] ?? ''), 0, 120), 'lat' => $x['lat'] ?? null, 'lon' => $x['lon'] ?? null, 'conf' => count($x['c'] ?? []), 'media' => !empty($x['media'])];
+    usort($vec, fn($a, $b) => $b['t'] <=> $a['t']);
+    // embudo (7 días) y precios
+    $emb = leer('embudo.json'); ksort($emb); $emb = array_slice($emb, -7, null, true);
+    $pc = precios_cfg(); $ph = precios_para('');
+    $relamp = []; if (!empty($pc['relampago']['activa'])) foreach ($ciu as $s => $c) if ($c['niv'] >= 1 && hay_temporal($s, $pc)) $relamp[] = $s;
+    // pauta: agente de anuncios + gasto de hoy en Meta (se consulta como mucho cada 10 min)
+    $ads = null; $gasto = null;
+    try {
+        require_once __DIR__ . '/anuncios_auto.php'; $mc = ma_cfg();
+        $ads = ['prueba' => !empty($mc['prueba']), 'plan' => plan($mc), 'log' => array_slice(leer('meta_ads_log.json'), -6)];
+        $g = leer('sala_meta.json');
+        if ($mc['token'] && (int)($g['t'] ?? 0) < $ahora - 600) {
+            $g = ['t' => $ahora, 'hoy' => null, 'total' => null];
+            foreach (['hoy' => 'today', 'total' => 'maximum'] as $k => $pre) {
+                try { $r = graph($mc, 'GET', 'act_1946856972962522/insights', ['fields' => 'spend,impressions,clicks,reach', 'date_preset' => $pre]); $g[$k] = $r['data'][0] ?? ['spend' => 0, 'impressions' => 0, 'clicks' => 0]; }
+                catch (Exception $x) { $g['error'] = mb_substr($x->getMessage(), 0, 160); }
+            }
+            escribir('sala_meta.json', $g);
+        }
+        $gasto = $g ?: null;
+    } catch (Throwable $x) { $ads = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
+    usort($altas, fn($a, $b) => $b['t'] <=> $a['t']);
+    salir(['ok' => true, 'ahora' => $ahora, 'ciudades' => array_values($ciu), 'tot' => $tot, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
+        'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb,
+        'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
+        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'cmd' => leer('sala_cmd.json') ?: null]);
+}
 if ($acao === 'smtp') {   // contraseña del buzón contato@avisosul.com (la escribe Deik; nunca se devuelve)
     $pw = (string)($e['pass'] ?? '');
     if ($pw !== '') { if (strlen($pw) > 200) salir(['ok' => false], 400); escribir('smtp.json', ['pass' => $pw]); }

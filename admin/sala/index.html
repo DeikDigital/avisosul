@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Sala de control · Alerta Sur</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--bg:#05080d;--pn:#0b121c;--ln:#1b2a3d;--tx:#d7e3f2;--mu:#6f859f;--cy:#35e0ff;--ok:#3ddc84;--am:#ffd23f;--na:#ff8a1f;--ro:#ff3b4e;--pr:#b98cff}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden}
+body{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:8px}
+.top{display:flex;align-items:center;gap:14px;background:var(--pn);border:1px solid var(--ln);padding:8px 14px}
+.top h1{font-size:17px;margin:0;letter-spacing:.18em;font-weight:700}.top h1 b{color:var(--cy)}
+.chip{font-size:11px;letter-spacing:.12em;padding:3px 8px;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mu);margin-right:6px;vertical-align:middle}
+.chip.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}.chip.wa i{background:var(--am);box-shadow:0 0 8px var(--am)}.chip.al i{background:var(--ro);box-shadow:0 0 8px var(--ro);animation:bl 1s infinite}
+.sp{flex:1}.clk{text-align:right}.clk b{font-size:24px;letter-spacing:.06em;color:#fff}.clk small{display:block;color:var(--mu);font-size:10px;letter-spacing:.14em}
+.tm{font-size:24px;color:var(--cy);letter-spacing:.06em}.tm small{display:block;color:var(--mu);font-size:10px;letter-spacing:.14em}
+.main{display:grid;grid-template-columns:1fr 430px;gap:8px;min-height:0}
+.pn{background:var(--pn);border:1px solid var(--ln);position:relative;min-height:0}
+.pn>h2{margin:0;padding:6px 10px;font-size:10px;letter-spacing:.2em;color:var(--mu);border-bottom:1px solid var(--ln);font-weight:400;display:flex;justify-content:space-between}
+#map{position:absolute;inset:0;background:#05080d}.leaflet-container{background:#05080d;font:inherit}
+.leaflet-control-attribution{background:rgba(5,8,13,.7)!important;color:#4d6078!important;font-size:9px}.leaflet-control-attribution a{color:#6f859f!important}
+.side{display:grid;grid-template-rows:auto auto auto 1fr;gap:8px;min-height:0}
+.kp{display:grid;grid-template-columns:repeat(4,1fr)}.kp div{padding:8px 10px;border-right:1px solid var(--ln)}.kp div:last-child{border:0}
+.kp b{display:block;font-size:30px;color:#fff;line-height:1.1}.kp small{font-size:9.5px;letter-spacing:.14em;color:var(--mu)}.kp .up{color:var(--ok)}.kp .pr{color:var(--pr)}
+canvas{display:block;width:100%}
+.row{display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #111b29;font-size:12.5px}.row span{color:var(--mu)}.row b{color:#fff;font-weight:400}
+.bar{height:8px;background:#111b29;margin:6px 10px 8px}.bar i{display:block;height:100%;background:var(--cy)}
+.emb{display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 8px;text-align:center}.emb b{display:block;font-size:19px;color:#fff}.emb small{font-size:9px;color:var(--mu);letter-spacing:.08em}
+.log{overflow:hidden;position:absolute;inset:27px 0 0 0;padding:4px 0}.lg{padding:3px 10px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in .5s}
+.lg time{color:var(--mu);margin-right:8px}.lg.v{color:var(--ok)}.lg.a{color:var(--na)}.lg.r{color:var(--cy)}.lg.p{color:var(--pr)}
+.bot{display:flex;gap:8px;align-items:stretch;height:74px}.als{flex:1;display:flex;gap:8px;overflow:hidden}
+.al{min-width:210px;border:1px solid var(--ln);background:var(--pn);padding:6px 10px;border-left:4px solid var(--am)}.al.n2{border-left-color:var(--na)}.al.n3{border-left-color:var(--ro);animation:bl 1.2s infinite}
+.al b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al small{color:var(--mu);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calm{align-self:center;color:var(--ok);letter-spacing:.2em;padding:0 14px}
+.mk{border-radius:50%;border:2px solid #05080d}.mk.n0{background:#2c4159}.mk.n1{background:var(--am)}.mk.n2{background:var(--na)}.mk.n3{background:var(--ro)}
+.mk.n2,.mk.n3{animation:pu 1.4s infinite}.vz{font-size:18px;filter:drop-shadow(0 0 4px #000)}
+.lb{color:#9fb4cc;font-size:10px;letter-spacing:.06em;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;transform:translate(9px,-7px)}.lb b{color:var(--ok)}
+.foco{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(11,18,28,.94);border:1px solid var(--cy);padding:10px 14px;min-width:300px;max-width:440px}
+.foco h3{margin:0 0 4px;font-size:20px;color:#fff;letter-spacing:.06em}.foco p{margin:2px 0;color:var(--mu);font-size:12.5px}.foco p b{color:#fff;font-weight:400}
+.ban{position:fixed;left:0;right:0;top:38%;z-index:900;text-align:center;font-size:44px;letter-spacing:.14em;padding:22px;background:rgba(255,59,78,.92);color:#fff;font-weight:700}
+.ban small{display:block;font-size:15px;letter-spacing:.3em;font-weight:400}.ban.msg{background:rgba(53,224,255,.92);color:#04121a}
+.gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:999;text-align:center}.gate a{color:var(--cy)}
+[hidden]{display:none!important}
+@keyframes bl{50%{opacity:.45}}@keyframes pu{0%{box-shadow:0 0 0 0 rgba(255,138,31,.7)}100%{box-shadow:0 0 0 22px rgba(255,138,31,0)}}@keyframes in{from{opacity:0;transform:translateX(-12px)}}
+@media(max-width:1100px){.main{grid-template-columns:1fr 340px}.kp b{font-size:22px}.top h1{font-size:13px}.tm,.clk b{font-size:18px}}
+</style></head><body>
+<div class="top"><h1><b>ALERTA SUR</b> · SALA DE CONTROL</h1>
+  <span class="chip" id="cAl"><i></i>ALERTAS</span><span class="chip" id="cPa"><i></i>PAUTA</span><span class="chip" id="cAg"><i></i>AGENTE</span><span class="chip" id="cOf"><i></i>OFERTA</span>
+  <span class="sp"></span><div class="tm"><span id="tm">T−00:00:00</span><small id="tmL">CAMPAÑA ETAPA 1</small></div>
+  <div class="clk"><b id="ck">00:00:00</b><small id="cd">CÓRDOBA · BRASÍLIA</small></div></div>
+<div class="main">
+  <div class="pn"><div id="map"></div><div class="foco" id="foco" hidden></div></div>
+  <div class="side">
+    <div class="pn"><h2><span>USUARIOS</span><span id="uAr"></span></h2><div class="kp"><div><b id="kH" class="up">–</b><small>ALTAS HOY</small></div><div><b id="kT">–</b><small>CUENTAS</small></div><div><b id="kA">–</b><small>ACTIVOS 24H</small></div><div><b id="kP" class="pr">–</b><small>PREMIUM</small></div></div>
+      <canvas id="sp" height="54"></canvas></div>
+    <div class="pn"><h2><span>EMBUDO HOY</span><span>7 DÍAS ABAJO</span></h2><div class="emb" id="emb"></div></div>
+    <div class="pn"><h2><span>PAUTA META</span><span id="pSt"></span></h2><div class="row"><span>Gasto hoy</span><b id="pH">–</b></div><div class="row"><span>Impresiones · clics hoy</span><b id="pI">–</b></div><div class="row"><span>Gasto total / tope</span><b id="pT">–</b></div><div class="bar"><i id="pB" style="width:0"></i></div><div class="row"><span>Agente de anuncios</span><b id="pA">–</b></div></div>
+    <div class="pn"><h2><span>REGISTRO DE EVENTOS</span><span id="lgN"></span></h2><div class="log" id="log"></div></div>
+  </div>
+</div>
+<div class="bot"><div class="als" id="als"></div></div>
+<div class="ban" id="ban" hidden></div>
+<div class="gate" id="gate" hidden><div><h1>SALA DE CONTROL</h1><p>Entrá primero como administrador en <a href="/admin/">/admin/</a> y volvé a esta página.</p></div></div>
+<script src="leaflet.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
+  var LANZ=new Date('2026-12-01T06:00:00-03:00').getTime(),FIN=new Date('2026-12-14T00:00:00-03:00').getTime();
+  var D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null;
+  var NIV=['sin aviso','amarillo','naranja','rojo'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var hm=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Cordoba'})};
+  var ars=function(x){return '$ '+Math.round(+x||0).toLocaleString('es-AR')};
+  function p2(n){return (n<10?'0':'')+n}
+  function reloj(){var n=Date.now();$('ck').textContent=new Date(n).toLocaleTimeString('es-AR',{hour12:false,timeZone:'America/Argentina/Cordoba'});
+    var d=n<LANZ?LANZ-n:n-LANZ,s=Math.floor(d/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    $('tm').textContent=(n<LANZ?'T−':'T+')+(dd?dd+'d ':'')+p2(h)+':'+p2(m)+':'+p2(s%60);$('tmL').textContent=n<LANZ?'PARA EL LANZAMIENTO · ETAPA 1':(n<FIN?'ETAPA 1 EN CURSO':'ETAPA 1 TERMINADA')}
+  setInterval(reloj,1000);reloj();
+  function bip(f,d){if(!sonido)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(d||.25));o.stop(ac.currentTime+(d||.25))}catch(e){}}
+  var map=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25}).setView([-29.5,-56],5.25);map.attributionControl.setPrefix('');
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:12,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  function general(){foco=null;$('foco').hidden=true;var c=D&&D.ciudades||[];if(c.length)map.flyToBounds(c.map(function(x){return [x.lat,x.lon]}),{padding:[40,40],duration:1.2})}
+  function enfocar(s){var c=(D.ciudades||[]).filter(function(x){return x.s===s})[0];if(!c)return;foco=s;map.flyTo([c.lat,c.lon],8.5,{duration:1.4});pintaFoco(c)}
+  function pintaFoco(c){var av=c.av.map(function(a){return '<p><b style="color:'+(['','#ffd23f','#ff8a1f','#ff3b4e'][{amarillo:1,naranja:2,rojo:3}[a.n]||1])+'">'+esc(a.t)+'</b>'+(a.h?' · hasta '+hm(a.h):'')+'</p>'}).join('')||'<p>Sin avisos oficiales vigentes</p>';
+    var rl=D.precio.relampago.indexOf(c.s)>=0;
+    $('foco').innerHTML='<h3>'+esc(c.n)+' <small style="font-size:12px;color:#6f859f">'+c.p.toUpperCase()+'</small></h3>'+av+'<p>'+esc(c.ico)+' <b>'+(c.temp==null?'–':c.temp+'°')+'</b> · viento <b>'+(c.viento==null?'–':c.viento+' km/h')+'</b></p><p>Cuentas <b>'+c.reg+'</b> · altas 24 h <b>'+c.reg24+'</b> · Premium <b>'+c.prem+'</b>'+(rl?' · <b style="color:#b98cff">OFERTA RELÁMPAGO</b>':'')+'</p>';$('foco').hidden=false}
+  function log(cl,t,tx){var e=document.createElement('div');e.className='lg '+cl;e.innerHTML='<time>'+hm(t)+'</time>'+tx;var l=$('log');l.insertBefore(e,l.firstChild);while(l.children.length>60)l.removeChild(l.lastChild)}
+  function banner(t,sub,cl,ms){var b=$('ban');b.className='ban '+(cl||'');b.innerHTML=esc(t)+(sub?'<small>'+esc(sub)+'</small>':'');b.hidden=false;clearTimeout(b._t);b._t=setTimeout(function(){b.hidden=true},ms||7000)}
+  function pinta(j){D=j;var c=j.ciudades,t=j.tot;
+    if(demo){c.forEach(function(x){if(x.s===demo){x.niv=3;x.av=[{t:'SIMULACRO — granizo severo',n:'rojo',h:j.ahora+7200}]}})}
+    c.forEach(function(x){var ic=L.divIcon({className:'',html:'<div class="mk n'+x.niv+'" style="width:'+(x.niv?18:10)+'px;height:'+(x.niv?18:10)+'px"></div><div class="lb">'+esc(x.n)+(x.reg?' <b>'+x.reg+'</b>':'')+'</div>',iconSize:[18,18],iconAnchor:[x.niv?9:5,x.niv?9:5]});
+      if(mk[x.s])mk[x.s].setIcon(ic);else mk[x.s]=L.marker([x.lat,x.lon],{icon:ic}).addTo(map).on('click',function(){enfocar(x.s)});mk[x.s].setZIndexOffset(x.niv*1000)});
+    vz.forEach(function(m){map.removeLayer(m)});vz=j.vecinos.filter(function(v){return v.lat!=null}).map(function(v){return L.marker([v.lat,v.lon],{icon:L.divIcon({className:'vz',html:TIPO[v.tipo]||'⚠️',iconSize:[20,20]})}).addTo(map)});
+    $('kH').textContent=t.hoy;$('kT').textContent=t.cuentas;$('kA').textContent=t.activos24;$('kP').textContent=t.premium;$('uAr').textContent='AR '+t.ar+' · BR '+t.br+' · 7D +'+t.d7;
+    var cv=$('sp'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=108,mx=Math.max.apply(null,j.horas.concat([1]));x.clearRect(0,0,W,H);
+    j.horas.forEach(function(v,i){var bw=W/48,h=Math.max(2,v/mx*(H-14));x.fillStyle=i>=24?'#35e0ff':'#1d4a5c';x.fillRect(i*bw+2,H-h,bw-4,h)});
+    var ds=Object.keys(j.embudo),hoy=j.embudo[ds[ds.length-1]]||{},P=[['visita','VISITAS'],['registro','REGISTROS'],['push_ok','PUSH'],['premium_ver','VEN PREMIUM'],['compra','COMPRAS']];
+    var sum=function(o){return o?(o.ar||0)+(o.br||0):0};$('emb').innerHTML=P.map(function(p){var s7=ds.reduce(function(a,d){return a+sum(j.embudo[d][p[0]])},0);return '<div><b>'+sum(hoy[p[0]])+'</b><small>'+p[1]+'<br>'+s7+'</small></div>'}).join('');
+    var g=j.gasto||{},gh=g.hoy||{},gt=g.total||{},tp=j.tope;$('pH').textContent=g.hoy?ars(gh.spend):'sin dato';$('pI').textContent=g.hoy?(+gh.impressions||0).toLocaleString('es-AR')+' · '+(+gh.clicks||0):'–';
+    $('pT').textContent=(g.total?ars(gt.spend):'–')+' / '+ars(tp);$('pB').style.width=Math.min(100,(+gt.spend||0)/tp*100)+'%';$('pSt').textContent=g.error?'ERROR META':(g.t?'ACT. '+hm(g.t):'');
+    var a=j.ads||{},pl=a.plan||{},on=['br','ar'].filter(function(p){return pl[p]&&pl[p].activo});$('pA').textContent=a.error?'error':(a.prueba?'PRUEBA · ':'REAL · ')+(on.length?on.map(function(p){return p.toUpperCase()+': '+pl[p].ciudades.length+' ciudad(es)'}).join(' · '):'sin temporal');
+    var al=c.filter(function(x){return x.niv>0}).sort(function(a,b){return b.niv-a.niv||b.reg-a.reg}),mxn=al.length?al[0].niv:0;
+    $('als').innerHTML=al.length?al.slice(0,7).map(function(x){return '<div class="al n'+x.niv+'"><b>'+esc(x.n)+'</b><small>'+esc((x.av[0]||{}).t||'')+'</small><small>'+NIV[x.niv].toUpperCase()+' · '+x.reg+' cuentas</small></div>'}).join('')+(al.length>7?'<div class="calm" style="color:#6f859f">+'+(al.length-7)+'</div>':''):'<div class="calm">● TODO EN CALMA · '+c.length+' CIUDADES VIGILADAS</div>';
+    var ch=function(id,cl,tx){$(id).className='chip '+cl;$(id).innerHTML='<i></i>'+tx};
+    ch('cAl',mxn>=3?'al':mxn>=2?'wa':'ok','ALERTAS '+al.length);var n=Date.now();ch('cPa',n<LANZ?'':(n<FIN?'ok':''),n<LANZ?'PAUTA EN ESPERA':(n<FIN?'PAUTA ACTIVA':'PAUTA FIN'));
+    ch('cAg',a.prueba?'wa':'ok','AGENTE '+(a.prueba?'PRUEBA':'REAL'));ch('cOf',j.precio.relampago.length?'wa':'ok',(j.precio.campana||'SIN OFERTA').toUpperCase()+' −'+j.precio.desc+'%'+(j.precio.relampago.length?' · ⚡'+j.precio.relampago.length:''));
+    // eventos nuevos
+    var ev=[];j.altas.forEach(function(x){ev.push(['r',x.t,'ALTA · '+esc(x.c||x.p.toUpperCase()),'a'+x.t+x.c])});j.ventas.forEach(function(x){ev.push(['p',x.t,'★ VENTA PREMIUM · '+x.p.toUpperCase()+' · '+esc(x.plan)+(x.monto?' · '+ars(x.monto):''),'v'+x.t])});
+    j.vecinos.forEach(function(x){ev.push(['v',x.t,(TIPO[x.tipo]||'⚠️')+' VECINO · '+esc(x.tipo)+(x.tx?' · '+esc(x.tx):''),'z'+x.t+x.lat])});al.forEach(function(x){ev.push(['a',x.av[0]&&x.av[0].d||j.ahora,'⚠ '+NIV[x.niv].toUpperCase()+' · '+esc(x.n),'l'+x.s+x.niv])});
+    ev.sort(function(a,b){return a[1]-b[1]});var primera=!vistos;if(primera)vistos={};
+    ev.forEach(function(e){if(vistos[e[3]])return;vistos[e[3]]=1;log(e[0],e[1],e[2]);if(!primera){if(e[0]==='p'){bip(880,.5);banner('★ VENTA PREMIUM','','msg',6000)}else if(e[0]==='r')bip(660);else if(e[0]==='a'){bip(330,.6)}}});
+    $('lgN').textContent=ev.length+' EN 72 H';
+    if(foco){var f=c.filter(function(x){return x.s===foco})[0];if(f)pintaFoco(f)}else if(primera)general();
+    if(j.cmd&&j.cmd.id!==cmdId){var viejo=cmdId===null&&j.ahora-j.cmd.t>20;cmdId=j.cmd.id;if(!viejo)orden(j.cmd)}
+  }
+  function orden(c){clearInterval(ronda);ronda=null;
+    if(c.cmd==='general')general();else if(c.cmd==='foco')enfocar(c.arg);
+    else if(c.cmd==='pais'){var cs=D.ciudades.filter(function(x){return x.p===c.arg});foco=null;$('foco').hidden=true;if(cs.length)map.flyToBounds(cs.map(function(x){return [x.lat,x.lon]}),{padding:[40,40],duration:1.2})}
+    else if(c.cmd==='ronda'){var l=D.ciudades.filter(function(x){return x.niv>0});if(!l.length)l=D.ciudades.slice().sort(function(a,b){return b.reg-a.reg}).slice(0,8);var i=0,paso=function(){enfocar(l[i%l.length].s);i++};paso();ronda=setInterval(paso,9000)}
+    else if(c.cmd==='sonido'){sonido=c.arg!=='off';bip(660);banner(sonido?'SONIDO ACTIVADO':'SONIDO APAGADO','','msg',2500)}
+    else if(c.cmd==='mensaje')banner(c.arg,'','msg',12000)
+    else if(c.cmd==='simulacro'){demo=c.arg||'cordoba';sonido&&bip(220,1);banner('ALERTA ROJA','SIMULACRO · '+demo.toUpperCase(),'',8000);pinta(D);enfocar(demo);setTimeout(function(){demo=null;trae()},45000)}
+    else if(c.cmd==='recargar')location.reload()}
+  function trae(){if(!tok){$('gate').hidden=false;return}fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'sala',token:tok})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){$('gate').hidden=false;return}$('gate').hidden=true;pinta(j)}).catch(function(){})}
+  trae();setInterval(trae,5000);
+  document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(k==='g')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='f'){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}});
+  document.addEventListener('click',function(){if(!ac&&sonido)bip(1)},{once:true});
+})();
+</script></body></html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow">
+<title>Panel · Sala de control</title>
+<style>
+:root{--bg:#05080d;--pn:#0b121c;--ln:#1b2a3d;--tx:#d7e3f2;--mu:#6f859f;--cy:#35e0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;-webkit-user-select:none;user-select:none}
+h1{font-size:14px;letter-spacing:.2em;margin:0 0 10px}h1 b{color:var(--cy)}h2{font-size:10px;letter-spacing:.2em;color:var(--mu);margin:16px 0 8px;font-weight:400}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+button,a.k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;background:var(--pn);color:#fff;border:1px solid var(--ln);border-radius:10px;font:inherit;font-size:14px;text-align:center;text-decoration:none;padding:8px;cursor:pointer;transition:transform .08s,border-color .2s}
+button i,a.k i{font-style:normal;font-size:28px}button:active{transform:scale(.95);border-color:var(--cy);background:#10202e}
+button.n1{border-left:6px solid #ffd23f}button.n2{border-left:6px solid #ff8a1f}button.n3{border-left:6px solid #ff3b4e}button.rj{border-color:#5a1d26}
+.m{display:flex;gap:10px}.m input{flex:1;background:var(--pn);border:1px solid var(--ln);color:#fff;font:inherit;padding:14px;border-radius:10px}.m button{min-height:0;padding:0 22px}
+#st{color:var(--mu);font-size:12px;min-height:18px;margin-top:10px}
+</style></head><body>
+<h1><b>ALERTA SUR</b> · PANEL DE MISIÓN</h1>
+<h2>VISTA DE LA PANTALLA GRANDE</h2>
+<div class="g"><button data-c="general"><i>🛰️</i>Vista general</button><button data-c="pais" data-a="ar"><i>🇦🇷</i>Argentina</button><button data-c="pais" data-a="br"><i>🇧🇷</i>Brasil</button><button data-c="ronda"><i>🔁</i>Ronda por alertas</button><button data-c="sonido" data-a="on"><i>🔊</i>Sonido</button><button data-c="sonido" data-a="off"><i>🔇</i>Silencio</button></div>
+<h2>CIUDADES CON AVISO (tocá para enfocar)</h2><div class="g" id="al"></div>
+<h2>MÁS REGISTROS</h2><div class="g" id="tp"></div>
+<h2>MENSAJE EN PANTALLA</h2><div class="m"><input id="msg" maxlength="80" placeholder="Texto para mostrar en la pantalla grande"><button id="mOk">Mostrar</button></div>
+<h2>PRUEBAS</h2><div class="g"><button class="rj" data-c="simulacro" data-a="cordoba"><i>🚨</i>Simulacro Córdoba</button><button class="rj" data-c="simulacro" data-a="florianopolis"><i>🚨</i>Simulacro Floripa</button><button data-c="recargar"><i>♻️</i>Recargar sala</button></div>
+<h2>ACCESOS</h2><div class="g"><a class="k" href="/admin/sala/" target="_blank"><i>🖥️</i>Abrir sala</a><a class="k" href="/admin/" target="_blank"><i>⚙️</i>Admin</a><a class="k" href="https://www.facebook.com/adsmanager/manage/campaigns?act=1946856972962522" target="_blank" rel="noopener"><i>📣</i>Ads Manager</a><a class="k" href="https://app.hotmart.com/" target="_blank" rel="noopener"><i>🔥</i>Hotmart</a></div>
+<p id="st"></p>
+<script>
+(function(){var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
+  function api(b){b.token=tok;return fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function manda(c,a){api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){$('st').textContent=j.ok?'Enviado: '+c+(a?' '+a:''):'No se pudo enviar (¿entraste en /admin/?)'}).catch(function(){$('st').textContent='Sin conexión'})}
+  document.addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(b)manda(b.dataset.c,b.dataset.a)});
+  $('mOk').onclick=function(){var v=$('msg').value.trim();if(v)manda('mensaje',v)};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function btn(x){return '<button class="n'+x.niv+'" data-c="foco" data-a="'+x.s+'"><i>'+(x.niv>=3?'🔴':x.niv===2?'🟠':x.niv===1?'🟡':'📍')+'</i>'+esc(x.n)+'<small>'+x.reg+' cuentas</small></button>'}
+  function trae(){if(!tok){$('st').textContent='Entrá primero en /admin/ con tu cuenta.';return}api({acao:'sala'}).then(function(j){if(!j.ok){$('st').textContent='Entrá primero en /admin/ con tu cuenta.';return}
+    var c=j.ciudades,al=c.filter(function(x){return x.niv>0}).sort(function(a,b){return b.niv-a.niv});$('al').innerHTML=al.map(btn).join('')||'<p style="color:#3ddc84">Todo en calma.</p>';
+    $('tp').innerHTML=c.slice().sort(function(a,b){return b.reg-a.reg}).slice(0,8).map(btn).join('')})}
+  trae();setInterval(trae,30000)})();
+</script></body></html>
