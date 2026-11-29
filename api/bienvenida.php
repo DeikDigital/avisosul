@@ -5,9 +5,9 @@
    CLI de prueba:                 php api/bienvenida.php prueba EMAIL es|pt  -> manda los 3 mails a EMAIL ya mismo
    Web:                           GET ?baja=EMAIL&k=FIRMA          -> da de baja (link al pie de cada mail)
    Estado en datos_privados/bienvenida.json. Solo cuentas creadas desde que se activó (no escribe a cuentas viejas).
-   Configuración opcional en datos_privados/bienvenida_cfg.json: {"activa": true|false}. */
-require __DIR__ . '/_comun.php';
-require __DIR__ . '/_precios.php';
+   Se prende y apaga desde /admin/ (datos_privados/bienvenida_cfg.json {"activa": true|false}); arranca apagada. */
+require_once __DIR__ . '/_comun.php';
+require_once __DIR__ . '/_precios.php';
 
 const BV_PASOS = [0 => 600, 1 => 2 * 86400, 2 => 5 * 86400];   // segundos desde que creó la cuenta
 const BV_MAX = 20;
@@ -22,7 +22,7 @@ function bv_link_baja($em) { return 'https://avisosul.com/api/bienvenida.php?baj
 function bv_activa() {
     $f = dir_privado() . '/bienvenida_cfg.json';
     $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
-    return ($c['activa'] ?? true) !== false;
+    return ($c['activa'] ?? false) === true;   // apagada hasta que Deik la prende en /admin/
 }
 function bv_valor($v) { return is_string($v) ? trim($v, "\" \t\n") : ''; }
 /* País e idioma de la cuenta: por la ciudad elegida; si no hay ciudad, por el idioma de la app. */
@@ -129,6 +129,8 @@ Veja os planos e preços aqui: https://avisosul.com/planos/$of
 
 Se preferir ficar na versão grátis, tudo bem: os avisos oficiais no app continuam grátis." . $pie];
 }
+
+if (defined('BV_LIB')) return;   // incluido desde admin.php: solo funciones
 
 /* ---- baja desde el link del mail ---- */
 if (PHP_SAPI !== 'cli') {

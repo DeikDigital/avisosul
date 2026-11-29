@@ -98,6 +98,14 @@
       <input id="waPrTel" placeholder="5493511234567"> <button id="waPr">Mandar prueba</button> <button id="waEs">Ver estado de entrega</button> <p id="waPrSt" class="mut"></p><pre id="waEsSt" class="mut" style="white-space:pre-wrap"></pre>
     </section>
     <section class="card">
+      <h2>Mails de bienvenida</h2>
+      <p class="mut">3 mails a quien crea una cuenta: día 0 (primeros pasos), día 2 (qué hacer con cada alerta), día 5 (Premium). Español para Argentina, portugués para Brasil. Solo a cuentas nuevas desde que se prende. Cada mail tiene link de baja.</p>
+      <p><label><input type="checkbox" id="bvAct" style="width:auto"> Mandar la secuencia de bienvenida</label> <button id="gBv">Guardar</button></p>
+      <p id="bvSt" class="mut"></p>
+      <p><b>Prueba</b>: manda los 3 mails ya mismo a este correo.</p>
+      <input id="bvEm" placeholder="tu@correo.com"> <select id="bvLg" style="width:auto"><option value="es">Español</option><option value="pt">Português</option></select> <button id="bvPr">Mandar prueba</button> <p id="bvPrSt" class="mut"></p>
+    </section>
+    <section class="card">
       <h2>Regalar Premium</h2>
       <p class="mut">Para testers y socios. Si el email ya tiene Premium, se suman los días. Con 0 días se quita un regalo. La persona entra en la app con ese email (código por mail o Google) y lo ve activo.</p>
       <label for="rgEm">Email</label><input id="rgEm" type="email" placeholder="nombre@gmail.com">
@@ -171,7 +179,7 @@
   function fecha(t){var d=new Date(t*1000);return d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
   var ERR={no_admin:'Ese email no es administrador.',falta_hottok:'Falta el Hottok.',token_invalido:'Mercado Pago rechazó el token: revisá que sea el de producción.',formato_token:'El token tiene que empezar con APP_USR-.',falta_token:'Falta el Access Token.',url_mensal:'El enlace Mensal no es de Hotmart.',url_temporada:'El enlace de Temporada no es de Hotmart.',url_anual:'El enlace Anual no es de Hotmart.'};
   function login(){$('login').hidden=false;$('panel').hidden=true}
-  function estado(){api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
+  function estado(){try{bvVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
@@ -209,6 +217,10 @@
   $('gPush').onclick=function(){$('pushSt').textContent='Enviando…';api('/api/push.php',{acao:'prueba',token:tok}).then(function(j){
     $('pushSt').innerHTML=j.ok?(j.dispositivos?'<span class="ok">Enviada a '+j.enviadas+' de '+j.dispositivos+' dispositivos tuyos ('+(j.tipos||[]).join(', ')+').</span>':'<span class="err">Todavía no hay ningún dispositivo tuyo suscripto: abrí la app con tu cuenta y aceptá las notificaciones.</span>'):'<span class="err">No se pudo enviar.</span>'})};
   $('waEs').onclick=function(ev){$('waEsSt').textContent='Consultando…';api('/api/admin.php',{acao:'wa_estado',token:tok,suscribir:ev&&ev.shiftKey?1:0}).then(function(j){var n=j.numero||{},t='Número: '+(n.error?('error: '+n.error):[n.display_phone_number,n.verified_name,'estado '+n.status,'nombre '+n.name_status,'calidad '+n.quality_rating,'modo '+n.account_mode,n.messaging_limit_tier].join(' · '))+'\n'+'Apps conectadas a la cuenta de WhatsApp: '+(j.apps||'ninguna')+'\n';(j.estados||[]).forEach(function(e){t+=new Date(e.t*1000).toLocaleString()+' · …'+e.para+' · '+e.estado+(e.error?' · '+e.error:'')+'\n'});if(!(j.estados||[]).length)t+='Sin estados de entrega todavía.\n';(j.hits||[]).forEach(function(h){t+='Webhook '+new Date(h.t*1000).toLocaleString()+' · '+h.r+'\n'});if(!(j.hits||[]).length)t+='Meta todavía no llamó al webhook.';$('waEsSt').textContent=t})};
+  function bvVer(x){api('/api/admin.php',Object.assign({acao:'bienvenida',token:tok},x||{})).then(function(j){if(!j.ok)return;$('bvAct').checked=!!j.activa;$('bvSt').textContent=(j.activa?'Prendida':'Apagada')+' · cuentas en la secuencia: '+j.stats.cuentas+' · mails enviados: '+j.stats.enviados+' · bajas: '+j.stats.bajas})}
+
+  $('gBv').onclick=function(){bvVer({activa:$('bvAct').checked})};
+  $('bvPr').onclick=function(){$('bvPrSt').textContent='Enviando…';api('/api/admin.php',{acao:'bv_prueba',token:tok,email:$('bvEm').value,lang:$('bvLg').value}).then(function(j){$('bvPrSt').textContent=j.ok?'Enviados los 3 ✓. Mirá tu correo (y la carpeta de spam).':'No salió: '+(j.error||JSON.stringify(j.enviados||''))})};
   $('waPr').onclick=function(){$('waPrSt').textContent='Enviando…';api('/api/admin.php',{acao:'wa_prueba',token:tok,tel:$('waPrTel').value}).then(function(j){$('waPrSt').textContent=j.ok?'Enviado ✓ (id '+j.id+'). Mirá tu WhatsApp.':'No salió: '+(j.error||('HTTP '+j.http))})};
   $('gWa').onclick=function(){$('waSt').textContent='Guardando…';api('/api/admin.php',{acao:'whatsapp',token:tok,phone_number_id:$('waPid').value,numero_publico:$('waNum').value,plantilla:$('waPl').value,wa_token:$('waTok').value,app_secret:$('waSec').value,activo:$('waAct').checked}).then(function(j){$('waTok').value='';$('waSec').value='';
     var e={phone_number_id:'Revisá el identificador del número.',numero_publico:'Revisá el número (solo dígitos, con código de país).',plantilla:'El nombre de la plantilla va en minúsculas, sin espacios.'};

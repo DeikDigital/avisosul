@@ -180,6 +180,19 @@ if ($acao === 'wa_estado') {   // estados de entrega que mando Meta al webhook +
     }
     salir(['ok' => true, 'apps' => $apps, 'numero' => $num, 'estados' => array_slice(leer('whatsapp_estados.json') ?: [], 0, 10), 'hits' => array_slice(leer('whatsapp_hits.json') ?: [], 0, 5)]);
 }
+if ($acao === 'bienvenida' || $acao === 'bv_prueba') {   // secuencia de bienvenida por mail (api/bienvenida.php)
+    define('BV_LIB', 1); require __DIR__ . '/bienvenida.php';
+    if ($acao === 'bienvenida') {
+        if (isset($e['activa'])) { escribir('bienvenida_cfg.json', ['activa' => (bool)$e['activa']]); if ($e['activa']) con_archivo('bienvenida.json', function ($d) { if (empty($d['desde'])) $d['desde'] = time(); return [$d, true]; }); }
+        $st = leer('bienvenida.json'); $n = ['enviados' => 0, 'bajas' => 0, 'cuentas' => 0];
+        foreach (($st['cuentas'] ?? []) as $x) { $n['cuentas']++; $n['enviados'] += count($x['p'] ?? []); if (!empty($x['baja'])) $n['bajas']++; }
+        salir(['ok' => true, 'activa' => bv_activa(), 'desde' => $st['desde'] ?? null, 'stats' => $n]);
+    }
+    $em = strtolower(trim((string)($e['email'] ?? ''))); if (!filter_var($em, FILTER_VALIDATE_EMAIL)) salir(['ok' => false, 'error' => 'email'], 400);
+    $pais = ($e['lang'] ?? 'es') === 'pt' ? 'br' : 'ar'; $r = [];
+    foreach ([0, 1, 2] as $p) { [$as, $tx] = bv_mail($p, $pais, $em); $r[] = (bool)enviar_mail($em, $as, $tx, $pais === 'ar' ? 'Alerta Sur' : 'Aviso Sul'); }
+    salir(['ok' => !in_array(false, $r, true), 'enviados' => $r]);
+}
 if ($acao === 'smtp') {   // contraseña del buzón contato@avisosul.com (la escribe Deik; nunca se devuelve)
     $pw = (string)($e['pass'] ?? '');
     if ($pw !== '') { if (strlen($pw) > 200) salir(['ok' => false], 400); escribir('smtp.json', ['pass' => $pw]); }
