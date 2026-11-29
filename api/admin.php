@@ -270,7 +270,69 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     salir(['ok' => true, 'ahora' => $ahora, 'ciudades' => array_values($ciu), 'tot' => $tot, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
-        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'cmd' => leer('sala_cmd.json') ?: null]);
+        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);
+}
+if ($acao === 'sala_seguir') {   // marca (o desmarca) un día de una ciudad para darle seguimiento; la sala avisa cuando faltan pocas horas
+    $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? '')); $f = (string)($e['fecha'] ?? '');
+    if ($s === '' || !preg_match('/^\d{4}-\d\d-\d\d$/', $f)) salir(['ok' => false], 400);
+    $sg = leer('sala_seguimiento.json'); $k = "$s|$f";
+    if (!empty($e['quitar']) || (isset($sg[$k]) && empty($e['poner']))) unset($sg[$k]);
+    else $sg[$k] = ['s' => $s, 'f' => $f, 'n' => mb_substr((string)($e['nombre'] ?? $s), 0, 60), 't' => (int)($e['t'] ?? 0) ?: strtotime("$f 15:00:00 America/Argentina/Cordoba"), 'txt' => mb_substr((string)($e['txt'] ?? ''), 0, 80), 'creado' => time()];
+    foreach ($sg as $kk => $x) if (($x['t'] ?? 0) < time() - 86400) unset($sg[$kk]);
+    escribir('sala_seguimiento.json', $sg); salir(['ok' => true, 'seguimiento' => array_values($sg)]);
+}
+if ($acao === 'sala_ciudad') {   // cuadros de una ciudad: pronóstico 7 días (MET Norway), noticias (RSS de Google Noticias), avisos anteriores y reportes de vecinos
+    require_once __DIR__ . '/_sala_ua.php';
+    $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? '')); $raiz = dirname(__DIR__); $c = null;
+    foreach (json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: [] as $x) if ($x['slug'] === $s) $c = $x;
+    if (!$c) salir(['ok' => false], 404);
+    $dc = dir_privado() . '/sala_cache'; if (!is_dir($dc)) @mkdir($dc, 0750, true);
+    $bajar = function ($url, $ua) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => $ua]); $r = curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; curl_close($ch); return $ok ? $r : null; };
+    $cache = function ($n, $seg, $fn) use ($dc) { $f = "$dc/$n.json"; if (file_exists($f) && filemtime($f) > time() - $seg) return json_decode(file_get_contents($f), true);
+        $d = $fn(); if ($d !== null) { file_put_contents($f, json_encode($d, JSON_UNESCAPED_UNICODE)); return $d; } return file_exists($f) ? json_decode(file_get_contents($f), true) : null; };
+    $tz = new DateTimeZone('America/Argentina/Cordoba');
+    $dias = $cache("pron_$s", 3600, function () use ($c, $bajar, $tz) {
+        $r = $bajar('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' . round($c['lat'], 4) . '&lon=' . round($c['lon'], 4), SALA_UA_MET);
+        $j = json_decode((string)$r, true); if (empty($j['properties']['timeseries'])) return null; $d = [];
+        foreach ($j['properties']['timeseries'] as $p) {
+            $t = strtotime($p['time']); $k = (new DateTime("@$t"))->setTimezone($tz)->format('Y-m-d'); $x = $p['data'];
+            if (!isset($d[$k])) $d[$k] = ['f' => $k, 'max' => -99, 'min' => 99, 'mm' => 0, 'viento' => 0, 'tormenta' => false, 'fuerte' => false, 't' => 0, 'sim' => []];
+            $te = $x['instant']['details']['air_temperature'] ?? null; if ($te !== null) { $d[$k]['max'] = max($d[$k]['max'], $te); $d[$k]['min'] = min($d[$k]['min'], $te); }
+            $d[$k]['viento'] = max($d[$k]['viento'], ($x['instant']['details']['wind_speed'] ?? 0) * 3.6);
+            $b = $x['next_1_hours'] ?? ($x['next_6_hours'] ?? null); if (!$b) continue;
+            $d[$k]['mm'] += $b['details']['precipitation_amount'] ?? 0; $sc = (string)($b['summary']['symbol_code'] ?? ''); $d[$k]['sim'][] = $sc;
+            if (strpos($sc, 'thunder') !== false) { $d[$k]['tormenta'] = true; if (!$d[$k]['t']) $d[$k]['t'] = $t; }
+            if (strpos($sc, 'heavy') !== false) $d[$k]['fuerte'] = true;
+        }
+        $o = [];
+        foreach (array_slice(array_values($d), 0, 8) as $x) {
+            $cu = array_count_values($x['sim']); arsort($cu); $pr = (string)(key($cu) ?? '');
+            $ico = $x['tormenta'] ? '⛈️' : ($x['mm'] >= 10 ? '🌧️' : ($x['mm'] >= 1 ? '🌦️' : (strpos($pr, 'cloudy') !== false && strpos($pr, 'partly') === false ? '☁️' : (strpos($pr, 'partly') !== false || strpos($pr, 'fair') !== false ? '⛅' : '☀️'))));
+            $riesgo = ($x['tormenta'] && ($x['fuerte'] || $x['mm'] >= 10)) ? 2 : (($x['tormenta'] || $x['mm'] >= 20 || $x['viento'] >= 55) ? 1 : 0);
+            $o[] = ['f' => $x['f'], 'max' => (int)round($x['max']), 'min' => (int)round($x['min']), 'mm' => round($x['mm'], 1), 'viento' => (int)round($x['viento']), 'tormenta' => $x['tormenta'], 'riesgo' => $riesgo, 't' => $x['t'], 'ico' => $ico];
+        }
+        return $o;
+    });
+    $br = $c['pais'] === 'br';
+    $not = $cache("not_$s", 1800, function () use ($c, $br, $bajar) {
+        $q = '"' . $c['nombre'] . '" ' . ($br ? '(temporal OR granizo OR tempestade OR vendaval)' : '(temporal OR granizo OR tormenta)');
+        $r = $bajar('https://news.google.com/rss/search?q=' . rawurlencode($q . ' when:14d') . ($br ? '&hl=pt-BR&gl=BR&ceid=BR:pt-419' : '&hl=es-419&gl=AR&ceid=AR:es-419'), SALA_UA_RSS);
+        if (!$r) return null; $x = @simplexml_load_string($r); if (!$x) return null; $o = [];
+        foreach ($x->channel->item as $it) { $o[] = ['t' => strtotime((string)$it->pubDate) ?: 0, 'tit' => mb_substr((string)$it->title, 0, 180), 'url' => (string)$it->link, 'medio' => (string)$it->source]; if (count($o) >= 40) break; }
+        usort($o, fn($a, $b) => $b['t'] <=> $a['t']); return array_slice($o, 0, 12);
+    });
+    $hist = []; $hd = is_dir("$raiz/vivo/historial/$s") ? "$raiz/vivo/historial/$s" : "$raiz/historial/$s";
+    $fs = glob("$hd/*.json") ?: []; rsort($fs);
+    foreach (array_slice($fs, 0, 60) as $f) { $h = json_decode(@file_get_contents($f) ?: '', true) ?: []; $av = [];
+        foreach ((array)($h['avisos'] ?? []) as $id => $a) $av[] = is_array($a) ? ['t' => $a['titulo_es'] ?? ($a['titulo_pt'] ?? ($a['titulo'] ?? (string)$id)), 'n' => $a['nivel'] ?? ''] : ['t' => (string)$a, 'n' => ''];
+        if ($av) $hist[] = ['f' => basename($f, '.json'), 'av' => $av]; if (count($hist) >= 14) break; }
+    $vec = []; $R = 6371;
+    foreach (leer('vecinos.json') as $x) { if (!is_array($x) || ($x['t'] ?? 0) < time() - 72 * 3600) continue;
+        $d1 = deg2rad($x['lat'] - $c['lat']); $d2 = deg2rad($x['lon'] - $c['lon']); $h = sin($d1 / 2) ** 2 + cos(deg2rad($c['lat'])) * cos(deg2rad($x['lat'])) * sin($d2 / 2) ** 2; $km = 2 * $R * asin(min(1, sqrt($h)));
+        if ($km <= 80) $vec[] = ['t' => (int)$x['t'], 'tipo' => $x['tipo'] ?? '', 'tx' => mb_substr((string)($x['tx'] ?? ''), 0, 160), 'km' => round($km), 'lat' => $x['lat'], 'lon' => $x['lon'], 'conf' => count($x['c'] ?? []),
+            'media' => empty($x['m']) ? null : ['id' => $x['id'], 'video' => (bool)preg_match('/\.(mp4|webm|mov)$/', $x['m'])]]; }
+    usort($vec, fn($a, $b) => $b['t'] <=> $a['t']);
+    salir(['ok' => true, 'slug' => $s, 'dias' => $dias ?: [], 'noticias' => $not ?: [], 'historial' => $hist, 'vecinos' => $vec]);
 }
 if ($acao === 'smtp') {   // contraseña del buzón contato@avisosul.com (la escribe Deik; nunca se devuelve)
     $pw = (string)($e['pass'] ?? '');

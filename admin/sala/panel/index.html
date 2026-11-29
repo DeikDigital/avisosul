@@ -20,6 +20,7 @@ button.n1{border-top-color:#ffc94a}button.n2{border-top-color:#ff8a3c}button.n3{
 <h2>Qué muestra la pantalla grande</h2>
 <div class="g"><button data-c="general"><i>🛰️</i>Vista general</button><button data-c="pais" data-a="ar"><i>🇦🇷</i>Argentina</button><button data-c="pais" data-a="br"><i>🇧🇷</i>Brasil</button><button data-c="ronda"><i>🔁</i>Ronda por alertas</button><button data-c="sonido" data-a="on"><i>🔊</i>Sonido</button><button data-c="sonido" data-a="off"><i>🔇</i>Silencio</button></div>
 <h2>Ciudades con aviso</h2><div class="g" id="al"></div>
+<div id="sel" hidden><h2 id="selT"></h2><div class="g"><button data-c="cuadro" data-a="pron"><i>📅</i>Pronóstico</button><button data-c="cuadro" data-a="not"><i>📰</i>Noticias</button><button data-c="cuadro" data-a="hist"><i>🗂️</i>Avisos anteriores</button><button data-c="cuadro" data-a="rep"><i>📷</i>Reportes y fotos</button></div><h2>Seguir un día (la sala avisa 6 horas antes)</h2><div class="g" id="selD"></div></div>
 <h2>Ciudades con más cuentas</h2><div class="g" id="tp"></div>
 <h2>Mensaje en la pantalla</h2><div class="m"><input id="msg" maxlength="80" placeholder="Texto para mostrar en la pantalla grande"><button id="mOk">Mostrar</button></div>
 <h2>Pruebas</h2><div class="g"><button class="rj" data-c="simulacro" data-a="cordoba"><i>🚨</i>Simulacro Córdoba</button><button class="rj" data-c="simulacro" data-a="florianopolis"><i>🚨</i>Simulacro Floripa</button><button data-c="recargar"><i>♻️</i>Recargar sala</button></div>
@@ -29,12 +30,16 @@ button.n1{border-top-color:#ffc94a}button.n2{border-top-color:#ff8a3c}button.n3{
 (function(){var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
   function api(b){b.token=tok;return fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function manda(c,a){api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){$('st').textContent=j.ok?'Enviado: '+c+(a?' '+a:''):'No se pudo enviar (¿entraste en /admin/?)'}).catch(function(){$('st').textContent='Sin conexión'})}
-  document.addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(b)manda(b.dataset.c,b.dataset.a)});
+  var sel=null,nom={},seg=[];
+  function dias(){if(!sel)return;$('sel').hidden=false;$('selT').textContent='En pantalla: '+(nom[sel]||sel);api({acao:'sala_ciudad',slug:sel}).then(function(j){if(!j.ok)return;
+    $('selD').innerHTML=j.dias.slice(0,7).map(function(d){var on=seg.some(function(x){return x.s===sel&&x.f===d.f});return '<button class="n'+(d.riesgo===2?3:d.riesgo)+'" data-f="'+d.f+'" data-t="'+(d.t||0)+'" data-x="'+(d.tormenta?'tormenta':'lluvia fuerte')+'"><i>'+d.ico+'</i>'+new Date(d.f+'T12:00:00-03:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})+'<small>'+(on?'en seguimiento, tocá para quitar':d.max+'° '+Math.round(d.mm)+' mm')+'</small></button>'}).join('')})}
+  document.addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(b){manda(b.dataset.c,b.dataset.a);if(b.dataset.c==='foco'){sel=b.dataset.a;dias()}return}
+    var d=e.target.closest('button[data-f]');if(d&&sel)api({acao:'sala_seguir',slug:sel,fecha:d.dataset.f,t:+d.dataset.t,nombre:nom[sel]||sel,txt:d.dataset.x}).then(function(j){if(j.ok){seg=j.seguimiento;dias();$('st').textContent='Seguimiento actualizado'}})});
   $('mOk').onclick=function(){var v=$('msg').value.trim();if(v)manda('mensaje',v)};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   function btn(x){return '<button class="n'+x.niv+'" data-c="foco" data-a="'+x.s+'"><i>'+(x.niv>=3?'🔴':x.niv===2?'🟠':x.niv===1?'🟡':'📍')+'</i>'+esc(x.n)+'<small>'+x.reg+' cuentas</small></button>'}
   function trae(){if(!tok){$('st').textContent='Entrá primero en /admin/ con tu cuenta.';return}api({acao:'sala'}).then(function(j){if(!j.ok){$('st').textContent='Entrá primero en /admin/ con tu cuenta.';return}
-    var c=j.ciudades,al=c.filter(function(x){return x.niv>0}).sort(function(a,b){return b.niv-a.niv});$('al').innerHTML=al.map(btn).join('')||'<p style="color:#3ddc84">Todo en calma.</p>';
+    seg=j.seguimiento||[];j.ciudades.forEach(function(x){nom[x.s]=x.n});var c=j.ciudades,al=c.filter(function(x){return x.niv>0}).sort(function(a,b){return b.niv-a.niv});$('al').innerHTML=al.map(btn).join('')||'<p style="color:#3ddc84">Todo en calma.</p>';
     $('tp').innerHTML=c.slice().sort(function(a,b){return b.reg-a.reg}).slice(0,8).map(btn).join('')})}
   trae();setInterval(trae,30000)})();
 </script></body></html>
