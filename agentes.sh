@@ -10,5 +10,6 @@ python3 ../agente_tiempo.py 2>&1 | tail -2
 python3 ../agente_whatsapp.py 2>&1 | tail -2
 php ../api/push.php enviar 2>&1 | tail -2
 php ../api/anuncios_auto.php 2>&1 | tail -3
+php ../api/bienvenida.php 2>&1 | tail -1
 python3 ../agente_estaciones.py 2>&1 | tail -3
 ls datos | wc -l; date
