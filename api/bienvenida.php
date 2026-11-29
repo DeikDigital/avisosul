@@ -117,7 +117,9 @@ Em emergência ligue 193 (Bombeiros) ou 199 (Defesa Civil).
 
 https://avisosul.com/app" . $pie];
     $c = bv_campana('br');
-    $of = $c ? "\n\n{$c['nombre']}: {$c['desc']}% de desconto até " . bv_fecha($c['hasta']) . '.' : '';
+    // En Brasil cada % necesita su oferta de Hotmart: sin ella se cobra el mínimo, así que no se nombra el % de la campaña.
+    $bo = (array)(precios_cfg()['br_ofertas'] ?? []);
+    $of = ($c && isset($bo[(string)$c['desc']])) ? "\n\n{$c['nombre']}: {$c['desc']}% de desconto até " . bv_fecha($c['hasta']) . '.' : '';
     return ['E se o aviso chegasse no seu WhatsApp?',
 "Olá,
 
