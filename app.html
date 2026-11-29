@@ -761,11 +761,9 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
           <span class="pt">Canal no Telegram</span><span class="es">Canal en Telegram</span>
         </a>
       </div>
-      <p class="free pt">Gratuito. Sem cadastro: é só seguir o canal.</p>
-      <p class="free es">Gratis. Sin registro: solo hay que seguir el canal.</p>
       <button type="button" class="tg inst" id="bInst" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-        <span class="pt">Instalar no celular</span><span class="es">Instalar en el celular</span>
+        <span class="pt">Adicionar à tela de início</span><span class="es">Agregar a la pantalla de inicio</span>
       </button>
     </div>
   </div>
@@ -2024,7 +2022,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     if(LS('cuenta')){setInterval(ctaSubir,120000);document.addEventListener('visibilitychange',function(){if(document.hidden)ctaSubir()})}
     ctaPintar()});
   safe(function(){var o=document.getElementById('onb');if(!o||(LS('onb')&&!/[?&]onb=1\b/.test(location.search)))return;if(window.__ctaAbierta){window.__ctaCerrada=function(){o.hidden=false}}else o.hidden=false;
-    function cerrar(){LS('onb','1');o.hidden=true}
+    function cerrar(){LS('onb','1');o.hidden=true;setTimeout(function(){window.__insSug&&window.__insSug()},4000)}
     document.getElementById('onbNo').addEventListener('click',cerrar);
     document.getElementById('onbOk').addEventListener('click',function(){cerrar();
       var pedirUb=function(){safe(function(){precPedir(false)})};
@@ -2121,27 +2119,53 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     var cs=document.getElementById('canais');if(cs&&cs.querySelector('.btns').style.display==='none')cs.style.display='none';
   });
 
-  /* ---- instalación en el celular (solo funciona con la página publicada en https) ---- */
+  /* ---- instalación / acceso directo en la pantalla de inicio: detecta sistema y navegador y muestra los pasos que corresponden ---- */
   safe(function(){
-    var b=document.getElementById('bInst'),ev=null;
     if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register("/sw.js");
-    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false});
-    b.addEventListener('click',function(){if(!ev)return;ev.prompt();ev=null;b.hidden=true});
-    window.addEventListener('appinstalled',function(){b.hidden=true});
-  });
-
-  /* ---- ?instalar=android|iphone: viene de los botones de la web y las redes. Cuenta + icono en la pantalla de inicio ---- */
-  safe(function(){var m=/[?&]instalar=(android|iphone)\b/.exec(location.search);if(!m)return;
-    var o=document.getElementById('insS'),t=document.getElementById('insT'),b=document.getElementById('insB'),go=document.getElementById('insGo'),ios=m[1]==='iphone';
-    var yaApp=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;if(yaApp)return;
-    t.textContent=L2(ios?'Instalá '+MARCA+' en tu iPhone':'Instalá '+MARCA+' en tu Android',ios?'Instale o '+MARCA+' no seu iPhone':'Instale o '+MARCA+' no seu Android');
-    b.innerHTML=ios?'<ol class="insl"><li>'+L2('Abrí esta página en <b>Safari</b>.','Abra esta página no <b>Safari</b>.')+'</li><li>'+L2('Tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️).','Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️).')+'</li><li>'+L2('Elegí <b>Agregar a inicio</b> y tocá <b>Agregar</b>.','Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.')+'</li></ol><p class="insn">'+L2('Listo: queda el ícono en tu pantalla y las alertas llegan como en cualquier app.','Pronto: o ícone fica na sua tela e os alertas chegam como em qualquer app.')+'</p>'
-      :'<p>'+L2('Un toque y queda el ícono en tu pantalla de inicio, sin ocupar memoria.','Um toque e o ícone fica na sua tela de início, sem ocupar memória.')+'</p><ol class="insl" id="insMan"><li>'+L2('Si no aparece el botón, tocá el menú <b>⋮</b> de Chrome.','Se o botão não aparecer, toque no menu <b>⋮</b> do Chrome.')+'</li><li>'+L2('Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.','Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.')+'</li></ol>';
-    go.textContent=L2('Agregar a la pantalla de inicio','Adicionar à tela de início');
-    var ev=null;window.addEventListener('beforeinstallprompt',function(e){if(ios)return;e.preventDefault();ev=e;go.hidden=false});
-    go.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){o.hidden=true});ev=null});
+    var b=document.getElementById('bInst'),o=document.getElementById('insS'),t=document.getElementById('insT'),bd=document.getElementById('insB'),go=document.getElementById('insGo'),ev=null;
+    var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+    var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Bytedance|Twitter|Snapchat|Pinterest|GSA\//.test(ua);
+    var nav=ios?(/CriOS/.test(ua)?'chrome':/FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua)?'otro':'safari'):and?(/SamsungBrowser/.test(ua)?'samsung':/Firefox/.test(ua)?'firefox':/EdgA|OPR|Opera|MiuiBrowser|UCBrowser|HuaweiBrowser/.test(ua)?'otro':'chrome'):'pc';
+    var ya=function(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||TWA};
+    var li=function(a){return '<ol class="insl">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'};
+    var fin='<p class="insn">'+L2('Listo: queda el ícono de '+MARCA+' en tu pantalla y las alertas llegan como en cualquier app.','Pronto: o ícone do '+MARCA+' fica na sua tela e os alertas chegam como em qualquer app.')+'</p>';
+    var URL_APP='https://'+location.host+'/app/';
+    function pasos(){
+      if(inApp){var p=[L2('Estás dentro de Instagram o Facebook: desde acá no se puede agregar a la pantalla.','Você está dentro do Instagram ou do Facebook: daqui não dá para adicionar à tela.'),
+          ios?L2('Tocá <b>⋯</b> arriba a la derecha y elegí <b>Abrir en el navegador</b> (o en Safari).','Toque em <b>⋯</b> no canto superior direito e escolha <b>Abrir no navegador</b> (ou no Safari).'):L2('Tocá <b>⋮</b> arriba a la derecha y elegí <b>Abrir en Chrome</b> (o en el navegador).','Toque em <b>⋮</b> no canto superior direito e escolha <b>Abrir no Chrome</b> (ou no navegador).'),
+          L2('Ahí volvé a tocar <b>Agregar a la pantalla de inicio</b>.','Lá, toque de novo em <b>Adicionar à tela de início</b>.')];
+        return {t:L2('Primero abrilo en tu navegador','Primeiro abra no seu navegador'),h:li(p),go:and?'chrome':'copiar'}}
+      if(ios&&nav==='safari')return {t:L2('Agregá '+MARCA+' a tu iPhone','Adicione o '+MARCA+' ao seu iPhone'),h:li([L2('Tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️), abajo en el medio o arriba a la derecha.','Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️), embaixo no meio ou em cima à direita.'),L2('Bajá y elegí <b>Agregar a inicio</b>.','Role e escolha <b>Adicionar à Tela de Início</b>.'),L2('Tocá <b>Agregar</b>, arriba a la derecha.','Toque em <b>Adicionar</b>, em cima à direita.')])+fin};
+      if(ios&&nav==='chrome')return {t:L2('Agregá '+MARCA+' a tu iPhone','Adicione o '+MARCA+' ao seu iPhone'),h:li([L2('Tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️) en la barra de dirección, arriba a la derecha.','Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️) na barra de endereço, em cima à direita.'),L2('Elegí <b>Agregar a pantalla de inicio</b> y tocá <b>Agregar</b>.','Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.'),L2('Si no aparece la opción, abrí esta página en <b>Safari</b> y hacelo desde ahí.','Se a opção não aparecer, abra esta página no <b>Safari</b> e faça por lá.')])+fin,go:'copiar'};
+      if(ios)return {t:L2('Abrilo en Safari','Abra no Safari'),h:li([L2('En iPhone, el acceso directo se agrega desde <b>Safari</b>.','No iPhone, o atalho é adicionado pelo <b>Safari</b>.'),L2('Copiá el enlace con el botón de abajo y pegalo en Safari.','Copie o link com o botão abaixo e cole no Safari.'),L2('En Safari: <b>Compartir</b> ⬆️ → <b>Agregar a inicio</b>.','No Safari: <b>Compartilhar</b> ⬆️ → <b>Adicionar à Tela de Início</b>.')]),go:'copiar'};
+      if(nav==='samsung')return {t:L2('Agregá '+MARCA+' a tu celular','Adicione o '+MARCA+' ao seu celular'),h:li([L2('Tocá el menú <b>≡</b>, abajo a la derecha.','Toque no menu <b>≡</b>, embaixo à direita.'),L2('Elegí <b>Agregar página a</b> → <b>Pantalla de inicio</b>.','Escolha <b>Adicionar página a</b> → <b>Tela inicial</b>.'),L2('Confirmá con <b>Agregar</b>.','Confirme em <b>Adicionar</b>.')])+fin};
+      if(and)return {t:L2('Agregá '+MARCA+' a tu celular','Adicione o '+MARCA+' ao seu celular'),h:'<p>'+L2('Un toque y queda el ícono en tu pantalla de inicio, sin ocupar memoria.','Um toque e o ícone fica na sua tela de início, sem ocupar memória.')+'</p>'+li([L2('Si no aparece el botón verde, tocá el menú <b>⋮</b> arriba a la derecha.','Se o botão verde não aparecer, toque no menu <b>⋮</b> em cima à direita.'),L2('Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.','Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.')])+(nav==='otro'?'<p class="insn">'+L2('Si tu navegador no tiene esa opción, abrí esta página en Chrome.','Se o seu navegador não tiver essa opção, abra esta página no Chrome.')+'</p>':''),go:'prompt'};
+      return {t:L2('Usalo en tu celular','Use no seu celular'),h:li([L2('Abrí <b>'+location.host+'/app</b> en el navegador de tu celular.','Abra <b>'+location.host+'/app</b> no navegador do seu celular.'),L2('Entrá con la misma cuenta y tocá <b>Agregar a la pantalla de inicio</b>: te muestra los pasos para tu teléfono.','Entre com a mesma conta e toque em <b>Adicionar à tela de início</b>: aparecem os passos para o seu telefone.')]),go:'prompt'};
+    }
+    var modo='';
+    function pintaGo(){go.hidden=true;if(modo==='prompt'&&ev){go.textContent=L2('Agregar a la pantalla de inicio','Adicionar à tela de início');go.hidden=false}
+      else if(modo==='copiar'){go.textContent=L2('Copiar enlace','Copiar link');go.hidden=false}
+      else if(modo==='chrome'){go.textContent=L2('Abrir en Chrome','Abrir no Chrome');go.hidden=false}}
+    function abrir(sug){if(ya())return;var p=pasos();t.textContent=sug===true&&!inApp?L2('Tené '+MARCA+' a un toque','Tenha o '+MARCA+' a um toque'):p.t;
+      bd.innerHTML=(sug===true?'<p>'+L2('Agregá un acceso directo en la pantalla de inicio: se abre como una app y ves las alertas al instante. No se descarga nada ni ocupa memoria.','Adicione um atalho na tela de início: abre como um app e você vê os alertas na hora. Não baixa nada nem ocupa memória.')+'</p>':'')+p.h;modo=p.go||'';pintaGo();o.hidden=false}
+    /* sugerencia única después de configurar la cuenta (registro + permisos), solo en celular y si no hay otra ventana abierta */
+    window.__insSug=function(){if(ya()||nav==='pc'||LS('insug'))return;
+      var otra=[].some.call(document.querySelectorAll('.onb'),function(e){return !e.hidden});if(otra){setTimeout(window.__insSug,5000);return}
+      LS('insug','1');abrir(true)};
+    if(LS('onb'))setTimeout(window.__insSug,8000);
+    go.addEventListener('click',function(){
+      if(modo==='prompt'&&ev){ev.prompt();ev.userChoice.then(function(){o.hidden=true});ev=null;return}
+      if(modo==='chrome'){location.href='intent://'+location.host+'/app/#Intent;scheme=https;package=com.android.chrome;end';return}
+      if(modo==='copiar'){var ok=function(){go.textContent=L2('Enlace copiado ✓','Link copiado ✓')};
+        if(navigator.clipboard)navigator.clipboard.writeText(URL_APP).then(ok,function(){prompt('',URL_APP)});else prompt('',URL_APP)}});
     document.getElementById('insNo').addEventListener('click',function(){o.hidden=true});
-    o.hidden=false});
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!o.hidden)pintaGo()});
+    window.addEventListener('appinstalled',function(){b.hidden=true;o.hidden=true});
+    if(!ya())b.hidden=false;
+    b.addEventListener('click',abrir);
+    /* ?instalar=android|iphone: viene de los botones de la web y las redes */
+    if(/[?&]instalar=(android|iphone)\b/.test(location.search))abrir();
+  });
   /* ---- barra fija arriba: lugar, hora, fecha y riesgo cuando la tarjeta principal sale de pantalla ---- */
   safe(function(){var fx=document.getElementById('fx'),ref=document.querySelector('.now h2');if(!fx||!ref)return;
     function pinta(){document.getElementById('fxC').textContent=C.nombre;var okw=WX&&WX.temp!=null&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000);document.getElementById('fxW').innerHTML=okw?'<i>'+esc((WX.ahora&&WX.ahora.ico)||'🌡️')+'</i>'+Math.round(WX.temp)+'°':'';var ck=document.getElementById('bigClock'),dt=document.getElementById('bigDate');
