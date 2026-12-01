@@ -1,5 +1,9 @@
 RewriteEngine On
 DirectoryIndex index.html
+# paginas publicas por ciudad (para buscadores) y mapa del sitio
+RewriteRule ^granizo/?$ /granizo.php [L]
+RewriteRule ^granizo/([a-z0-9]+)/?$ /granizo.php?c=$1 [L]
+RewriteRule ^sitemap\.xml$ /granizo.php?sitemap=1 [L]
 # la app: /app/ y una pagina por ciudad (las ciudades viejas siguen abriendo la app)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

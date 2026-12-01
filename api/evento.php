@@ -3,7 +3,7 @@
    POST {"e": visita|registro|premium_ver|pago_inicio|compra|push_ok, "pais": ar|br}   (la app manda cada paso una vez por día por dispositivo)
    GET  ?conf=1  -> {"pixel": ID del Píxel de Meta o null}   (público) */
 require __DIR__ . '/_comun.php';
-const PASOS = ['visita', 'registro', 'premium_ver', 'pago_inicio', 'compra', 'push_ok'];
+const PASOS = ['visita', 'registro', 'premium_ver', 'pago_inicio', 'compra', 'push_ok', 'visita_a', 'visita_b', 'registro_a', 'registro_b', 'cta_no'];   // _a/_b: prueba A/B del registro (1/12/2026)
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $f = dir_privado() . '/meta.json'; $m = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     header('Cache-Control: public, max-age=300');

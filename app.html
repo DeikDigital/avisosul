@@ -1997,7 +1997,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     if(/[?&]pago=ok\b/.test(location.search)||(+LS('pagoEspera')||0)>Date.now()-3600000)setTimeout(function(){pagoVerificar(false)},1200);
     else if(LS('cuenta')&&WEB)fetch('/api/cuenta.php?token='+encodeURIComponent(LS('cuenta')),{cache:'no-store'}).then(function(r){return r.json()}).then(premSync).catch(function(){})});
   function planGratis(){LS('plan','gratis');LS('planHasta','');LS('planFuente','');LS('planCodEmail','');root.setAttribute('data-plan','gratis');try{carMarca()}catch(e){}safe(trTxt)}
-  function ctaEntrar(tok,email,nv){var prev=LS('cuentaEmail')||LS('cuentaUlt')||'';if(!prev)window.medir&&window.medir('registro','CompleteRegistration',null,email);if(prev&&prev!==email)planGratis();else if(LS('plan')==='premium'&&LS('planFuente')!=='hotmart'&&!LS('planCodEmail'))LS('planCodEmail',email);LS('cuentaUlt',email);LS('cuenta',tok);setTimeout(function(){pushSuscribir(true)},1500);LS('cuentaEmail',email);LS('cuentaNv',nv?'1':'');
+  function ctaEntrar(tok,email,nv){var prev=LS('cuentaEmail')||LS('cuentaUlt')||'';if(!prev){window.medir&&window.medir('registro','CompleteRegistration',null,email);if(LS('ctaVar'))window.medir('registro_'+LS('ctaVar'))}if(prev&&prev!==email)planGratis();else if(LS('plan')==='premium'&&LS('planFuente')!=='hotmart'&&!LS('planCodEmail'))LS('planCodEmail',email);LS('cuentaUlt',email);LS('cuenta',tok);setTimeout(function(){pushSuscribir(true)},1500);LS('cuentaEmail',email);LS('cuentaNv',nv?'1':'');
     fetch('/api/cuenta.php?token='+encodeURIComponent(tok),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){premSync(j);if(LS('pagoPend')){var pp=LS('pagoPend');LS('pagoPend','');irPago(pp);return}var aj=j.ajustes||{},n=0;
       for(var k in aj){if(CTA_K.indexOf(k)>=0&&!LS(k)){LS(k,aj[k]);n++}}if(n)location.reload();else ctaSubir()}).catch(function(){});ctaPintar()}
   function ctaPintar(){var b=document.getElementById('ctaAj');if(!b)return;var em=LS('cuentaEmail');
@@ -2017,11 +2017,11 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     var x=document.getElementById('ctaSalir');if(x)x.addEventListener('click',function(){try{google.accounts.id.disableAutoSelect()}catch(e){}fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'salir',token:LS('cuenta')})}).catch(function(){});
       try{localStorage.removeItem('avisosul-cuenta');localStorage.removeItem('avisosul-cuentaEmail');localStorage.removeItem('avisosul-cuentaNv')}catch(e){}ctaPintar();var o=document.getElementById('cta');if(o&&WEB)o.hidden=false});
     var vv=document.getElementById('ctaVer');if(vv)vv.addEventListener('click',function(){ctaVerificar()});
-    var y=document.getElementById('ctaAbrir');if(y)y.addEventListener('click',function(){document.getElementById('cta').hidden=false})}
+    var y=document.getElementById('ctaAbrir');if(y)y.addEventListener('click',function(){document.getElementById('ctaNo').hidden=LS('ctaVar')!=='b';document.getElementById('cta').hidden=false})}
   safe(function(){var o=document.getElementById('cta');if(!o)return;var st=document.getElementById('ctaSt'),email='';
     var T0=document.getElementById('ctaT').innerHTML,B0=document.getElementById('ctaB1').innerHTML;
-    function cerrar(){if(!LS('cuenta')&&!window.__ctaVerif)return;document.getElementById('ctaT').innerHTML=T0;document.getElementById('ctaB1').innerHTML=B0;document.getElementById('ctaP1').hidden=false;document.getElementById('ctaP2').hidden=true;st.textContent='';var cp=document.querySelector('#cta .ctap');if(cp)cp.hidden=false;o.hidden=true;window.__ctaAbierta=false;window.__ctaVerif=false;document.getElementById('ctaNo').hidden=true;if(window.__ctaCerrada){var f=window.__ctaCerrada;window.__ctaCerrada=null;f()}}
-    document.getElementById('ctaNo').addEventListener('click',function(){try{sessionStorage.setItem('avisosul-ctaNo','1')}catch(e){}cerrar()});
+    function cerrar(forzar){if(!LS('cuenta')&&!window.__ctaVerif&&forzar!==true)return;document.getElementById('ctaT').innerHTML=T0;document.getElementById('ctaB1').innerHTML=B0;document.getElementById('ctaP1').hidden=false;document.getElementById('ctaP2').hidden=true;st.textContent='';var cp=document.querySelector('#cta .ctap');if(cp)cp.hidden=false;o.hidden=true;window.__ctaAbierta=false;window.__ctaVerif=false;document.getElementById('ctaNo').hidden=true;if(window.__ctaCerrada){var f=window.__ctaCerrada;window.__ctaCerrada=null;f()}}
+    document.getElementById('ctaNo').addEventListener('click',function(){try{sessionStorage.setItem('avisosul-ctaNo','1')}catch(e){}window.medir&&window.medir('cta_no');cerrar(true)});
     document.getElementById('ctaF').addEventListener('submit',function(e){e.preventDefault();
       if(!document.getElementById('ctaP2').hidden){var c=document.getElementById('ctaC').value.trim();st.textContent=L2('Revisando…','Conferindo…');
         fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'verificar',email:email,codigo:c})}).then(function(r){return r.json()}).then(function(j){
@@ -2040,7 +2040,12 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
           fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'google',credential:res.credential})}).then(function(r){return r.json()}).then(function(k){if(k.ok){ctaEntrar(k.token,k.email);cerrar()}else st.textContent=L2('No se pudo entrar con Google.','Não foi possível entrar com o Google.')})}});
         google.accounts.id.renderButton(document.getElementById('ctaG'),{theme:'filled_black',size:'large',shape:'pill',text:'signup_with',width:280,locale:root.getAttribute('data-lang')==='es'?'es':'pt-BR'});google.accounts.id.prompt()}catch(e){conEmail()}};document.head.appendChild(sc)}).catch(conEmail);
     var no=false;try{no=sessionStorage.getItem('avisosul-ctaNo')}catch(e){}
-    if(!LS('cuenta')&&WEB){o.hidden=false;window.__ctaAbierta=true}
+    /* Prueba A/B del registro (desde el 1/12/2026). a: la cuenta se pide al abrir, como siempre. b: primero se ve la app 15 s y la cuenta se puede dejar para después ("Ahora no").
+       Se mide en el embudo: visita_a / visita_b y registro_a / registro_b. Para volver a lo de antes: CTA_AB=false. */
+    var CTA_AB=true,cv=LS('ctaVar');
+    if(!LS('cuenta')&&WEB){if(!cv){cv=CTA_AB&&Math.random()<.5?'b':'a';LS('ctaVar',cv)}(function md(n){if(window.medir)window.medir('visita_'+cv);else if(n<20)setTimeout(function(){md(n+1)},1000)})(0);
+      if(cv==='b'&&CTA_AB){if(!no){window.__ctaAbierta=true;setTimeout(function(){if(LS('cuenta'))return;document.getElementById('ctaNo').hidden=false;o.hidden=false},15000)}}
+      else{o.hidden=false;window.__ctaAbierta=true}}
     if(LS('cuenta')){setInterval(ctaSubir,120000);document.addEventListener('visibilitychange',function(){if(document.hidden)ctaSubir()})}
     ctaPintar()});
   safe(function(){var o=document.getElementById('onb');if(!o||(LS('onb')&&!/[?&]onb=1\b/.test(location.search)))return;if(window.__ctaAbierta){window.__ctaCerrada=function(){o.hidden=false}}else o.hidden=false;

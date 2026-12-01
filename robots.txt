@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /datos_privados/
+
+Sitemap: https://avisosul.com/sitemap.xml
