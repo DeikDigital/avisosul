@@ -1,0 +1,33 @@
+name: Aviso Sul - rayos del satelite GOES-19
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: rayos
+  cancel-in-progress: true
+jobs:
+  rayos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/rayos.txt
+      - run: pip install -q -r .github/workflows/rayos.txt
+      - name: Bajar y resumir los rayos de los ultimos 15 minutos
+        run: python3 agente_rayos.py /tmp/rayos.json
+      - name: Publicar en la rama "rayos" (un solo archivo, sin historial)
+        run: |
+          cd /tmp && rm -rf pub && mkdir pub && cd pub
+          git init -q -b rayos
+          cp /tmp/rayos.json .
+          git config user.name "avisosul-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add rayos.json && git commit -q -m "rayos"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos
