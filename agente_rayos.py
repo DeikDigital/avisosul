@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
 VENTANA_MIN = 15          # rayos que se muestran
 VENTANA_MOV = 30          # rayos que se usan para ver hacia dónde se mueve cada tormenta
-CAJA = (-41.0, -19.0, -72.0, -44.0)      # lat mín, lat máx, lon mín, lon máx
+CAJA = (-41.0, -14.5, -72.0, -41.0)      # lat mín, lat máx, lon mín, lon máx
 RADIO_KM = 40
 MAX_PUNTOS = 5000
 RAIZ = os.path.dirname(os.path.abspath(__file__))
