@@ -1,45 +1,208 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow">
-<title>Panel · Sala de control</title>
+<title>Mesa de mando · Sala de control</title>
 <style>
 @font-face{font-family:Bricolage;src:url(../bricolage.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%}
-:root{--cielo:#14183a;--tierra:#232a5c;--linea:#3a4285;--hielo:#eef1fb;--bruma:#a3abd6;--rayo:#ffe45c}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#14183a,#231640);color:var(--hielo);font:400 16px/1.3 Bricolage,system-ui,sans-serif;padding:22px;-webkit-user-select:none;user-select:none}
-h1{font-size:22px;font-weight:700;margin:0 0 6px}h1 b{font-weight:700}h1::after{content:" panel de misión";font-weight:300;color:var(--bruma)}
-h2{font-size:15px;color:var(--bruma);margin:24px 0 10px;font-weight:400}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-button,a.k{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:104px;background:var(--tierra);color:var(--hielo);border:0;border-top:3px solid var(--linea);border-radius:4px 4px 18px 4px;font:inherit;font-size:19px;font-weight:600;font-stretch:85%;text-align:left;text-decoration:none;padding:12px 14px;cursor:pointer;transition:transform .08s,background .15s}
-button i,a.k i{font-style:normal;font-size:26px;margin-bottom:auto}button small{font-size:13px;font-weight:400;color:var(--bruma)}
-button:active,a.k:active{transform:scale(.96);background:#2f3878}button:focus-visible,a.k:focus-visible{outline:2px solid var(--rayo)}
-button.n1{border-top-color:#ffc94a}button.n2{border-top-color:#ff8a3c}button.n3{border-top-color:#ff4d5e}button.rj{border-top-color:#ff4d5e}
-.m{display:flex;gap:12px}.m input{flex:1;background:var(--tierra);border:0;border-bottom:2px solid var(--linea);color:var(--hielo);font:inherit;font-size:18px;padding:16px;border-radius:4px}.m input::placeholder{color:var(--bruma)}
-.m button{min-height:0;justify-content:center;padding:0 26px;background:var(--rayo);color:#14183a;border:0;border-radius:4px}
-#st{color:var(--bruma);font-size:14px;min-height:20px;margin-top:14px}
+:root{--fondo:#0e1130;--mesa:#161a40;--tecla:#252c62;--tecla2:#1d2352;--borde:#39418a;--hielo:#eef1fb;--bruma:#a3abd6;--rayo:#ffe45c;--n1:#ffc94a;--n2:#ff8a3c;--n3:#ff4d5e;--calma:#6fe3a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 80% -10%,#2a1c52 0,var(--fondo) 55%);color:var(--hielo);font:400 15px/1.3 Bricolage,system-ui,sans-serif;-webkit-user-select:none;user-select:none;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:16px 18px 12px;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--rayo);outline-offset:2px}
+
+/* cabecera */
+header{display:flex;align-items:baseline;gap:14px;min-width:0}
+header h1{font-size:21px;font-weight:700;font-stretch:88%;margin:0;white-space:nowrap}
+header h1 span{font-weight:300;color:var(--bruma)}
+#hora{font-size:21px;font-weight:600;font-stretch:80%;font-variant-numeric:tabular-nums;margin-left:auto}
+#st{color:var(--bruma);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#st.ok{color:var(--calma)}#st.mal{color:var(--n3)}
+
+/* mesa */
+main{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(300px,34%);gap:14px;min-height:0}
+section{background:linear-gradient(180deg,var(--mesa),#12153a);border-radius:6px 6px 22px 6px;padding:14px;min-height:0;display:flex;flex-direction:column;box-shadow:inset 0 1px 0 #ffffff12,0 12px 30px #0006}
+h2{font-size:13px;font-weight:400;color:var(--bruma);margin:0 0 10px}
+
+/* tecla: la pieza con la que se toca todo */
+.t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:64px;padding:10px 12px 10px 18px;border-radius:5px 5px 14px 5px;background:linear-gradient(180deg,var(--tecla),var(--tecla2));box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 0 #0000004d,0 3px 0 #0a0c24,0 6px 12px #0005;transition:transform .07s,box-shadow .07s,background .15s}
+.t::before{content:"";position:absolute;left:7px;top:9px;bottom:11px;width:4px;border-radius:3px;background:#4a53a0;transition:background .15s,box-shadow .15s}
+.t b{font-size:18px;font-weight:650;font-stretch:80%;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t small{font-size:12.5px;color:var(--bruma);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t em{position:absolute;right:10px;top:8px;font-style:normal;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--bruma)}
+.t:active,.t.hund{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #0000004d,0 0 0 #0a0c24,0 2px 5px #0005}
+.t.n1::before{background:var(--n1);box-shadow:0 0 10px #ffc94a88}
+.t.n2::before{background:var(--n2);box-shadow:0 0 10px #ff8a3c99}
+.t.n3::before{background:var(--n3);box-shadow:0 0 12px #ff4d5eaa}
+.t.on{background:linear-gradient(180deg,#3a4391,#2a327a);box-shadow:inset 0 0 0 2px var(--rayo),inset 0 -3px 0 #0000004d,0 3px 0 #0a0c24,0 0 22px #ffe45c33}
+.t.on b{color:var(--rayo)}
+
+/* columna 1: qué mira la pantalla */
+.pila{display:grid;gap:9px}
+.pila .t{min-height:54px}
+.llave{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px}
+.llave span{font-size:15px}
+.sw{width:58px;height:32px;border-radius:16px;background:#0b0d28;box-shadow:inset 0 2px 4px #000a,0 1px 0 #ffffff14;position:relative}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#6a73b8;transition:left .16s,background .16s,box-shadow .16s}
+.sw[aria-checked=true]::after{left:30px;background:var(--rayo);box-shadow:0 0 12px #ffe45c99}
+
+/* columna 2: ciudades */
+.filtros{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.f{padding:7px 12px;border-radius:14px;font-size:14px;color:var(--bruma);background:#0b0d2866}
+.f.on{background:var(--hielo);color:#14183a;font-weight:600}
+#busca{flex:1;min-width:110px;background:#0b0d28;border:0;border-radius:14px;padding:8px 12px;font-size:14px;box-shadow:inset 0 2px 4px #0008}
+#busca::placeholder{color:#7a82b8}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow-y:auto;padding:2px 4px 8px 0;align-content:start;flex:1;scrollbar-width:thin;scrollbar-color:var(--borde) transparent}
+.vacio{color:var(--calma);grid-column:1/-1;margin:6px 0}
+
+/* columna 3: ciudad en pantalla */
+#ficha{overflow-y:auto;scrollbar-width:none}
+#fNom{font-size:34px;font-weight:750;font-stretch:76%;line-height:1;margin:0 0 6px}
+#fSub{color:var(--bruma);margin:0 0 4px}
+#fAv{margin:0 0 12px;font-size:14px}
+#fAv i{font-style:normal;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#0b0d28;border-radius:9px;padding:3px;gap:3px;box-shadow:inset 0 2px 4px #0008;margin-bottom:14px}
+.seg button{padding:9px 2px;border-radius:7px;text-align:center;font-size:13.5px;font-stretch:85%;color:var(--bruma)}
+.seg button.on{background:var(--tecla);color:var(--hielo);font-weight:600;box-shadow:inset 0 1px 0 #ffffff1f,0 2px 4px #0006}
+#dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#dias .t{min-width:0}
+#dias .t{min-height:108px;padding:8px 3px 13px 3px;align-items:center;text-align:center;justify-content:space-between}
+#dias .t::before{left:8px;right:8px;top:auto;bottom:5px;width:auto;height:3px}
+#dias .t b{font-size:13px;font-weight:500}
+#dias .t i{font-style:normal;font-size:21px}
+#dias .t small{font-size:12px;white-space:normal;line-height:1.15}
+#lista .t b{padding-right:20px}
+#fVac{color:var(--bruma);margin:auto 0;text-align:center;line-height:1.5}
+
+/* pie: mensaje, pruebas y accesos */
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.msj{display:flex;gap:8px}
+#msg{flex:1;min-width:0;background:#0b0d28;border:0;border-radius:6px;padding:13px 14px;font-size:16px;box-shadow:inset 0 2px 5px #0009}
+#msg::placeholder{color:#7a82b8}
+#mOk{background:var(--rayo);color:#14183a;font-weight:700;font-stretch:85%;padding:0 22px;border-radius:6px 6px 14px 6px;box-shadow:0 3px 0 #a8922a}
+#mOk:active{transform:translateY(3px);box-shadow:none}
+.pru{display:flex;gap:8px}
+.h{position:relative;overflow:hidden;padding:12px 14px;border-radius:6px;background:#2a1430;color:#ffb3ba;font-size:14px;font-stretch:88%;box-shadow:inset 0 0 0 1px #ff4d5e55}
+.h::after{content:"";position:absolute;inset:0;background:var(--n3);opacity:.45;transform:scaleX(0);transform-origin:left}
+.h.carga::after{transform:scaleX(1);transition:transform .8s linear}
+.h span{position:relative;z-index:1}
+.h.gris{background:#0b0d2866;color:var(--bruma);box-shadow:inset 0 0 0 1px #39418a88}
+.h.gris::after{background:var(--bruma)}
+nav{grid-column:1/-1;display:flex;gap:18px;font-size:13.5px}
+nav a{color:var(--bruma);text-decoration:none;border-bottom:1px solid #39418a}
+nav a:active{color:var(--rayo)}
+nav span{margin-left:auto;color:#6a73b8}
+
+@media (max-width:900px){
+  body{overflow:auto;height:auto;display:block;padding:14px}
+  header{flex-wrap:wrap;margin-bottom:12px}
+  main{grid-template-columns:1fr;margin-bottom:12px}
+  .pila{grid-template-columns:repeat(2,1fr)}
+  #lista{max-height:46vh}
+  footer{grid-template-columns:1fr}
+  nav{flex-wrap:wrap;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){.t,.sw::after{transition:none}}
 </style></head><body>
-<h1><b>Alerta Sur</b></h1>
-<h2>Qué muestra la pantalla grande</h2>
-<div class="g"><button data-c="general"><i>🛰️</i>Vista general</button><button data-c="pais" data-a="ar"><i>🇦🇷</i>Argentina</button><button data-c="pais" data-a="br"><i>🇧🇷</i>Brasil</button><button data-c="ronda"><i>🔁</i>Ronda por alertas</button><button data-c="sonido" data-a="on"><i>🔊</i>Sonido</button><button data-c="sonido" data-a="off"><i>🔇</i>Silencio</button></div>
-<h2>Ciudades con aviso</h2><div class="g" id="al"></div>
-<div id="sel" hidden><h2 id="selT"></h2><div class="g"><button data-c="cuadro" data-a="pron"><i>📅</i>Pronóstico</button><button data-c="cuadro" data-a="not"><i>📰</i>Noticias</button><button data-c="cuadro" data-a="hist"><i>🗂️</i>Avisos anteriores</button><button data-c="cuadro" data-a="rep"><i>📷</i>Reportes y fotos</button></div><h2>Seguir un día (la sala avisa 6 horas antes)</h2><div class="g" id="selD"></div></div>
-<h2>Ciudades con más cuentas</h2><div class="g" id="tp"></div>
-<h2>Mensaje en la pantalla</h2><div class="m"><input id="msg" maxlength="80" placeholder="Texto para mostrar en la pantalla grande"><button id="mOk">Mostrar</button></div>
-<h2>Pruebas</h2><div class="g"><button class="rj" data-c="simulacro" data-a="cordoba"><i>🚨</i>Simulacro Córdoba</button><button class="rj" data-c="simulacro" data-a="florianopolis"><i>🚨</i>Simulacro Floripa</button><button data-c="recargar"><i>♻️</i>Recargar sala</button></div>
-<h2>Accesos</h2><div class="g"><a class="k" href="/admin/sala/" target="_blank"><i>🖥️</i>Abrir sala</a><a class="k" href="/admin/" target="_blank"><i>⚙️</i>Admin</a><a class="k" href="https://www.facebook.com/adsmanager/manage/campaigns?act=1946856972962522" target="_blank" rel="noopener"><i>📣</i>Ads Manager</a><a class="k" href="https://app.hotmart.com/" target="_blank" rel="noopener"><i>🔥</i>Hotmart</a></div>
-<p id="st"></p>
+<header><h1>Alerta Sur <span>mesa de mando</span></h1><div id="st" role="status"></div><div id="hora"></div></header>
+<main>
+  <section>
+    <h2>Qué mira la pantalla</h2>
+    <div class="pila" id="vista">
+      <button class="t" data-c="general" data-v="general"><b>Vista general</b><small>todo el mapa</small></button>
+      <button class="t" data-c="pais" data-a="ar" data-v="ar"><b>Argentina</b><small id="vAr"></small></button>
+      <button class="t" data-c="pais" data-a="br" data-v="br"><b>Brasil</b><small id="vBr"></small></button>
+      <button class="t" data-c="ronda" data-v="ronda"><b>Ronda</b><small>recorre las alertas</small></button>
+    </div>
+    <div class="llave"><span>Sonido de la sala</span><button class="sw" id="son" role="switch" aria-checked="true" aria-label="Sonido de la sala"></button></div>
+  </section>
+  <section>
+    <h2 id="cTit">Ciudades</h2>
+    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
+    <div id="lista"></div>
+  </section>
+  <section id="ficha">
+    <h2>En la pantalla grande</h2>
+    <p id="fVac">Tocá una ciudad para llevarla a la pantalla.<br>Acá vas a elegir qué cuadro se ve y qué día seguir.</p>
+    <div id="fCon" hidden>
+      <p id="fNom"></p><p id="fSub"></p><p id="fAv"></p>
+      <div class="seg" id="cuadros"><button data-q="pron" class="on">Pronóstico</button><button data-q="not">Noticias</button><button data-q="hist">Anteriores</button><button data-q="rep">Reportes</button></div>
+      <h2>Seguir un día: la sala avisa 6 horas antes</h2>
+      <div id="dias"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="msj"><input id="msg" maxlength="80" placeholder="Escribí un mensaje para la pantalla grande" autocomplete="off"><button id="mOk">Mostrar</button></div>
+  <div class="pru"><button class="h" data-h="simulacro" data-a="cordoba"><span>Simulacro Córdoba</span></button><button class="h" data-h="simulacro" data-a="florianopolis"><span>Simulacro Floripa</span></button><button class="h gris" data-h="recargar"><span>Recargar sala</span></button></div>
+  <nav><a href="/admin/sala/" target="_blank">Abrir sala</a><a href="/admin/" target="_blank">Admin</a><a href="https://www.facebook.com/adsmanager/manage/campaigns?act=1946856972962522" target="_blank" rel="noopener">Ads Manager</a><a href="https://app.hotmart.com/" target="_blank" rel="noopener">Hotmart</a><span>Simulacros y recarga: mantené apretado</span></nav>
+</footer>
 <script>
-(function(){var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
+(function(){
+  var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','var(--n1)','var(--n2)','var(--n3)'];
+  var C=[],porS={},seg=[],sel=null,vista='general',filtro='aviso',cuadro='pron',ultCmd=null;
   function api(b){b.token=tok;return fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
-  function manda(c,a){api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){$('st').textContent=j.ok?'Enviado: '+c+(a?' '+a:''):'No se pudo enviar (¿entraste en /admin/?)'}).catch(function(){$('st').textContent='Sin conexión'})}
-  var sel=null,nom={},seg=[];
-  function dias(){if(!sel)return;$('sel').hidden=false;$('selT').textContent='En pantalla: '+(nom[sel]||sel);api({acao:'sala_ciudad',slug:sel}).then(function(j){if(!j.ok)return;
-    $('selD').innerHTML=j.dias.slice(0,7).map(function(d){var on=seg.some(function(x){return x.s===sel&&x.f===d.f});return '<button class="n'+(d.riesgo===2?3:d.riesgo)+'" data-f="'+d.f+'" data-t="'+(d.t||0)+'" data-x="'+(d.tormenta?'tormenta':'lluvia fuerte')+'"><i>'+d.ico+'</i>'+new Date(d.f+'T12:00:00-03:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})+'<small>'+(on?'en seguimiento, tocá para quitar':d.max+'° '+Math.round(d.mm)+' mm')+'</small></button>'}).join('')})}
-  document.addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(b){manda(b.dataset.c,b.dataset.a);if(b.dataset.c==='foco'){sel=b.dataset.a;dias()}return}
-    var d=e.target.closest('button[data-f]');if(d&&sel)api({acao:'sala_seguir',slug:sel,fecha:d.dataset.f,t:+d.dataset.t,nombre:nom[sel]||sel,txt:d.dataset.x}).then(function(j){if(j.ok){seg=j.seguimiento;dias();$('st').textContent='Seguimiento actualizado'}})});
-  $('mOk').onclick=function(){var v=$('msg').value.trim();if(v)manda('mensaje',v)};
-  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-  function btn(x){return '<button class="n'+x.niv+'" data-c="foco" data-a="'+x.s+'"><i>'+(x.niv>=3?'🔴':x.niv===2?'🟠':x.niv===1?'🟡':'📍')+'</i>'+esc(x.n)+'<small>'+x.reg+' cuentas</small></button>'}
-  function trae(){if(!tok){$('st').textContent='Entrá primero en /admin/ con tu cuenta.';return}api({acao:'sala'}).then(function(j){if(!j.ok){$('st').textContent='Entrá primero en /admin/ con tu cuenta.';return}
-    seg=j.seguimiento||[];j.ciudades.forEach(function(x){nom[x.s]=x.n});var c=j.ciudades,al=c.filter(function(x){return x.niv>0}).sort(function(a,b){return b.niv-a.niv});$('al').innerHTML=al.map(btn).join('')||'<p style="color:#3ddc84">Todo en calma.</p>';
-    $('tp').innerHTML=c.slice().sort(function(a,b){return b.reg-a.reg}).slice(0,8).map(btn).join('')})}
-  trae();setInterval(trae,30000)})();
+  function dice(t,k){var s=$('st');s.textContent=t;s.className=k||''}
+  function toque(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  function manda(c,a,txt){toque();return api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){if(j.ok)dice('Enviado a la sala: '+txt,'ok');else dice('No se pudo enviar. Entrá primero en /admin/ con tu cuenta.','mal');return j}).catch(function(){dice('Sin conexión: la orden no salió.','mal')})}
+
+  function pintaVista(){[].forEach.call($('vista').children,function(b){b.classList.toggle('on',b.dataset.v===vista)})}
+  function tecla(x){var a=x.av&&x.av[0],sub=x.niv?(a&&a.t?a.t.split(/[—:-]/)[0].trim()+' · ':'')+NIV[x.niv].replace('aviso ',''):(x.temp!=null?Math.round(x.temp)+'° · ':'')+'sin aviso';
+    return '<button class="t n'+x.niv+(x.s===sel?' on':'')+'" data-s="'+x.s+'"><em>'+x.reg+'</em><b>'+esc(x.n)+'</b><small>'+esc(sub)+'</small></button>'}
+  function pintaLista(){var q=$('busca').value.trim().toLowerCase(),l=C.slice();
+    if(q)l=l.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0});
+    else if(filtro==='aviso')l=l.filter(function(x){return x.niv>0});
+    else if(filtro==='ar'||filtro==='br')l=l.filter(function(x){return x.p===filtro});
+    l.sort(filtro==='cuentas'&&!q?function(a,b){return b.reg-a.reg||b.niv-a.niv}:function(a,b){return b.niv-a.niv||b.reg-a.reg||a.n.localeCompare(b.n)});
+    if(filtro==='cuentas'&&!q)l=l.slice(0,24);
+    $('lista').innerHTML=l.map(tecla).join('')||'<p class="vacio">'+(q?'Ninguna ciudad con ese nombre.':filtro==='aviso'?'Todo en calma: ninguna ciudad con aviso.':'Sin ciudades.')+'</p>';
+    var n=C.filter(function(x){return x.niv>0}).length;$('cTit').textContent='Ciudades · '+n+' con aviso · el número es la cantidad de cuentas'}
+  function pintaFicha(){var x=porS[sel];$('fVac').hidden=!!x;$('fCon').hidden=!x;if(!x)return;
+    $('fNom').textContent=x.n;
+    $('fSub').textContent=(x.p==='ar'?'Argentina':'Brasil')+(x.temp!=null?' · '+Math.round(x.temp)+'°':'')+(x.viento!=null?' · viento '+Math.round(x.viento)+' km/h':'')+' · '+x.reg+(x.reg===1?' cuenta':' cuentas')+(x.reg24?' ('+x.reg24+' de hoy)':'')+(x.prem?' · '+x.prem+' Premium':'');
+    $('fAv').innerHTML=x.av&&x.av.length?x.av.slice(0,3).map(function(a){var n={amarillo:1,amarelo:1,naranja:2,laranja:2,rojo:3,vermelho:3}[String(a.n).toLowerCase()]||x.niv||1;return '<i style="color:'+COL[n]+'">'+esc(a.t)+'</i>'+(a.h?' hasta '+new Date(a.h*1000).toLocaleString('es-AR',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'')}).join('<br>'):'<span style="color:var(--calma)">Sin avisos vigentes.</span>';
+    [].forEach.call($('cuadros').children,function(b){b.classList.toggle('on',b.dataset.q===cuadro)})}
+  function dias(){var s=sel;if(!s)return;$('dias').innerHTML='';api({acao:'sala_ciudad',slug:s}).then(function(j){if(!j.ok||s!==sel)return;
+    $('dias').innerHTML=j.dias.slice(0,7).map(function(d){var on=seg.some(function(x){return x.s===s&&x.f===d.f}),f=new Date(d.f+'T12:00:00-03:00');
+      return '<button class="t n'+(d.riesgo>=2?3:d.riesgo||0)+(on?' on':'')+'" data-d="'+d.f+'" data-t="'+(d.t||0)+'" data-x="'+(d.tormenta?'tormenta':'lluvia fuerte')+'" aria-pressed="'+on+'"><b>'+f.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')+' '+f.getDate()+'</b><i>'+d.ico+'</i><small>'+(on?'siguiendo':Math.round(d.max)+'°<br>'+Math.round(d.mm)+' mm')+'</small></button>'}).join('')}).catch(function(){})}
+  function enfoca(s,avisa){sel=s;cuadro='pron';vista='';pintaVista();pintaLista();pintaFicha();dias();if(avisa)manda('foco',s,porS[s]?porS[s].n:s)}
+
+  document.addEventListener('click',function(e){var b;
+    if(b=e.target.closest('#vista .t')){vista=b.dataset.v;sel=null;pintaVista();pintaLista();pintaFicha();manda(b.dataset.c,b.dataset.a,b.querySelector('b').textContent);return}
+    if(b=e.target.closest('#lista .t')){enfoca(b.dataset.s,true);return}
+    if(b=e.target.closest('.f')){filtro=b.dataset.f;$('busca').value='';[].forEach.call(document.querySelectorAll('.f'),function(x){x.classList.toggle('on',x===b)});pintaLista();return}
+    if(b=e.target.closest('#cuadros button')){cuadro=b.dataset.q;pintaFicha();manda('cuadro',cuadro,b.textContent);return}
+    if((b=e.target.closest('#dias .t'))&&sel){toque();api({acao:'sala_seguir',slug:sel,fecha:b.dataset.d,t:+b.dataset.t,nombre:porS[sel]?porS[sel].n:sel,txt:b.dataset.x}).then(function(j){if(j.ok){seg=j.seguimiento;dias();dice('Seguimiento actualizado','ok')}});return}
+    if(b=e.target.closest('#son')){var on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);try{localStorage.setItem('sala-sonido',on?'1':'0')}catch(x){}manda('sonido',on?'on':'off',on?'sonido activado':'sonido apagado')}});
+  $('busca').addEventListener('input',pintaLista);
+  function mensaje(){var v=$('msg').value.trim();if(v)manda('mensaje',v,'mensaje').then(function(j){if(j&&j.ok)$('msg').value=''})}
+  $('mOk').onclick=mensaje;$('msg').addEventListener('keydown',function(e){if(e.key==='Enter')mensaje()});
+
+  // Simulacros y recarga: hay que mantener apretado, para que no salgan por un toque de más
+  var hT=null;
+  function suelta(b){clearTimeout(hT);hT=null;b.classList.remove('carga')}
+  [].forEach.call(document.querySelectorAll('.h'),function(b){
+    b.addEventListener('pointerdown',function(){b.classList.add('carga');hT=setTimeout(function(){suelta(b);manda(b.dataset.h,b.dataset.a,b.textContent.trim())},800)});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){if(hT){suelta(b);dice('Mantené apretado para lanzar: '+b.textContent.trim())}})});
+    b.addEventListener('keydown',function(e){if(e.key==='Enter')manda(b.dataset.h,b.dataset.a,b.textContent.trim())});
+    b.addEventListener('contextmenu',function(e){e.preventDefault()})});
+
+  function trae(){if(!tok){dice('Entrá primero en /admin/ con tu cuenta.','mal');return}
+    api({acao:'sala'}).then(function(j){if(!j.ok){dice('Entrá primero en /admin/ con tu cuenta.','mal');return}
+      C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
+      var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length;return n?n+' con aviso':'en calma'};
+      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);
+      // la mesa refleja la última orden que recibió la sala, venga de donde venga
+      var c=j.cmd;if(c&&c.id!==ultCmd){var primera=ultCmd===null;ultCmd=c.id;
+        if(c.cmd==='foco'&&porS[c.arg]){if(sel!==c.arg){sel=c.arg;vista='';dias()}}
+        else if(c.cmd==='general'){vista='general';sel=null}else if(c.cmd==='pais'){vista=c.arg;sel=null}else if(c.cmd==='ronda'){vista='ronda';sel=null}
+        else if(c.cmd==='cuadro')cuadro=c.arg;
+        if(primera&&!$('st').textContent)dice('Última orden: '+c.cmd+(c.arg&&c.cmd!=='mensaje'?' '+(porS[c.arg]?porS[c.arg].n:c.arg):'')+', hace '+Math.max(1,Math.round((j.ahora-c.t)/60))+' min')}
+      pintaVista();pintaLista();pintaFicha()}).catch(function(){dice('Sin conexión con el servidor.','mal')})}
+  try{if(localStorage.getItem('sala-sonido')==='0')$('son').setAttribute('aria-checked','false')}catch(e){}
+  function reloj(){$('hora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
+  reloj();setInterval(reloj,15000);trae();setInterval(trae,30000);
+})();
 </script></body></html>
