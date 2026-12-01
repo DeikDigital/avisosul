@@ -7,7 +7,8 @@ import sys, os, json, re, time, math, tempfile, urllib.request, datetime
 from concurrent.futures import ThreadPoolExecutor
 
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
-VENTANA_MIN = 15
+VENTANA_MIN = 15          # rayos que se muestran
+VENTANA_MOV = 30          # rayos que se usan para ver hacia dónde se mueve cada tormenta
 CAJA = (-41.0, -19.0, -72.0, -44.0)      # lat mín, lat máx, lon mín, lon máx
 RADIO_KM = 40
 MAX_PUNTOS = 5000
@@ -59,16 +60,73 @@ def km(a1, o1, a2, o2):
     p = math.pi / 180; x = (o2 - o1) * p * math.cos((a1 + a2) / 2 * p); y = (a2 - a1) * p
     return 6371 * math.hypot(x, y)
 
+def agrupar(rayos, ahora):
+    """Junta los rayos en tormentas (celdas de 0,2° pegadas entre sí) y calcula hacia dónde se mueve cada una:
+    compara el centro de los rayos de los últimos 10 minutos con el de los 10 minutos del principio de la ventana."""
+    G = 0.2; celdas = {}
+    for a, b, t in rayos: celdas.setdefault((int(math.floor(a / G)), int(math.floor(b / G))), []).append((a, b, t))
+    vistos, grupos = set(), []
+    for k in celdas:
+        if k in vistos: continue
+        pila, g = [k], []; vistos.add(k)
+        while pila:
+            i, j = pila.pop(); g += celdas[(i, j)]
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    v = (i + di, j + dj)
+                    if v in celdas and v not in vistos: vistos.add(v); pila.append(v)
+        grupos.append(g)
+    out = []
+    for g in grupos:
+        nue = [r for r in g if r[2] >= ahora - 600]; vie = [r for r in g if r[2] <= ahora - (VENTANA_MOV - 10) * 60]
+        if len(nue) < 5: continue          # tormenta apagada o demasiado chica
+        ca = sum(r[0] for r in nue) / len(nue); co = sum(r[1] for r in nue) / len(nue)
+        radio = sorted(km(ca, co, r[0], r[1]) for r in nue)[int(len(nue) * .8)]
+        t = {"lat": round(ca, 2), "lon": round(co, 2), "n10": len(nue), "n": len(g), "radio": round(radio)}
+        if len(vie) >= 8:
+            va = sum(r[0] for r in vie) / len(vie); vo = sum(r[1] for r in vie) / len(vie)
+            dt = (sum(r[2] for r in nue) / len(nue) - sum(r[2] for r in vie) / len(vie)) / 3600
+            dist = km(va, vo, ca, co)
+            if dt > 0.1 and 8 <= dist / dt <= 130:      # entre 8 y 130 km/h: lo demás es ruido o una tormenta que crece en el lugar
+                t["vel"] = round(dist / dt); t["dlat"] = (ca - va) / dt; t["dlon"] = (co - vo) / dt
+                ang = math.degrees(math.atan2((co - vo) * math.cos(math.radians(ca)), ca - va)) % 360
+                t["hacia"] = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][int((ang + 22.5) // 45) % 8]
+        out.append(t)
+    out.sort(key=lambda t: -t["n10"])
+    return out
+
+def llegada(c, tormentas):
+    """Si alguna tormenta en movimiento pasa a menos de 25 km de la ciudad en las próximas 2 horas, devuelve en cuántos minutos."""
+    mejor = None
+    for t in tormentas:
+        if "vel" not in t: continue
+        d0 = km(c["lat"], c["lon"], t["lat"], t["lon"])
+        if d0 > 250: continue
+        if d0 <= max(15, t["radio"]): continue           # ya está encima: eso lo dicen los rayos cercanos
+        p = math.cos(math.radians(c["lat"]))
+        vx, vy = t["dlon"] * 111 * p, t["dlat"] * 111       # km/h hacia el este y hacia el norte
+        rx, ry = (c["lon"] - t["lon"]) * 111 * p, (c["lat"] - t["lat"]) * 111
+        tc = (rx * vx + ry * vy) / (vx * vx + vy * vy)      # horas hasta el punto de mayor acercamiento
+        if tc <= 0 or tc > 2: continue
+        dmin = math.hypot(rx - vx * tc, ry - vy * tc)
+        if dmin > 25 + t["radio"] * .5: continue
+        borde = max(0.0, tc - t["radio"] / t["vel"])       # el frente llega antes que el centro
+        x = {"min": int(round(borde * 60 / 5) * 5), "km": round(d0), "vel": t["vel"], "hacia": t["hacia"], "rayos": t["n10"]}
+        if mejor is None or x["min"] < mejor["min"]: mejor = x
+    return mejor
+
 def main():
     salida = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "rayos.json")
     ahora = time.time(); u = datetime.datetime.fromtimestamp(ahora, datetime.timezone.utc)
     claves = []
     for dt in (u - datetime.timedelta(hours=1), u):
         claves += listar(f"GLM-L2-LCFA/{dt:%Y}/{dt:%j}/{dt:%H}/")
-    claves = sorted({c for c in claves if (inicio(c) or 0) >= ahora - VENTANA_MIN * 60})
+    claves = sorted({c for c in claves if (inicio(c) or 0) >= ahora - VENTANA_MOV * 60})
     with ThreadPoolExecutor(8) as ex: bajados = list(ex.map(traer, claves))
     partes = [leer(c, d) for c, d in bajados]
-    rayos = [r for p in partes for r in p]
+    todos = [r for p in partes for r in p]
+    rayos = [r for r in todos if r[2] >= ahora - VENTANA_MIN * 60]
+    tormentas = agrupar(todos, ahora)
     ultimo = max([inicio(c) for c in claves], default=0)
     ciudades = {}
     for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")):
@@ -78,13 +136,17 @@ def main():
             if d <= RADIO_KM:
                 n15 += 1; n10 += t >= ahora - 600
                 cerca = d if cerca is None else min(cerca, d)
-        if n15: ciudades[c["slug"]] = {"n15": n15, "n10": n10, "km": round(cerca)}
+        info = {"n15": n15, "n10": n10, "km": round(cerca)} if n15 else {}
+        ll = llegada(c, tormentas)
+        if ll: info["llega"] = ll
+        if info: ciudades[c["slug"]] = info
     rayos.sort(key=lambda r: -r[2])
     out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": len(claves), "total": len(rayos),
            "fuente": "NOAA GOES-19 GLM", "ciudades": ciudades,
+           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia") if k in t} for t in tormentas[:60]],
            "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in rayos[:MAX_PUNTOS]]}
     json.dump(out, open(salida, "w", encoding="utf-8"), separators=(",", ":"))
-    print(f"archivos {len(claves)} · rayos en la zona {len(rayos)} · ciudades con rayos {len(ciudades)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
+    print(f"archivos {len(claves)} · rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
 
 if __name__ == "__main__":
     main()
