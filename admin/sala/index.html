@@ -67,7 +67,7 @@
 </div>
 <div class="der">
   <div class="hora"><b id="ck">00:00</b><small id="cd"></small></div>
-  <div class="est" id="est"></div><div class="seg" id="seg"></div>
+  <div class="est" id="est"></div><div class="est" id="ryE" style="margin-top:4px"></div><div class="seg" id="seg"></div>
   <div class="feed"><h2>Lo último</h2><div id="log"></div></div>
 </div>
 <div class="foco" id="foco" hidden></div>
@@ -90,7 +90,7 @@
     $('tm').textContent=(n<LANZ?'T−':'T+')+(dd?dd+'d ':'')+p2(h)+':'+p2(m)+':'+p2(s%60);$('tmL').textContent=n<LANZ?'para el lanzamiento de la campaña':(n<FIN?'de campaña en marcha':'desde el lanzamiento, campaña terminada')}
   setInterval(reloj,1000);reloj();
   function bip(f,d){if(!sonido)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(d||.25));o.stop(ac.currentTime+(d||.25))}catch(e){}}
-  var map=L.map('map',{zoomControl:false,zoomSnap:.25,renderer:L.canvas()}).setView([-29,-57],5.5);map.attributionControl.setPrefix('').addAttribution('Mapa: Natural Earth');
+  var map=L.map('map',{zoomControl:false,zoomSnap:.25,renderer:L.canvas()}).setView([-29,-57],5.5);map.attributionControl.setPrefix('').addAttribution('Mapa: Natural Earth').addAttribution('Rayos: NOAA GOES-19');
   var PAD={paddingTopLeft:[460,60],paddingBottomRight:[400,120]};
   fetch('mapa.json').then(function(r){return r.json()}).then(function(g){L.geoJSON(g,{interactive:false,style:function(f){var p=f.properties;
     if(p.k==='p')return {stroke:true,color:'#7480e0',weight:1.6,fill:true,fillColor:(p.n==='Argentina'||p.n==='Brazil')?'#232a5c':'#1b2049',fillOpacity:1};
@@ -125,7 +125,7 @@
   function pintaFocoActual(){if(!foco||!D)return;var c=D.ciudades.filter(function(x){return x.s===foco})[0];c&&pintaFoco(c)}
   function pintaFoco(c){var av=c.av.map(function(a){return '<p class="av" style="color:'+COL[{amarillo:1,naranja:2,rojo:3}[a.n]||1]+'">'+esc(a.t)+(a.h?' <span>hasta las '+hm(a.h)+'</span>':'')+'</p>'}).join('')||'<p><span>Sin avisos oficiales vigentes</span></p>';
     var rl=D.precio.relampago.indexOf(c.s)>=0;
-    $('foco').innerHTML='<h3>'+esc(c.n)+'</h3><p class="pa '+c.p+'"><i></i>'+PAIS[c.p]+'</p>'+av+'<p>'+esc(c.ico)+' '+(c.temp==null?'':c.temp+'°')+(c.viento==null?'':' <span>viento</span> '+c.viento+' km/h')+'</p><p>'+c.reg+' <span>'+(c.reg===1?'cuenta,':'cuentas,')+'</span> '+c.reg24+' <span>nuevas en 24 h,</span> '+c.prem+' <span>Premium</span></p>'+(rl?'<p style="color:#ffe45c">Oferta relámpago activa en esta zona</p>':'')+'<p class="rd">'+esc(rdInfo)+'</p><div class="cuadros"><nav>'+CU.map(function(u){return '<a data-c="'+u[0]+'" class="'+(cuadro===u[0]?'on':'')+'">'+u[1]+'</a>'}).join('')+'</nav><div class="cj">'+pintaCuadro(c)+'</div></div>';$('foco').hidden=false}
+    $('foco').innerHTML='<h3>'+esc(c.n)+'</h3><p class="pa '+c.p+'"><i></i>'+PAIS[c.p]+'</p>'+av+'<p>'+esc(c.ico)+' '+(c.temp==null?'':c.temp+'°')+(c.viento==null?'':' <span>viento</span> '+c.viento+' km/h')+'</p><p>'+c.reg+' <span>'+(c.reg===1?'cuenta,':'cuentas,')+'</span> '+c.reg24+' <span>nuevas en 24 h,</span> '+c.prem+' <span>Premium</span></p>'+(RY&&RY.ciudades&&RY.ciudades[c.s]?'<p style="color:#ffe45c">⚡ '+RY.ciudades[c.s].n15+' rayos a menos de 40 km en 15 min, el más cercano a '+RY.ciudades[c.s].km+' km</p>':'')+(rl?'<p style="color:#ffe45c">Oferta relámpago activa en esta zona</p>':'')+'<p class="rd">'+esc(rdInfo)+'</p><div class="cuadros"><nav>'+CU.map(function(u){return '<a data-c="'+u[0]+'" class="'+(cuadro===u[0]?'on':'')+'">'+u[1]+'</a>'}).join('')+'</nav><div class="cj">'+pintaCuadro(c)+'</div></div>';$('foco').hidden=false}
   function log(cl,t,tx){var e=document.createElement('p');e.className='ev '+cl;e.innerHTML=tx+'<time>'+(Date.now()/1000-t>72000?new Date(t*1000).toLocaleDateString('es-AR',{day:'numeric',month:'short',timeZone:TZ})+', ':'')+hm(t)+'</time>';var l=$('log');l.insertBefore(e,l.firstChild);while(l.children.length>30)l.removeChild(l.lastChild)}
   function cartel(t,sub,cl,ms){var b=$('ban');b.className='cartel '+(cl||'');b.innerHTML=esc(t)+(sub?'<small>'+esc(sub)+'</small>':'');b.hidden=false;clearTimeout(b._t);b._t=setTimeout(function(){b.hidden=true},ms||7000)}
   function etq(p){return '<em class="'+p+'">'+p+'</em>'}
@@ -164,6 +164,11 @@
     else if(c.cmd==='simulacro'){demo=c.arg||'cordoba';bip(220,1);cartel('Alerta roja','Simulacro en '+demo,'',6000);pinta(D);enfocar(demo);setTimeout(function(){demo=null;trae()},45000)}
     else if(c.cmd==='recargar')location.reload()}
   function trae(){if(!tok){$('gate').hidden=false;return}fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'sala',token:tok})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){$('gate').hidden=false;return}$('gate').hidden=true;pinta(j)}).catch(function(){})}
+  var ryL=null,RY=null;
+  function rayos(){fetch('/api/rayos.php').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;RY=j;if(ryL)map.removeLayer(ryL);var g=L.layerGroup();
+      (j.rayos||[]).slice(0,3000).reverse().forEach(function(r){var nv=r[2]<=5;L.circleMarker([r[0],r[1]],{radius:nv?3:2,stroke:false,fillColor:nv?'#ffe45c':'#b9a45a',fillOpacity:nv?.95:.4,interactive:false}).addTo(g)});
+      ryL=g.addTo(map);var e=document.getElementById('ryE');if(e)e.innerHTML=j.viejo?'Rayos: sin dato reciente':'<b>'+(j.total||0).toLocaleString('es-AR')+'</b> rayos en 15 min <span style="color:#a3abd6">(satélite, '+hm(j.ultimo)+')</span>';if(foco)pintaFocoActual()}).catch(function(){})}
+  rayos();setInterval(rayos,60000);
   trae();setInterval(trae,5000);
   document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('1234'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
 })();

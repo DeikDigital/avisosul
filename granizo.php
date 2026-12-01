@@ -66,6 +66,8 @@ $orgL = $es ? 'Servicio Meteorológico Nacional' : 'Instituto Nacional de Meteor
 $orgU = $es ? 'https://www.smn.gob.ar/alertas' : 'https://avisos.inmet.gov.br/';
 $av = avisos_de($DD, $slug, $ahora); $w = leerj("$DD/{$slug}_tiempo.json"); $dat = leerj("$DD/$slug.json");
 $act = strtotime((string)($dat['actualizado'] ?? '')) ?: 0;
+$ry = null; $rf = (getenv('AVISOSUL_DATOS') ?: dirname($R) . '/datos_privados') . '/rayos.json';
+if (is_file($rf)) { $rj = leerj($rf); if ($ahora - (int)($rj['ultimo'] ?? 0) < 30 * 60) $ry = $rj['ciudades'][$slug] ?? ['n15' => 0]; }
 $fh = function ($t, $conDia = true) use ($TZ, $es) { if (!$t) return ''; $d = (new DateTime("@$t"))->setTimezone($TZ);
     $dias = $es ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] : ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
     return ($conDia ? $dias[(int)$d->format('w')] . ' ' . $d->format('j/n') . ($es ? ' a las ' : ' às ') : '') . $d->format('H:i'); };
@@ -94,6 +96,7 @@ echo '<!DOCTYPE html><html lang="' . ($es ? 'es-AR' : 'pt-BR') . '"' . ($es ? ' 
 echo '<main class="pag"><div class="wrap gz"><p class="nota"><a href="/granizo/">Granizo</a> › ' . h($n) . '</p>';
 echo '<h1>' . h($es ? "¿Hay alerta de tormenta o granizo hoy en $n?" : "Há aviso de temporal ou granizo hoje em $n?") . '</h1><p class="est">' . h($estado) . '</p>';
 echo '<p class="nota">' . h(($es ? 'Actualizado el ' : 'Atualizado ') . $fh($act ?: $ahora) . ($es ? " · alertas del $org y pronóstico de MET Norway" : " · avisos do $org e previsão do MET Norway")) . '</p>';
+if ($ry !== null) echo '<p class="est">⚡ ' . h(!empty($ry['n15']) ? ($es ? "{$ry['n15']} rayos a menos de 40 km de $n en los últimos 15 minutos; el más cercano, a {$ry['km']} km." : "{$ry['n15']} raios a menos de 40 km de $n nos últimos 15 minutos; o mais próximo, a {$ry['km']} km.") : ($es ? "Sin rayos a menos de 40 km de $n en los últimos 15 minutos." : "Sem raios a menos de 40 km de $n nos últimos 15 minutos.")) . ' <span class="nota">' . ($es ? 'Satélite GOES-19 (NOAA).' : 'Satélite GOES-19 (NOAA).') . '</span></p>';
 echo '<div class="cta"><a class="btn btn-sol" href="/app/">' . h($es ? 'Recibir el aviso en mi celular' : 'Receber o aviso no meu celular') . '</a><a class="btn" href="' . $orgU . '" target="_blank" rel="noopener">' . h($es ? "Ver las alertas en el $org" : "Ver os avisos no $org") . '</a></div>';
 
 echo '<h2>' . h($es ? "Alertas del $org vigentes" : "Avisos do $org vigentes") . '</h2>';
