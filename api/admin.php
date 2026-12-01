@@ -27,6 +27,21 @@ $admin = sesion_admin($e['token'] ?? '');
 if (!$admin) salir(['ok' => false, 'error' => 'no_admin'], 403);
 $acao = $e['acao'] ?? '';
 
+if ($acao === 'rayos_gh') {   // permiso de GitHub para lanzar la tarea de rayos del satélite. Nunca se devuelve el permiso, solo si está cargado.
+    require_once __DIR__ . '/rayos_disparo.php';
+    $g = leer('github.json'); $msg = '';
+    $nuevo = trim((string)($e['permiso'] ?? ''));
+    if ($nuevo !== '') {
+        [$ok, $msg] = rd_probar($nuevo);
+        if (!$ok) salir(['ok' => false, 'error' => $msg, 'cargado' => !empty($g['token'])]);
+        $g = ['token' => $nuevo, 'desde' => time()]; escribir('github.json', $g);
+    }
+    if (!empty($e['borrar'])) { $g = []; escribir('github.json', $g); $msg = 'Permiso borrado del servidor.'; }
+    if (!empty($e['lanzar']) && !empty($g['token'])) { [$ok, $c] = rd_disparar($g['token']); $msg = $ok ? 'Tarea lanzada: en un minuto hay rayos nuevos.' : "GitHub no la lanzó (respuesta $c)."; }
+    $ry = leer('rayos.json');
+    salir(['ok' => true, 'cargado' => !empty($g['token']), 'desde' => $g['desde'] ?? null, 'msg' => $msg, 'ultimo_disparo' => leer('rayos_disparo.json') ?: null,
+        'dato' => $ry ? ['ultimo' => $ry['ultimo'] ?? null, 'total' => $ry['total'] ?? null] : null]);
+}
 if ($acao === 'estado') {
     $hm = leer('hotmart.json'); $mp = leer('mercadopago.json');
     $ev = array_slice(leer('hotmart_eventos.json'), -8); $evm = array_slice(leer('mp_eventos.json'), -8);
