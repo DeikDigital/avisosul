@@ -55,5 +55,8 @@
  {"slug": "rojas", "nombre": "Rojas", "pais": "ar", "lang": "es", "lat": -34.1953, "lon": -60.7347, "smn": "BUENOS AIRES:Rojas", "sierras": false},
  {"slug": "arrecifes", "nombre": "Arrecifes", "pais": "ar", "lang": "es", "lat": -34.0638, "lon": -60.1031, "smn": "BUENOS AIRES:Arrecifes", "sierras": false},
  {"slug": "colonba", "nombre": "Colón (Buenos Aires)", "pais": "ar", "lang": "es", "lat": -33.8953, "lon": -61.0991, "smn": "BUENOS AIRES:Colón", "sierras": false},
- {"slug": "sanpedro", "nombre": "San Pedro", "pais": "ar", "lang": "es", "lat": -33.6797, "lon": -59.6669, "smn": "BUENOS AIRES:San Pedro", "sierras": false}
+ {"slug": "sanpedro", "nombre": "San Pedro", "pais": "ar", "lang": "es", "lat": -33.6797, "lon": -59.6669, "smn": "BUENOS AIRES:San Pedro", "sierras": false},
+ {"slug": "posadas", "nombre": "Posadas", "pais": "ar", "lang": "es", "lat": -27.3671, "lon": -55.8961, "smn": "MISIONES:Capital"},
+ {"slug": "formosa", "nombre": "Formosa", "pais": "ar", "lang": "es", "lat": -26.1775, "lon": -58.1781, "smn": "FORMOSA:Formosa"},
+ {"slug": "resistencia", "nombre": "Resistencia", "pais": "ar", "lang": "es", "lat": -27.4514, "lon": -58.9867, "smn": "CHACO:San Fernando"}
 ]
