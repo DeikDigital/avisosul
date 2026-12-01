@@ -372,6 +372,8 @@
   .tools .sp{flex:1}
   .tab a.tprem{color:var(--amber)}[data-plan="premium"] .tab a.tprem span::after{content:" ✓"}
   .pmoc{max-width:440px;position:relative;max-height:92vh;overflow:auto}
+  #pmoGo{position:sticky;bottom:6px;z-index:3;box-shadow:0 -14px 22px rgba(22,33,45,.96),0 6px 16px rgba(0,0,0,.35)}
+  .pmpais:not(.ab)>span,.pmpais:not(.ab)>div,.pmpais:not(.ab)>small{display:none}.pmpais .pmpl{border:0!important;padding:2px 4px!important;font-size:12.5px!important;font-weight:400!important;opacity:.75;background:none!important}.pmpais.ab .pmpl{display:none}
   .pmx{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:28px;cursor:pointer}
   .pmb{text-align:left;margin:8px 0 6px;padding-left:20px;font-size:14.5px}.pmb li{margin:4px 0}
   .pmg{font-size:13px;opacity:.8;margin:0 0 12px}
@@ -1145,7 +1147,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
       <li><span class="pt">Sem publicidade</span><span class="es">Sin publicidad</span></li>
     </ul>
     <p class="pmg"><span class="pt">Continuam grátis: avisos oficiais, risco, previsão e o Alerta dos vizinhos (relatar e confirmar).</span><span class="es">Siguen gratis: avisos oficiales, riesgo, pronóstico y Alerta de vecinos (reportar y confirmar).</span></p>
-    <div class="pmpais" id="pmPais"><span><span class="pt">Com qual conta você paga?</span><span class="es">¿Con qué cuenta pagás?</span></span>
+    <div class="pmpais" id="pmPais"><button type="button" class="lnk pmpl" id="pmPaisL"></button><span><span class="pt">Com qual conta você paga?</span><span class="es">¿Con qué cuenta pagás?</span></span>
       <div role="radiogroup" aria-label="País de pago"><button type="button" role="radio" data-pp="br" aria-checked="false">🇧🇷 Brasil · R$</button><button type="button" role="radio" data-pp="ar" aria-checked="false">🇦🇷 Argentina · $</button></div>
       <small><span class="pt">Escolha pela sua conta ou cartão, não por onde você está.</span><span class="es">Elegí según tu cuenta o tarjeta, no según dónde estés.</span></small></div>
     <div class="pmp" role="radiogroup" aria-label="Plano">
@@ -1958,7 +1960,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
   safe(function(){setTimeout(function(){safe(waUbicar)},4000);setInterval(function(){safe(waUbicar)},3600000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden){var u=+(LS('waUbT')||0);if(Date.now()-u>3600000){LS('waUbT',String(Date.now()));safe(waUbicar)}}})});
   /* ---- precios: vienen del motor del servidor (/api/precios.php), según campaña o relámpago por temporal en la ciudad ---- */
-  function pintarPrecios(P){if(!P||!P.ok)return;window.__PREC=P;
+  function pintarPrecios(P){if(!P||!P.ok)return;window.__PREC=P;try{pagoBoton()}catch(e){}
     document.querySelectorAll('[role=radio][data-p]').forEach(function(b){var k=b.dataset.p;['br','ar'].forEach(function(pa){var x=P[pa]&&P[pa][k],em=b.querySelector(pa==='br'?'em.prb':'em.pra');if(!x||!em)return;
       em.innerHTML=x.desc?'<s class="preg">'+x.fmax+'</s><span class="p50">-'+x.desc+'%</span>'+x.fprecio:x.fprecio})});
     var c=P.campana,dd=function(f){var m=/(\d{4})-(\d\d)-(\d\d)/.exec(f||'');return m?m[3]+'/'+m[2]:''},
@@ -1979,17 +1981,19 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     b.innerHTML='<span class="pt">Quero este plano</span><span class="es">Quiero este plan</span>';document.getElementById('pmoVf').hidden=true;
     if(PAGOP==='ar'){if(!window.__MP)return;b.innerHTML='<span class="pt">Pagar com Mercado Pago</span><span class="es">Pagar con Mercado Pago</span>'}
     else{if(!window.__HM)return;b.innerHTML='<span class="pt">Assinar com Pix ou cartão</span><span class="es">Pagar con Pix o tarjeta</span>'}
+    try{var sp=document.querySelector('.pmp [aria-checked="true"]'),pl=sp&&sp.dataset.p,px=window.__PREC&&window.__PREC[PAGOP]&&window.__PREC[PAGOP][pl];if(px&&px.fprecio){var per={mensal:L2('/mes','/mês'),anual:L2('/año','/ano'),temporada:''}[pl]||'';b.innerHTML=(PAGOP==='ar'?'<span class="pt">Pagar '+px.fprecio+per+' · Mercado Pago</span><span class="es">Pagar '+px.fprecio+per+' · Mercado Pago</span>':'<span class="pt">Assinar por '+px.fprecio+per+' · Pix ou cartão</span><span class="es">Pagar '+px.fprecio+per+' · Pix o tarjeta</span>')}}catch(e){}
+    var pl2=document.getElementById('pmPaisL');if(pl2)pl2.innerHTML=PAGOP==='ar'?'<span class="pt">Pagamento em pesos argentinos · <u>trocar</u></span><span class="es">Pagás en pesos argentinos · <u>cambiar</u></span>':'<span class="pt">Pagamento em reais · <u>trocar</u></span><span class="es">Pagás en reales · <u>cambiar</u></span>';
     document.getElementById('pmoVf').hidden=false}
   /* el código se pide solo para pagar o activar Premium */
-  function ctaVerificar(plan){var o=document.getElementById('cta');if(!o)return;var pm=document.getElementById('pmo');if(pm)pm.hidden=true;if(plan)LS('pagoPend',plan);window.__ctaVerif=true;
+  function ctaVerificar(plan,pago){var o=document.getElementById('cta');if(!o)return;var pm=document.getElementById('pmo');if(pm)pm.hidden=true;if(plan)LS('pagoPend',plan);window.__ctaVerif=true;
     document.getElementById('ctaE').value=LS('cuentaEmail')||'';document.getElementById('ctaP1').hidden=false;document.getElementById('ctaP2').hidden=true;document.getElementById('ctaNo').hidden=false;var cp=document.querySelector('#cta .ctap');if(cp)cp.hidden=true;
     document.getElementById('ctaT').innerHTML='<span class="pt">Confirme seu e-mail</span><span class="es">Confirmá tu email</span>';
     document.getElementById('ctaB1').innerHTML='<span class="pt">Receber código</span><span class="es">Recibir código</span>';
-    document.getElementById('ctaSt').textContent=L2('Para pagar y activar Premium te mandamos un código de 6 números (o entrá con Google). Si no lo ves en 1 minuto, revisá la carpeta de spam o correo no deseado.','Para pagar e ativar o Premium enviamos um código de 6 números (ou entre com o Google). Se não aparecer em 1 minuto, confira a pasta de spam ou lixo eletrônico.');o.hidden=false}
+    document.getElementById('ctaSt').textContent=L2('Para pagar y activar Premium te mandamos un código de 6 números (o entrá con Google). Si no lo ves en 1 minuto, revisá la carpeta de spam o correo no deseado.','Para pagar e ativar o Premium enviamos um código de 6 números (ou entre com o Google). Se não aparecer em 1 minuto, confira a pasta de spam ou lixo eletrônico.');if(pago){document.getElementById('ctaT').innerHTML='<span class="pt">Ative seu Premium</span><span class="es">Activá tu Premium</span>';document.getElementById('ctaSt').textContent=L2('Si ya pagaste, confirmá tu email con un código de 6 números y Premium queda activo en este celular. Tiene que ser el mismo email de la compra. Si no ves el código en 1 minuto, revisá spam.','Se você já pagou, confirme seu e-mail com um código de 6 números e o Premium fica ativo neste celular. Precisa ser o mesmo e-mail da compra. Se não aparecer em 1 minuto, confira o spam.')}o.hidden=false}
   function irPago(plan){if(TWA)return;var ar=PAGOP==='ar',u=!ar&&window.__HM&&window.__HM[plan];if(!ar&&!u)return;if(ar&&!window.__MP)return;
     if(!LS('cuenta')){LS('pagoPend',plan);var c=document.getElementById('cta');if(c){c.hidden=false;toast(L2('Primero creá tu cuenta: el pago se activa con ese mismo email.','Primeiro crie sua conta: o pagamento é ativado com esse mesmo e-mail.'),false,7000)}return}
-    if(LS('cuentaNv')==='1'){ctaVerificar(plan);return}
-    LS('pagoPlan',plan);window.medir&&window.medir('pago_inicio','InitiateCheckout',(function(){var x=window.__PREC&&window.__PREC[PAGOP]&&window.__PREC[PAGOP][plan];return x?{value:x.precio,currency:PAGOP==='ar'?'ARS':'BRL',content_name:plan}:{content_name:plan}})());
+    if(LS('cuentaNv')==='1'&&ar){window.medir&&window.medir('pago_codigo');ctaVerificar(plan);return}
+    LS('pagoPlan',plan);LS('pagoCodVisto','');window.medir&&window.medir('pago_inicio','InitiateCheckout',(function(){var x=window.__PREC&&window.__PREC[PAGOP]&&window.__PREC[PAGOP][plan];return x?{value:x.precio,currency:PAGOP==='ar'?'ARS':'BRL',content_name:plan}:{content_name:plan}})());
     var em=LS('cuentaEmail')||'';LS('pagoEspera',String(Date.now()));
     if(ar){toast(L2('Abriendo Mercado Pago…','Abrindo o Mercado Pago…'));
       fetch('/api/mercadopago.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'checkout',token:LS('cuenta'),plan:plan,ciudad:cid})}).then(function(r){return r.json()}).then(function(j){
@@ -1998,7 +2002,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
         toast(L2('No se pudo abrir el pago. Probá de nuevo en un rato.','Não foi possível abrir o pagamento. Tente de novo daqui a pouco.'),false,6000)}).catch(function(){toast(L2('Sin conexión.','Sem conexão.'),false,5000)});return}
     toast(L2('Abriendo el pago seguro de Hotmart. Usá el email ','Abrindo o pagamento seguro da Hotmart. Use o e-mail ')+em,false,4000);
     setTimeout(function(){location.href=u+(u.indexOf('?')>-1?'&':'?')+'email='+encodeURIComponent(em)+'&sck=avisosul_app_'+plan},700)}
-  function pagoVerificar(manual){var t=LS('cuenta');if(t&&LS('cuentaNv')==='1'){if(manual)ctaVerificar();return}if(!t){if(manual)toast(L2('Entrá con tu cuenta (el email con el que pagaste) para activar Premium.','Entre com sua conta (o e-mail com que pagou) para ativar o Premium.'),false,7000);return}
+  function pagoVerificar(manual){var t=LS('cuenta');if(t&&LS('cuentaNv')==='1'){if(manual)ctaVerificar(null,true);else if(!LS('pagoCodVisto')){LS('pagoCodVisto','1');ctaVerificar(null,true)}return}if(!t){if(manual)toast(L2('Entrá con tu cuenta (el email con el que pagaste) para activar Premium.','Entre com sua conta (o e-mail com que pagou) para ativar o Premium.'),false,7000);return}
     var n=0,fin=Date.now()+180000;toast(L2('Confirmando tu pago…','Confirmando seu pagamento…'));
     (function vez(){var pre=(PAGOP==='ar'&&n%2===0)?fetch('/api/mercadopago.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'verificar',token:t})}).catch(function(){}):Promise.resolve();
       pre.then(function(){return fetch('/api/cuenta.php?token='+encodeURIComponent(t),{cache:'no-store'})}).then(function(r){return r.json()}).then(function(j){var r=premSync(j);
@@ -2010,7 +2014,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     else if(LS('cuenta')&&WEB)fetch('/api/cuenta.php?token='+encodeURIComponent(LS('cuenta')),{cache:'no-store'}).then(function(r){return r.json()}).then(premSync).catch(function(){})});
   function planGratis(){LS('plan','gratis');LS('planHasta','');LS('planFuente','');LS('planCodEmail','');root.setAttribute('data-plan','gratis');try{carMarca()}catch(e){}safe(trTxt)}
   function ctaEntrar(tok,email,nv){var prev=LS('cuentaEmail')||LS('cuentaUlt')||'';if(!prev){window.medir&&window.medir('registro','CompleteRegistration',null,email);if(LS('ctaVar'))window.medir('registro_'+LS('ctaVar'))}if(prev&&prev!==email)planGratis();else if(LS('plan')==='premium'&&LS('planFuente')!=='hotmart'&&!LS('planCodEmail'))LS('planCodEmail',email);LS('cuentaUlt',email);LS('cuenta',tok);setTimeout(function(){pushSuscribir(true)},1500);LS('cuentaEmail',email);LS('cuentaNv',nv?'1':'');
-    fetch('/api/cuenta.php?token='+encodeURIComponent(tok),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){premSync(j);if(LS('pagoPend')){var pp=LS('pagoPend');LS('pagoPend','');irPago(pp);return}var aj=j.ajustes||{},n=0;
+    fetch('/api/cuenta.php?token='+encodeURIComponent(tok),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var rs=premSync(j);if(rs==='nuevo'&&(+LS('pagoEspera')||0)>Date.now()-6*3600000){LS('pagoEspera','');LS('pagoPend','');window.medir&&window.medir('compra','Purchase',{content_name:LS('pagoPlan')||'mensal'});toast(L2('¡Listo! Premium activado. Gracias por apoyar ','Pronto! Premium ativado. Obrigado por apoiar o ')+MARCA+'.',true,6000)}else if(rs!=='nuevo'&&rs!=='sigue'&&!LS('pagoPend')&&(+LS('pagoEspera')||0)>Date.now()-3600000&&LS('cuentaNv')!=='1'){pagoVerificar(false)}if(LS('pagoPend')){var pp=LS('pagoPend');LS('pagoPend','');irPago(pp);return}var aj=j.ajustes||{},n=0;
       for(var k in aj){if(CTA_K.indexOf(k)>=0&&!LS(k)){LS(k,aj[k]);n++}}if(n)location.reload();else ctaSubir()}).catch(function(){});ctaPintar()}
   function ctaPintar(){var b=document.getElementById('ctaAj');if(!b)return;var em=LS('cuentaEmail');
     b.innerHTML=em?'<span>'+L2('Cuenta: ','Conta: ')+'<b>'+esc(em)+'</b>'+(LS('cuentaNv')==='1'?' <button type="button" class="pb" id="ctaVer">'+L2('Verificar email','Verificar e-mail')+'</button>':'')+'</span><button type="button" class="pb" id="ctaSalir">'+L2('Cerrar sesión','Sair')+'</button>'
@@ -2102,8 +2106,9 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     function cerrar(){o.hidden=true;if(location.hash==='#premium')history.replaceState(null,'',location.pathname+location.search)}
     document.getElementById('pmoX').addEventListener('click',cerrar);
     o.querySelectorAll('#pmPais [data-pp]').forEach(function(b){b.addEventListener('click',function(){PAGOP=b.dataset.pp;LS('pagoPais',PAGOP);root.setAttribute('data-pago',PAGOP);st.textContent='';pagoBoton()})});pagoBoton();o.addEventListener('click',function(e){if(e.target===o)cerrar()});
-    o.querySelectorAll('.pmp button').forEach(function(b){b.addEventListener('click',function(){plan=b.dataset.p;o.querySelectorAll('.pmp button').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')})})});
-    document.getElementById('pmoGo').addEventListener('click',function(){
+    o.querySelectorAll('.pmp button').forEach(function(b){b.addEventListener('click',function(){plan=b.dataset.p;o.querySelectorAll('.pmp button').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});pagoBoton()})});
+    var ppl=document.getElementById('pmPaisL');if(ppl)ppl.addEventListener('click',function(){document.getElementById('pmPais').classList.toggle('ab')});
+    document.getElementById('pmoGo').addEventListener('click',function(){window.medir&&window.medir('pago_clic');
       if((PAGOP!=='ar'&&window.__HM&&window.__HM[plan])||(PAGOP==='ar'&&window.__MP)){irPago(plan);return}
       fetch('/api/interesse.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plano:plan,pais:PAGOP})}).catch(function(){});
       LS('planElegido',plan);st.textContent=L2(PAGOP==='ar'?'¡Anotado! El pago con Mercado Pago se habilita en estos días y te avisamos.':'¡Anotado! El pago con Pix, tarjeta y boleto se habilita en estos días y te avisamos. Si tenés un código, cargalo abajo.','Anotado! O pagamento com Pix, cartão e boleto será liberado nos próximos dias e a gente avisa. Se você tem um código, coloque abaixo.')});
