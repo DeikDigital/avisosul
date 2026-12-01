@@ -35,10 +35,16 @@ def inicio(clave):
     a, d, h, mi, s = map(int, m.groups())
     return (datetime.datetime(a, 1, 1, h, mi, s, tzinfo=datetime.timezone.utc) + datetime.timedelta(days=d - 1)).timestamp()
 
-def leer(clave):
+def traer(clave):
+    try: return clave, bajar(f"{BUCKET}/{clave}")
+    except Exception as e:
+        print("no se pudo bajar", clave[-60:], e); return clave, None
+
+def leer(clave, dato):
+    """Lee un archivo ya bajado. Se llama de a uno: la librería HDF5 no admite varios hilos."""
     import netCDF4
+    if not dato: return []
     try:
-        dato = bajar(f"{BUCKET}/{clave}")
         ds = netCDF4.Dataset("x.nc", memory=dato)
         la = ds.variables["flash_lat"][:]; lo = ds.variables["flash_lon"][:]
         t = inicio(clave); o = []
@@ -60,7 +66,8 @@ def main():
     for dt in (u - datetime.timedelta(hours=1), u):
         claves += listar(f"GLM-L2-LCFA/{dt:%Y}/{dt:%j}/{dt:%H}/")
     claves = sorted({c for c in claves if (inicio(c) or 0) >= ahora - VENTANA_MIN * 60})
-    with ThreadPoolExecutor(8) as ex: partes = list(ex.map(leer, claves))
+    with ThreadPoolExecutor(8) as ex: bajados = list(ex.map(traer, claves))
+    partes = [leer(c, d) for c, d in bajados]
     rayos = [r for p in partes for r in p]
     ultimo = max([inicio(c) for c in claves], default=0)
     ciudades = {}
