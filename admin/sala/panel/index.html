@@ -201,7 +201,7 @@ nav span{margin-left:auto;color:#6a73b8}
         if(c.cmd==='foco'&&porS[c.arg]){if(sel!==c.arg){sel=c.arg;vista='';dias()}}
         else if(c.cmd==='general'){vista='general';sel=null}else if(c.cmd==='pais'){vista=c.arg;sel=null}else if(c.cmd==='ronda'){vista='ronda';sel=null}
         else if(c.cmd==='cuadro')cuadro=c.arg;
-        if(primera&&!$('st').textContent)dice('Última orden: '+c.cmd+(c.arg&&c.cmd!=='mensaje'?' '+(porS[c.arg]?porS[c.arg].n:c.arg):'')+', hace '+Math.max(1,Math.round((j.ahora-c.t)/60))+' min')}
+        if(primera&&!$('st').textContent)dice('Última orden: '+c.cmd+(c.arg&&c.cmd!=='mensaje'?' '+(porS[c.arg]?porS[c.arg].n:c.arg):'')+', hace '+(function(m){return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' días'})(Math.max(1,Math.round((j.ahora-c.t)/60))))}
       pintaVista();pintaLista();pintaFicha()}).catch(function(){dice('Sin conexión con el servidor.','mal')})}
   try{if(localStorage.getItem('sala-sonido')==='0')$('son').setAttribute('aria-checked','false')}catch(e){}
   function reloj(){$('hora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
