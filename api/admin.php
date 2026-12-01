@@ -238,7 +238,17 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     $prem = leer('premium.json'); $cu = leer('cuentas.json');
     $tot = ['cuentas' => 0, 'hoy' => 0, 'h24' => 0, 'd7' => 0, 'premium' => 0, 'activos24' => 0, 'ar' => 0, 'br' => 0];
     $horas = array_fill(0, 48, 0); $altas = [];
-    foreach ($cu as $em => $c) {
+    // Las cuentas creadas con email sin código viven en cuentas_nv.json (una entrada por dispositivo): se suman una vez por email.
+    $tot['sinverif'] = 0;
+    foreach (leer('cuentas_nv.json') as $x) {
+        $em = strtolower((string)($x['email'] ?? '')); if ($em === '' || isset($cu[$em])) continue;
+        $t0 = (int)($x['t'] ?? 0); $v0 = (int)($x['visto'] ?? $t0); $aj0 = (array)($x['ajustes'] ?? []);
+        if (!isset($nvv[$em])) { $nvv[$em] = ['creado' => $t0, 'ajustes' => $aj0, 'visto' => $v0]; continue; }
+        $nvv[$em]['creado'] = min($nvv[$em]['creado'], $t0); $nvv[$em]['visto'] = max($nvv[$em]['visto'], $v0);
+        if (empty($nvv[$em]['ajustes']['c']) && !empty($aj0['c'])) $nvv[$em]['ajustes'] = $aj0;
+    }
+    $tot['sinverif'] = count($nvv ?? []);
+    foreach ($cu + ($nvv ?? []) as $em => $c) {
         $t = (int)($c['creado'] ?? 0); $aj = (array)($c['ajustes'] ?? []); $s = (string)($aj['c'] ?? '');
         $p = $pais_de[$s] ?? (($aj['lang'] ?? '') === 'es' ? 'ar' : 'br');
         $tot['cuentas']++; $tot[$p]++;

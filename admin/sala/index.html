@@ -159,7 +159,7 @@
     $('kH').textContent=t.hoy;$('kT').textContent=t.cuentas;$('kP').textContent=t.premium;
     var cv=$('sp'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2,mx=Math.max.apply(null,j.horas.concat([1]));x.clearRect(0,0,W,H);
     x.beginPath();j.horas.forEach(function(v,i){var px=i/47*W,py=H-4-v/mx*(H-10);i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle='#eef1fb';x.lineWidth=3;x.lineJoin='round';x.stroke();x.lineTo(W,H);x.lineTo(0,H);x.fillStyle='rgba(238,241,251,.10)';x.fill();
-    $('spl').textContent='Altas por hora, últimos 2 días. '+t.activos24+' personas usaron la app en 24 h. Argentina '+t.ar+', Brasil '+t.br+'.';
+    $('spl').textContent='Altas por hora, últimos 2 días. '+t.activos24+' personas usaron la app en 24 h. Argentina '+t.ar+', Brasil '+t.br+'.'+(t.sinverif?' De las '+t.cuentas+' cuentas, '+t.sinverif+' entraron solo con email, sin código.':'');
     var ds=Object.keys(j.embudo),hoy=j.embudo[ds[ds.length-1]]||{},sum=function(o){return o?(o.ar||0)+(o.br||0):0};
     $('emb').innerHTML=[['visita','visitas'],['registro','registros'],['premium_ver','miran Premium'],['compra','compras']].map(function(p){return '<div><b>'+sum(hoy[p[0]])+'</b><small>'+p[1]+'</small></div>'}).join('<i>›</i>');
     var g=j.gasto||{},gh=g.hoy||{},gt=g.total||{},tp=j.tope;$('pH').textContent=g.hoy?ars(gh.spend)+' con '+(+gh.clicks||0)+' clics':(g.error?'Meta no responde':'sin datos todavía');
