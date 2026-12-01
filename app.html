@@ -1026,6 +1026,17 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
       </ul>
       <p style="margin:0;font-size:.85em;opacity:.8"><span class="pt">Este app é um serviço independente e não é um órgão do governo nem fala em nome do INMET ou do SMN. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</span><span class="es">Esta app es un servicio independiente: no es un organismo del gobierno ni habla en nombre del SMN ni del INMET. En una emergencia, llamá al 911 o a Defensa Civil de tu provincia.</span></p>
     </div>
+    <div class="card" id="misDatos" style="margin:12px 0;padding:14px 16px">
+      <h3 style="margin:0 0 6px"><span class="pt">Sua conta e seus dados</span><span class="es">Tu cuenta y tus datos</span></h3>
+      <p style="margin:0 0 10px;line-height:1.7"><a href="/privacidade/"><span class="pt">Política de privacidade</span><span class="es">Política de privacidad</span></a> · <a href="/termos/"><span class="pt">Termos de uso</span><span class="es">Términos de uso</span></a></p>
+      <button type="button" class="pb" id="ctaBorrar" style="color:#ff8a80"><span class="pt">Excluir minha conta</span><span class="es">Eliminar mi cuenta</span></button>
+      <div id="ctaBorrarBox" hidden style="margin-top:10px">
+        <p style="margin:0 0 8px;font-size:.92em"><span class="pt">Isso apaga para sempre seu e-mail, seus ajustes (cidade, lugares, idioma), seu número de WhatsApp e as notificações. Não dá para desfazer. Fica guardado só o registro de pagamentos do Premium, por obrigação contábil.</span><span class="es">Esto borra para siempre tu email, tus ajustes (ciudad, lugares, idioma), tu número de WhatsApp y las notificaciones. No se puede deshacer. Se conserva solo el registro de pagos de Premium, por obligación contable.</span></p>
+        <button type="button" class="pb" id="ctaBorrarSi" style="background:#c0392b;color:#fff;border-color:#c0392b"><span class="pt">Sim, excluir definitivamente</span><span class="es">Sí, eliminar definitivamente</span></button>
+        <button type="button" class="pb" id="ctaBorrarNo" style="margin-left:8px"><span class="pt">Cancelar</span><span class="es">Cancelar</span></button>
+        <p id="ctaBorrarSt" style="margin:8px 0 0;font-size:.9em"></p>
+      </div>
+    </div>
     <div class="cfgg">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span class="pt">Sua conta</span><span class="es">Tu cuenta</span></h3>
       <div class="cuenta" id="ctaAj"></div>
@@ -1992,6 +2003,17 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
   function ctaPintar(){var b=document.getElementById('ctaAj');if(!b)return;var em=LS('cuentaEmail');
     b.innerHTML=em?'<span>'+L2('Cuenta: ','Conta: ')+'<b>'+esc(em)+'</b>'+(LS('cuentaNv')==='1'?' <button type="button" class="pb" id="ctaVer">'+L2('Verificar email','Verificar e-mail')+'</button>':'')+'</span><button type="button" class="pb" id="ctaSalir">'+L2('Cerrar sesión','Sair')+'</button>'
       :'<span>'+L2('Sin cuenta: tus ajustes quedan solo en este celular.','Sem conta: seus ajustes ficam só neste celular.')+'</span><button type="button" class="pb" id="ctaAbrir">'+L2('Crear cuenta o entrar','Criar conta ou entrar')+'</button>';
+    (function(){var b=document.getElementById('ctaBorrar'),bx=document.getElementById('ctaBorrarBox'),st=document.getElementById('ctaBorrarSt');if(!b)return;
+      b.addEventListener('click',function(){if(!LS('cuenta')){bx.hidden=false;st.textContent=L2('No hay ninguna cuenta abierta en este dispositivo.','Não há nenhuma conta aberta neste aparelho.');return}bx.hidden=false;st.textContent=''});
+      document.getElementById('ctaBorrarNo').addEventListener('click',function(){bx.hidden=true});
+      document.getElementById('ctaBorrarSi').addEventListener('click',function(){var t=LS('cuenta');if(!t)return;st.textContent=L2('Eliminando…','Excluindo…');
+        fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'borrar',token:t,confirmar:'BORRAR'})}).then(function(r){return r.json()}).then(function(j){
+          if(!j.ok){st.textContent=L2('No se pudo eliminar. Probá de nuevo o escribí a contato@avisosul.com.','Não foi possível excluir. Tente de novo ou escreva para contato@avisosul.com.');return}
+          try{google.accounts.id.disableAutoSelect()}catch(e){}
+          try{navigator.serviceWorker.getRegistration().then(function(r){return r&&r.pushManager.getSubscription()}).then(function(s){s&&s.unsubscribe()}).catch(function(){})}catch(e){}
+          try{var tw=sessionStorage.getItem('avisosul-twa');localStorage.clear();sessionStorage.clear();if(tw)sessionStorage.setItem('avisosul-twa',tw)}catch(e){}
+          st.textContent=L2('Cuenta eliminada.','Conta excluída.');setTimeout(function(){location.replace('/app/')},1500)
+        }).catch(function(){st.textContent=L2('Sin conexión. Probá de nuevo.','Sem conexão. Tente de novo.')})})})();
     var x=document.getElementById('ctaSalir');if(x)x.addEventListener('click',function(){try{google.accounts.id.disableAutoSelect()}catch(e){}fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'salir',token:LS('cuenta')})}).catch(function(){});
       try{localStorage.removeItem('avisosul-cuenta');localStorage.removeItem('avisosul-cuentaEmail');localStorage.removeItem('avisosul-cuentaNv')}catch(e){}ctaPintar();var o=document.getElementById('cta');if(o&&WEB)o.hidden=false});
     var vv=document.getElementById('ctaVer');if(vv)vv.addEventListener('click',function(){ctaVerificar()});

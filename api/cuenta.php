@@ -8,6 +8,7 @@
    POST {"acao":"google","credential"} -> {"ok":true,"token":..}   (credencial de Google Identity Services)
    POST {"acao":"guardar","token","ajustes"} -> guarda los ajustes (máx. 20 KB)
    POST {"acao":"salir","token"}       -> cierra la sesión
+   POST {"acao":"borrar","token","confirmar":"BORRAR"} -> borra la cuenta y sus datos
    Datos fuera de public_html. El Client ID de Google va en datos_privados/google.json {"client_id":"..."}. */
 require __DIR__ . '/_comun.php';
 require __DIR__ . '/_precios.php';
@@ -126,6 +127,23 @@ if ($acao === 'salir') {
     $h = hash('sha256', (string)($e['token'] ?? ''));
     con_archivo('cuentas.json', function ($d) use ($h) { foreach ($d as $em => $c) unset($d[$em]['ses'][$h]); return [$d, true]; });
     con_archivo('cuentas_nv.json', function ($d) use ($h) { unset($d[$h]); return [$d, true]; });
+    salir(['ok' => true]);
+}
+if ($acao === 'borrar') {   // borra la cuenta y sus datos. Pide confirmar=BORRAR. Se conserva solo el registro de pagos de Premium (obligación contable).
+    if (($e['confirmar'] ?? '') !== 'BORRAR') salir(['ok' => false, 'error' => 'confirmar'], 400);
+    $h = hash('sha256', (string)($e['token'] ?? ''));
+    $em = con_archivo('cuentas.json', function ($d) use ($h) {
+        foreach ($d as $em => $c) if (isset($c['ses'][$h])) { unset($d[$em]); return [$d, $em]; }
+        return [$d, null];
+    });
+    $nv = con_archivo('cuentas_nv.json', function ($d) use ($h) { if (!isset($d[$h])) return [$d, false]; unset($d[$h]); return [$d, true]; });
+    if (!$em && !$nv) salir(['ok' => false, 'error' => 'sesion'], 401);
+    if ($em) {
+        con_archivo('push.json', function ($d) use ($em) { foreach ($d as $id => $x) if (strtolower((string)($x['email'] ?? '')) === $em) unset($d[$id]); return [$d, true]; });
+        con_archivo('whatsapp_inscritos.json', function ($d) use ($em) { foreach ($d as $tel => $x) if (strtolower((string)($x['email'] ?? '')) === $em) unset($d[$tel]); return [$d, true]; });
+        con_archivo('bienvenida.json', function ($d) use ($em) { unset($d['cuentas'][$em]); return [$d, true]; });
+        con_archivo('cuentas_codigos.json', function ($d) use ($em) { unset($d[$em]); return [$d, true]; });
+    }
     salir(['ok' => true]);
 }
 salir(['ok' => false, 'error' => 'acao'], 400);

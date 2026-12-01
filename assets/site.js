@@ -1,5 +1,11 @@
 /* abrir siempre arriba (el navegador recuerda la posición anterior), salvo enlaces a una sección */
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash){window.scrollTo(0,0);window.addEventListener('load',function(){if(!location.hash&&window.scrollY<400)window.scrollTo(0,0)})}}catch(e){}
+/* Dentro de la app de Google Play (TWA) no se pueden mostrar precios ni llevar a pagar afuera: se ocultan planes, precios y enlaces de compra. */
+(function(){try{var t=(document.referrer||'').indexOf('android-app://com.avisosul.app')===0||/[?&]src=twa(&|$)/.test(location.search);if(t)sessionStorage.setItem('avisosul-twa','1');
+  if(sessionStorage.getItem('avisosul-twa')!=='1')return;
+  if(/^\/planos(\/|$)/.test(location.pathname)){location.replace('/app/');return}
+  document.documentElement.setAttribute('data-twa','');
+  var st=document.createElement('style');st.textContent='html[data-twa] a[href^="/planos"],html[data-twa] a[href*="hotmart.com"],html[data-twa] a[href*="mercadopago"],html[data-twa] .planes,html[data-twa] .preco,html[data-twa] section:has(.planes),html[data-twa] [data-venta]{display:none!important}';document.head.appendChild(st)}catch(e){}})();
 /* Aviso Sul — pagina principal y paginas de servicio.
    Idioma: el texto en portugues esta en el HTML; el espanol va en data-es. Se comparte la eleccion con la app.
    En vivo: lee los mismos datos que la app (/vivo/, con respaldo en GitHub). */
