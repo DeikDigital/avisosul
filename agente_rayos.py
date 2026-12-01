@@ -99,7 +99,7 @@ def llegada(c, tormentas):
     """Si alguna tormenta en movimiento pasa a menos de 25 km de la ciudad en las próximas 2 horas, devuelve en cuántos minutos."""
     mejor = None
     for t in tormentas:
-        if "vel" not in t: continue
+        if "vel" not in t or t["radio"] > 60: continue      # un sistema muy grande no se mueve como un punto: sin estimación
         d0 = km(c["lat"], c["lon"], t["lat"], t["lon"])
         if d0 > 250: continue
         if d0 <= max(15, t["radio"]): continue           # ya está encima: eso lo dicen los rayos cercanos
