@@ -372,6 +372,8 @@
   .tools .sp{flex:1}
   .tab a.tprem{color:var(--amber)}[data-plan="premium"] .tab a.tprem span::after{content:" ✓"}
   .pmoc{max-width:440px;position:relative;max-height:92vh;overflow:auto}
+  #nfb{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#16212d;color:#e9eef3;border-left:4px solid #ff8a3c;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:.95rem;line-height:1.3}
+  #nfb p{margin:0 0 10px}#nfb b{display:block;margin-bottom:2px}#nfb div{display:flex;gap:8px}#nfb button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:10px 14px;cursor:pointer}#nfb .nfbk{flex:1;background:#f5b301;color:#142235}#nfb .nfbn{background:transparent;color:#aab6c3;font-weight:400}
   #pmoGo{position:sticky;bottom:6px;z-index:3;box-shadow:0 -14px 22px rgba(22,33,45,.96),0 6px 16px rgba(0,0,0,.35)}
   .pmpais:not(.ab)>span,.pmpais:not(.ab)>div,.pmpais:not(.ab)>small{display:none}.pmpais .pmpl{border:0!important;padding:2px 4px!important;font-size:12.5px!important;font-weight:400!important;opacity:.75;background:none!important}.pmpais.ab .pmpl{display:none}
   .pmx{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:28px;cursor:pointer}
@@ -2072,6 +2074,26 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
       if('Notification' in window&&Notification.permission==='default'){var p;try{p=Notification.requestPermission()}catch(e){p=null}
         if(p&&p.then)p.then(function(r){if(r==='granted'){LS('notif','on');safe(txtFijos);pushSuscribir(true)}pedirUb()},pedirUb);else pedirUb()}
       else{if('Notification' in window&&Notification.permission==='granted')LS('notif','on');pedirUb()}})});
+  /* Hay un aviso vigente en su ciudad y las notificaciones están sin activar: se invita con el motivo a la vista, como mucho una vez por día */
+  safe(function(){if(!WEB)return;
+    function ver(){if(document.getElementById('nfb')||!LS('onb')||(+LS('nfbNo')||0)>Date.now()-20*3600000)return;
+      var av=(DATOS&&DATOS.avisos)?DATOS.avisos.filter(function(x){return!x.hasta||new Date(x.hasta)>new Date()}):[];if(!av.length)return;
+      if([].some.call(document.querySelectorAll('.onb'),function(e){return !e.hidden})){setTimeout(ver,7000);return}
+      var puede=('Notification' in window)&&('PushManager' in window)&&('serviceWorker' in navigator),est=puede?Notification.permission:'',ios=!puede&&/iphone|ipad|ipod/i.test(navigator.userAgent);
+      if((est==='granted'&&LS('notif')==='on')||est==='denied'||(!puede&&!ios))return;
+      var es=root.getAttribute('data-lang')==='es',t=(es?av[0].titulo_es:av[0].titulo_pt)||av[0].titulo_es||'',d=document.createElement('div');d.id='nfb';d.setAttribute('role','status');
+      d.innerHTML='<p><b></b><span></span></p><div><button type="button" class="nfbk"></button><button type="button" class="nfbn"></button></div>';
+      d.querySelector('b').textContent=t+' · '+C.nombre;
+      d.querySelector('span').textContent=ios?(es?'En iPhone el aviso llega si agregás la app a la pantalla de inicio.':'No iPhone o aviso chega se você adicionar o app à tela de início.'):(es?'Activá el aviso y enterate antes de la próxima tormenta, aunque la app esté cerrada.':'Ative o aviso e saiba antes da próxima tempestade, mesmo com o app fechado.');
+      d.querySelector('.nfbk').textContent=ios?(es?'Ver cómo':'Ver como'):(es?'Activar aviso':'Ativar aviso');d.querySelector('.nfbn').textContent=es?'Ahora no':'Agora não';
+      function fuera(){LS('nfbNo',String(Date.now()));d.remove()}
+      d.querySelector('.nfbn').addEventListener('click',fuera);
+      d.querySelector('.nfbk').addEventListener('click',function(){window.medir&&window.medir('nfb_ok');
+        if(ios){fuera();var b=document.getElementById('bInst');if(b&&!b.hidden)b.click();else location.href='/instalar/';return}
+        var listo=function(r){if(r==='granted'){LS('notif','on');safe(txtFijos);pushSuscribir(true);d.remove();toast(es?'Listo: te avisamos aunque la app esté cerrada.':'Pronto: avisamos você mesmo com o app fechado.',true,5000)}else fuera()};
+        if(est==='granted'){listo('granted');return}var pr;try{pr=Notification.requestPermission()}catch(e){pr=null}if(pr&&pr.then)pr.then(listo,fuera);else fuera()});
+      document.body.appendChild(d);window.medir&&window.medir('nfb_ver')}
+    setTimeout(ver,9000);setInterval(ver,180000)});
   /* ---- push: avisos con la app cerrada. Sigue la ciudad elegida y, en Premium, la más cercana a cada lugar guardado ---- */
   function cercana(g){var b=null,bd=1e9;for(var k in CIUDAD){var c=CIUDAD[k].geo,d=Math.pow(c[0]-g[0],2)+Math.pow((c[1]-g[1])*Math.cos(g[0]*Math.PI/180),2);if(d<bd){bd=d;b=k}}return Math.sqrt(bd)*111<120?b:null}
   function pushSuscribir(forzar){try{if(!WEB||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
