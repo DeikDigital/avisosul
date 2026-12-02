@@ -103,3 +103,16 @@ function precios_para($slug = '') {
     }
     return $out;
 }
+
+/* Hasta cuándo dura la oferta relámpago por aviso oficial: fin de los avisos vigentes y de los que empiezan
+   pegados a ellos (sin cortes de más de 10 min). null si no hay aviso oficial vigente (p. ej. solo reportes de vecinos). */
+function relampago_hasta($slug) {
+    $slug = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)$slug)); if (!$slug) return null;
+    $raiz = dirname(__DIR__); $dd = is_dir("$raiz/vivo/datos") ? "$raiz/vivo/datos" : "$raiz/datos";
+    $a = @json_decode(@file_get_contents("$dd/$slug.json") ?: '', true); $av = [];
+    foreach (($a['avisos'] ?? []) as $x) { $h = strtotime($x['hasta'] ?? ''); $d = strtotime($x['desde'] ?? '') ?: 0; if ($h) $av[] = [$d, $h]; }
+    $fin = 0; foreach ($av as [$d, $h]) if ($d <= time() && $h > time()) $fin = max($fin, $h);
+    if (!$fin) return null;
+    do { $sig = $fin; foreach ($av as [$d, $h]) if ($d <= $fin + 600 && $h > $fin) $sig = max($sig, $h); $cambio = $sig > $fin; $fin = $sig; } while ($cambio);
+    return date('c', $fin);
+}
