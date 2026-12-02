@@ -116,7 +116,8 @@ if ($acao === 'google') {
     $j = json_decode(curl_exec($ch) ?: '', true); curl_close($ch);
     if (!$j || ($j['aud'] ?? '') !== $cid || ($j['email_verified'] ?? '') !== 'true' || !in_array($j['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'])) salir(['ok' => false, 'error' => 'google'], 401);
     $em = email_ok($j['email'] ?? ''); if (!$em) salir(['ok' => false, 'error' => 'google'], 401);
-    salir(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em)]);
+    $nom = mb_substr(trim(preg_replace('/[^\p{L}\p{M} \'.-]/u', '', (string)($j['name'] ?? ''))), 0, 80);
+    salir(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em), 'nombre' => $nom]);
 }
 if ($acao === 'guardar') {
     $aj = $e['ajustes'] ?? null; if (!is_array($aj) || strlen(json_encode($aj)) > 20000) salir(['ok' => false, 'error' => 'ajustes'], 400);
