@@ -112,10 +112,11 @@ html,body{background:var(--cielo)}
 .capas button[aria-pressed=true]{background:rgba(255,210,60,.14);color:var(--rayo)}
 .capas small{font-size:11px;color:var(--bruma);padding:0 8px 0 4px;align-self:center;white-space:nowrap}
 .vto{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
-.vto svg{display:block;margin:0 auto;overflow:visible}.vto span{display:block;font-size:10.5px;color:#c4d2e2;text-shadow:0 0 4px var(--cielo);margin-top:1px}
+.vto svg{display:block;margin:0 auto;overflow:visible}.vto span{display:block;font-size:11px;margin-top:16px;color:#c4d2e2;text-shadow:0 0 4px var(--cielo);margin-top:1px}
 .gzo{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:1.5px solid #bfe3ff;background:rgba(191,227,255,.16);pointer-events:none}
 .gzo::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#bfe3ff}
 .gzo.rep{width:14px;height:14px;border-width:1px}.gzo.rep::after{inset:3px}
+.gzo::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid #bfe3ff;animation:gz 2.2s ease-out infinite}@keyframes gz{from{transform:scale(.9);opacity:.9}to{transform:scale(2.4);opacity:0}}@media(prefers-reduced-motion:reduce){.gzo::before{animation:none}}
 @media(max-width:1400px){.capas small{display:none}.izq{width:270px}.der{width:240px}#sp,.pauta{width:230px}.foco{left:300px}.cinta{left:298px;right:268px}.cuadros{width:460px}}
 
 /* ===== Vidrio líquido (Chrome): el mapa se refracta en los bordes como en una lente, con leve separación de color y brillo especular. Se prende y apaga con X o desde la mesa. ===== */
@@ -332,11 +333,26 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
     irI=irFr.length-1;var q=0;window.__irRango=hm(irFr[0]._t)+'–'+hm(irFr[irFr.length-1]._t);capaNota();
     irT=setInterval(function(){if(!irFr.length)return;if(irI===irFr.length-1&&q<3){q++;return}q=0;irFr[irI].setOpacity(0);irI=(irI+1)%irFr.length;irFr[irI].setOpacity(.5)},800)}
   function vColor(k){return k>=70?'#ff4b3c':k>=50?'#ff8a3c':k>=30?'#ffd23c':'#9fb2c8'}
-  function viento(){if(vtL){map.removeLayer(vtL);vtL=null}if(!CAP.viento||!D)return;
-    var dibuja=function(){if(!CAP.viento)return;if(vtL)map.removeLayer(vtL);vtL=L.layerGroup();
-      D.ciudades.forEach(function(c){var w=VT[c.s];if(!w||w.kmh==null)return;var r=(w.dir==null?null:(w.dir+180)%360),k=w.kmh,lg=Math.min(34,12+k*.45),col=vColor(Math.max(k,w.racha||0));
-        var fl=r==null?'':'<svg width="'+lg+'" height="'+lg+'" viewBox="-12 -12 24 24" style="transform:rotate('+r+'deg)"><path d="M0 10V-9M-4.5-4.5L0-10l4.5 5.5" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        L.marker([c.lat,c.lon],{interactive:false,zIndexOffset:-200,icon:L.divIcon({className:'',html:'<div class="vto">'+fl+'<span>'+k+(w.racha&&w.racha>k+8?'–'+w.racha:'')+'</span></div>',iconSize:[0,0]})}).addTo(vtL)});vtL.addTo(map)};
+  /* viento: solo vientos fuertes (ráfaga o viento de 45 km/h o más, o aviso de viento). Partículas que corren en la dirección del viento alrededor de la ciudad */
+  var vCan=null,vRaf=0,PART=[],FUER=[];
+  function vientoStop(){cancelAnimationFrame(vRaf);vRaf=0;if(vCan){vCan.remove();vCan=null}PART=[]}
+  function vientoAnim(){vientoStop();if(!FUER.length)return;vCan=L.DomUtil.create('canvas','',map.getPane('ryP'));vCan.style.pointerEvents='none';var x=vCan.getContext('2d');
+    var tam=function(){var z=map.getSize();vCan.width=z.x;vCan.height=z.y;vCan.style.width=z.x+'px';vCan.style.height=z.y+'px';L.DomUtil.setPosition(vCan,map.containerPointToLayerPoint([0,0]))};tam();
+    FUER.forEach(function(f){var n=Math.round(30+f.k*.9);for(var i=0;i<n;i++)PART.push(nueva(f,true))});
+    function nueva(f,ini){var R=50+f.k*1.1,a=Math.random()*6.283,d=Math.sqrt(Math.random())*R;return {f:f,x:Math.cos(a)*d,y:Math.sin(a)*d,age:ini?Math.random()*60:0,life:40+Math.random()*50,R:R}}
+    var paso=function(){if(!vCan)return;x.globalCompositeOperation='destination-in';x.fillStyle='rgba(0,0,0,.88)';x.fillRect(0,0,vCan.width,vCan.height);x.globalCompositeOperation='source-over';x.lineWidth=1.6;x.lineCap='round';
+      var cp={};FUER.forEach(function(f){cp[f.s]=map.latLngToContainerPoint([f.lat,f.lon])});
+      PART.forEach(function(p,i){var f=p.f,c=cp[f.s],sp=.45+f.k/38,x0=c.x+p.x,y0=c.y+p.y;p.x+=f.vx*sp;p.y+=f.vy*sp;p.age++;
+        if(p.age>p.life||p.x*p.x+p.y*p.y>p.R*p.R*1.2){PART[i]=nueva(f);return}x.strokeStyle=f.col;x.globalAlpha=Math.min(1,p.age/8)*.85;x.beginPath();x.moveTo(x0,y0);x.lineTo(c.x+p.x,c.y+p.y);x.stroke()});x.globalAlpha=1;vRaf=requestAnimationFrame(paso)};
+    map.off('movestart zoomstart',vientoLimpia);map.on('movestart zoomstart',vientoLimpia);map.off('moveend zoomend resize',tam);map.on('moveend zoomend resize',tam);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)paso()}
+  function vientoLimpia(){if(vCan)vCan.getContext('2d').clearRect(0,0,vCan.width,vCan.height)}
+  function viento(){if(vtL){map.removeLayer(vtL);vtL=null}if(!CAP.viento||!D){vientoStop();return}
+    var dibuja=function(){if(!CAP.viento)return;if(vtL)map.removeLayer(vtL);vtL=L.layerGroup();var nf=[];
+      D.ciudades.forEach(function(c){var w=VT[c.s];if(!w||w.kmh==null)return;var g=Math.max(w.kmh,w.racha||0),av=c.av.some(function(a){return /viento|vento|vendaval|r[aá]faga/i.test(a.t||'')});
+        if(g<45&&!av)return;var to=((w.dir||0)+180)*Math.PI/180;nf.push({s:c.s,lat:c.lat,lon:c.lon,k:Math.max(25,g),vx:Math.sin(to),vy:-Math.cos(to),col:vColor(Math.max(g,av?50:0))});
+        L.marker([c.lat,c.lon],{interactive:false,zIndexOffset:-200,icon:L.divIcon({className:'',html:'<div class="vto"><span style="color:'+vColor(g)+';font-weight:600">'+w.kmh+(w.racha&&w.racha>w.kmh+8?'–'+w.racha:'')+' km/h</span></div>',iconSize:[0,0]})}).addTo(vtL)});
+      vtL.addTo(map);var k=nf.map(function(f){return f.s+f.k}).join();if(k!==viento._k||!vCan){viento._k=k;FUER=nf;vientoAnim()}};
     if(Date.now()-vtT<600000){dibuja();return}vtT=Date.now();
     Promise.all(D.ciudades.map(function(c){return fetch('/vivo/datos/'+c.s+'_tiempo.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j)VT[c.s]={kmh:j.viento_kmh,dir:j.viento_dir,racha:j.horas&&j.horas[0]?j.horas[0].racha:null}}).catch(function(){})})).then(dibuja)}
   function granizo(){if(gzL){map.removeLayer(gzL);gzL=null}if(!CAP.granizo||!D)return;gzL=L.layerGroup();
