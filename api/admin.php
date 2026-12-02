@@ -317,7 +317,9 @@ if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una bús
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => true, CURLOPT_ENCODING => '',
             CURLOPT_HTTPHEADER => ['User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language: es-AR,es;q=0.9', 'Cookie: CONSENT=YES+cb; SOCS=CAI']]);
         $h = (string)curl_exec($ch); curl_close($ch);
-        $id = preg_match('#<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"#', $h, $m) ? $m[1] : null;
+        $id = null;
+        foreach (['#<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"#', '#"videoDetails":\{"videoId":"([A-Za-z0-9_-]{11})"#', '#og:url" content="https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"#'] as $re)
+            if (preg_match($re, $h, $m)) { $id = $m[1]; break; }
         salir(['ok' => true, 'video' => $id, 'vivo' => $id && strpos($h, '"isLiveNow":true') !== false]);
     }
     $q = mb_substr(trim(preg_replace('/\s+/', ' ', (string)($e['q'] ?? ''))), 0, 80); if ($q === '') salir(['ok' => false], 400);
