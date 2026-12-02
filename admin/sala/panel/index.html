@@ -139,7 +139,25 @@ main{grid-template-columns:210px minmax(0,1fr) minmax(300px,32%)}
 #tvSel{width:100%;margin-top:8px;height:34px;background:#0b1524;color:var(--hielo);border:1px solid var(--hair);border-radius:8px;padding:0 8px;font:inherit;font-size:13px}
 main>section:first-child{overflow-y:auto;scrollbar-width:none}.pila{gap:6px}.pila .t{min-height:44px}.llave{margin-top:12px;padding-top:0}main>section:first-child h2{margin-bottom:6px}
 @media (max-width:900px){.hist{flex-wrap:wrap;gap:10px}.hist div{flex:1 1 40%;border-left:0}}
-</style></head><body>
+
+/* ===== Vidrio líquido (igual que el widget): luces que se mueven despacio atrás y vidrio transparente que las ondula ===== */
+body{background:#081221}
+.fx{position:fixed;inset:-20%;z-index:-2;pointer-events:none}.fx i{position:absolute;border-radius:50%;filter:blur(10px);opacity:.42;will-change:transform}
+.fx i:nth-child(1){width:46%;height:52%;left:4%;top:6%;background:radial-gradient(circle,#ff8a3c,transparent 70%);animation:m1 26s ease-in-out infinite alternate}
+.fx i:nth-child(2){width:52%;height:58%;right:2%;top:28%;background:radial-gradient(circle,#2f6fd6,transparent 70%);animation:m2 31s ease-in-out infinite alternate}
+.fx i:nth-child(3){width:38%;height:42%;left:34%;bottom:2%;background:radial-gradient(circle,#8fd0ff,transparent 70%);opacity:.3;animation:m3 37s ease-in-out infinite alternate}
+@keyframes m1{to{transform:translate(24%,16%) scale(1.12)}}@keyframes m2{to{transform:translate(-26%,-12%) scale(.92)}}@keyframes m3{to{transform:translate(-18%,-22%) scale(1.2)}}
+section,.hist{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 45%,rgba(255,255,255,.03))!important;border:0!important;
+  backdrop-filter:url(#liq) saturate(150%) brightness(1.05);-webkit-backdrop-filter:saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1),inset 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.4)!important}
+section::before,.hist::before{content:"";display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 60% at 10% -10%,rgba(255,255,255,.16),transparent 50%)}
+section::after,.hist::after{content:"";display:block!important;position:absolute;top:-60%;bottom:-60%;width:30%;left:-50%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07) 45%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.07) 55%,transparent);transform:rotate(12deg);animation:sh 12s ease-in-out infinite;z-index:0}
+@keyframes sh{0%,60%{left:-50%}100%{left:140%}}
+section>*,.hist>*{position:relative;z-index:1}
+body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.45)}
+.t,.f,#busca,#msg,.seg,.capm button,#tvSel{background-color:rgba(8,18,33,.55)}
+@media (prefers-reduced-motion:reduce){.fx i,section::after,.hist::after{animation:none}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <header><h1>Alerta Sur <span>mesa de mando</span></h1><div id="st" role="status"></div><div id="hora"></div></header>
 <div class="hist" id="hist"><div><b id="hV">–</b><small>visitas</small><small class="hoyv" id="hVh"></small></div><div><b id="hR">–</b><small>registros</small><small class="hoyv" id="hRh"></small></div><div><b id="hC">–</b><small>compras Premium</small><small class="hoyv" id="hCh"></small></div><div><b id="hP">–</b><small>Premium activos</small></div><span class="tt">Desde el 1 de diciembre<br>de 2026</span></div>
 <main>
