@@ -72,7 +72,7 @@ def resumen(doc, ahora):
     return {
         "actualizado": ahora.isoformat(timespec="seconds"), "fuente": "MET Norway",
         "temp": round(d["air_temperature"]), "humedad": round(d.get("relative_humidity", 0)),
-        "viento_kmh": round(d.get("wind_speed", 0) * 3.6),
+        "viento_kmh": round(d.get("wind_speed", 0) * 3.6), "viento_dir": round(d.get("wind_from_direction", 0)),
         "ahora": describir(n1(act).get("summary", {}).get("symbol_code")),
         "prox": dict(describir(n1(sig).get("summary", {}).get("symbol_code")),
                      mm=n1(sig).get("details", {}).get("precipitation_amount", 0),

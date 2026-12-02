@@ -105,8 +105,43 @@ nav span{margin-left:auto;color:#6a73b8}
   nav{flex-wrap:wrap;gap:12px}
 }
 @media (prefers-reduced-motion:reduce){.t,.sw::after{transition:none}}
+
+/* ===== Estilo refinado (igual que la app y la sala): azul noche liso, ámbar, líneas finas, sin vidrio ===== */
+:root{--fondo:#0b1524;--mesa:#0f1d31;--tecla:#14243a;--tecla2:#112036;--borde:#2b3d58;--hielo:#e9f1f8;--bruma:#9fb2c8;--rayo:#ffd23c;--n1:#ffd23c;--n2:#ff8a3c;--n3:#ff4b3c;--calma:#6fe3c1;--hair:rgba(233,241,248,.09)}
+body{background:var(--fondo);grid-template-rows:auto auto 1fr auto;gap:12px}
+section{background:var(--mesa);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--hair);border-radius:14px;box-shadow:none}
+section::after{display:none}
+.t{border-radius:10px;background:var(--tecla);border:1px solid var(--hair);box-shadow:none;min-height:56px;padding:9px 11px 9px 16px}
+.t::before{left:6px;top:9px;bottom:9px;width:3px;background:#2b3d58;box-shadow:none!important}
+.t.n1,.t.n2,.t.n3{background:var(--tecla)}
+.t:active,.t.hund{transform:translateY(1px);box-shadow:none}
+.t.on{background:rgba(255,210,60,.12);box-shadow:inset 0 0 0 1.5px var(--rayo)}
+.t b{font-size:16px}.t small{font-size:12px}
+.f{background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}.f.on{background:var(--hielo);color:#0b1524}
+#busca,#msg{background:#0b1524;box-shadow:inset 0 0 0 1px var(--hair);-webkit-backdrop-filter:none;backdrop-filter:none}
+#mOk{color:#0b1524;box-shadow:none;border-radius:8px}
+.seg{background:#0b1524;box-shadow:inset 0 0 0 1px var(--hair)}.seg button.on{background:var(--tecla);box-shadow:none}
+.h{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:8px}
+.sw{background:#0b1524;box-shadow:inset 0 0 0 1px var(--hair)}.sw::after{background:#2b3d58}.sw[aria-checked=true]::after{background:var(--rayo);box-shadow:none}
+#fNom{font-size:30px}
+main{grid-template-columns:210px minmax(0,1fr) minmax(300px,32%)}
+/* histórico desde el lanzamiento */
+.hist{display:flex;align-items:stretch;gap:0;background:var(--mesa);border:1px solid var(--hair);border-radius:14px;padding:10px 6px}
+.hist div{flex:1;padding:0 16px;border-left:1px solid var(--hair)}.hist div:first-child{border-left:0}
+.hist b{display:block;font-size:30px;font-weight:700;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
+.hist small{display:block;font-size:12px;color:var(--bruma);margin-top:3px}
+.hist .tt{flex:0 0 auto;align-self:center;font-size:12.5px;color:var(--bruma);line-height:1.3;padding-left:12px}
+.hist .hoyv{color:var(--calma);font-size:11.5px}
+/* capas y tele de la sala */
+.capm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.capm button{height:34px;border-radius:8px;text-align:center;font-size:13px;color:var(--bruma);background:var(--tecla);border:1px solid var(--hair)}
+.capm button.on{color:var(--rayo);box-shadow:inset 0 0 0 1.5px var(--rayo)}
+#tvSel{width:100%;margin-top:8px;height:34px;background:#0b1524;color:var(--hielo);border:1px solid var(--hair);border-radius:8px;padding:0 8px;font:inherit;font-size:13px}
+main>section:first-child{overflow-y:auto;scrollbar-width:none}.pila{gap:6px}.pila .t{min-height:44px}.llave{margin-top:12px;padding-top:0}main>section:first-child h2{margin-bottom:6px}
+@media (max-width:900px){.hist{flex-wrap:wrap;gap:10px}.hist div{flex:1 1 40%;border-left:0}}
 </style></head><body>
 <header><h1>Alerta Sur <span>mesa de mando</span></h1><div id="st" role="status"></div><div id="hora"></div></header>
+<div class="hist" id="hist"><div><b id="hV">–</b><small>visitas</small><small class="hoyv" id="hVh"></small></div><div><b id="hR">–</b><small>registros</small><small class="hoyv" id="hRh"></small></div><div><b id="hC">–</b><small>compras Premium</small><small class="hoyv" id="hCh"></small></div><div><b id="hP">–</b><small>Premium activos</small></div><span class="tt">Desde el 1 de diciembre<br>de 2026</span></div>
 <main>
   <section>
     <h2>Qué mira la pantalla</h2>
@@ -116,6 +151,10 @@ nav span{margin-left:auto;color:#6a73b8}
       <button class="t" data-c="pais" data-a="br" data-v="br"><b>Brasil</b><small id="vBr"></small></button>
       <button class="t" data-c="ronda" data-v="ronda"><b>Ronda</b><small>recorre las alertas</small></button>
     </div>
+    <h2 style="margin-top:14px">Capas del mapa</h2>
+    <div class="capm" id="capm"><button data-k="lluvia">Lluvia</button><button data-k="viento">Viento</button><button data-k="rayos">Rayos</button><button data-k="granizo">Granizo</button></div>
+    <h2 style="margin-top:14px">Canal en vivo</h2>
+    <select id="tvSel"><option value="">Elegí un canal</option><option value="UCFgk2Q2mVO1BklRQhSv6p0w">C5N (Argentina)</option><option value="UCR9120YBAqMfntqgRTKmkjQ">A24 (Argentina)</option><option value="UCrpMfcQNog595v5gAS-oUsQ">Canal 26 (Argentina)</option><option value="UCvdwhh_fDyWccR42-rReZLw">CNN Brasil</option><option value="UCP391YRAjSOdM_bwievgaZA">Jovem Pan News</option><option value="UCuiLR4p6wQ3xLEm15pEn1Xw">Record News</option><option value="UC376n347Ob5Lwzq2WGzF1AA">SBT News</option><option value="off">Cerrar el video</option></select>
     <div class="llave"><span>Sonido de la sala</span><button class="sw" id="son" role="switch" aria-checked="true" aria-label="Sonido de la sala"></button></div>
   </section>
   <section>
@@ -177,8 +216,14 @@ nav span{margin-left:auto;color:#6a73b8}
     if(b=e.target.closest('.f')){filtro=b.dataset.f;$('busca').value='';[].forEach.call(document.querySelectorAll('.f'),function(x){x.classList.toggle('on',x===b)});pintaLista();return}
     if(b=e.target.closest('#cuadros button')){cuadro=b.dataset.q;pintaFicha();manda('cuadro',cuadro,b.textContent);return}
     if((b=e.target.closest('#dias .t'))&&sel){toque();api({acao:'sala_seguir',slug:sel,fecha:b.dataset.d,t:+b.dataset.t,nombre:porS[sel]?porS[sel].n:sel,txt:b.dataset.x}).then(function(j){if(j.ok){seg=j.seguimiento;dias();dice('Seguimiento actualizado','ok')}});return}
+    if(b=e.target.closest('#capm button')){var on=!b.classList.contains('on');b.classList.toggle('on',on);manda('capa',b.dataset.k+':'+(on?'on':'off'),'capa '+b.textContent.toLowerCase()+(on?' prendida':' apagada'));try{var g=JSON.parse(localStorage.getItem('mesa-capas')||'{}');g[b.dataset.k]=on;localStorage.setItem('mesa-capas',JSON.stringify(g))}catch(x){}return}
     if(b=e.target.closest('#son')){var on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);try{localStorage.setItem('sala-sonido',on?'1':'0')}catch(x){}manda('sonido',on?'on':'off',on?'sonido activado':'sonido apagado')}});
   $('busca').addEventListener('input',pintaLista);
+  $('tvSel').addEventListener('change',function(){var v=this.value;if(v)manda('tv',v,v==='off'?'video cerrado':'canal '+this.options[this.selectedIndex].text)});
+  try{var gc=JSON.parse(localStorage.getItem('mesa-capas')||'{"lluvia":true,"rayos":true,"granizo":true}');[].forEach.call(document.querySelectorAll('#capm button'),function(b){b.classList.toggle('on',!!gc[b.dataset.k])})}catch(e){}
+  function pintaHist(h,emb){if(!h)return;var n=function(x){return (+x||0).toLocaleString('es-AR')},hoy=Object.keys(h.por_dia||{}).sort().pop(),d=hoy?h.por_dia[hoy]:null;
+    $('hV').textContent=n(h.visitas);$('hR').textContent=n(h.registros);$('hC').textContent=n(h.compras);$('hP').textContent=n(h.premium_activos);
+    $('hVh').textContent=d?'+'+n(d.visitas)+' hoy':'';$('hRh').textContent=d?'+'+n(d.registros)+' hoy':'';$('hCh').textContent=d?'+'+n(d.compras)+' hoy':''}
   function mensaje(){var v=$('msg').value.trim();if(v)manda('mensaje',v,'mensaje').then(function(j){if(j&&j.ok)$('msg').value=''})}
   $('mOk').onclick=mensaje;$('msg').addEventListener('keydown',function(e){if(e.key==='Enter')mensaje()});
 
@@ -193,7 +238,7 @@ nav span{margin-left:auto;color:#6a73b8}
 
   function trae(){if(!tok){dice('Entrá primero en /admin/ con tu cuenta.','mal');return}
     api({acao:'sala'}).then(function(j){if(!j.ok){dice('Entrá primero en /admin/ con tu cuenta.','mal');return}
-      C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
+      pintaHist(j.historico);C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
       var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length;return n?n+' con aviso':'en calma'};
       $('vAr').textContent=av(ar);$('vBr').textContent=av(br);
       // la mesa refleja la última orden que recibió la sala, venga de donde venga

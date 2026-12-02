@@ -272,7 +272,20 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $vec[] = ['t' => (int)$x['t'], 'tipo' => $x['tipo'] ?? '', 'tam' => $x['tam'] ?? null, 'tx' => mb_substr((string)($x['tx'] ?? ''), 0, 120), 'lat' => $x['lat'] ?? null, 'lon' => $x['lon'] ?? null, 'conf' => count($x['c'] ?? []), 'media' => !empty($x['media'])];
     usort($vec, fn($a, $b) => $b['t'] <=> $a['t']);
     // embudo (7 días) y precios
-    $emb = leer('embudo.json'); ksort($emb); $emb = array_slice($emb, -7, null, true);
+    $emb = leer('embudo.json'); ksort($emb);
+    // histórico desde el lanzamiento (1/12/2026): visitas y vistas de Premium del embudo, registros por fecha de alta, compras aprobadas
+    $L0 = '2026-12-01'; $lanz = strtotime('2026-12-01 00:00:00 America/Argentina/Cordoba');
+    $hist = ['desde' => $L0, 'visitas' => 0, 'premium_ver' => 0, 'registros' => 0, 'compras' => 0, 'premium_activos' => $tot['premium'], 'por_dia' => []];
+    foreach ($emb as $d => $x) if ($d >= $L0) {
+        $sm = fn($k) => array_sum(array_map('intval', (array)($x[$k] ?? [])));
+        $hist['visitas'] += $sm('visita'); $hist['premium_ver'] += $sm('premium_ver');
+        $hist['por_dia'][$d] = ['visitas' => $sm('visita'), 'registros' => 0, 'compras' => 0];
+    }
+    foreach ($cu + ($nvv ?? []) as $c) { $t = (int)($c['creado'] ?? 0); if ($t >= $lanz) { $hist['registros']++; $d = (new DateTime('@' . $t))->setTimezone($tz)->format('Y-m-d'); if (isset($hist['por_dia'][$d])) $hist['por_dia'][$d]['registros']++; } }
+    $compra = function ($t) use (&$hist, $lanz, $tz) { if ($t < $lanz) return; $hist['compras']++; $d = (new DateTime('@' . $t))->setTimezone($tz)->format('Y-m-d'); if (isset($hist['por_dia'][$d])) $hist['por_dia'][$d]['compras']++; };
+    foreach (leer('hotmart_eventos.json') as $x) if (($x['ev'] ?? '') === 'PURCHASE_APPROVED') $compra((int)($x['t'] ?? 0));   // COMPLETE llega después por la misma compra
+    foreach (leer('mp_eventos.json') as $x) if (($x['estado'] ?? '') === 'approved') $compra((int)($x['t'] ?? 0));
+    $emb = array_slice($emb, -7, null, true);
     $pc = precios_cfg(); $ph = precios_para('');
     $relamp = []; if (!empty($pc['relampago']['activa'])) foreach ($ciu as $s => $c) if ($c['niv'] >= 1 && hay_temporal($s, $pc)) $relamp[] = $s;
     // pauta: agente de anuncios + gasto de hoy en Meta (se consulta como mucho cada 10 min)
@@ -293,7 +306,7 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     } catch (Throwable $x) { $ads = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     usort($altas, fn($a, $b) => $b['t'] <=> $a['t']);
     salir(['ok' => true, 'ahora' => $ahora, 'ciudades' => array_values($ciu), 'tot' => $tot, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
-        'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb,
+        'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
         'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);
 }
