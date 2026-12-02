@@ -154,6 +154,8 @@ main>section:first-child{overflow-y:auto;scrollbar-width:none}.pila{gap:6px}.pil
     <h2 style="margin-top:14px">Capas del mapa</h2>
     <div class="capm" id="capm"><button data-k="lluvia">Lluvia</button><button data-k="viento">Viento</button><button data-k="rayos">Rayos</button><button data-k="granizo">Granizo</button></div>
     <div class="capm" style="grid-template-columns:1fr"><button data-v="vidrio" id="bVid">Vidrio líquido</button></div>
+    <h2 style="margin-top:14px">Ventanas de la ciudad</h2>
+    <div class="capm" id="venm"><button data-w="wTv">En vivo</button><button data-w="wCam">Cámaras</button><button data-w="wRed">X e Instagram</button><button data-w="limpiar">Limpiar pantalla</button><button data-w="todo" style="grid-column:1/-1">Mostrar todo</button></div>
     <h2 style="margin-top:14px">Canal en vivo</h2>
     <select id="tvSel"><option value="">Elegí un canal</option><option value="UCFgk2Q2mVO1BklRQhSv6p0w">C5N (Argentina)</option><option value="UCR9120YBAqMfntqgRTKmkjQ">A24 (Argentina)</option><option value="UCrpMfcQNog595v5gAS-oUsQ">Canal 26 (Argentina)</option><option value="UCvdwhh_fDyWccR42-rReZLw">CNN Brasil</option><option value="UCP391YRAjSOdM_bwievgaZA">Jovem Pan News</option><option value="UCuiLR4p6wQ3xLEm15pEn1Xw">Record News</option><option value="UC376n347Ob5Lwzq2WGzF1AA">SBT News</option><option value="off">Cerrar el video</option></select>
     <div class="llave"><span>Sonido de la sala</span><button class="sw" id="son" role="switch" aria-checked="true" aria-label="Sonido de la sala"></button></div>
@@ -217,6 +219,7 @@ main>section:first-child{overflow-y:auto;scrollbar-width:none}.pila{gap:6px}.pil
     if(b=e.target.closest('.f')){filtro=b.dataset.f;$('busca').value='';[].forEach.call(document.querySelectorAll('.f'),function(x){x.classList.toggle('on',x===b)});pintaLista();return}
     if(b=e.target.closest('#cuadros button')){cuadro=b.dataset.q;pintaFicha();manda('cuadro',cuadro,b.textContent);return}
     if((b=e.target.closest('#dias .t'))&&sel){toque();api({acao:'sala_seguir',slug:sel,fecha:b.dataset.d,t:+b.dataset.t,nombre:porS[sel]?porS[sel].n:sel,txt:b.dataset.x}).then(function(j){if(j.ok){seg=j.seguimiento;dias();dice('Seguimiento actualizado','ok')}});return}
+    if(b=e.target.closest('#venm button')){var w=b.dataset.w;if(w==='limpiar')manda('min','todo','pantalla limpia');else if(w==='todo')manda('min','nada','mostrar todo');else manda('ventana',w,'abrir '+b.textContent);return}
     if(b=e.target.closest('#bVid')){var on=!b.classList.contains('on');b.classList.toggle('on',on);try{localStorage.setItem('mesa-vidrio',on?'1':'0')}catch(x){}manda('vidrio',on?'on':'off',on?'vidrio líquido prendido':'vidrio líquido apagado');return}
     if(b=e.target.closest('#capm button')){var on=!b.classList.contains('on');b.classList.toggle('on',on);manda('capa',b.dataset.k+':'+(on?'on':'off'),'capa '+b.textContent.toLowerCase()+(on?' prendida':' apagada'));try{var g=JSON.parse(localStorage.getItem('mesa-capas')||'{}');g[b.dataset.k]=on;localStorage.setItem('mesa-capas',JSON.stringify(g))}catch(x){}return}
     if(b=e.target.closest('#son')){var on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);try{localStorage.setItem('sala-sonido',on?'1':'0')}catch(x){}manda('sonido',on?'on':'off',on?'sonido activado':'sonido apagado')}});

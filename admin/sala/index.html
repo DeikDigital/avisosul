@@ -115,29 +115,61 @@ html,body{background:var(--cielo)}
 .gzo{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:1.5px solid #bfe3ff;background:rgba(191,227,255,.16);pointer-events:none}
 .gzo::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#bfe3ff}
 .gzo.rep{width:14px;height:14px;border-width:1px}.gzo.rep::after{inset:3px}
-/* tele en vivo */
-.tv{position:fixed;right:296px;top:14px;z-index:720;width:380px;background:var(--pan);border:1px solid var(--hair);border-radius:12px;overflow:hidden}
-.tv header{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;cursor:pointer;user-select:none}
-.tv header b{font-size:13px;font-weight:600}.tv header .pt{width:8px;height:8px;border-radius:50%;background:var(--n3)}
-.tv header select{margin-left:auto;background:#0b1524;color:var(--hielo);border:1px solid var(--hair);border-radius:7px;font:12.5px Bricolage,system-ui,sans-serif;padding:4px 6px;max-width:170px}
-.tv header i{font-style:normal;color:var(--bruma);font-size:12px;width:14px;text-align:center}
-.tv .pl{aspect-ratio:16/9;background:#000}.tv iframe{width:100%;height:100%;border:0;display:block}
-.tv .ab{display:block;padding:5px 12px 7px;font-size:11.5px;color:var(--bruma)}.tv .ab a{color:var(--bruma)}
-.tv.cerrada{width:auto}.tv.cerrada .pl,.tv.cerrada .ab,.tv.cerrada select{display:none}
-@media(max-width:1400px){.capas small{display:none}.izq{width:270px}.der{width:240px}#sp,.pauta{width:230px}.foco{left:300px}.cinta{left:298px;right:268px}.tv{right:266px;width:320px}.cuadros{width:460px}}
+@media(max-width:1400px){.capas small{display:none}.izq{width:270px}.der{width:240px}#sp,.pauta{width:230px}.foco{left:300px}.cinta{left:298px;right:268px}.cuadros{width:460px}}
 
 /* ===== Vidrio líquido (Chrome): el mapa se refracta en los bordes como en una lente, con leve separación de color y brillo especular. Se prende y apaga con X o desde la mesa. ===== */
-html.liquido .izq,html.liquido .der,html.liquido .capas,html.liquido .tv,html.liquido .cuadros .cj,html.liquido .cinta div:not(.calma){background:rgba(9,18,31,.34);border:0;
+html.liquido .izq,html.liquido .der,html.liquido .capas,html.liquido .vt,html.liquido .dock,html.liquido .cuadros .cj,html.liquido .cinta div:not(.calma){background:rgba(9,18,31,.34);border:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.06),inset 0 0 22px rgba(255,255,255,.04),0 10px 30px rgba(2,6,14,.45)}
-html.liquido .izq::before,html.liquido .der::before,html.liquido .capas::before,html.liquido .tv::before,html.liquido .cuadros .cj::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+html.liquido .izq::before,html.liquido .der::before,html.liquido .capas::before,html.liquido .vt::before,html.liquido .cuadros .cj::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(120% 60% at 18% -8%,rgba(255,255,255,.16),transparent 46%),linear-gradient(180deg,rgba(255,255,255,.05),transparent 30%)}
 html.liquido .izq>*,html.liquido .der>*{position:relative;text-shadow:0 1px 10px rgba(5,10,20,.75)}
-html.liquido .tv{position:fixed}html.liquido .capas{position:fixed}
+html.liquido .capas{position:fixed}
 html.liquido .cuadros .cj{position:relative}
+
+/* ===== paneles minimizables, ventanas de la ciudad y dock ===== */
+.min{position:absolute;top:8px;right:8px;z-index:3;width:24px;height:24px;border:0;border-radius:7px;background:rgba(233,241,248,.07);color:var(--bruma);font:600 15px/1 Bricolage,system-ui,sans-serif;cursor:pointer;pointer-events:auto}
+.min:hover{color:var(--hielo);background:rgba(233,241,248,.14)}
+.izq>.min{right:10px}.der>.min{left:10px;right:auto}
+.minim{display:none!important}
+.dock{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:760;display:flex;gap:6px;padding:4px;background:var(--pan);border:1px solid var(--hair);border-radius:12px}
+.dock:empty{display:none}
+.dock button{height:28px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--bruma);font:500 12.5px/1 Bricolage,system-ui,sans-serif;cursor:pointer}.dock button:hover{color:var(--rayo)}
+.capas{top:auto!important;bottom:84px;left:330px!important;transform:none!important;padding-right:34px}
+.capas>.min{top:8px;right:6px}
+.foco>.min{position:relative;top:0;right:auto;float:right;margin:4px 0 0 12px}
+.cinta>.min{position:relative;top:auto;right:auto;align-self:center}
+.ven{position:fixed;right:296px;top:14px;bottom:150px;z-index:720;width:370px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none;pointer-events:none}
+.vt{position:relative;flex:none;background:var(--pan);border:1px solid var(--hair);border-radius:12px;overflow:hidden;pointer-events:auto}
+.vt header{display:flex;align-items:center;gap:8px;padding:7px 40px 7px 12px;cursor:pointer;user-select:none;min-height:38px}
+.vt header b{font-size:13px;font-weight:600}.vt header small{color:var(--bruma);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vt header .pt{width:8px;height:8px;border-radius:50%;background:var(--n3);flex:none}
+.vt header .min{top:7px}
+.vt .cu{display:none;padding:0 10px 10px}.vt.abierta .cu{display:block}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{height:26px;padding:0 10px;border:0;border-radius:7px;background:rgba(233,241,248,.06);color:var(--bruma);font:500 12px/1 Bricolage,system-ui,sans-serif;cursor:pointer}.tabs button.on{background:rgba(255,210,60,.14);color:var(--rayo)}
+.pl{aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;margin-bottom:8px}.pl iframe{width:100%;height:100%;border:0;display:block}
+.lst{max-height:190px;overflow-y:auto;scrollbar-width:thin}
+.lst button{display:flex;gap:8px;align-items:center;width:100%;padding:5px;border:0;border-radius:8px;background:none;color:var(--hielo);text-align:left;cursor:pointer;font:400 12.5px/1.25 Bricolage,system-ui,sans-serif}
+.lst button:hover,.lst button.on{background:rgba(233,241,248,.07)}.lst img{width:72px;height:40px;object-fit:cover;border-radius:5px;flex:none;background:#000}
+.lst span{display:block;color:var(--bruma);font-size:11px;margin-top:2px}
+.lst p,.grid p{margin:6px 2px;color:var(--bruma);font-size:12px}
+.ab{display:block;font-size:11px;color:var(--bruma);margin-top:6px}.ab a{color:var(--bruma)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.grid button{position:relative;padding:0;border:0;border-radius:6px;overflow:hidden;aspect-ratio:16/10;background:#000;cursor:pointer}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}.grid button:hover img{opacity:1}
+.grid button span{position:absolute;left:0;right:0;bottom:0;padding:10px 5px 3px;font-size:10px;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camBig{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:850;width:min(960px,58vw);background:var(--pan);border:1px solid var(--hair);border-radius:14px;padding:0 10px 10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.camBig header{display:flex;align-items:center;gap:12px;padding:9px 2px}.camBig header b{font-size:14px;font-weight:600;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.camBig header a{color:var(--bruma);font-size:12px}
+.camBig header button{width:28px;height:28px;border:0;border-radius:8px;background:rgba(233,241,248,.08);color:var(--hielo);font-size:18px;cursor:pointer}.camBig .pl{margin:0}
+#redC .cta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#redC .cta a,#redC .acc button{display:inline-block;padding:5px 9px;border-radius:7px;background:rgba(233,241,248,.06);color:var(--hielo);font-size:12px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+#redC .acc{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}#redC .acc button.on{background:rgba(255,210,60,.14);color:var(--rayo)}
+#redC .tl{max-height:330px;overflow-y:auto;border-radius:8px;scrollbar-width:thin}
+#redC p{font-size:12px;color:var(--bruma);margin:4px 0 8px;line-height:1.35}
+.irL{mix-blend-mode:screen;filter:contrast(1.5) brightness(.85)}
+@media(max-width:1400px){.ven{width:310px;right:266px}.foco{max-width:420px}.capas{left:298px!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
 <div id="map"></div>
-<div class="izq">
+<div class="izq" id="pIzq" data-nom="Datos"><button class="min" data-min="pIzq" title="Minimizar">–</button>
   <div class="marca">Alerta Sur<span>sala de control</span></div>
   <div class="mision"><b id="tm">T−0</b><small id="tmL"></small></div>
   <div class="cifras"><div class="hoy"><b id="kH">–</b><small>altas hoy</small></div><div><b id="kT">–</b><small>cuentas</small></div><div><b id="kP">–</b><small>Premium</small></div></div>
@@ -145,22 +177,34 @@ html.liquido .cuadros .cj{position:relative}
   <div class="flujo" id="emb"></div>
   <div class="pauta"><p>Pauta de hoy<b id="pH">–</b></p><p>Gastado del tope<b id="pT">–</b></p><div class="b"><i id="pB" style="width:0"></i></div><p>Anuncios por temporal<b id="pA">–</b></p></div>
 </div>
-<div class="der">
+<div class="der" id="pDer" data-nom="Hora y novedades"><button class="min" data-min="pDer" title="Minimizar">–</button>
   <div class="hora"><b id="ck">00:00</b><small id="cd"></small></div>
   <div class="est" id="est"></div><div class="est" id="ryE" style="margin-top:4px"></div><div class="est" id="ryLl" style="margin-top:4px"></div><div class="seg" id="seg"></div>
   <div class="feed"><h2>Lo último</h2><div id="log"></div></div>
 </div>
-<div class="foco" id="foco" hidden></div>
-<div class="cinta" id="als"></div>
+<div class="foco" id="foco" hidden data-nom="Ciudad"></div>
+<div class="cinta" id="als" data-nom="Alertas"></div>
 <div class="cartel" id="ban" hidden></div>
-<div class="capas" id="capas" role="group" aria-label="Capas del mapa">
+<div class="capas" id="capas" role="group" aria-label="Capas del mapa" data-nom="Capas">
   <button data-k="lluvia" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 15h9.5a3.5 3.5 0 0 0 .4-7A5.3 5.3 0 0 0 6.6 9 3 3 0 0 0 7 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/></svg>Lluvia</button>
   <button data-k="viento" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h8"/></svg>Viento</button>
   <button data-k="rayos" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>Rayos</button>
   <button data-k="granizo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 13h9.5a3.5 3.5 0 0 0 .4-7A5.3 5.3 0 0 0 6.6 7 3 3 0 0 0 7 13z"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="13" cy="19.5" r="1.4"/><circle cx="17" cy="17.5" r="1.4"/></svg>Granizo</button>
-  <small id="capaNota"></small>
+  <button data-k="nubes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 17h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.2 10.1 3.5 3.5 0 0 0 7 17z"/></svg>Nubes</button>
+  <small id="capaNota"></small><button class="min" data-min="capas" title="Minimizar">–</button>
 </div>
-<div class="tv cerrada" id="tv"><header id="tvH"><span class="pt"></span><b>En vivo</b><select id="tvC" aria-label="Canal"></select><i id="tvF">▾</i></header><div class="pl" id="tvP"></div><span class="ab" id="tvA"></span></div>
+<div class="camBig" id="camBig" hidden><header><b id="camBigT"></b><a id="camBigY" target="_blank" rel="noopener">abrir en YouTube</a><button id="camBigX" title="Cerrar">×</button></header><div class="pl" id="camBigP"></div></div>
+<nav class="dock" id="dock" aria-label="Paneles minimizados"></nav>
+<div class="ven" id="ven">
+  <section class="vt" id="wTv" data-nom="En vivo"><header><span class="pt"></span><b>En vivo</b><small id="tvCiu"></small><button class="min" data-min="wTv" title="Minimizar">–</button></header>
+    <div class="cu"><div class="tabs" id="tvTabs"><button data-t="ciudad" class="on">De la ciudad</button><button data-t="pais">Nacionales</button><button data-t="otro">Pegar enlace</button></div>
+    <div class="pl" id="tvP" hidden></div><div class="lst" id="tvL"></div><span class="ab" id="tvA"></span></div></section>
+  <section class="vt" id="wCam" data-nom="Cámaras"><header><b>Cámaras</b><small id="camCiu"></small><button class="min" data-min="wCam" title="Minimizar">–</button></header>
+    <div class="cu"><div class="pl" id="camP" hidden></div><div class="grid" id="camG"></div><span class="ab" id="camA"></span></div></section>
+  <section class="vt" id="wRed" data-nom="X e Instagram"><header><b>X e Instagram</b><small id="redCiu"></small><button class="min" data-min="wRed" title="Minimizar">–</button></header>
+    <div class="cu"><div class="tabs" id="redTabs"><button data-t="x" class="on">X</button><button data-t="ig">Instagram</button></div><div id="redC"></div></div></section>
+</div>
+
 <div class="puerta" id="gate" hidden><div><p>Para abrir la sala, entrá primero como administrador en <a href="/admin/">/admin/</a> y volvé a esta página.</p></div></div>
 <script src="leaflet.js"></script>
 <script>
@@ -213,7 +257,7 @@ html.liquido .cuadros .cj{position:relative}
   function pintaFocoActual(){if(!foco||!D)return;var c=D.ciudades.filter(function(x){return x.s===foco})[0];c&&pintaFoco(c)}
   function pintaFoco(c){var av=c.av.map(function(a){return '<p class="av" style="color:'+COL[{amarillo:1,naranja:2,rojo:3}[a.n]||1]+'">'+esc(a.t)+(a.h?' <span>hasta las '+hm(a.h)+'</span>':'')+'</p>'}).join('')||'<p><span>Sin avisos oficiales vigentes</span></p>';
     var rl=D.precio.relampago.indexOf(c.s)>=0;
-    $('foco').innerHTML='<h3>'+esc(c.n)+'</h3><p class="pa '+c.p+'"><i></i>'+PAIS[c.p]+'</p>'+av+'<p>'+esc(c.ico)+' '+(c.temp==null?'':c.temp+'°')+(c.viento==null?'':' <span>viento</span> '+c.viento+' km/h')+'</p><p>'+c.reg+' <span>'+(c.reg===1?'cuenta,':'cuentas,')+'</span> '+c.reg24+' <span>nuevas en 24 h,</span> '+c.prem+' <span>Premium</span></p>'+(function(){var y=RY&&RY.ciudades&&RY.ciudades[c.s];if(!y)return '';return (y.n15?'<p style="color:#ffe45c">⚡ '+y.n15+' rayos a menos de 40 km en 15 min, el más cercano a '+y.km+' km</p>':'')+(y.llega?'<p style="color:#ff8a3c">Tormenta a '+y.llega.km+' km hacia el '+y.llega.hacia+' a '+y.llega.vel+' km/h: llegaría en unos '+y.llega.min+' min</p>':'')})()+(rl?'<p style="color:#ffe45c">Oferta relámpago activa en esta zona</p>':'')+'<p class="rd">'+esc(rdInfo)+'</p><div class="cuadros"><nav>'+CU.map(function(u){return '<a data-c="'+u[0]+'" class="'+(cuadro===u[0]?'on':'')+'">'+u[1]+'</a>'}).join('')+'</nav><div class="cj">'+pintaCuadro(c)+'</div></div>';$('foco').hidden=false}
+    $('foco').innerHTML='<button class="min" data-min="foco" title="Minimizar">–</button><h3>'+esc(c.n)+'</h3><p class="pa '+c.p+'"><i></i>'+PAIS[c.p]+'</p>'+av+'<p>'+esc(c.ico)+' '+(c.temp==null?'':c.temp+'°')+(c.viento==null?'':' <span>viento</span> '+c.viento+' km/h')+'</p><p>'+c.reg+' <span>'+(c.reg===1?'cuenta,':'cuentas,')+'</span> '+c.reg24+' <span>nuevas en 24 h,</span> '+c.prem+' <span>Premium</span></p>'+(function(){var y=RY&&RY.ciudades&&RY.ciudades[c.s];if(!y)return '';return (y.n15?'<p style="color:#ffe45c">⚡ '+y.n15+' rayos a menos de 40 km en 15 min, el más cercano a '+y.km+' km</p>':'')+(y.llega?'<p style="color:#ff8a3c">Tormenta a '+y.llega.km+' km hacia el '+y.llega.hacia+' a '+y.llega.vel+' km/h: llegaría en unos '+y.llega.min+' min</p>':'')})()+(rl?'<p style="color:#ffe45c">Oferta relámpago activa en esta zona</p>':'')+'<p class="rd">'+esc(rdInfo)+'</p><div class="cuadros"><nav>'+CU.map(function(u){return '<a data-c="'+u[0]+'" class="'+(cuadro===u[0]?'on':'')+'">'+u[1]+'</a>'}).join('')+'</nav><div class="cj">'+pintaCuadro(c)+'</div></div>';$('foco').hidden=false}
   function log(cl,t,tx){var e=document.createElement('p');e.className='ev '+cl;e.innerHTML=tx+'<time>'+(Date.now()/1000-t>72000?new Date(t*1000).toLocaleDateString('es-AR',{day:'numeric',month:'short',timeZone:TZ})+', ':'')+hm(t)+'</time>';var l=$('log');l.insertBefore(e,l.firstChild);while(l.children.length>30)l.removeChild(l.lastChild)}
   $('als').addEventListener('click',function(e){var d=e.target.closest('div[data-s]');if(d)enfocar(d.dataset.s)});
   function cartel(t,sub,cl,ms){var b=$('ban');b.className='cartel '+(cl||'');b.innerHTML=esc(t)+(sub?'<small>'+esc(sub)+'</small>':'');b.hidden=false;clearTimeout(b._t);b._t=setTimeout(function(){b.hidden=true},ms||7000)}
@@ -253,6 +297,8 @@ html.liquido .cuadros .cj{position:relative}
     else if(c.cmd==='simulacro'){demo=c.arg||'cordoba';bip(220,1);cartel('Alerta roja','Simulacro en '+demo,'',6000);pinta(D);enfocar(demo);setTimeout(function(){demo=null;trae()},45000)}
     else if(c.cmd==='capa')capa(c.arg.split(':')[0],c.arg.split(':')[1]==='on'?true:c.arg.split(':')[1]==='off'?false:undefined);
     else if(c.cmd==='tv')tvPon(c.arg);
+    else if(c.cmd==='min')minTodo(c.arg==='todo');
+    else if(c.cmd==='ventana'&&/^w(Tv|Cam|Red)$/.test(c.arg))abre(c.arg,true);
     else if(c.cmd==='vidrio')vidrio(c.arg==='on'?true:c.arg==='off'?false:undefined);
     else if(c.cmd==='recargar')location.reload()}
   function trae(){if(!tok){$('gate').hidden=false;return}fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'sala',token:tok})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){$('gate').hidden=false;return}$('gate').hidden=true;pinta(j)}).catch(function(){})}
@@ -262,14 +308,22 @@ html.liquido .cuadros .cj{position:relative}
       (j.tormentas||[]).forEach(function(t){L.circle([t.lat,t.lon],{radius:Math.max(8,t.radio)*1000,color:'#ffe45c',weight:1,opacity:.6,fill:false,interactive:false}).addTo(g);if(t.vel){var k=t.vel/111*.5,d={N:[1,0],NE:[.7,.7],E:[0,1],SE:[-.7,.7],S:[-1,0],SO:[-.7,-.7],O:[0,-1],NO:[.7,-.7]}[t.hacia];L.polyline([[t.lat,t.lon],[t.lat+d[0]*k,t.lon+d[1]*k/Math.cos(t.lat*Math.PI/180)]],{color:'#ff8a3c',weight:2,opacity:.9,interactive:false}).addTo(g)}});ryL=g;if(CAP.rayos)g.addTo(map);var ll=Object.keys(j.ciudades||{}).filter(function(s){return j.ciudades[s].llega}).sort(function(a,b){return j.ciudades[a].llega.min-j.ciudades[b].llega.min});var le=document.getElementById('ryLl');if(le)le.innerHTML=ll.length?'<p class="at">Tormentas en camino</p>'+ll.slice(0,5).map(function(s){var c=D&&D.ciudades.filter(function(x){return x.s===s})[0];return '<p>'+esc(c?c.n:s)+' <b>~'+j.ciudades[s].llega.min+' min</b></p>'}).join(''):'';var e=document.getElementById('ryE');if(e)e.innerHTML=j.viejo?'Rayos: sin dato reciente':'<b>'+(j.total||0).toLocaleString('es-AR')+'</b> rayos en 15 min <span style="color:#a3abd6">(satélite, '+hm(j.ultimo)+')</span>';if(foco)pintaFocoActual()}).catch(function(){})}
 
   /* ---- capas del mapa: lluvia (radar RainViewer), viento (MET Norway por ciudad), rayos (GOES-19) y granizo (avisos oficiales que lo nombran + reportes de vecinos) ---- */
-  var CAP={lluvia:true,viento:false,rayos:true,granizo:true};try{var g0=JSON.parse(localStorage.getItem('sala-capas')||'null');if(g0)CAP=Object.assign(CAP,g0)}catch(e){}
+  var CAP={lluvia:true,viento:false,rayos:true,granizo:true,nubes:false};try{var g0=JSON.parse(localStorage.getItem('sala-capas')||'null');if(g0)CAP=Object.assign(CAP,g0)}catch(e){}
   var llL=null,llT=null,llOn=false,vtL=null,vtT=0,VT={},gzL=null;
-  function capaNota(){var n=[];if(CAP.lluvia)n.push('lluvia: RainViewer');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').textContent=n.join(' · ')}
+  function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
   function capa(k,v){CAP[k]=v===undefined?!CAP[k]:!!v;try{localStorage.setItem('sala-capas',JSON.stringify(CAP))}catch(e){}capasPinta()}
-  function lluvia(){if(llL){map.removeLayer(llL);llL=null}clearInterval(llT);llOn=CAP.lluvia;if(!CAP.lluvia)return;
-    var pon=function(){fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var f=(j.radar&&j.radar.past||[]).slice(-1)[0];if(!f||!CAP.lluvia)return;
-      var u=j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png';if(llL)llL.setUrl(u);else llL=L.tileLayer(u,{opacity:.6,maxNativeZoom:7,maxZoom:12,zIndex:3,attribution:'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map)}).catch(function(){})};
-    pon();llT=setInterval(pon,600000)}
+  var llFr=[],llI=0,irL=null,irT=null,irOn=false,irFr=[],irI=0;
+    function lluvia(){llFr.forEach(function(l){map.removeLayer(l)});llFr=[];clearInterval(llT);llOn=CAP.lluvia;if(!CAP.lluvia){capaNota();return}
+    fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var fr=(j.radar&&j.radar.past||[]).slice(-12);if(!fr.length||!CAP.lluvia)return;
+      llFr=fr.map(function(f,i){var l=L.tileLayer(j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:i===fr.length-1?.7:0,maxNativeZoom:7,maxZoom:12,zIndex:4,attribution:i?'':'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);l._t=f.time;return l});
+      llI=llFr.length-1;var quieto=0;window.__llRango=hm(fr[0].time)+'–'+hm(fr[fr.length-1].time);capaNota();
+      llT=setInterval(function(){if(!llFr.length)return;if(llI===llFr.length-1&&quieto<3){quieto++;return}quieto=0;llFr[llI].setOpacity(0);llI=(llI+1)%llFr.length;llFr[llI].setOpacity(.7);var e=$('llHora');if(e)e.textContent='radar '+hm(llFr[llI]._t)},650);
+      setTimeout(function(){if(CAP.lluvia){llOn=false;lluvia()}},600000)}).catch(function(){})}
+  function nubes(){irFr.forEach(function(l){map.removeLayer(l)});irFr=[];clearInterval(irT);irOn=CAP.nubes;if(!CAP.nubes){capaNota();return}
+    var t0=Math.floor((Date.now()-40*60000)/600000)*600000,ts=[];for(var i=6;i>=0;i--)ts.push(new Date(t0-i*1200000));
+    irFr=ts.map(function(d,i){var iso=d.toISOString().slice(0,17)+'00Z';var l=L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/'+iso+'/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',{opacity:i===ts.length-1?.5:0,maxNativeZoom:6,maxZoom:12,zIndex:2,className:'irL',attribution:i?'':'Nubes: NASA GIBS / GOES-19'}).addTo(map);l._t=d.getTime()/1000;return l});
+    irI=irFr.length-1;var q=0;window.__irRango=hm(irFr[0]._t)+'–'+hm(irFr[irFr.length-1]._t);capaNota();
+    irT=setInterval(function(){if(!irFr.length)return;if(irI===irFr.length-1&&q<3){q++;return}q=0;irFr[irI].setOpacity(0);irI=(irI+1)%irFr.length;irFr[irI].setOpacity(.5)},800)}
   function vColor(k){return k>=70?'#ff4b3c':k>=50?'#ff8a3c':k>=30?'#ffd23c':'#9fb2c8'}
   function viento(){if(vtL){map.removeLayer(vtL);vtL=null}if(!CAP.viento||!D)return;
     var dibuja=function(){if(!CAP.viento)return;if(vtL)map.removeLayer(vtL);vtL=L.layerGroup();
@@ -282,22 +336,102 @@ html.liquido .cuadros .cj{position:relative}
     D.ciudades.forEach(function(c){if(c.av.some(function(a){return /granizo/i.test(a.t||'')}))L.marker([c.lat,c.lon],{interactive:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="gzo"></div>',iconSize:[0,0]})}).addTo(gzL)});
     (D.vecinos||[]).forEach(function(v){if(v.tipo==='granizo'&&v.lat!=null)L.marker([v.lat,v.lon],{interactive:false,icon:L.divIcon({className:'',html:'<div class="gzo rep"></div>',iconSize:[0,0]})}).addTo(gzL)});gzL.addTo(map)}
   function capasPinta(){[].forEach.call($('capas').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',CAP[b.dataset.k]?'true':'false')});
-    if(llOn!==CAP.lluvia)lluvia();if(ryL){if(CAP.rayos&&!map.hasLayer(ryL))ryL.addTo(map);if(!CAP.rayos&&map.hasLayer(ryL))map.removeLayer(ryL)}viento();granizo();capaNota()}
+    if(llOn!==CAP.lluvia)lluvia();if(irOn!==CAP.nubes)nubes();if(ryL){if(CAP.rayos&&!map.hasLayer(ryL))ryL.addTo(map);if(!CAP.rayos&&map.hasLayer(ryL))map.removeLayer(ryL)}viento();granizo();capaNota()}
   $('capas').addEventListener('click',function(e){var b=e.target.closest('button');if(b)capa(b.dataset.k)});
-  /* ---- tele en vivo: canales de noticias que transmiten en YouTube (se puede pegar otro canal) ---- */
-  var TVS=[['','Elegí un canal'],['UCFgk2Q2mVO1BklRQhSv6p0w','C5N (Argentina)'],['UCR9120YBAqMfntqgRTKmkjQ','A24 (Argentina)'],['UCrpMfcQNog595v5gAS-oUsQ','Canal 26 (Argentina)'],['UCvdwhh_fDyWccR42-rReZLw','CNN Brasil'],['UCP391YRAjSOdM_bwievgaZA','Jovem Pan News'],['UCuiLR4p6wQ3xLEm15pEn1Xw','Record News'],['UC376n347Ob5Lwzq2WGzF1AA','SBT News'],['otro','Otro canal o video…']];
-  var tvSel='';try{tvSel=localStorage.getItem('sala-tv')||''}catch(e){}
-  function tvOpts(){$('tvC').innerHTML=TVS.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===tvSel?' selected':'')+'>'+esc(t[1])+'</option>'}).join('')+(tvSel&&!TVS.some(function(t){return t[0]===tvSel})?'<option value="'+esc(tvSel)+'" selected>Canal guardado</option>':'')}
-  function tvId(v){v=String(v||'').trim();var m=/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/.exec(v);if(m)return {v:m[1]};m=/(UC[A-Za-z0-9_-]{22})/.exec(v);if(m)return {c:m[1]};if(/^[A-Za-z0-9_-]{11}$/.test(v))return {v:v};return null}
-  function tvPon(v){if(v==='off'){$('tv').classList.add('cerrada');$('tvP').innerHTML='';$('tvF').textContent='▾';return}var x=tvId(v);if(!x)return;tvSel=v;try{localStorage.setItem('sala-tv',v)}catch(e){}tvOpts();
-    var src=x.c?'https://www.youtube-nocookie.com/embed/live_stream?channel='+x.c+'&autoplay=1&mute=1':'https://www.youtube-nocookie.com/embed/'+x.v+'?autoplay=1&mute=1';
-    $('tvP').innerHTML='<iframe src="'+src+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Canal en vivo"></iframe>';
-    $('tvA').innerHTML='Sin sonido al empezar: tocá el video para escucharlo. Si no carga, <a href="'+(x.c?'https://www.youtube.com/channel/'+x.c+'/live':'https://www.youtube.com/watch?v='+x.v)+'" target="_blank" rel="noopener">abrilo en YouTube</a>.';
-    $('tv').classList.remove('cerrada');$('tvF').textContent='▴'}
-  function tvAbre(){if($('tv').classList.contains('cerrada')){if(tvSel)tvPon(tvSel);else{$('tv').classList.remove('cerrada');$('tvF').textContent='▴';$('tvC').focus()}}else tvPon('off')}
-  $('tvH').addEventListener('click',function(e){if(e.target.closest('select'))return;tvAbre()});
-  $('tvC').addEventListener('change',function(){var v=this.value;if(v==='otro'){v=prompt('Pegá el enlace del video o del canal de YouTube')||'';if(!tvId(v)){tvOpts();return}}if(v)tvPon(v)});
-  tvOpts();capasPinta();
+  capasPinta();
+
+  /* ---- paneles minimizables: el botón "–" los manda al dock de arriba; M limpia o recupera toda la pantalla ---- */
+  var MIN={};try{MIN=JSON.parse(localStorage.getItem('sala-min')||'{}')}catch(e){}
+  var NOMS={pIzq:'Datos',pDer:'Hora y novedades',capas:'Capas',foco:'Ciudad',als:'Alertas',wTv:'En vivo',wCam:'Cámaras',wRed:'X e Instagram'};
+  function minAplica(){Object.keys(NOMS).forEach(function(k){var e=$(k);if(e)e.classList.toggle('minim',!!MIN[k])});
+    $('dock').innerHTML=Object.keys(NOMS).filter(function(k){return MIN[k]}).map(function(k){return '<button data-k="'+k+'">'+NOMS[k]+'</button>'}).join('')+(Object.keys(MIN).some(function(k){return MIN[k]})?'<button data-k="*">Mostrar todo</button>':'');try{localStorage.setItem('sala-min',JSON.stringify(MIN))}catch(e){}setTimeout(function(){try{liquido()}catch(e){}},60)}
+  function minimiza(k,v){MIN[k]=v===undefined?!MIN[k]:!!v;minAplica()}
+  function minTodo(v){var hay=Object.keys(NOMS).some(function(k){return !MIN[k]});if(v!==undefined)hay=v;Object.keys(NOMS).forEach(function(k){MIN[k]=hay});minAplica()}
+  document.addEventListener('click',function(e){var b=e.target.closest('.min');if(b){e.stopPropagation();minimiza(b.dataset.min,true);return}
+    var d=e.target.closest('#dock button');if(d){if(d.dataset.k==='*')minTodo(false);else minimiza(d.dataset.k,false)}},true);
+  minAplica();
+  /* ---- ventanas de la ciudad: en vivo, cámaras y redes. Ciudad = la que está en pantalla; si no hay, la de aviso más alto ---- */
+  var EST={"portoalegre":"Rio Grande do Sul","curitiba":"Paraná","saopaulo":"São Paulo","rio":"Rio de Janeiro","belohorizonte":"Minas Gerais","goiania":"Goiás","foz":"Paraná","chapeco":"Santa Catarina","florianopolis":"Santa Catarina","cordoba":"Córdoba","londrina":"Paraná","pontagrossa":"Paraná","guarapuava":"Paraná","franciscobeltrao":"Paraná","umuarama":"Paraná","campomourao":"Paraná","jacarezinho":"Paraná","uniaodavitoria":"Paraná","joinville":"Santa Catarina","blumenau":"Santa Catarina","lages":"Santa Catarina","criciuma":"Santa Catarina","passofundo":"Rio Grande do Sul","caxiasdosul":"Rio Grande do Sul","santamaria":"Rio Grande do Sul","santacruzdosul":"Rio Grande do Sul","uruguaiana":"Rio Grande do Sul","pelotas":"Rio Grande do Sul","carlospaz":"Córdoba","vgbelgrano":"Córdoba","altagracia":"Córdoba","minaclavero":"Córdoba","jesusmaria":"Córdoba","riocuarto":"Córdoba","villamaria":"Córdoba","sanfrancisco":"Córdoba","marcosjuarez":"Córdoba","bellville":"Córdoba","generaldeheza":"Córdoba","hernando":"Córdoba","generalroca":"Córdoba","rosario":"Santa Fe","santafe":"Santa Fe","rafaela":"Santa Fe","esperanza":"Santa Fe","venadotuerto":"Santa Fe","casilda":"Santa Fe","canadadegomez":"Santa Fe","sanlorenzo":"Santa Fe","lasrosas":"Santa Fe","pergamino":"Buenos Aires","sannicolas":"Buenos Aires","junin":"Buenos Aires","rojas":"Buenos Aires","arrecifes":"Buenos Aires","colonba":"Buenos Aires","sanpedro":"Buenos Aires","posadas":"Misiones","formosa":"Formosa","resistencia":"Chaco"};
+  var NWS={
+    _br:[['🌦️','INMET','inmet_'],['🛡️','Defesa Civil Nacional','defesacivilbr']],
+    _rs:[['🛡️','Defesa Civil RS','defesacivilrs']],_sc:[['🛡️','Defesa Civil SC','defesacivilsc']],_pr:[['🛡️','Defesa Civil Paraná',null,'Defesa Civil Paraná']],
+    portoalegre:['_rs',['🛡️','Defesa Civil Porto Alegre','defesacivilpoa'],['🏛️','Prefeitura de Porto Alegre',null,'Prefeitura de Porto Alegre'],['🚓','Brigada Militar',null,'Brigada Militar RS'],'_br'],
+    florianopolis:['_sc',['🏛️','Prefeitura de Florianópolis',null,'Prefeitura de Florianópolis'],['🚓','Polícia Militar SC',null,'PMSC Polícia Militar Santa Catarina'],'_br'],
+    chapeco:['_sc',['🏛️','Prefeitura de Chapecó',null,'Prefeitura de Chapecó'],['🛡️','Defesa Civil Chapecó',null,'Defesa Civil Chapecó'],['🚓','Polícia Militar SC',null,'PMSC Polícia Militar Santa Catarina'],'_br'],
+    curitiba:['_pr',['🏛️','Prefeitura de Curitiba',null,'Prefeitura de Curitiba'],['🛡️','Defesa Civil Curitiba',null,'Defesa Civil Curitiba'],['🚓','Polícia Militar PR',null,'Polícia Militar Paraná'],'_br'],
+    foz:['_pr',['🏛️','Prefeitura de Foz do Iguaçu',null,'Prefeitura Foz do Iguaçu'],['🛡️','Defesa Civil Foz do Iguaçu',null,'Defesa Civil Foz do Iguaçu'],['🚓','Polícia Militar PR',null,'Polícia Militar Paraná'],'_br'],
+    londrina:['_pr','_br'],
+    pontagrossa:['_pr','_br'],
+    guarapuava:['_pr','_br'],
+    franciscobeltrao:['_pr','_br'],
+    umuarama:['_pr','_br'],
+    campomourao:['_pr','_br'],
+    jacarezinho:['_pr','_br'],
+    uniaodavitoria:['_pr','_br'],
+    joinville:['_sc','_br'],
+    blumenau:['_sc','_br'],
+    lages:['_sc','_br'],
+    criciuma:['_sc','_br'],
+    passofundo:['_rs','_br'],
+    caxiasdosul:['_rs','_br'],
+    santamaria:['_rs','_br'],
+    santacruzdosul:['_rs','_br'],
+    uruguaiana:['_rs','_br'],
+    pelotas:['_rs','_br'],
+    saopaulo:[['🛡️','Defesa Civil SP',null,'Defesa Civil do Estado de São Paulo'],['🏛️','Prefeitura de São Paulo',null,'Prefeitura de São Paulo'],'_br'],
+    rio:[['🛡️','Defesa Civil RJ',null,'Defesa Civil Rio de Janeiro'],['🏛️','Centro de Operações Rio',null,'Centro de Operações Rio'],'_br'],
+    belohorizonte:[['🛡️','Defesa Civil BH',null,'Defesa Civil Belo Horizonte'],['🏛️','Prefeitura de Belo Horizonte',null,'Prefeitura de Belo Horizonte'],'_br'],
+    goiania:[['🛡️','Defesa Civil Goiás',null,'Defesa Civil Goiás'],['🏛️','Prefeitura de Goiânia',null,'Prefeitura de Goiânia'],'_br'],
+    cordoba:[['🌦️','Servicio Meteorológico Nacional','SMN_Argentina'],['🛡️','Defensa Civil Córdoba',null,'Defensa Civil Córdoba'],['🚓','Policía de Córdoba','PoliciaCbaOf'],['🏛️','Municipalidad de Córdoba',null,'Municipalidad de Córdoba']]};
+  var NAC={ar:[['UCFgk2Q2mVO1BklRQhSv6p0w','C5N'],['UCR9120YBAqMfntqgRTKmkjQ','A24'],['UCrpMfcQNog595v5gAS-oUsQ','Canal 26']],br:[['UCvdwhh_fDyWccR42-rReZLw','CNN Brasil'],['UCP391YRAjSOdM_bwievgaZA','Jovem Pan News'],['UCuiLR4p6wQ3xLEm15pEn1Xw','Record News'],['UC376n347Ob5Lwzq2WGzF1AA','SBT News']]};
+  var VIV={},vCiu=null,tvTab='ciudad',redTab='x',redAcc=null,camSel=null;
+  var nrm=function(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()};
+  var esCam=function(x){return /c[aâá]mera|webcam|live ?cam|\bcam\b|aeroporto|aeropuerto|airport|sb[a-z]{2}\b/i.test(x.t+' '+x.ch)};
+  function ciudadV(){if(foco)return foco;var al=(D&&D.ciudades||[]).filter(function(x){return x.niv>0}).sort(function(a,b){return b.niv-a.niv||b.reg-a.reg});return al.length?al[0].s:(D&&D.ciudades&&D.ciudades[0]?D.ciudades[0].s:null)}
+  function ciu(s){return (D&&D.ciudades||[]).filter(function(x){return x.s===s})[0]}
+  function buscaV(q){if(VIV[q]&&Date.now()-VIV[q].t<1200000)return Promise.resolve(VIV[q].items);return api({acao:'sala_vivo',q:q}).then(function(j){var it=j&&j.ok?j.items:[];VIV[q]={t:Date.now(),items:it};return it}).catch(function(){return []})}
+  function filtra(it,nom){var n=nrm(nom).split(' (')[0];return it.filter(function(x){return nrm(x.t+' '+x.ch).indexOf(n)>=0})}
+  function vivos(s,tipo){var c=ciu(s);if(!c)return Promise.resolve({it:[],donde:''});var br=c.p==='br',nom=c.n.split(' (')[0],est=EST[s]||'';
+    var q1=tipo==='cam'?nom+(br?' câmera ao vivo':' cámara en vivo'):nom+(br?' ao vivo':' en vivo noticias'),q2=tipo==='cam'?est+(br?' câmera ao vivo':' cámara en vivo'):est+(br?' ao vivo notícias':' en vivo noticias');
+    var limpia=function(l){if(tipo==='cam')return l;var n=l.filter(function(x){return !esCam(x)});return n.length?n:l};
+    return buscaV(q1).then(function(it){var l=limpia(filtra(it,nom));if(l.length)return {it:l,donde:nom};if(!est)return {it:[],donde:''};
+      return buscaV(q2).then(function(it2){var l2=limpia(filtra(it2,est));return {it:l2,donde:est}})})}
+  function yt(id,canal){return 'https://www.youtube-nocookie.com/embed/'+(canal?'live_stream?channel='+id+'&':id+'?')+'autoplay=1&mute=1&playsinline=1'}
+  function tvPon(v){if(v==='off'){$('tvP').hidden=true;$('tvP').innerHTML='';return}var m=/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/.exec(v),c=/(UC[A-Za-z0-9_-]{22})/.exec(v),id=m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(v)?v:null);
+    if(!id&&!c)return;var src=c&&!id?yt(c[1],true):yt(id);$('tvP').innerHTML='<iframe src="'+src+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="En vivo"></iframe>';$('tvP').hidden=false;
+    $('tvA').innerHTML='Arranca sin sonido: tocá el video para escuchar. Si no carga, <a href="'+(id?'https://www.youtube.com/watch?v='+id:'https://www.youtube.com/channel/'+c[1]+'/live')+'" target="_blank" rel="noopener">abrilo en YouTube</a>.';
+    MIN.wTv=false;minAplica();$('wTv').classList.add('abierta')}
+  function pintaTv(){var s=vCiu,c=ciu(s);$('tvCiu').textContent=c?c.n:'';[].forEach.call($('tvTabs').children,function(b){b.classList.toggle('on',b.dataset.t===tvTab)});
+    if(tvTab==='pais'){var p=c?c.p:'ar';$('tvL').innerHTML=NAC[p].concat(NAC[p==='ar'?'br':'ar']).map(function(x){return '<button data-c="'+x[0]+'"><div>'+esc(x[1])+'<span>canal nacional, en vivo si está transmitiendo</span></div></button>'}).join('');return}
+    if(tvTab==='otro'){$('tvL').innerHTML='<p>Pegá el enlace de un video o canal de YouTube:</p><input id="tvIn" style="width:100%;padding:7px;border-radius:7px;border:1px solid var(--hair);background:#0b1524;color:var(--hielo);font:inherit;font-size:12.5px" placeholder="https://www.youtube.com/…">';return}
+    if(!s){$('tvL').innerHTML='<p>Elegí una ciudad en el mapa.</p>';return}$('tvL').innerHTML='<p>Buscando transmisiones en vivo…</p>';
+    vivos(s,'tv').then(function(r){if(vCiu!==s||tvTab!=='ciudad')return;$('tvL').innerHTML=r.it.length?(r.donde!==c.n.split(' (')[0]?'<p>Sin transmisiones de '+esc(c.n)+'. De '+esc(r.donde)+':</p>':'')+r.it.slice(0,10).map(function(x){return '<button data-v="'+x.id+'"><img src="https://i.ytimg.com/vi/'+x.id+'/mqdefault_live.jpg" alt="" loading="lazy"><div>'+esc(x.t)+'<span>'+esc(x.ch)+'</span></div></button>'}).join(''):'<p>No hay transmisiones en vivo de '+esc(c.n)+' ni de '+esc(EST[s]||'su provincia')+' ahora. Mirá los canales nacionales.</p>'})}
+  function pintaCam(){var s=vCiu,c=ciu(s);$('camCiu').textContent=c?c.n:'';if(!s){$('camG').innerHTML='';return}$('camG').innerHTML='<p>Buscando cámaras…</p>';
+    vivos(s,'cam').then(function(r){if(vCiu!==s)return;var l=r.it.slice(0,9);$('camG').innerHTML=l.length?l.map(function(x){return '<button data-v="'+x.id+'" title="'+esc(x.t)+'"><img src="https://i.ytimg.com/vi/'+x.id+'/mqdefault_live.jpg" alt="" loading="lazy"><span>'+esc(x.t)+'</span></button>'}).join(''):'<p>Sin cámaras públicas en vivo de '+esc(c.n)+' ni de '+esc(EST[s]||'')+' ahora.</p>';
+      $('camA').textContent=l.length?(r.donde!==c.n.split(' (')[0]?'De '+r.donde+'. ':'')+'Cámaras públicas que transmiten en YouTube. Tocá una para verla grande.':''})}
+  function camVer(id,t){if(!id){camSel=null;$('camBig').hidden=true;$('camBigP').innerHTML='';[].forEach.call($('camG').querySelectorAll('button'),function(x){x.classList.remove('on')});return}camSel=id;
+    $('camBigP').innerHTML='<iframe src="'+yt(id)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Cámara"></iframe>';$('camBigT').textContent=t||'Cámara en vivo';$('camBigY').href='https://www.youtube.com/watch?v='+id;$('camBig').hidden=false}
+  $('camBigX').addEventListener('click',function(){camVer(null)});
+  function cuentas(s){var L0=NWS[s]||((ciu(s)||{}).p==='ar'?NWS.cordoba:['_'+(({'Rio Grande do Sul':'rs','Santa Catarina':'sc','Paraná':'pr'})[EST[s]]||'br'),'_br']),out=[];
+    L0.forEach(function(x){if(typeof x==='string')out=out.concat(NWS[x]||[]);else out.push(x)});return out}
+  function pintaRed(){var s=vCiu,c=ciu(s);$('redCiu').textContent=c?c.n:'';[].forEach.call($('redTabs').children,function(b){b.classList.toggle('on',b.dataset.t===redTab)});if(!c){$('redC').innerHTML='';return}
+    var br=c.p==='br',nom=c.n.split(' (')[0],kw=br?'(chuva OR temporal OR granizo OR alagamento)':'(tormenta OR granizo OR lluvia OR temporal)',q=encodeURIComponent('"'+nom+'" '+kw);
+    if(redTab==='ig'){var tag=nrm(nom).replace(/[^a-z]/g,'');$('redC').innerHTML='<p>Instagram no deja mostrar publicaciones de un lugar dentro de otra página: estos accesos abren la búsqueda en una pestaña nueva.</p><div class="cta"><a href="https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(nom+(br?' chuva':' tormenta'))+'" target="_blank" rel="noopener">Buscar '+esc(nom)+(br?' chuva':' tormenta')+'</a><a href="https://www.instagram.com/explore/tags/'+tag+'/" target="_blank" rel="noopener">#'+tag+'</a><a href="https://www.instagram.com/explore/tags/'+(br?'chuva':'tormenta')+tag+'/" target="_blank" rel="noopener">#'+(br?'chuva':'tormenta')+tag+'</a><a href="https://www.instagram.com/explore/tags/'+(br?'defesacivil':'defensacivil')+'/" target="_blank" rel="noopener">#'+(br?'defesacivil':'defensacivil')+'</a></div>';return}
+    var ac=cuentas(s),conH=ac.filter(function(x){return x[2]});if(!redAcc||!conH.some(function(x){return x[2]===redAcc}))redAcc=conH.length?conH[0][2]:null;
+    $('redC').innerHTML='<div class="cta"><a href="https://x.com/search?q='+q+'&f=live" target="_blank" rel="noopener">Lo último en X sobre '+esc(nom)+'</a></div><div class="acc">'+ac.map(function(x){return x[2]?'<button data-h="'+x[2]+'" class="'+(x[2]===redAcc?'on':'')+'">'+esc(x[1])+'</button>':'<a href="https://x.com/search?q='+encodeURIComponent('"'+x[3]+'"')+'&f=live" target="_blank" rel="noopener" style="display:inline-block;padding:5px 9px;border-radius:7px;background:rgba(233,241,248,.04);color:var(--bruma);font-size:12px;text-decoration:none">'+esc(x[1])+' ↗</a>'}).join('')+'</div>'+
+      (redAcc?'<div class="tl"><a class="twitter-timeline" data-theme="dark" data-height="320" data-chrome="noheader nofooter transparent noborders" href="https://twitter.com/'+redAcc+'">Publicaciones de @'+redAcc+'</a></div><p>Si no aparece, X pide tener la sesión iniciada en este navegador.</p>':'<p>Esta ciudad no tiene cuentas oficiales en X cargadas: usá la búsqueda de arriba.</p>');
+    if(redAcc){if(window.twttr&&twttr.widgets)twttr.widgets.load($('redC'));else if(!window.__twC){window.__twC=1;var sc=document.createElement('script');sc.async=true;sc.src='https://platform.twitter.com/widgets.js';document.body.appendChild(sc)}}}
+  function ventanas(){var s=ciudadV();if(s===vCiu)return;vCiu=s;camVer(null);if($('wTv').classList.contains('abierta'))pintaTv();if($('wCam').classList.contains('abierta'))pintaCam();if($('wRed').classList.contains('abierta'))pintaRed()}
+  function abre(id,v){var w=$(id);if(MIN[id]){MIN[id]=false;minAplica()}var on=v===undefined?!w.classList.contains('abierta'):!!v;w.classList.toggle('abierta',on);vCiu=vCiu||ciudadV();
+    if(on){if(id==='wTv')pintaTv();if(id==='wCam')pintaCam();if(id==='wRed')pintaRed()}else if(id==='wCam')camVer(null);liquido()}
+  ['wTv','wCam','wRed'].forEach(function(id){$(id).querySelector('header').addEventListener('click',function(e){if(e.target.closest('.min'))return;abre(id)})});
+  $('tvTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){tvTab=b.dataset.t;pintaTv()}});
+  $('tvL').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call($('tvL').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});if(b.dataset.v)tvPon(b.dataset.v);else if(b.dataset.c)tvPon(b.dataset.c)});
+  $('tvL').addEventListener('change',function(e){if(e.target.id==='tvIn')tvPon(e.target.value)});
+  $('camG').addEventListener('click',function(e){var b=e.target.closest('button');if(b)camVer(b.dataset.v,b.title)});
+  $('redTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){redTab=b.dataset.t;pintaRed()}});
+  $('redC').addEventListener('click',function(e){var b=e.target.closest('.acc button');if(b){redAcc=b.dataset.h;pintaRed()}});
+  setInterval(ventanas,2000);
   /* ---- vidrio líquido: un mapa de desplazamiento por panel (bisel redondeado) para refractar lo que hay detrás ---- */
   var LQ=true;try{LQ=localStorage.getItem('sala-vidrio')!=='0'}catch(e){}
   var lqHecho={};
@@ -312,7 +446,7 @@ html.liquido .cuadros .cj{position:relative}
     defs.insertAdjacentHTML('beforeend','<filter id="lg-'+id+'" x="0" y="0" width="'+w+'" height="'+h+'" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="'+u+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none" result="m"/>'+
       '<feDisplacementMap in="SourceGraphic" in2="m" scale="'+s+'" xChannelSelector="R" yChannelSelector="G"/></filter>')}
   function liquido(){document.documentElement.classList.toggle('liquido',LQ);
-    var els=[['izq',document.querySelector('.izq')],['der',document.querySelector('.der')],['capas',$('capas')],['tv',$('tv')],['cj',document.querySelector('.cuadros .cj')]];
+    var els=[['izq',document.querySelector('.izq')],['der',document.querySelector('.der')],['capas',$('capas')],['wTv',$('wTv')],['wCam',$('wCam')],['wRed',$('wRed')],['dock',$('dock')],['cj',document.querySelector('.cuadros .cj')]];
     [].forEach.call(document.querySelectorAll('.cinta div:not(.calma)'),function(e,i){els.push(['ci'+i,e])});
     els.forEach(function(p){var e=p[1];if(!e)return;if(!LQ){e.style.backdropFilter=e.style.webkitBackdropFilter='';return}var b=e.getBoundingClientRect();if(b.width<4||b.height<4)return;
       var r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||12;lqFiltro(p[0],Math.round(b.width),Math.round(b.height),r);
@@ -322,6 +456,6 @@ html.liquido .cuadros .cj{position:relative}
   liquido();
   rayos();setInterval(rayos,60000);
   trae();setInterval(trae,5000);
-  document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('1234'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')tvAbre();if(k==='x')vidrio();if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
+  document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea,select'))return;var k=e.key.toLowerCase();if(k==='escape'&&!$('camBig').hidden){camVer(null);return}if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('1234'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')abre('wTv');if(k==='c')abre('wCam');if(k==='n')abre('wRed');if(k==='m')minTodo();if(k==='u')capa('nubes');if(k==='x')vidrio();if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
 })();
 </script></body></html>

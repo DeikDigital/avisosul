@@ -310,6 +310,31 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
         'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);
 }
+if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una búsqueda (canales locales y cámaras de la ciudad). Solo lectura, guardado 20 min.
+    $q = mb_substr(trim(preg_replace('/\s+/', ' ', (string)($e['q'] ?? ''))), 0, 80); if ($q === '') salir(['ok' => false], 400);
+    $cache = leer('vivo_cache.json'); $k = md5(mb_strtolower($q));
+    if (isset($cache[$k]) && ($cache[$k]['t'] ?? 0) > time() - 1200) salir(['ok' => true, 'items' => $cache[$k]['items'], 'cache' => true]);
+    $ch = curl_init('https://www.youtube.com/results?search_query=' . rawurlencode($q) . '&sp=EgJAAQ%3D%3D');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => true, CURLOPT_ENCODING => '',
+        CURLOPT_HTTPHEADER => ['User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language: es-AR,es;q=0.9,pt-BR;q=0.8', 'Cookie: CONSENT=YES+cb; SOCS=CAI']]);
+    $h = (string)curl_exec($ch); curl_close($ch);
+    $items = [];
+    if (preg_match('/var ytInitialData = (\{.*?\});<\/script>/s', $h, $m)) {
+        $d = json_decode($m[1], true);
+        $walk = function ($o) use (&$walk, &$items) {
+            if (!is_array($o) || count($items) >= 16) return;
+            if (isset($o['videoRenderer']['videoId'])) { $v = $o['videoRenderer'];
+                $tx = fn($x) => implode('', array_map(fn($r) => (string)($r['text'] ?? ''), (array)($x['runs'] ?? [])));
+                $items[] = ['id' => $v['videoId'], 't' => mb_substr($tx($v['title'] ?? []), 0, 110), 'ch' => mb_substr($tx($v['ownerText'] ?? []), 0, 60)]; }
+            foreach ($o as $x) if (is_array($x)) $walk($x);
+        };
+        $walk($d);
+    }
+    $cache[$k] = ['t' => time(), 'items' => $items];
+    if (count($cache) > 80) { uasort($cache, fn($a, $b) => $b['t'] <=> $a['t']); $cache = array_slice($cache, 0, 60, true); }
+    escribir('vivo_cache.json', $cache);
+    salir(['ok' => true, 'items' => $items]);
+}
 if ($acao === 'sala_seguir') {   // marca (o desmarca) un día de una ciudad para darle seguimiento; la sala avisa cuando faltan pocas horas
     $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? '')); $f = (string)($e['fecha'] ?? '');
     if ($s === '' || !preg_match('/^\d{4}-\d\d-\d\d$/', $f)) salir(['ok' => false], 400);
