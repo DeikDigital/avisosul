@@ -69,3 +69,6 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
 .rf-sinprem #bPrec::after{animation-delay:1.2s}
 @keyframes rf-reflejo{0%,72%{left:-60%}88%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.ryB::before,.ryB::after,.rf-sinprem #bCq::after,.rf-sinprem #bPrec::after{animation:none!important;opacity:0}}
+.hero-in{padding-top:0!important;margin-top:0!important}.hero-in>.wrap{padding-top:0!important}
+.ad.ad-top .adl{font-size:12.5px}
+.hr{width:50px}.rf7{margin-bottom:6px}
