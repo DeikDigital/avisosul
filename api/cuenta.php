@@ -16,7 +16,7 @@ function cfg_google() { $f = dir_privado() . '/google.json'; $c = file_exists($f
 function premium_de($em) {
     $f = dir_privado() . '/premium.json'; if (!file_exists($f)) return null;
     $p = json_decode(file_get_contents($f), true); $x = $p[$em] ?? null; if (!$x) return null;
-    return ['hasta' => (int)($x['hasta'] ?? 0), 'plan' => $x['plan'] ?? 'premium', 'estado' => $x['estado'] ?? '', 'pendiente' => $x['pendiente'] ?? null];
+    return ['hasta' => (int)($x['hasta'] ?? 0), 'plan' => $x['plan'] ?? 'premium', 'estado' => $x['estado'] ?? '', 'pendiente' => $x['pendiente'] ?? null, 'tester' => ($x['estado'] ?? '') === 'regalo' && stripos((string)($x['regalo'] ?? ''), 'tester') !== false];
 }
 function checkout_br() { $f = dir_privado() . '/hotmart.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; $o = []; foreach (($c['checkout'] ?? []) as $k => $u) if (preg_match('#^https://(pay|go)\.hotmart\.com/#', (string)$u)) $o[$k] = $u; return $o ?: null; }
 function hm_links($c) { if (!checkout_br()) return null; $p = precios_para($c); $o = []; foreach (PLANES_P as $k) if (!empty($p['br'][$k]['link'])) $o[$k] = $p['br'][$k]['link']; return $o ?: null; }

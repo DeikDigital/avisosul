@@ -1111,6 +1111,16 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 <div class="ad" data-ad="2"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span><a class="adl" href="mailto:patrocinio@avisosul.com?subject=Anunciar%20no%20Aviso%20Sul"><span class="pt">Solicitar preço e condições por e-mail</span><span class="es">Solicitar precio y condiciones por mail</span></a></div></div>
 
 
+<div class="onb" id="tsg" hidden role="dialog" aria-modal="true" aria-labelledby="tsgT">
+  <div class="onbc gl" style="position:relative">
+    <button type="button" id="tsgX" aria-label="Cerrar" style="position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:#e9eef3;font-size:26px;line-height:1;cursor:pointer">×</button>
+    <img src="/icon-192.png?v=2" alt="" width="80" height="80" style="display:block;margin:4px auto 10px;border-radius:10px">
+    <h2 id="tsgT"><span class="es">¡Gracias por ser verificador!</span><span class="pt">Obrigado por ser verificador!</span></h2>
+    <p style="margin:10px 0 6px;line-height:1.5"><span class="es">Sos parte del grupo que valida la aplicación de Dario Damian Sanchez Lois en la etapa de prueba que pide Google para publicarla.</span><span class="pt">Você faz parte do grupo que valida o aplicativo de Dario Damian Sanchez Lois na etapa de teste que o Google exige para publicá-lo.</span></p>
+    <p style="margin:6px 0 14px;line-height:1.5"><span class="es">Por participar, desde ahora disfrutás del <b>abono anual Premium</b>, valuado en <b class="tsgV">$&nbsp;29.990</b>, sin costo<span class="tsgH"></span>.</span><span class="pt">Por participar, a partir de agora você tem a <b>assinatura anual Premium</b>, no valor de <b class="tsgV">$&nbsp;29.990</b>, sem custo<span class="tsgH"></span>.</span></p>
+    <button type="button" class="btn btn-wa" id="tsgOk"><span class="es">¡Genial, gracias!</span><span class="pt">Ótimo, obrigado!</span></button>
+  </div>
+</div>
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbT">
   <div class="onbc gl">
     <img src="/icon-192.png?v=2" alt="" width="96" height="96" style="display:block;margin:0 auto 10px;border-radius:10px">
@@ -2007,7 +2017,17 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   safe(function(){if(!WEB)return;fetch('/api/precios.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(pintarPrecios).catch(function(){})});
   /* ---- Premium pagado con Hotmart (Brasil): la cuenta y el pago usan el mismo email ---- */
   function toast(t,ok,ms){var e=document.getElementById('toast');if(!e)return;e.textContent=t;e.className='toast'+(ok?' ok':'');e.hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(function(){e.hidden=true},ms)}
+  /* agradecimiento a los verificadores de la prueba cerrada de Google Play (Premium de regalo con nota "tester"): se muestra una sola vez */
+  function graciasTester(hasta){var o=document.getElementById('tsg');if(!o||!o.hidden)return;
+    try{var px=window.__PREC&&window.__PREC.ar&&window.__PREC.ar.anual;if(px&&px.fprecio)o.querySelectorAll('.tsgV').forEach(function(e){e.textContent=px.fprecio.replace(/ /g,"\u00a0")})}catch(e){}
+    var d=new Date(hasta*1000),f=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+    o.querySelectorAll('.tsgH').forEach(function(e,i){e.textContent=(i?' até ':' hasta el ')+f});
+    function cerrar(){LS('graciasTester','1');o.hidden=true;document.removeEventListener('keydown',esc)}
+    function esc(e){if(e.key==='Escape')cerrar()}
+    document.getElementById('tsgX').onclick=cerrar;document.getElementById('tsgOk').onclick=cerrar;o.onclick=function(e){if(e.target===o)cerrar()};document.addEventListener('keydown',esc);
+    o.hidden=false;window.medir&&window.medir('tester_gracias')}
   function premSync(j){var p=j&&j.premium,ahora=Date.now();
+    if(p&&p.tester&&p.hasta*1000>ahora&&!LS('graciasTester'))safe(function(){graciasTester(p.hasta)});
     if(p&&p.hasta*1000>ahora){var ya=LS('plan')==='premium'&&LS('planFuente')==='hotmart';LS('plan','premium');LS('planHasta',String(p.hasta*1000));LS('planFuente','hotmart');root.setAttribute('data-plan','premium');try{carMarca()}catch(e){}return ya?'sigue':'nuevo'}
     if(LS('planFuente')==='hotmart'){LS('plan','gratis');LS('planFuente','');root.setAttribute('data-plan','gratis')}
     else if(LS('plan')==='premium'&&j&&j.email&&LS('planCodEmail')!==j.email)planGratis();
