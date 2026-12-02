@@ -2136,7 +2136,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
     function pinta(){var ms=fin-Date.now();if(ms<=0){e.hidden=true;clearInterval(pmEsc.t);return}var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
       var sp=document.querySelector('.pmp [aria-checked="true"]'),pl=(sp&&sp.dataset.p)||'mensal',per={mensal:es?'/mes':'/mês',anual:es?'/año':'/ano',temporada:''}[pl]||'',tr=(P.tras[PAGOP]||{})[pl],ya=((P[PAGOP]||{})[pl]||{}).fprecio;if(!tr||tr===ya){e.hidden=true;return}
       e.querySelector('b').textContent=(es?'Precio de tormenta: termina en ':'Preço de tempestade: termina em ')+(h?h+'h ':'')+m+'min';
-      e.querySelector('span').textContent=(es?'Vale mientras dure el aviso oficial en '+C.nombre+'.':'Vale enquanto durar o aviso oficial em '+C.nombre+'.')+(es?' Después vuelve a ':' Depois volta para ')+tr+per+'.';e.hidden=false}
+      e.querySelector('span').textContent=(es?'Vale mientras dure el aviso oficial en '+C.nombre+'.':'Vale enquanto durar o aviso oficial em '+C.nombre+'.')+(es?' Después vuelve a ':' Depois volta para ')+tr+per+'.'+(PAGOP==='br'&&pl!=='temporada'?(es?' Si te suscribís ahora, pagás '+ya+per+' en cada renovación mientras mantengas la suscripción.':' Assinando agora, você paga '+ya+per+' em cada renovação enquanto mantiver a assinatura.'):'');e.hidden=false}
     pinta();pmEsc.t=setInterval(pinta,30000)}
   function pmHoy(){var e=document.getElementById('pmoHoy');if(!e)return;var av=(DATOS&&DATOS.avisos)?DATOS.avisos.filter(function(x){return!x.hasta||new Date(x.hasta)>new Date()}):[];
     if(!av.length){e.hidden=true;return}av.sort(function(a,b){var r={rojo:3,naranja:2};return(r[b.nivel]||1)-(r[a.nivel]||1)});var a=av[0],es=root.getAttribute('data-lang')==='es';
