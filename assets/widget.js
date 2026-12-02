@@ -10,7 +10,7 @@
   var COL={0:'#6fe3c1',1:'#ffd23c',2:'#ff8a3c',3:'#ff4b3c'};
   var CSS='*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:400 13px/1.3 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#e9f1f8;background:#081221;cursor:pointer;user-select:none;overflow:hidden}'+
     /* fondo vivo: manchas de luz que se mueven lento, del color del riesgo; lluvia fina si hay riesgo */
-    '.fx{position:fixed;inset:-30%;z-index:0;pointer-events:none}.fx i{position:absolute;border-radius:50%;filter:blur(28px);opacity:.55;will-change:transform}'+
+    '.fx{position:fixed;inset:-30%;z-index:0;pointer-events:none}.fx i{position:absolute;border-radius:50%;filter:blur(16px);opacity:.55;will-change:transform}'+
     '.fx i:nth-child(1){width:55%;height:60%;left:5%;top:10%;background:radial-gradient(circle,var(--c,#6fe3c1),transparent 70%);animation:m1 19s ease-in-out infinite alternate}'+
     '.fx i:nth-child(2){width:60%;height:65%;right:0;top:30%;background:radial-gradient(circle,#2f6fd6,transparent 70%);animation:m2 23s ease-in-out infinite alternate}'+
     '.fx i:nth-child(3){width:40%;height:45%;left:35%;bottom:5%;background:radial-gradient(circle,#8fd0ff,transparent 70%);opacity:.35;animation:m3 29s ease-in-out infinite alternate}'+
@@ -19,8 +19,8 @@
     '@keyframes ll{to{background-position:-40px 120px}}'+
     /* vidrio líquido: refracción con ondas suaves, brillo que se desliza y borde de luz */
     '.w{position:relative;z-index:1;height:calc(100% - 12px);margin:6px;display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;overflow:hidden;'+
-      'background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07));'+
-      'backdrop-filter:url(#liq) blur(9px) saturate(170%) brightness(1.08);-webkit-backdrop-filter:blur(9px) saturate(170%);'+
+      'background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 45%,rgba(255,255,255,.05));'+
+      'backdrop-filter:url(#liq) blur(2.5px) saturate(160%) brightness(1.06);-webkit-backdrop-filter:blur(2.5px) saturate(160%);'+
       'box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px color-mix(in srgb,var(--c,#6fe3c1) 35%,transparent),inset 0 0 26px color-mix(in srgb,var(--c,#6fe3c1) 18%,transparent),0 8px 22px rgba(0,0,0,.45)}'+
     '.w::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 70% at 12% -10%,rgba(255,255,255,.22),transparent 50%)}'+
     '.w::after{content:"";position:absolute;top:-60%;bottom:-60%;width:38%;left:-60%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10) 45%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.10) 55%,transparent);transform:rotate(12deg);animation:sh 9s ease-in-out infinite}'+
