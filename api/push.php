@@ -43,7 +43,7 @@ if (PHP_SAPI === 'cli') {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
-                $k = substr(sha1($slug . '|' . ($a['url'] ?? '') . '|' . ($a['desde'] ?? '')), 0, 16);
+                $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
                 if (isset($s['env'][$k]) || $n >= 3) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? '');
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';

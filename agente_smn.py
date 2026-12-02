@@ -11,7 +11,9 @@ TELEGRAM_CANAL_AR estan definidos.
 [M] Estructura del feed leida el 24/11/2026: item con title, link, description, category, guid;
     sin pubDate; link = .../AAAA_MM_DD_HHMM_cap_es.xml; description =
     "Afectando parcialmente los siguientes Partidos y Departamentos: PROVINCIA: Depto - Depto.PROVINCIA: ..."
-[I] La hora del nombre del archivo se toma como hora argentina. Confirmar con un aviso real.
+[M] 02/12/2026: la hora del nombre del archivo (y los <sent>/<expires> del CAP, aunque digan -03:00) es UTC.
+    Se comprobo con un aviso de las 03:20 publicado a las 00:20 hora argentina, y porque las alertas vencen a
+    las 02:59:59, 14:59:59 y 20:59:59 "-03:00", que son el fin de los periodos del SMN en hora argentina (23:59, 11:59, 17:59).
 [I] No se conoce la vigencia de cada aviso: se descartan los emitidos hace mas de VIGENCIA_H horas.
 [I] Este feed trae solo avisos a muy corto plazo. Las alertas amarilla/naranja/roja del SMN
     salen por otra via que todavia no esta verificada.
@@ -24,7 +26,7 @@ FEED = "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml"
 ZONAS = os.environ.get("AVISOSUL_AR_ZONAS", "MISIONES:Iguazú")
 NOMBRE = os.environ.get("AVISOSUL_AR_NOMBRE", "Puerto Iguazú")
 ESTADO = os.environ.get("AVISOSUL_AR_ESTADO", "estado_ar.json")
-VIGENCIA_H = float(os.environ.get("AVISOSUL_AR_VIGENCIA_H", "3"))
+VIGENCIA_H = float(os.environ.get("AVISOSUL_AR_VIGENCIA_H", "2"))  # [M] los avisos a muy corto plazo vencen 2 h despues de emitidos
 ART = dt.timezone(dt.timedelta(hours=-3))
 PIE = ("Fuente: SMN (aviso oficial a muy corto plazo). Aviso Sul es un servicio independiente y no oficial. "
        "Emergencias: 911 · Bomberos 100 · Defensa Civil 103.")
@@ -72,7 +74,7 @@ def parsear(xml_bytes):
             "id": link,
             "titulo": (it.findtext("title") or "").strip(),
             "areas": areas(it.findtext("description") or ""),
-            "emitido": dt.datetime(*map(int, m.groups()), tzinfo=ART) if m else None,
+            "emitido": dt.datetime(*map(int, m.groups()), tzinfo=dt.timezone.utc).astimezone(ART) if m else None,
             "url": link,
         })
     return avisos
@@ -85,6 +87,89 @@ def de_la_zona(avisos):
         if tocados and a["emitido"]:
             out.append(dict(a, tocados=tocados))
     return out
+
+
+ALERTAS = "https://ssl.smn.gob.ar/feeds/CAP/alertas/rss_alertaCAP.xml"
+# [M] 02/12/2026: cada alerta es un CAP con varios <info> (uno por nivel y periodo), cada uno con <severity>, <onset>,
+#     <expires> y <area><polygon> (lat,lon ...). No trae el color escrito.
+# [I] Moderate = amarilla, Severe = naranja, Extreme = roja (equivalencia CAP habitual; confirmar con smn.gob.ar/alertas).
+NIVEL_CAP = {"Moderate": "amarillo", "Severe": "naranja", "Extreme": "rojo"}
+COLOR_ES = {"amarillo": "amarilla", "naranja": "naranja", "rojo": "roja"}
+COLOR_PT = {"amarillo": "amarelo", "naranja": "laranja", "rojo": "vermelho"}
+FEN_ES = {"tormenta": "tormentas", "lluvia": "lluvias", "viento": "viento", "nevada": "nevadas", "calor": "calor extremo",
+          "frio": "frío extremo", "niebla": "niebla", "zonda": "viento Zonda", "polvo": "polvo en suspensión"}
+FEN_PT = {"tormenta": "tempestades", "lluvia": "chuva", "viento": "vento", "nevada": "neve", "calor": "calor extremo",
+          "frio": "frio extremo", "niebla": "nevoeiro", "zonda": "vento Zonda", "polvo": "poeira em suspensão"}
+NS = "{urn:oasis:names:tc:emergency:cap:1.2}"
+
+
+def _utc(txt):
+    """Hora del CAP del SMN: dice -03:00 pero es UTC (ver arriba)."""
+    try:
+        return dt.datetime.fromisoformat(txt.strip()[:19]).replace(tzinfo=dt.timezone.utc).astimezone(ART)
+    except Exception:
+        return None
+
+
+def _dentro(lat, lon, poly):
+    c = False
+    for i in range(len(poly)):
+        (y1, x1), (y2, x2) = poly[i], poly[i - 1]
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def leer_alertas(origen=ALERTAS):
+    """Lista de alertas generales del SMN: {evento, nivel, desde, hasta, url, poligonos}."""
+    out = []
+    try:
+        rss = ET.fromstring(leer_feed(origen))
+    except Exception as e:
+        print(f"alertas SMN: sin feed ({e})")
+        return out
+    for it in rss.iter("item"):
+        link = (it.findtext("link") or "").strip()
+        try:
+            cap = ET.fromstring(leer_feed(link))
+        except Exception as e:
+            print(f"alertas SMN: no se pudo leer {link} ({e})")
+            continue
+        for info in cap.iter(NS + "info"):
+            nivel = NIVEL_CAP.get((info.findtext(NS + "severity") or "").strip())
+            desde, hasta = _utc(info.findtext(NS + "onset") or ""), _utc(info.findtext(NS + "expires") or "")
+            if not (nivel and desde and hasta):
+                continue
+            polis = []
+            for pg in info.iter(NS + "polygon"):
+                try:
+                    polis.append([tuple(map(float, p.split(","))) for p in (pg.text or "").split()])
+                except ValueError:
+                    pass
+            evento = norm(info.findtext(NS + "event") or "")
+            clave = next((k for k in FEN_ES if k in evento), evento.split(" ")[0] if evento else "")
+            out.append({"evento": clave, "nivel": nivel, "desde": desde, "hasta": hasta, "url": link, "poligonos": polis})
+    return out
+
+
+def alertas_de(alertas, lat, lon, ahora):
+    """Alertas vigentes o que empiezan en las proximas 12 h sobre el punto; una por fenomeno (la de mayor nivel)."""
+    orden = {"amarillo": 1, "naranja": 2, "rojo": 3}
+    mejor = {}
+    for a in alertas:
+        if a["hasta"] <= ahora or a["desde"] > ahora + dt.timedelta(hours=12):
+            continue
+        if not any(_dentro(lat, lon, p) for p in a["poligonos"] if len(p) > 2):
+            continue
+        k = a["evento"]
+        if k not in mejor or (orden[a["nivel"]], -a["desde"].timestamp()) > (orden[mejor[k]["nivel"]], -mejor[k]["desde"].timestamp()):
+            mejor[k] = a
+    return [{
+        "titulo_es": f"Alerta {COLOR_ES[a['nivel']]} por {FEN_ES.get(a['evento'], a['evento'])}",
+        "titulo_pt": f"Alerta {COLOR_PT[a['nivel']]} de {FEN_PT.get(a['evento'], a['evento'])}",
+        "nivel": a["nivel"], "desde": a["desde"].isoformat(timespec="seconds"), "hasta": a["hasta"].isoformat(timespec="seconds"),
+        "url": "https://www.smn.gob.ar/alertas", "id": f"smn-alerta|{a['evento']}|{a['nivel']}|{a['desde']:%Y%m%d%H}",
+        "tipo": "alerta"} for a in mejor.values()]
 
 
 def mensaje(a):
@@ -107,7 +192,7 @@ def historial(slug, fuente, vigentes, ahora):
     reg = json.load(open(ruta, encoding="utf-8")) if os.path.exists(ruta) else {"ciudad": slug, "fuente": fuente, "avisos": {}}
     t = ahora.isoformat(timespec="seconds")
     for a in vigentes:
-        e = reg["avisos"].setdefault(a["url"], dict(a, visto_desde=t))
+        e = reg["avisos"].setdefault(a.get("id") or a["url"], dict(a, visto_desde=t))
         e["visto_hasta"] = t
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
 
@@ -130,6 +215,7 @@ def main():
     ahora = dt.datetime.strptime(a.ahora, "%Y-%m-%d %H:%M").replace(tzinfo=ART) if a.ahora else dt.datetime.now(ART)
     global ZONAS, NOMBRE
     todos = parsear(leer_feed(a.feed))
+    generales = leer_alertas()
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
     lista = [c for c in json.load(open(ruta, encoding="utf-8")) if c["pais"] == "ar"]
     vistos = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
@@ -146,7 +232,8 @@ def main():
         pub = [{
             "titulo_es": x["titulo"].capitalize(), "titulo_pt": x["titulo"].capitalize(), "nivel": "",
             "desde": x["emitido"].isoformat(timespec="seconds"), "hasta": (x["emitido"] + limite).isoformat(timespec="seconds"),
-            "url": x["url"]} for x in vig]
+            "url": x["url"], "tipo": "corto_plazo"} for x in vig]
+        pub += alertas_de(generales, c["lat"], c["lon"], ahora)
         json.dump({"ciudad": slug, "fuente": "SMN", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                   open(os.path.join("datos", slug + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
         historial(slug, "SMN", pub, ahora)
