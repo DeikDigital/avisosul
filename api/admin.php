@@ -341,6 +341,7 @@ if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una bús
         };
         $walk($d);
     }
+    if (!$items) salir(['ok' => true, 'items' => []]);   // una respuesta vacía de YouTube no se guarda: se reintenta en el próximo pedido
     $cache[$k] = ['t' => time(), 'items' => $items];
     if (count($cache) > 80) { uasort($cache, fn($a, $b) => $b['t'] <=> $a['t']); $cache = array_slice($cache, 0, 60, true); }
     escribir('vivo_cache.json', $cache);
