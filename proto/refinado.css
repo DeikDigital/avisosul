@@ -58,7 +58,7 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
 .rf7 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .rf7 li{font-size:11.5px;line-height:1.25;color:var(--rf-mut)}.rf7 li:first-child{color:#fff}
 .rf7 i{display:block;width:24px;height:24px;margin:2px auto}.rf7 b{display:block;font-size:15px;color:#fff;font-weight:700}
-.rf7 .p{color:#8fc3ff}
+.rf7 .p{display:block;color:#8fc3ff;font-size:10.5px}
 /* íconos dibujados */
 .rfi{width:100%;height:100%;fill:none;stroke:#dfe8f3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rfi .sol{stroke:#ffc34d}.rfi .agua{stroke:#8fc3ff}.rfi .rayo{fill:#ffc34d;stroke:none}.rfi .hielo{fill:#e9f4ff;stroke:none}.rfi .luna{stroke:#ffe3a3}
