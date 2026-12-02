@@ -646,7 +646,11 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
 <script src="/assets/medir.js?v=2" defer></script>
 <style>/* iPhone (Safari y Chrome): las ventanas se ajustan al alto visible real, sin quedar debajo de la barra del navegador */
 .onb{bottom:auto;height:100%;height:100dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-#pmoGo{bottom:calc(10px + env(safe-area-inset-bottom))}</style>
+#pmoGo{bottom:calc(10px + env(safe-area-inset-bottom))}
+.pmoc{max-height:92vh;max-height:calc(100dvh - 36px)}
+/* Chrome, Firefox, Edge y la app de Google en iPhone dibujan su barra de abajo encima de la página: se deja ese lugar libre */
+html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-bottom:96px}</style>
+<script>if(/(CriOS|FxiOS|EdgiOS|GSA\/)/.test(navigator.userAgent))document.documentElement.classList.add('iosbar')</script>
 <link rel="stylesheet" href="/assets/refinado.css?v=2"><script src="/assets/refinado.js?v=2" defer></script><script src="/assets/widget.js?v=2" defer></script>
 </head>
 <body>
