@@ -147,8 +147,8 @@ body{background:#081221}
 .fx i:nth-child(2){width:52%;height:58%;right:2%;top:28%;background:radial-gradient(circle,#2f6fd6,transparent 70%);animation:m2 31s ease-in-out infinite alternate}
 .fx i:nth-child(3){width:38%;height:42%;left:34%;bottom:2%;background:radial-gradient(circle,#8fd0ff,transparent 70%);opacity:.3;animation:m3 37s ease-in-out infinite alternate}
 @keyframes m1{to{transform:translate(24%,16%) scale(1.12)}}@keyframes m2{to{transform:translate(-26%,-12%) scale(.92)}}@keyframes m3{to{transform:translate(-18%,-22%) scale(1.2)}}
-section,.hist{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 45%,rgba(255,255,255,.03))!important;border:0!important;
-  backdrop-filter:url(#liq) saturate(150%) brightness(1.05);-webkit-backdrop-filter:saturate(150%);
+section,.hist{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(255,255,255,.04)),rgba(8,18,33,.18)!important;border:0!important;
+  backdrop-filter:url(#liq) blur(5px) saturate(155%) brightness(1.05);-webkit-backdrop-filter:blur(5px) saturate(155%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1),inset 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.4)!important}
 section::before,.hist::before{content:"";display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 60% at 10% -10%,rgba(255,255,255,.16),transparent 50%)}
 section::after,.hist::after{content:"";display:block!important;position:absolute;top:-60%;bottom:-60%;width:30%;left:-50%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07) 45%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.07) 55%,transparent);transform:rotate(12deg);animation:sh 12s ease-in-out infinite;z-index:0}

@@ -19,8 +19,8 @@
     '@keyframes ll{to{background-position:-40px 120px}}'+
     /* vidrio líquido: refracción con ondas suaves, brillo que se desliza y borde de luz */
     '.w{position:relative;z-index:1;height:calc(100% - 12px);margin:6px;display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;overflow:hidden;'+
-      'background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 45%,rgba(255,255,255,.03));'+
-      'backdrop-filter:url(#liq) saturate(150%) brightness(1.05);-webkit-backdrop-filter:saturate(150%);'+
+      'background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(255,255,255,.04)),rgba(8,18,33,.18);'+
+      'backdrop-filter:url(#liq) blur(5px) saturate(155%) brightness(1.05);-webkit-backdrop-filter:blur(5px) saturate(155%);'+
       'box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px color-mix(in srgb,var(--c,#6fe3c1) 35%,transparent),inset 0 0 26px color-mix(in srgb,var(--c,#6fe3c1) 18%,transparent),0 8px 22px rgba(0,0,0,.45)}'+
     '.w::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 70% at 12% -10%,rgba(255,255,255,.22),transparent 50%)}'+
     '.w::after{content:"";position:absolute;top:-60%;bottom:-60%;width:38%;left:-60%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10) 45%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.10) 55%,transparent);transform:rotate(12deg);animation:sh 9s ease-in-out infinite}'+

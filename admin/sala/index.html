@@ -457,7 +457,7 @@ html.liquido .cuadros .cj{position:relative}
     [].forEach.call(document.querySelectorAll('.cinta div:not(.calma)'),function(e,i){els.push(['ci'+i,e])});
     els.forEach(function(p){var e=p[1];if(!e)return;if(!LQ){e.style.backdropFilter=e.style.webkitBackdropFilter='';return}var b=e.getBoundingClientRect();if(b.width<4||b.height<4)return;
       var r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||12;lqFiltro(p[0],Math.round(b.width),Math.round(b.height),r);
-      var v='url(#lg-'+p[0]+') blur(.6px) saturate(160%) brightness(1.08)';if(e.style.backdropFilter!==v){e.style.backdropFilter=v;e.style.webkitBackdropFilter=v}})}
+      var v='url(#lg-'+p[0]+') blur(5px) saturate(160%) brightness(1.08)';if(e.style.backdropFilter!==v){e.style.backdropFilter=v;e.style.webkitBackdropFilter=v}})}
   function vidrio(v){LQ=v===undefined?!LQ:!!v;try{localStorage.setItem('sala-vidrio',LQ?'1':'0')}catch(e){}liquido()}
   setInterval(liquido,1500);addEventListener('resize',function(){lqHecho={};liquido()});
   liquido();
