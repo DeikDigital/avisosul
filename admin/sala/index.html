@@ -135,6 +135,7 @@ html.liquido .cuadros .cj{position:relative}
 .minim{display:none!important}
 .dock{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:760;display:flex;gap:6px;padding:4px;background:var(--pan);border:1px solid var(--hair);border-radius:12px}
 .dock:empty{display:none}
+body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.dockon .der{top:60px}
 .dock button{height:28px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--bruma);font:500 12.5px/1 Bricolage,system-ui,sans-serif;cursor:pointer}.dock button:hover{color:var(--rayo)}
 .capas{top:auto!important;bottom:84px;left:330px!important;transform:none!important;padding-right:34px}
 .capas>.min{top:8px;right:6px}
@@ -350,7 +351,7 @@ html.liquido .cuadros .cj{position:relative}
   var MIN={};try{MIN=JSON.parse(localStorage.getItem('sala-min')||'{}')}catch(e){}
   var NOMS={pIzq:'Datos',pDer:'Hora y novedades',capas:'Capas',foco:'Ciudad',als:'Alertas',wTv:'En vivo',wCam:'Cámaras',wRed:'X e Instagram'};
   function minAplica(){Object.keys(NOMS).forEach(function(k){var e=$(k);if(e)e.classList.toggle('minim',!!MIN[k])});
-    $('dock').innerHTML=Object.keys(NOMS).filter(function(k){return MIN[k]}).map(function(k){return '<button data-k="'+k+'">'+NOMS[k]+'</button>'}).join('')+(Object.keys(MIN).some(function(k){return MIN[k]})?'<button data-k="*">Mostrar todo</button>':'');try{localStorage.setItem('sala-min',JSON.stringify(MIN))}catch(e){}setTimeout(function(){try{liquido()}catch(e){}},60)}
+    $('dock').innerHTML=Object.keys(NOMS).filter(function(k){return MIN[k]}).map(function(k){return '<button data-k="'+k+'">'+NOMS[k]+'</button>'}).join('')+(Object.keys(MIN).some(function(k){return MIN[k]})?'<button data-k="*">Mostrar todo</button>':'');document.body.classList.toggle('dockon',Object.keys(NOMS).some(function(k){return MIN[k]}));try{localStorage.setItem('sala-min',JSON.stringify(MIN))}catch(e){}setTimeout(function(){try{liquido()}catch(e){}},60)}
   function minimiza(k,v){MIN[k]=v===undefined?!MIN[k]:!!v;minAplica()}
   function minTodo(v){var hay=Object.keys(NOMS).some(function(k){return !MIN[k]});if(v!==undefined)hay=v;Object.keys(NOMS).forEach(function(k){MIN[k]=hay});minAplica()}
   document.addEventListener('click',function(e){var b=e.target.closest('.min');if(b){e.stopPropagation();minimiza(b.dataset.min,true);return}
