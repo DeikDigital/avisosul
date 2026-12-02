@@ -27,7 +27,7 @@ document.querySelectorAll('.ad.ad-top .adl').forEach(function(a){var es=document
 (function(){function pinta(D){var hr=document.getElementById('hrs');if(!hr||!D||!D.length||document.querySelector('.rf7'))return;
   var es=document.documentElement.getAttribute('data-lang')==='es';
   var e=document.createElement('div');e.className='rf7';e.innerHTML='<h3>'+(es?'Próximos 7 días':'Próximos 7 dias')+'</h3><ol>'+D.slice(0,7).map(function(x,i){
-   return'<li>'+(i?(es?x.es:x.pt):(es?'hoy':'hoje'))+'<i>'+svg(x.k)+'</i><b>'+x.mx+'°</b>'+x.mn+'°'+(x.mm>=1?'<span class="p">'+Math.round(x.mm)+' mm</span>':'')+'</li>'}).join('')+'</ol>';
+   return'<li>'+(i?(es?x.es:x.pt):(es?'hoy':'hoje'))+'<i>'+svg(x.k)+'</i><b>'+x.mx+'°</b><span class="mn">/'+x.mn+'°</span>'+(x.mm>=1?'<span class="p">'+Math.round(x.mm)+' mm</span>':'')+'</li>'}).join('')+'</ol>';
   hr.parentNode.insertBefore(e,hr.nextSibling)}
  if(window.__RF7)pinta(window.__RF7)})();
 

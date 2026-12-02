@@ -72,3 +72,13 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
 .hero-in{padding-top:0!important;margin-top:0!important}.hero-in>.wrap{padding-top:0!important}
 .ad.ad-top .adl{font-size:12.5px}
 .hr{width:50px}.rf7{margin-bottom:6px}
+/* v3: que entre todo en la primera pantalla */
+.tools .wrap+.wrap,.wrap>.ad.ad-top{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;min-height:0;height:36px;padding:0 12px!important;text-align:left}
+.wxb .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxb .mt+.mt{display:none}
+.wxc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px!important}
+.now h2{margin-bottom:0!important}.fecha{margin-bottom:6px!important}
+.rf7{padding-top:6px;margin:0 0 8px}.rf7 h3{margin-bottom:2px}
+.rf7 li{font-size:11px}.rf7 i{width:20px;height:20px;margin:1px auto}.rf7 b{display:inline;font-size:13.5px}.rf7 b+span,.rf7 .mn{font-size:12px}
+.rf7 .p{font-size:10px}
+.hrc{display:none}
