@@ -118,3 +118,8 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
   .now.gl{grid-template-rows:repeat(6,auto) 1fr}.now.gl>#blk-av{grid-column:2;grid-row:5}.now.gl>#nowOf{grid-column:2;grid-row:6}.now.gl>#vzNow{grid-column:1 / span 2;grid-row:9}
   .rf7 h3{font-size:13px}.rf7 li{font-size:12.5px}.rf7 i{width:26px;height:26px}.rf7 b{font-size:16px}
 }
+/* modo claro: la tarjeta de riesgo sigue oscura (lluvia y relámpago), así que su texto va claro */
+[data-theme="light"] .ryB,[data-theme="light"] .ryB b{color:#fff!important}
+[data-theme="light"] .ryB small,[data-theme="light"] .ryB em{color:#b9c8d8!important}
+[data-theme="light"] .ryB.n1 b{color:#ffd23c!important}[data-theme="light"] .ryB.n2 b{color:#ffb27a!important}[data-theme="light"] .ryB.n3 b{color:#ff9a8f!important}
+.ryB.n1 b{color:#ffd23c}
