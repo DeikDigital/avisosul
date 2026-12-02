@@ -27,7 +27,8 @@ function mp_api($metodo, $ruta, $cfg, $cuerpo = null) {
 }
 function cuenta_email($tok) {
     $h = hash('sha256', (string)$tok);
-    return con_archivo('cuentas.json', function ($d) use ($h) { foreach ($d as $em => $c) if (isset($c['ses'][$h])) return [$d, $em]; return [$d, null]; });
+    $em = con_archivo('cuentas.json', function ($d) use ($h) { foreach ($d as $em => $c) if (isset($c['ses'][$h])) return [$d, $em]; return [$d, null]; });
+    return $em ?: con_archivo('cuentas_nv.json', function ($d) use ($h) { return [$d, $d[$h]['email'] ?? null]; });   // sesión sin verificar: puede pagar; el Premium solo llega a esa sesión
 }
 /* Referencia externa corta (Orders admite hasta 64 caracteres): "as<16 hex>", con el email y el plan guardados aparte.
    Las referencias viejas "email|plan|nonce" se siguen entendiendo. */
@@ -131,6 +132,7 @@ if (($e['acao'] ?? '') !== 'checkout') salir(['ok' => false, 'error' => 'acao'],
 if (empty($cfg['access_token'])) salir(['ok' => false, 'error' => 'sin_config'], 503);
 $plan = (string)($e['plan'] ?? ''); if (!isset($PLANES[$plan])) salir(['ok' => false, 'error' => 'plan'], 400);
 $email = cuenta_email($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'sesion'], 401);
+nv_marca_pago($e['token'] ?? '');
 $monto = (float)precios_para((string)($e['ciudad'] ?? ''))['ar'][$plan]['precio'];   // motor de precios: campaña o relámpago por ciudad, nunca bajo el mínimo
 $titulo = 'Alerta Sur Premium — ' . $PLANES[$plan]['nombre'];
 $ref = ref_nueva($email, $plan);

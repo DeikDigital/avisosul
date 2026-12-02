@@ -61,3 +61,22 @@ function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul') {
     @fwrite($s, "QUIT\r\n"); fclose($s);
     return $ok ?: @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
 }
+
+/* Premium sin código en el mismo celular que inició el pago.
+   La sesión sin verificar (cuentas_nv.json) que abre el checkout queda marcada con la hora. Si en las 72 h siguientes llega
+   la compra de ese email (Hotmart o Mercado Pago), esa sesión recibe el Premium sin pedir código. Otras sesiones y otros
+   celulares siguen necesitando el código del email. */
+function nv_marca_pago($tok) {
+    $h = hash('sha256', (string)$tok);
+    return con_archivo('cuentas_nv.json', function ($d) use ($h) { if (empty($d[$h]['email'])) return [$d, null]; $d[$h]['pago'] = time(); return [$d, $d[$h]['email']]; });
+}
+function nv_premium($tok, $n) {
+    $em = $n['email'] ?? ''; $ini = (int)($n['pago'] ?? 0); if (!$em || !$ini) return null;
+    $f = dir_privado() . '/premium.json'; $p = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; $x = $p[$em] ?? null;
+    if (!$x || (int)($x['hasta'] ?? 0) <= time()) return null;
+    $ok = !empty($n['premium_ok']) || (time() - $ini < 72 * 3600 && (int)($x['act'] ?? 0) >= $ini - 120);
+    if (!$ok) return null;
+    if (empty($n['premium_ok'])) { $h = hash('sha256', (string)$tok); con_archivo('cuentas_nv.json', function ($d) use ($h) { if (isset($d[$h])) $d[$h]['premium_ok'] = time(); return [$d, true]; }); }
+    return ['hasta' => (int)$x['hasta'], 'plan' => $x['plan'] ?? 'premium', 'estado' => $x['estado'] ?? '', 'pendiente' => $x['pendiente'] ?? null];
+}
+
