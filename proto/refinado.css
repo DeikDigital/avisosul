@@ -1,0 +1,47 @@
+/* Aviso Sul · capa "noche de tormenta refinada" (prototipo) */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap');
+:root{--rf-ink:#E9F1F8;--rf-mut:#9fb2c8;--rf-hair:rgba(233,241,248,.09);--rf-surf:rgba(233,241,248,.035);
+  --n1:#ffd23c;--n2:#ff8a3c;--n3:#ff4b3c;--rf-disp:'Bricolage Grotesque',"Segoe UI",Roboto,sans-serif}
+/* grano sutil sobre todo el fondo */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* tipografía: la de los videos para los números y el titular de riesgo */
+.clk,#wxTemp,#wxTemp2,.hr b,.ryB b,.brand,.selc select{font-family:var(--rf-disp);font-stretch:82%;letter-spacing:-.01em}
+.clk{font-size:44px;font-weight:700;text-shadow:none}
+.now h2,.wxb .lb,.ryB small,.ad small,.tag.rgn,.ryt,.rkt{text-transform:none!important;letter-spacing:.005em!important;font-weight:600}
+.now h2{font-size:15px;color:var(--rf-mut)}
+.tag.rgn{background:none;border:0;color:var(--rf-mut);font-size:14px;padding:4px 2px;text-align:left}
+/* menos cajas: superficies planas, líneas finas */
+.now.gl{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-inline:2px}
+.wxb{background:var(--rf-surf);border:0;box-shadow:none;border-radius:16px}
+.wxb .big{display:flex;align-items:center;gap:10px}.wxb .big i{width:40px;height:40px;display:inline-flex}
+#wxTemp,#wxTemp2{font-size:46px;font-weight:700}
+.hrs{gap:0}.hr{background:none;border:0;border-left:1px solid var(--rf-hair);border-radius:0;width:62px;padding:8px 4px}.hr:first-child{border-left:0}
+.hr i{display:block;width:30px;height:30px;margin:6px auto}.hr b{font-size:20px;font-weight:700}
+.tg{border-color:rgba(233,241,248,.14);background:rgba(233,241,248,.03);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:12px;font-weight:600}
+.selc{border-radius:14px!important;border-color:rgba(233,241,248,.18)!important}
+.ad.ad-top{background:none;border:1px dashed rgba(233,241,248,.12)}
+/* íconos de clima dibujados */
+.rfi{width:100%;height:100%;fill:none;stroke:#dfe8f3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rfi .sol{stroke:#ffc34d}.rfi .agua{stroke:#8fc3ff}.rfi .rayo{fill:#ffc34d;stroke:none}.rfi .hielo{fill:#e9f4ff;stroke:none}.rfi .luna{stroke:#ffe3a3}
+/* tarjeta de riesgo: el cielo de las animaciones, vivo */
+.ryB{position:relative;overflow:hidden;isolation:isolate;border-radius:18px!important;border:1px solid rgba(233,241,248,.10)!important;
+  background:radial-gradient(120% 90% at 85% -10%,rgba(255,255,255,.10),transparent 55%),linear-gradient(180deg,#22385a,#132238)!important;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.ryB::before{content:"";position:absolute;inset:-40% -10%;z-index:-1;opacity:.22;
+  background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(170,205,255,.55) 14px 15px,transparent 15px 31px);animation:rf-lluvia 1.1s linear infinite}
+.ryB.n0::before{display:none}
+.ryB::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 70% at 70% 10%,rgba(220,235,255,.55),transparent 60%);opacity:0}
+.ryB.n2::after,.ryB.n3::after{animation:rf-relampago 9s ease-out infinite}
+.ryB b{font-size:30px!important;font-weight:700;line-height:1.05}
+.ryB.n1{box-shadow:inset 3px 0 0 var(--n1),0 18px 40px rgba(0,0,0,.35)}.ryB.n2{box-shadow:inset 3px 0 0 var(--n2),0 18px 40px rgba(0,0,0,.35)}.ryB.n3{box-shadow:inset 3px 0 0 var(--n3),0 18px 40px rgba(0,0,0,.35)}
+.ryB.n2 b{color:#ffd0ad}.ryB.n3 b{color:#ffb4ab}
+.ryB .ic{background:rgba(255,255,255,.08)!important}
+@keyframes rf-lluvia{to{transform:translate3d(-14px,34px,0)}}
+@keyframes rf-relampago{0%,86%,100%{opacity:0}87%{opacity:.55}88%{opacity:.08}89.5%{opacity:.35}93%{opacity:0}}
+/* Premium bloqueado: reflejo sutil cada tanto */
+.rf-sinprem #bCq,.rf-sinprem #bPrec,.rf-sinprem .rf-prem{position:relative;overflow:hidden}
+.rf-sinprem #bCq::after,.rf-sinprem #bPrec::after,.rf-sinprem .rf-prem::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,210,120,.28),transparent);transform:skewX(-18deg);animation:rf-reflejo 6.5s ease-in-out infinite}
+.rf-sinprem #bPrec::after{animation-delay:1.2s}
+@keyframes rf-reflejo{0%,72%{left:-60%}88%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.ryB::before,.ryB::after,.rf-sinprem #bCq::after,.rf-sinprem #bPrec::after,.rf-sinprem .rf-prem::after{animation:none!important;opacity:0}}
