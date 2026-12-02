@@ -6,9 +6,14 @@
    CLI  php api/push.php enviar   (lo corre agentes.sh cada 10 min): manda cada aviso oficial nuevo de las ciudades
         que sigue cada suscripción, una sola vez por aviso. A quien no es Premium, como mucho una vez por día, el
         aviso suma una invitación suave a Premium ("te llega también por WhatsApp").
+        Además, si el satélite (GOES-19, NOAA) ve tormenta eléctrica sobre una ciudad (RAYO_MIN rayos a menos de
+        RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
+        Como mucho una vez cada 3 horas por ciudad y suscripción.
    Las suscripciones se guardan en datos_privados/push.json. */
-require __DIR__ . '/_comun.php';
-require __DIR__ . '/_push.php';
+const RAYO_MIN = 10; const RAYO_KM = 15;
+require_once __DIR__ . '/_comun.php';
+require_once __DIR__ . '/_push.php';
+require_once __DIR__ . '/rayos.php';
 
 function raiz_datos() { $r = dirname(__DIR__); return is_dir("$r/vivo/datos") ? "$r/vivo/datos" : "$r/datos"; }
 function email_de_token($tok) {
@@ -38,12 +43,20 @@ if (PHP_SAPI === 'cli') {
         }
         return $cache[$slug];
     };
-    con_archivo('push.json', function ($d) use ($avisos, $ciud, $prem, $hoy, $prueba, $ahora, &$env, &$mal, &$borr) {
+    $ry = rayos_datos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
+    $rayos = function ($slug) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de RAYO_KM km
+        if (!$rfresco || !isset($ciud[$slug])) return 0;
+        if (!isset($rcache[$slug])) { $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $k = cos(deg2rad($la)); $n = 0;
+            foreach ($ry['rayos'] ?? [] as $r) if ($r[2] <= 10 && hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $k) <= RAYO_KM) $n++;
+            $rcache[$slug] = $n; }
+        return $rcache[$slug];
+    };
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
-                $k = substr(sha1($slug . '|' . ($a['url'] ?? '') . '|' . ($a['desde'] ?? '')), 0, 16);
+                $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
                 if (isset($s['env'][$k]) || $n >= 3) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? '');
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
@@ -57,6 +70,19 @@ if (PHP_SAPI === 'cli') {
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break 2; }
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
+            }
+            if (empty($s['_borrar'])) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                $nr = $rayos($slug); $k = 'r-' . $slug;
+                if ($nr < RAYO_MIN || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug;
+                $msg = $es
+                    ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de " . RAYO_KM . ' km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar.']
+                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de " . RAYO_KM . ' km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar.'];
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);

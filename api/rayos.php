@@ -4,7 +4,7 @@
    Acá se copian al servidor como mucho una vez por minuto y se sirven a la app, la web y la sala.
    GET            -> {"ok":true,"t","ultimo","total","ciudades":{slug:{n15,n10,km}},"rayos":[[lat,lon,minutos],...]}
    GET ?c=slug    -> lo mismo, pero solo los rayos a menos de 300 km de esa ciudad */
-require __DIR__ . '/_comun.php';
+require_once __DIR__ . '/_comun.php';
 const RAYOS_URL = 'https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/rayos.json';
 function rayos_datos() {
     $f = dir_privado() . '/rayos.json';

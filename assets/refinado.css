@@ -101,3 +101,20 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
 [data-theme="light"] .rfi .hielo{fill:#9cc4e8}
 [data-theme="light"] .rfi .luna{stroke:#b9861a}
 [data-theme="light"] .ryB .rfi{stroke:#dfe8f3}
+/* PC y pantallas anchas (16:9): ciudad y herramientas en una fila, y "Agora" en dos columnas */
+@media (min-width:760px){
+  .tools .wrap{flex-wrap:nowrap!important}
+  .selc{flex:0 0 280px!important}
+  .tools .tg{flex:1 1 auto!important;min-width:0;height:44px;font-size:14px}
+  .tools .tg svg{width:16px;height:16px}
+}
+@media (min-width:1100px){
+  .hero .wrap,.tools .wrap,.hero-in>.wrap{max-width:1200px!important}
+  .now.gl{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:32px;align-items:start}
+  .now.gl>*{grid-column:1;min-width:0}
+  .now.gl>#blk-hrs{grid-column:2;grid-row:1 / span 4;align-self:start}
+  .now.gl>h2{grid-row:1}.now.gl>#bigDate{grid-row:2}.now.gl>#ryBig{grid-row:3}.now.gl>#blk-wx{grid-row:4}
+  .now.gl>#blk-rk{grid-row:5 / span 3}.now.gl>#blk-ya{grid-row:8}
+  .now.gl{grid-template-rows:repeat(6,auto) 1fr}.now.gl>#blk-av{grid-column:2;grid-row:5}.now.gl>#nowOf{grid-column:2;grid-row:6}.now.gl>#vzNow{grid-column:1 / span 2;grid-row:9}
+  .rf7 h3{font-size:13px}.rf7 li{font-size:12.5px}.rf7 i{width:26px;height:26px}.rf7 b{font-size:16px}
+}
