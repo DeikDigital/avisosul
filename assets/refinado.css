@@ -1,0 +1,103 @@
+/* Aviso Sul · "noche de tormenta" minimalista (prototipo v2) */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap');
+:root{--rf-mut:#9fb2c8;--rf-hair:rgba(233,241,248,.08);--rf-surf:rgba(233,241,248,.04);--n1:#ffd23c;--n2:#ff8a3c;--n3:#ff4b3c;
+  --rf-disp:'Bricolage Grotesque',"Segoe UI",Roboto,sans-serif;--g:16px}
+body{font-size:15px}
+.wrap{padding:0 var(--g)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.clk,#wxTemp,#wxTemp2,.hr b,.ryB b,.bn,.rf7 b,.selc select{font-family:var(--rf-disp);font-stretch:82%;letter-spacing:-.01em}
+/* cabecera y herramientas: una franja compacta */
+header.top{padding:8px 0 4px!important}.brand img{width:28px;height:28px}.bn{font-size:20px}
+header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-radius:10px}
+.tools{margin:0!important}.tools .wrap{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;padding-bottom:4px}
+.selc{flex:1 1 100%;height:44px;border-radius:12px!important;border-color:rgba(233,241,248,.16)!important;background:var(--rf-surf)!important}
+.selc select{font-size:19px;font-weight:600}
+.tools .tg{flex:1 1 0;justify-content:center;min-width:0;height:34px;padding:0 8px;font-size:12.5px;white-space:nowrap;border-radius:10px;
+  border-color:rgba(233,241,248,.12);background:rgba(233,241,248,.03);-webkit-backdrop-filter:none;backdrop-filter:none;font-weight:600}
+.tools .tg.car{flex:0 0 auto}.tools .tg .pr{font-size:9.5px;padding:1px 5px}
+.tag.rgn{display:none!important}
+.ad.ad-top{margin:6px 0 0!important;padding:8px 12px!important;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed rgba(233,241,248,.10)!important;background:none!important;border-radius:10px}
+.ad.ad-top>small{display:none}.ad.ad-top [data-k=ad]{display:none}.ad.ad-top .adl{font-size:12.5px;white-space:nowrap}
+.ad.ad-top::before{content:"Espaço publicitário";font-size:12.5px;color:var(--rf-mut)}[data-lang=es] .ad.ad-top::before{content:"Espacio publicitario"}
+/* bloque "ahora" */
+.now.gl{margin:10px 0 0!important;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0!important}
+.now h2{font-size:14px;margin:0 0 2px!important;text-transform:none!important;letter-spacing:0!important;color:var(--rf-mut);font-weight:600}
+.clk{font-size:26px;font-weight:700;text-shadow:none}
+.fecha{font-size:13px;margin:0 0 8px;color:var(--rf-mut)}
+/* tarjeta de riesgo: protagonista, con el cielo vivo */
+.ryB{position:relative;overflow:hidden;isolation:isolate;margin:0 0 8px!important;padding:10px 14px!important;gap:12px!important;border-radius:16px!important;border:0!important;
+  background:radial-gradient(120% 90% at 85% -10%,rgba(255,255,255,.09),transparent 55%),linear-gradient(180deg,#21375a,#142339)!important}
+.ryB::before{content:"";position:absolute;inset:-40% -10%;z-index:-1;opacity:.2;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(170,205,255,.55) 14px 15px,transparent 15px 31px);animation:rf-lluvia 1.1s linear infinite}
+.ryB.n0::before{display:none}
+.ryB::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 70% at 70% 10%,rgba(220,235,255,.55),transparent 60%);opacity:0}
+.ryB.n2::after,.ryB.n3::after{animation:rf-relampago 9s ease-out infinite}
+.ryB .ic{width:42px!important;height:42px!important;background:rgba(255,255,255,.07)!important}
+.ryB small{font-size:12px!important;text-transform:none!important;letter-spacing:0!important;color:var(--rf-mut)}
+.ryB b{font-size:24px!important;font-weight:700;line-height:1.1}.ryB em{font-size:12.5px!important}
+.ryB.n1{box-shadow:inset 3px 0 0 var(--n1)}.ryB.n2{box-shadow:inset 3px 0 0 var(--n2)}.ryB.n3{box-shadow:inset 3px 0 0 var(--n3)}
+.ryB.n2 b{color:#ffd0ad}.ryB.n3 b{color:#ffb4ab}
+@keyframes rf-lluvia{to{transform:translate3d(-14px,34px,0)}}
+@keyframes rf-relampago{0%,86%,100%{opacity:0}87%{opacity:.5}88%{opacity:.08}89.5%{opacity:.3}93%{opacity:0}}
+/* ahora y próxima hora: dos columnas bajas, sin cajas */
+.wx.on{gap:8px!important;margin:0 0 6px!important}
+.wxb{background:var(--rf-surf);border:0;box-shadow:none;border-radius:14px;padding:8px 12px!important}
+.wxb .lb{font-size:12px!important;text-transform:none!important;letter-spacing:0!important;color:var(--rf-mut)}
+.wxb .big{display:flex;align-items:center;gap:8px;margin:2px 0}.wxb .big i{width:32px;height:32px;display:inline-flex}
+#wxTemp,#wxTemp2{font-size:34px;font-weight:700;line-height:1}
+.wxb .ds{font-size:14px;font-weight:600}.wxb .mt{font-size:12px;line-height:1.35;color:var(--rf-mut)}.wxb .mm{display:none}
+.wxc{font-size:11px!important;margin:4px 0 6px!important;opacity:.6}
+/* próximas horas: una tira fina */
+.hrs{gap:0;margin:0 0 4px!important;padding:2px 0 0!important}
+.hr{background:none;border:0;border-left:1px solid var(--rf-hair);border-radius:0;width:54px;padding:4px 2px;font-size:11.5px;line-height:1.25}.hr:first-child{border-left:0}
+.hr i{display:block;width:24px;height:24px;margin:3px auto}.hr b{font-size:17px;font-weight:700}.hr .gs{font-size:10.5px}
+.hrc{height:26px!important}
+/* 7 días */
+.rf7{margin:2px 0 10px;border-top:1px solid var(--rf-hair);padding-top:8px}
+.rf7 h3{font-size:12px;font-weight:600;color:var(--rf-mut);margin:0 0 4px}
+.rf7 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.rf7 li{font-size:11.5px;line-height:1.25;color:var(--rf-mut)}.rf7 li:first-child{color:#fff}
+.rf7 i{display:block;width:24px;height:24px;margin:2px auto}.rf7 b{display:block;font-size:15px;color:#fff;font-weight:700}
+.rf7 .p{display:block;color:#8fc3ff;font-size:10.5px}
+/* íconos dibujados */
+.rfi{width:100%;height:100%;fill:none;stroke:#dfe8f3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rfi .sol{stroke:#ffc34d}.rfi .agua{stroke:#8fc3ff}.rfi .rayo{fill:#ffc34d;stroke:none}.rfi .hielo{fill:#e9f4ff;stroke:none}.rfi .luna{stroke:#ffe3a3}
+/* Premium bloqueado: reflejo sutil */
+.rf-sinprem #bCq,.rf-sinprem #bPrec{position:relative;overflow:hidden}
+.rf-sinprem #bCq::after,.rf-sinprem #bPrec::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,210,120,.30),transparent);transform:skewX(-18deg);animation:rf-reflejo 6.5s ease-in-out infinite}
+.rf-sinprem #bPrec::after{animation-delay:1.2s}
+@keyframes rf-reflejo{0%,72%{left:-60%}88%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.ryB::before,.ryB::after,.rf-sinprem #bCq::after,.rf-sinprem #bPrec::after{animation:none!important;opacity:0}}
+.hero-in{padding-top:0!important;margin-top:0!important}.hero-in>.wrap{padding-top:0!important}
+.ad.ad-top .adl{font-size:12.5px}
+.hr{width:50px}.rf7{margin-bottom:6px}
+/* v3: que entre todo en la primera pantalla */
+.tools .wrap+.wrap,.wrap>.ad.ad-top{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;min-height:0;height:36px;padding:0 12px!important;text-align:left}
+.wxb .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxb .mt+.mt{display:none}
+.wxc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px!important}
+.now h2{margin-bottom:0!important}.fecha{margin-bottom:6px!important}
+.rf7{padding-top:6px;margin:0 0 8px}.rf7 h3{margin-bottom:2px}
+.rf7 li{font-size:11px}.rf7 i{width:20px;height:20px;margin:1px auto}.rf7 b{display:inline;font-size:13.5px}.rf7 b+span,.rf7 .mn{font-size:12px}
+.rf7 .p{font-size:10px}
+.hrc{display:none}
+.tools .tg svg{width:14px;height:14px;flex:none}.tools .tg{gap:5px}
+/* modo claro: mismos tamaños, colores del tema claro y el bloque "Agora" sobre tarjeta para que se lea sobre cualquier cielo */
+[data-theme="light"]{--rf-mut:var(--muted);--rf-hair:rgba(23,33,44,.12);--rf-surf:rgba(23,33,44,.05)}
+[data-theme="light"] .now.gl{background:rgba(255,255,255,.9);border:1px solid rgba(23,33,44,.12);border-radius:16px;padding:12px!important;color:var(--text)}
+[data-theme="light"] .now .wxb{background:rgba(23,33,44,.05)!important;border:0!important}
+[data-theme="light"] .now .hr{background:none!important;border:0!important;border-left:1px solid var(--rf-hair)!important;box-shadow:none!important}
+[data-theme="light"] .now .wxb *,[data-theme="light"] .now .hr,[data-theme="light"] .now .hr b{color:var(--text)}
+[data-theme="light"] .rf7 li:first-child,[data-theme="light"] .rf7 b{color:var(--strong)}
+[data-theme="light"] .rf7 .p,[data-theme="light"] .now .hr .pp{color:#1d64c2}
+[data-theme="light"] .selc{border-color:rgba(23,33,44,.16)!important}
+.wx{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important}.wxb{min-width:0}
+[data-theme="light"] .ad.ad-top{background:rgba(255,255,255,.88)!important;border-color:rgba(23,33,44,.16)!important}
+[data-theme="light"] .rfi{stroke:#2b3c50}
+[data-theme="light"] .rfi .sol{stroke:#e09400}
+[data-theme="light"] .rfi .agua{stroke:#1d64c2}
+[data-theme="light"] .rfi .rayo{fill:#e09400}
+[data-theme="light"] .rfi .hielo{fill:#9cc4e8}
+[data-theme="light"] .rfi .luna{stroke:#b9861a}
+[data-theme="light"] .ryB .rfi{stroke:#dfe8f3}

@@ -80,6 +80,44 @@ def resumen(doc, ahora):
     }
 
 
+# Proximos 7 dias, del mismo documento de MET Norway: maxima y minima, lluvia del dia y el peor tiempo del dia
+# (si hay tormenta a la noche, el dia lleva rayo). [M] La serie es horaria unos 2-3 dias y despues cada 6 horas.
+PEOR = [("thunder", "tormenta"), ("heavyrain", "lluvia"), ("lightrain", "llovizna"), ("drizzle", "llovizna"),
+        ("rain", "lluvia"), ("sleet", "nieve"), ("snow", "nieve"), ("fog", "niebla"), ("partlycloudy", "solnube"),
+        ("cloudy", "nube"), ("fair", "solnube"), ("clearsky", "sol")]
+
+
+RANGO = ["tormenta", "lluvia", "llovizna", "nieve", "niebla", "nube", "solnube", "sol"]  # de peor a mejor
+
+
+def _peor(code):
+    k = next((k for clave, k in PEOR if clave in (code or "")), None)
+    return RANGO.index(k) if k else len(RANGO)
+
+
+def dias(doc, ahora):
+    hoy = ahora.astimezone(LOCAL).date()
+    out = {}
+    for p in doc["properties"]["timeseries"]:
+        t = dt.datetime.fromisoformat(p["time"].replace("Z", "+00:00")).astimezone(LOCAL)
+        d = p["data"]
+        if t.date() < hoy:
+            continue
+        x = out.setdefault(t.date(), {"t": [], "mm": 0.0, "peor": len(RANGO)})
+        x["t"].append(d["instant"]["details"]["air_temperature"])
+        bloque = d.get("next_1_hours") or d.get("next_6_hours") or {}
+        x["mm"] += bloque.get("details", {}).get("precipitation_amount", 0) or 0
+        x["peor"] = min(x["peor"], _peor(bloque.get("summary", {}).get("symbol_code")))
+    res = []
+    for f in sorted(out)[:7]:
+        x = out[f]
+        if len(x["t"]) < 2 or x["peor"] >= len(RANGO):
+            continue
+        res.append({"f": f.isoformat(), "k": RANGO[x["peor"]], "mx": round(max(x["t"])), "mn": round(min(x["t"])),
+                    "mm": round(x["mm"], 1)})
+    return res
+
+
 def main():
     prueba = sys.argv[1] if len(sys.argv) > 1 else None  # archivo JSON de ejemplo, para probar sin red
     ahora = dt.datetime.now(LOCAL)
@@ -94,6 +132,8 @@ def main():
             if prueba:
                 ahora = dt.datetime.fromisoformat(doc["properties"]["timeseries"][0]["time"].replace("Z", "+00:00")).astimezone(LOCAL)
             r = resumen(doc, ahora)
+            if r:
+                r["dias"] = dias(doc, ahora)
         except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
             print(f"{slug}: sin datos ({e})")
             continue

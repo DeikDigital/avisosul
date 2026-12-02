@@ -644,6 +644,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
 @media (max-width:380px){.top .brand{font-size:15px!important;gap:5px!important}.top .brand img{width:28px;height:28px}.brand .pl .crw{width:15px;height:15px}.brand .pl{margin-left:0}}
 .vzdn{margin:6px 0 0;text-align:right}.vzdn button{background:none;border:0;color:inherit;opacity:.6;font-size:.78rem;text-decoration:underline;padding:4px;cursor:pointer}</style>
 <script src="/assets/medir.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/refinado.css?v=1"><script src="/assets/refinado.js?v=1" defer></script>
 </head>
 <body>
 
@@ -1383,7 +1384,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
   }
   var _pw=pintarWx;pintarWx=function(){_pw();safe(pintarHoras)};
   function cargarWx(){if(!WEB||!window.fetch)return;
-    getJ('datos/'+cid+'_tiempo.json').then(function(j){if(PREC)return;WX=j;safe(pintarWx);if(Date.now()-new Date(j.actualizado).getTime()>40*60000)wxDirecto()}).catch(function(){if(PREC)return;WX=null;safe(pintarWx);wxDirecto()})}
+    getJ('datos/'+cid+'_tiempo.json').then(function(j){if(PREC)return;WX=j;window.__RF7=(j.dias&&Date.now()-new Date(j.actualizado).getTime()<12*3600000)?j.dias:null;window.rfDias&&rfDias(window.__RF7);safe(pintarWx);if(Date.now()-new Date(j.actualizado).getTime()>40*60000)wxDirecto()}).catch(function(){if(PREC)return;WX=null;window.__RF7=null;window.rfDias&&rfDias(null);safe(pintarWx);wxDirecto()})}
   /* ---- proximas horas (viene en el mismo archivo de condiciones, campo 'horas') ---- */
   function pintarHoras(){var e=document.getElementById('hrs');if(!e)return;
     var ok=WX&&WX.horas&&WX.horas.length&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000);e.className='hrs'+(ok?' on':'');if(!ok)return;
@@ -1907,7 +1908,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
   /* ---- mi ubicacion precisa (premium): condiciones y proximas horas del punto exacto, por GPS. Los avisos oficiales siguen siendo los de la ciudad. ---- */
   function precCargar(){if(!PREC)return;var eraPrec=PREC!==C.geo;
     fetch('https://api.open-meteo.com/v1/forecast?latitude='+PREC[0]+'&longitude='+PREC[1]+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,wind_gusts_10m,weather_code&forecast_hours=13&timezone=auto').then(function(r){return r.json()}).then(function(j){
-      if(eraPrec&&!PREC)return;var c=j.current,h=j.hourly,w=wmo(c.weather_code),w1=wmo(h.weather_code[1]);
+      if(eraPrec&&!PREC)return;if(eraPrec){window.__RF7=null;window.rfDias&&rfDias(null)}var c=j.current,h=j.hourly,w=wmo(c.weather_code),w1=wmo(h.weather_code[1]);
       WX={actualizado:new Date().toISOString(),fuente:'Open-Meteo',temp:Math.round(c.temperature_2m),humedad:Math.round(c.relative_humidity_2m),viento_kmh:Math.round(c.wind_speed_10m),
         ahora:{pt:w[1],es:w[2],ico:w[3]},prox:{pt:w1[1],es:w1[2],ico:w1[3],mm:h.precipitation[1],temp:Math.round(h.temperature_2m[1])},
         horas:h.time.slice(0,12).map(function(t,i){return{h:t.slice(11,13)+'h',temp:Math.round(h.temperature_2m[i]),prob:h.precipitation_probability[i],racha:Math.round(h.wind_gusts_10m[i]),ico:wmo(h.weather_code[i])[3]}})};
