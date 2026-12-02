@@ -125,7 +125,17 @@ html,body{background:var(--cielo)}
 .tv .ab{display:block;padding:5px 12px 7px;font-size:11.5px;color:var(--bruma)}.tv .ab a{color:var(--bruma)}
 .tv.cerrada{width:auto}.tv.cerrada .pl,.tv.cerrada .ab,.tv.cerrada select{display:none}
 @media(max-width:1400px){.capas small{display:none}.izq{width:270px}.der{width:240px}#sp,.pauta{width:230px}.foco{left:300px}.cinta{left:298px;right:268px}.tv{right:266px;width:320px}.cuadros{width:460px}}
+
+/* ===== Vidrio líquido (Chrome): el mapa se refracta en los bordes como en una lente, con leve separación de color y brillo especular. Se prende y apaga con X o desde la mesa. ===== */
+html.liquido .izq,html.liquido .der,html.liquido .capas,html.liquido .tv,html.liquido .cuadros .cj,html.liquido .cinta div:not(.calma){background:rgba(9,18,31,.34);border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.06),inset 0 0 22px rgba(255,255,255,.04),0 10px 30px rgba(2,6,14,.45)}
+html.liquido .izq::before,html.liquido .der::before,html.liquido .capas::before,html.liquido .tv::before,html.liquido .cuadros .cj::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 60% at 18% -8%,rgba(255,255,255,.16),transparent 46%),linear-gradient(180deg,rgba(255,255,255,.05),transparent 30%)}
+html.liquido .izq>*,html.liquido .der>*{position:relative;text-shadow:0 1px 10px rgba(5,10,20,.75)}
+html.liquido .tv{position:fixed}html.liquido .capas{position:fixed}
+html.liquido .cuadros .cj{position:relative}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
 <div id="map"></div>
 <div class="izq">
   <div class="marca">Alerta Sur<span>sala de control</span></div>
@@ -243,6 +253,7 @@ html,body{background:var(--cielo)}
     else if(c.cmd==='simulacro'){demo=c.arg||'cordoba';bip(220,1);cartel('Alerta roja','Simulacro en '+demo,'',6000);pinta(D);enfocar(demo);setTimeout(function(){demo=null;trae()},45000)}
     else if(c.cmd==='capa')capa(c.arg.split(':')[0],c.arg.split(':')[1]==='on'?true:c.arg.split(':')[1]==='off'?false:undefined);
     else if(c.cmd==='tv')tvPon(c.arg);
+    else if(c.cmd==='vidrio')vidrio(c.arg==='on'?true:c.arg==='off'?false:undefined);
     else if(c.cmd==='recargar')location.reload()}
   function trae(){if(!tok){$('gate').hidden=false;return}fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'sala',token:tok})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){$('gate').hidden=false;return}$('gate').hidden=true;pinta(j)}).catch(function(){})}
   var ryL=null,RY=null;
@@ -287,8 +298,30 @@ html,body{background:var(--cielo)}
   $('tvH').addEventListener('click',function(e){if(e.target.closest('select'))return;tvAbre()});
   $('tvC').addEventListener('change',function(){var v=this.value;if(v==='otro'){v=prompt('Pegá el enlace del video o del canal de YouTube')||'';if(!tvId(v)){tvOpts();return}}if(v)tvPon(v)});
   tvOpts();capasPinta();
+  /* ---- vidrio líquido: un mapa de desplazamiento por panel (bisel redondeado) para refractar lo que hay detrás ---- */
+  var LQ=true;try{LQ=localStorage.getItem('sala-vidrio')!=='0'}catch(e){}
+  var lqHecho={};
+  function lqMapa(w,h,r,bev){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+    var sdf=function(px,py){var qx=Math.abs(px-w/2)-(w/2-r),qy=Math.abs(py-h/2)-(h/2-r);return Math.min(Math.max(qx,qy),0)+Math.hypot(Math.max(qx,0),Math.max(qy,0))-r};
+    for(var y=0;y<h;y++)for(var X=0;X<w;X++){var i=(y*w+X)*4,s0=sdf(X+.5,y+.5),dd=-s0,R=128,G=128;
+      if(dd<bev&&dd>-1){var t=1-Math.max(0,dd)/bev,m=t*t*(3-2*t),gx=sdf(X+1.5,y+.5)-sdf(X-.5,y+.5),gy=sdf(X+.5,y+1.5)-sdf(X+.5,y-.5),gl=Math.hypot(gx,gy)||1;R=128+gx/gl*m*127;G=128+gy/gl*m*127}
+      d[i]=R;d[i+1]=G;d[i+2]=128;d[i+3]=255}
+    x.putImageData(im,0,0);return c.toDataURL()}
+  function lqFiltro(id,w,h,r){var defs=$('lgDefs'),k=id+'|'+w+'x'+h;if(lqHecho[id]===k)return;lqHecho[id]=k;var f=document.getElementById('lg-'+id);if(f)f.remove();
+    var bev=Math.min(56,Math.max(16,Math.min(w,h)*.28)),u=lqMapa(Math.max(2,Math.round(w)),Math.max(2,Math.round(h)),Math.min(r,Math.min(w,h)/2),bev),s=-Math.min(90,Math.max(30,Math.min(w,h)*.35));
+    defs.insertAdjacentHTML('beforeend','<filter id="lg-'+id+'" x="0" y="0" width="'+w+'" height="'+h+'" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="'+u+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none" result="m"/>'+
+      '<feDisplacementMap in="SourceGraphic" in2="m" scale="'+s+'" xChannelSelector="R" yChannelSelector="G"/></filter>')}
+  function liquido(){document.documentElement.classList.toggle('liquido',LQ);
+    var els=[['izq',document.querySelector('.izq')],['der',document.querySelector('.der')],['capas',$('capas')],['tv',$('tv')],['cj',document.querySelector('.cuadros .cj')]];
+    [].forEach.call(document.querySelectorAll('.cinta div:not(.calma)'),function(e,i){els.push(['ci'+i,e])});
+    els.forEach(function(p){var e=p[1];if(!e)return;if(!LQ){e.style.backdropFilter=e.style.webkitBackdropFilter='';return}var b=e.getBoundingClientRect();if(b.width<4||b.height<4)return;
+      var r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||12;lqFiltro(p[0],Math.round(b.width),Math.round(b.height),r);
+      var v='url(#lg-'+p[0]+') blur(.6px) saturate(160%) brightness(1.08)';if(e.style.backdropFilter!==v){e.style.backdropFilter=v;e.style.webkitBackdropFilter=v}})}
+  function vidrio(v){LQ=v===undefined?!LQ:!!v;try{localStorage.setItem('sala-vidrio',LQ?'1':'0')}catch(e){}liquido()}
+  setInterval(liquido,1500);addEventListener('resize',function(){lqHecho={};liquido()});
+  liquido();
   rayos();setInterval(rayos,60000);
   trae();setInterval(trae,5000);
-  document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('1234'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')tvAbre();if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
+  document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('1234'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')tvAbre();if(k==='x')vidrio();if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
 })();
 </script></body></html>
