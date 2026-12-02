@@ -222,16 +222,19 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     foreach (json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: [] as $c) {
         $a = json_decode(@file_get_contents("$dd/{$c['slug']}.json") ?: '', true) ?: [];
         $w = json_decode(@file_get_contents("$dd/{$c['slug']}_tiempo.json") ?: '', true) ?: [];
-        $av = []; $niv = 0;
+        $av = []; $niv = 0; $prox = 0; $proxD = 0;
         foreach ((array)($a['avisos'] ?? []) as $x) {
             $h = strtotime((string)($x['hasta'] ?? '')) ?: 0; if ($h && $h < $ahora) continue;
             $d = strtotime((string)($x['desde'] ?? '')) ?: 0;
-            $n = $ORD[$x['nivel'] ?? ''] ?? 1; if (!$d || $d <= $ahora + 6 * 3600) $niv = max($niv, $n);
+            // "con aviso" = vigente AHORA; los que empiezan en las próximas 6 h van aparte, para no inflar la cuenta
+            $n = $ORD[$x['nivel'] ?? ''] ?? 1;
+            if (!$d || $d <= $ahora) $niv = max($niv, $n);
+            elseif ($d <= $ahora + 6 * 3600) { if ($n > $prox || ($n === $prox && $d < $proxD)) $proxD = $d; $prox = max($prox, $n); }
             $av[] = ['t' => $x['titulo_es'] ?? ($x['titulo_pt'] ?? ''), 'n' => $x['nivel'] ?? '', 'd' => $d, 'h' => $h, 'u' => $x['url'] ?? ''];
         }
         $pais_de[$c['slug']] = $c['pais'];
-        $ciu[$c['slug']] = ['s' => $c['slug'], 'n' => $c['nombre'], 'p' => $c['pais'], 'lat' => $c['lat'], 'lon' => $c['lon'], 'niv' => $niv, 'av' => $av,
-            'act' => strtotime((string)($a['actualizado'] ?? '')) ?: 0, 'temp' => $w['temp'] ?? null, 'ico' => $w['ahora']['ico'] ?? '', 'viento' => $w['viento_kmh'] ?? null,
+        $ciu[$c['slug']] = ['s' => $c['slug'], 'n' => $c['nombre'], 'p' => $c['pais'], 'lat' => $c['lat'], 'lon' => $c['lon'], 'niv' => $niv, 'prox' => $prox, 'proxD' => $proxD, 'av' => $av,
+            'act' => strtotime((string)($a['actualizado'] ?? '')) ?: 0, 'wact' => strtotime((string)($w['actualizado'] ?? '')) ?: 0, 'temp' => $w['temp'] ?? null, 'ico' => $w['ahora']['ico'] ?? '', 'viento' => $w['viento_kmh'] ?? null,
             'reg' => 0, 'reg24' => 0, 'prem' => 0];
     }
     // cuentas: totales, por ciudad y altas por hora (últimas 48 h). Sin emails.

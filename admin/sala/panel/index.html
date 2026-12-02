@@ -159,7 +159,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
 @media (prefers-reduced-motion:reduce){.fx i,section::after,.hist::after{animation:none}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <header><h1>Alerta Sur <span>mesa de mando</span></h1><div id="st" role="status"></div><div id="hora"></div></header>
-<div class="hist" id="hist"><div><b id="hV">–</b><small>visitas</small><small class="hoyv" id="hVh"></small></div><div><b id="hR">–</b><small>registros</small><small class="hoyv" id="hRh"></small></div><div><b id="hC">–</b><small>compras Premium</small><small class="hoyv" id="hCh"></small></div><div><b id="hP">–</b><small>Premium activos</small></div><span class="tt">Desde el 1 de diciembre<br>de 2026</span></div>
+<div class="hist" id="hist"><div><b id="hV">–</b><small>visitas</small><small class="hoyv" id="hVh"></small></div><div><b id="hR">–</b><small>registros</small><small class="hoyv" id="hRh"></small></div><div><b id="hC">–</b><small>compras Premium</small><small class="hoyv" id="hCh"></small></div><div><b id="hP">–</b><small>Premium activos</small></div><span class="tt" id="hTt">Desde el 1 de diciembre<br>de 2026</span></div>
 <main>
   <section>
     <h2>Qué mira la pantalla</h2>
@@ -211,7 +211,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function manda(c,a,txt){toque();return api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){if(j.ok)dice('Enviado a la sala: '+txt,'ok');else dice('No se pudo enviar. Entrá primero en /admin/ con tu cuenta.','mal');return j}).catch(function(){dice('Sin conexión: la orden no salió.','mal')})}
 
   function pintaVista(){[].forEach.call($('vista').children,function(b){b.classList.toggle('on',b.dataset.v===vista)})}
-  function tecla(x){var a=x.av&&x.av[0],sub=x.niv?(a&&a.t?a.t.split(/[—:-]/)[0].trim()+' · ':'')+NIV[x.niv].replace('aviso ',''):(x.temp!=null?Math.round(x.temp)+'° · ':'')+'sin aviso';
+  function tecla(x){var a=x.av&&x.av[0],hh=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})},sub=!x.niv&&x.prox?'aviso '+['','amarillo','naranja','rojo'][x.prox]+' desde las '+hh(x.proxD):x.niv?(a&&a.t?a.t.split(/[—:-]/)[0].trim()+' · ':'')+NIV[x.niv].replace('aviso ',''):(x.temp!=null?Math.round(x.temp)+'° · ':'')+'sin aviso';
     return '<button class="t n'+x.niv+(x.s===sel?' on':'')+'" data-s="'+x.s+'"><em>'+x.reg+'</em><b>'+esc(x.n)+'</b><small>'+esc(sub)+'</small></button>'}
   function pintaLista(){var q=$('busca').value.trim().toLowerCase(),l=C.slice();
     if(q)l=l.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0});
@@ -262,8 +262,10 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
 
   function trae(){if(!tok){dice('Entrá primero en /admin/ con tu cuenta.','mal');return}
     api({acao:'sala'}).then(function(j){if(!j.ok){dice('Entrá primero en /admin/ con tu cuenta.','mal');return}
-      pintaHist(j.historico);C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
-      var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length;return n?n+' con aviso':'en calma'};
+      pintaHist(j.historico);(function(){var c=j.ciudades,m=function(l,k){return l.reduce(function(a,x){return Math.max(a,x[k]||0)},0)},hh=function(t){return t?new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'sin dato'};
+        var it=[['avisos BR',m(c.filter(function(x){return x.p==='br'}),'act'),25],['avisos AR',m(c.filter(function(x){return x.p==='ar'}),'act'),25],['pronóstico',m(c,'wact'),50]];
+        $('hTt').innerHTML='Desde el 1/12/2026 · al '+hh(j.ahora)+'<br>'+it.map(function(x){var v=!x[1]||(j.ahora-x[1])/60>x[2];return '<span style="color:'+(v?'var(--n3)':'inherit')+'">'+x[0]+' '+hh(x[1])+'</span>'}).join(' · ')})();C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
+      var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length,m=l.filter(function(x){return !x.niv&&x.prox}).length;return (n?n+' con aviso ahora':'en calma ahora')+(m?' · '+m+' por empezar':'')};
       $('vAr').textContent=av(ar);$('vBr').textContent=av(br);
       // la mesa refleja la última orden que recibió la sala, venga de donde venga
       var c=j.cmd;if(c&&c.id!==ultCmd){var primera=ultCmd===null;ultCmd=c.id;
@@ -274,6 +276,6 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
       pintaVista();pintaLista();pintaFicha()}).catch(function(){dice('Sin conexión con el servidor.','mal')})}
   try{if(localStorage.getItem('sala-sonido')==='0')$('son').setAttribute('aria-checked','false')}catch(e){}
   function reloj(){$('hora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
-  reloj();setInterval(reloj,15000);trae();setInterval(trae,30000);
+  reloj();setInterval(reloj,15000);trae();setInterval(trae,15000);
 })();
 </script></body></html>
