@@ -9,8 +9,11 @@
         Además, si el satélite (GOES-19, NOAA) ve tormenta eléctrica sobre una ciudad (RAYO_MIN rayos a menos de
         RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
         Como mucho una vez cada 3 horas por ciudad y suscripción.
+   Premium elige la distancia de los rayos (10, 25 o 50 km, campo rkm); el resto usa RAYO_KM.
    Las suscripciones se guardan en datos_privados/push.json. */
-const RAYO_MIN = 10; const RAYO_KM = 15;
+const RAYO_MIN = 10; const RAYO_KM = 15;   // gratis: fijo. Premium elige 10, 25 o 50 km (campo 'rkm' de la suscripción)
+const RAYO_KMS = [10, 25, 50];
+function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }   // a menos distancia alcanzan menos rayos
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
@@ -44,12 +47,13 @@ if (PHP_SAPI === 'cli') {
         return $cache[$slug];
     };
     $ry = rayos_datos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
-    $rayos = function ($slug) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de RAYO_KM km
+    $rayos = function ($slug, $km = RAYO_KM) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de $km km
         if (!$rfresco || !isset($ciud[$slug])) return 0;
-        if (!isset($rcache[$slug])) { $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $k = cos(deg2rad($la)); $n = 0;
-            foreach ($ry['rayos'] ?? [] as $r) if ($r[2] <= 10 && hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $k) <= RAYO_KM) $n++;
-            $rcache[$slug] = $n; }
-        return $rcache[$slug];
+        $ck = "$slug|$km";
+        if (!isset($rcache[$ck])) { $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $k = cos(deg2rad($la)); $n = 0;
+            foreach ($ry['rayos'] ?? [] as $r) if ($r[2] <= 10 && hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $k) <= $km) $n++;
+            $rcache[$ck] = $n; }
+        return $rcache[$ck];
     };
     con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
@@ -72,13 +76,14 @@ if (PHP_SAPI === 'cli') {
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break 2; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
+            $km = ($esPrem && in_array((int)($s['rkm'] ?? 0), RAYO_KMS, true)) ? (int)$s['rkm'] : RAYO_KM;
             if (empty($s['_borrar'])) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
-                $nr = $rayos($slug); $k = 'r-' . $slug;
-                if ($nr < RAYO_MIN || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
+                $nr = $rayos($slug, $km); $k = 'r-' . $slug;
+                if ($nr < rayo_min($km) || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug;
                 $msg = $es
-                    ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de " . RAYO_KM . ' km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar.']
-                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de " . RAYO_KM . ' km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar.'];
+                    ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de $km km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar."]
+                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de $km km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar."];
                 $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug];
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
@@ -114,6 +119,7 @@ if ($acao === 'suscribir') {
         $x['sub'] = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']]];
         $x['slugs'] = $slugs; $x['lang'] = ($e['lang'] ?? '') === 'es' ? 'es' : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
+        $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
         $d[$id] = $x; return [$d, true];
     });
     salir(['ok' => (bool)$r]);
