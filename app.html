@@ -441,6 +441,20 @@
   .rgpm{position:relative}.rgpm h4 i{font-style:normal;font-size:9px;font-weight:800;padding:1px 6px;border-radius:999px;background:linear-gradient(160deg,#ffd24a,#c98a00);color:#2e2000;margin-left:6px;vertical-align:1px}
   .rgbar{display:flex;gap:3px;align-items:flex-end;height:46px;margin:6px 0 2px}.rgbar div{flex:1;border-radius:3px 3px 0 0;background:rgba(142,187,224,.25);min-height:4px}.rgbar .n1{background:#FFD23F}.rgbar .n2{background:#FF8A1F}.rgbar .n3{background:#E8452C}
   .rgbx{display:flex;justify-content:space-between;font-size:10.5px;opacity:.7}
+  .grh{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:10px 14px;border-radius:14px;background:rgba(142,187,224,.10);cursor:pointer;border:1.5px solid rgba(142,187,224,.25)}
+  .grh svg{width:40px;height:40px;flex:none}.grh small{display:block;font-size:12px;opacity:.75}.grh b{display:block;font-size:19px;line-height:1.15}.grh em{display:block;font-style:normal;font-size:12.5px;opacity:.85}
+  .grh.n1{border-color:#FFD23F}.grh.n2{border-color:#FF8A1F}.grh.n3{border-color:#E8452C}.grh.n1 b{color:#E0B400}.grh.n2 b{color:#FF8A1F}.grh.n3 b{color:#E8452C}
+  .grh .hyb{margin-top:4px}
+  .satl{mix-blend-mode:multiply}[data-theme="night"] .satl{mix-blend-mode:screen}
+  .herr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.herr button{font:inherit;font-size:12.5px;font-weight:700;color:inherit;padding:9px 4px;border-radius:12px;border:1.5px solid rgba(142,187,224,.3);background:rgba(142,187,224,.08);cursor:pointer;line-height:1.2;position:relative}
+  .herr button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}.herr button em{position:absolute;top:-6px;right:-2px;font-style:normal;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:999px;background:linear-gradient(160deg,#ffd24a,#c98a00);color:#2e2000}
+  .tlf label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}.tlf select,.tlf input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid rgba(142,187,224,.4);background:rgba(0,0,0,.15);color:inherit}
+  .tlrow{display:flex;gap:6px}.tlrow>*{flex:1}
+  .mmd{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:16px;padding:20px;transition:background .4s}
+  .mmd b{font-size:30px;line-height:1.15}.mmd p{font-size:16px;margin:8px 0}.mmd .ic{font-size:64px}
+  .mmd.v{background:rgba(52,211,153,.18)}.mmd.a{background:rgba(255,210,63,.28)}.mmd.r{background:rgba(232,69,44,.45)}
+  .hidia{padding:8px 0;border-top:1px solid rgba(142,187,224,.2);font-size:13.5px}.hidia:first-of-type{border-top:0}.hidia b{display:block;font-size:14.5px}.hidia span{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:999px;background:rgba(142,187,224,.15);font-size:12px}
+  .hidia .amarillo{background:#f5d00055}.hidia .naranja{background:#ff8a1f66}.hidia .rojo{background:#ff3b3066}
   .hysrc{font-size:11px;opacity:.6;margin:10px 0 0;text-align:center}
   .ctac{max-width:420px}.ctap{font-size:14.5px;opacity:.85;margin:4px 0 14px}.ctag{display:flex;justify-content:center;min-height:0;margin-bottom:8px}.ctag:empty{display:none}
   .ctao{font-size:12.5px;opacity:.7;margin:6px 0 8px}.ctag:empty+.ctao{display:none}
@@ -457,7 +471,7 @@
   .cqav{font-size:13.5px;padding:8px 10px;border-radius:6px;margin-top:6px;border-left:5px solid #FFD23F;background:rgba(255,210,63,.10)}.cqav.naranja{border-left-color:#FF8A1F}.cqav.rojo{border-left-color:#E8452C}
   .cqmini{position:fixed;right:14px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:59;display:inline-flex;align-items:center;gap:6px;max-width:60vw;padding:9px 13px;border-radius:999px;border:0;background:var(--amber);color:var(--amber-ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
   .cqmini svg{width:16px;height:16px;flex:none}.cqmini span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .vz5{grid-template-columns:repeat(5,1fr)!important}@media (max-width:420px){.vz5{grid-template-columns:repeat(3,1fr)!important}}
+  .vz5{grid-template-columns:repeat(3,1fr)!important}
   .vzl{display:block;font-weight:800;margin:6px 0 6px;color:var(--strong)}.vzl small{font-weight:600;color:var(--muted)}
   #vzTxt{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--strong);resize:vertical}
   .vzm{display:flex;gap:8px;margin:10px 0}.vzm button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-weight:700;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:transparent;color:var(--strong);cursor:pointer}.vzm svg{width:20px;height:20px}
@@ -872,7 +886,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       <p class="vzq"><span class="pt">O que está acontecendo onde você está?</span><span class="es">¿Qué está pasando donde estás?</span></p>
       <div class="vzo vz5" id="vzTipo">
         <button type="button" data-t="granizo"><svg aria-hidden="true"><use href="#i-granizo"/></svg><span class="pt">Granizo</span><span class="es">Granizo</span></button>
-        <button type="button" data-t="alagamento"><svg aria-hidden="true"><use href="#i-chuva"/></svg><span class="pt">Alagamento</span><span class="es">Inundación</span></button>
+        <button type="button" data-t="chuva"><svg aria-hidden="true"><use href="#i-chuva"/></svg><span class="pt">Está chovendo</span><span class="es">Llueve</span></button>
+        <button type="button" data-t="alagamento"><svg aria-hidden="true"><use href="#i-chuva"/></svg><span class="pt">Rua alagada</span><span class="es">Calle inundada</span></button>
         <button type="button" data-t="vendaval"><svg aria-hidden="true"><use href="#i-vendaval"/></svg><span class="pt">Vendaval</span><span class="es">Viento fuerte</span></button>
         <button type="button" data-t="raios"><svg aria-hidden="true"><use href="#i-raios"/></svg><span class="pt">Raios</span><span class="es">Rayos</span></button>
         <button type="button" data-t="outro"><svg aria-hidden="true"><use href="#i-riesgo"/></svg><span class="pt">Outro</span><span class="es">Otro</span></button>
@@ -1107,7 +1122,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         <div class="fila"><div><b><span class="pt">Avisar até</span><span class="es">Avisarme hasta</span></b><small><span class="pt">Distância do aviso até seus lugares</span><span class="es">Distancia del aviso a tus lugares</span></small></div>
           <div class="avseg" id="avKm"><button type="button" data-v="5">5 km</button><button type="button" data-v="10">10 km</button><button type="button" data-v="20">20 km</button><button type="button" data-v="50">50 km</button></div></div>
         <div class="fila" style="display:block"><b><span class="pt">O que avisamos</span><span class="es">Qué te avisamos</span></b>
-          <div class="fens" id="avFen" style="margin-top:8px"><label><input type="checkbox" value="granizo"> <span class="pt">Granizo</span><span class="es">Granizo</span></label><label><input type="checkbox" value="chuva"> <span class="pt">Chuva e alagamento</span><span class="es">Lluvia e inundación</span></label><label><input type="checkbox" value="vento"> <span class="pt">Vento forte</span><span class="es">Viento fuerte</span></label><label><input type="checkbox" value="raios"> <span class="pt">Tempestade elétrica</span><span class="es">Tormenta eléctrica</span></label></div></div>
+          <div class="fens" id="avFen" style="margin-top:8px"><label><input type="checkbox" value="granizo"> <span class="pt">Granizo</span><span class="es">Granizo</span></label><label><input type="checkbox" value="chuva"> <span class="pt">Chuva e alagamento</span><span class="es">Lluvia e inundación</span></label><label><input type="checkbox" value="vento"> <span class="pt">Vento forte</span><span class="es">Viento fuerte</span></label><label><input type="checkbox" value="raios"> <span class="pt">Tempestade elétrica</span><span class="es">Tormenta eléctrica</span></label><label><input type="checkbox" value="calor"> <span class="pt">Calor extremo</span><span class="es">Calor extremo</span></label><label><input type="checkbox" value="frio"> <span class="pt">Frio e geada</span><span class="es">Frío y helada</span></label><label><input type="checkbox" value="neve"> <span class="pt">Neve</span><span class="es">Nevadas</span></label></div></div>
         <div class="fila"><div><b><span class="pt">De noite</span><span class="es">De noche</span></b><small id="avNocheT"></small>
           <div class="avhr" id="avHrs" style="margin-top:6px"><span class="pt">Silêncio das</span><span class="es">Silencio de</span><select id="avDesde" aria-label="Desde"></select><span class="pt">às</span><span class="es">a</span><select id="avHasta" aria-label="Hasta"></select></div></div>
           <label class="sw"><input type="checkbox" id="avNoche"><span></span></label></div>
@@ -1203,6 +1218,9 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 </div>
 <div class="onb hyo" id="rgS" hidden role="dialog" aria-modal="true" aria-labelledby="rgT">
   <div class="onbc gl hyc"><button type="button" class="pmx" id="rgX" aria-label="Fechar / Cerrar">×</button><div id="rgB"></div></div>
+</div>
+<div class="onb hyo" id="tlS" hidden role="dialog" aria-modal="true" aria-labelledby="tlT">
+  <div class="onbc gl hyc"><button type="button" class="pmx" id="tlX" aria-label="Fechar / Cerrar">×</button><div id="tlB"></div></div>
 </div>
 <aside class="cqp" id="cqP" hidden aria-live="polite"><button type="button" class="pmx" id="cqPX" aria-label="Fechar / Cerrar">×</button><div id="cqB"></div></aside>
 <button type="button" class="cqmini" id="cqM" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="cqMN"></span></button>
@@ -1464,15 +1482,29 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       var p=j.radar&&j.radar.past||[];if(!p.length)throw 0;p=p.slice(-12);
       if(RADAR.capas)RADAR.capas.forEach(function(c){RADAR.map.removeLayer(c)});
       RADAR.capas=p.map(function(f,i){return L.tileLayer(j.host+f.path+'/256/{z}/{x}/{y}/4/1_1.png',{opacity:i===p.length-1?.8:0,maxNativeZoom:7,maxZoom:10,attribution:i?'':'Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>'}).addTo(RADAR.map)});
-      RADAR.frames=p;RADAR.fi=p.length-1;
+      RADAR.frames=p;RADAR.fi=p.length-1;satCapas(p.map(function(f){return f.time}));
       var pr=document.getElementById('rPr'),pb=document.getElementById('rPb');document.getElementById('rPlay').hidden=false;pr.max=p.length-1;radarFrame(p.length-1);
       if(!RADAR.pl){RADAR.pl=1;pr.addEventListener('input',function(){radarStop();radarFrame(+pr.value)});
         pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
-      radarNota(l==='es'?'Radar de las últimas 2 horas: tocá ▶ para ver hacia dónde se mueve la lluvia. Fuente: RainViewer. No reemplaza los avisos oficiales.':'Radar das últimas 2 horas: toque ▶ para ver para onde a chuva vai. Fonte: RainViewer. Não substitui os avisos oficiais.');
-    }).catch(function(){radarNota(l==='es'?'Radar no disponible en este momento.':'Radar indisponível neste momento.')});
+      radarNota(l==='es'?'Radar de las últimas 2 horas: tocá ▶ para ver hacia dónde se mueve la lluvia. Debajo, las nubes de tormenta vistas por el satélite GOES-19. Fuentes: RainViewer y NASA GIBS / NOAA. No reemplaza los avisos oficiales.':'Radar das últimas 2 horas: toque ▶ para ver para onde a chuva vai. Por baixo, as nuvens de tempestade vistas pelo satélite GOES-19. Fontes: RainViewer e NASA GIBS / NOAA. Não substitui os avisos oficiais.');
+    }).catch(function(){   /* sin radar: animación solo con el satélite */
+      var t0=Math.floor(Date.now()/600000)*600-40*60,ts=[];for(var i=11;i>=0;i--)ts.push(t0-i*600);
+      RADAR.frames=ts.map(function(t){return{time:t}});RADAR.capas=ts.map(function(){return{setOpacity:function(){}}});satCapas(ts);
+      var pr=document.getElementById('rPr'),pb=document.getElementById('rPb');document.getElementById('rPlay').hidden=false;pr.max=ts.length-1;radarFrame(ts.length-1);
+      if(!RADAR.pl){RADAR.pl=1;pr.addEventListener('input',function(){radarStop();radarFrame(+pr.value)});
+        pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
+      radarNota(l==='es'?'Imagen del satélite GOES-19 de las últimas 2 horas: las nubes más frías (colores) son las tormentas. Tocá ▶. Fuente: NASA GIBS / NOAA.':'Imagem do satélite GOES-19 das últimas 2 horas: as nuvens mais frias (cores) são as tempestades. Toque ▶. Fonte: NASA GIBS / NOAA.')});
   }
+  /* satélite GOES-19 (canal infrarrojo 13, NASA GIBS: datos públicos, sin costo). Llega con unos 30-40 min de demora:
+     a los cuadros del radar más nuevos se les pone la última imagen disponible. */
+  function satCapas(ts){if(!RADAR||!RADAR.map||!window.L)return;if(RADAR.sat)RADAR.sat.forEach(function(c){RADAR.map.removeLayer(c)});
+    var lim=Math.floor((Date.now()/1000-40*60)/600)*600,u={},capas=[];
+    RADAR.satIdx=ts.map(function(t){var q=Math.min(lim,Math.floor(t/600)*600);if(!(q in u)){u[q]=capas.length;
+      capas.push(L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/'+new Date(q*1000).toISOString().slice(0,19)+'Z/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',{opacity:0,maxNativeZoom:6,maxZoom:10,zIndex:150,className:'satl',attribution:capas.length?'':'Satélite: NASA GIBS / NOAA GOES-19'}).addTo(RADAR.map))}return u[q]});
+    RADAR.sat=capas}
   function radarStop(){if(RADAR&&RADAR.t){clearInterval(RADAR.t);RADAR.t=0;document.getElementById('rPb').textContent='▶'}}
-  function radarFrame(i){if(!RADAR||!RADAR.capas)return;RADAR.capas.forEach(function(c,k){c.setOpacity(k===i?.8:0)});RADAR.fi=i;document.getElementById('rPr').value=i;
+  function radarFrame(i){if(!RADAR||!RADAR.capas)return;RADAR.capas.forEach(function(c,k){c.setOpacity(k===i?.8:0)});RADAR.fi=i;
+    if(RADAR.sat&&RADAR.satIdx)RADAR.sat.forEach(function(c,k){c.setOpacity(k===RADAR.satIdx[i]?.5:0)});document.getElementById('rPr').value=i;
     document.getElementById('rPt').textContent=hhmm(new Date(RADAR.frames[i].time*1000).toISOString())}
   /* ---- capas meteorologicas de Windy (embed gratis), se cargan solo al tocarlas ---- */
   safe(function(){var cs=document.getElementById('rCapas');if(!cs)return;
@@ -1593,10 +1625,10 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var al=document.getElementById('ofAll');al.innerHTML='';todos.slice().reverse().forEach(function(a){al.appendChild(ofTarjeta(a,l))})}
   /* ---- alerta de vecinos: reportes en /api/reportes.php (guardados en Hostinger, fuera de la carpeta publica). Reportar y confirmar es gratis. ---- */
   var VZ={r:10,tipo:null,tam:null,lista:[],file:null};
-  var VZT={granizo:['Granizo','Granizo'],alagamento:['Alagamento','Inundación'],vendaval:['Vendaval','Viento fuerte'],raios:['Raios','Rayos'],outro:['Outro','Otro']};
-  var VZI={granizo:'granizo',alagamento:'chuva',vendaval:'vendaval',raios:'raios',outro:'riesgo'};
+  var VZT={granizo:['Granizo','Granizo'],chuva:['Chovendo','Llueve'],alagamento:['Rua alagada','Calle inundada'],vendaval:['Vendaval','Viento fuerte'],raios:['Raios','Rayos'],outro:['Outro','Otro']};
+  var VZI={granizo:'granizo',chuva:'chuva',alagamento:'chuva',vendaval:'vendaval',raios:'raios',outro:'riesgo'};
   var VZZ={ervilha:['ervilha','arveja','~0,5 cm'],gude:['bola de gude','bolita','~1,5 cm'],noz:['noz','nuez','~2,5 cm'],ovo:['ovo','huevo','~5 cm']};
-  var VZF={granizo:'granizo',alagamento:'chuva',vendaval:'vendaval',raios:'raios'};
+  var VZF={granizo:'granizo',chuva:'chuva',alagamento:'chuva',vendaval:'vendaval',raios:'raios'};
   function vzVal(x){var r=window.__RIESGO||{},n=x.tipo==='outro'?Math.max(0,r.granizo||0,r.chuva||0,r.vendaval||0,r.raios||0):(r[VZF[x.tipo]]||0);return (x.coinc||0)>=3&&n>0}
   function vzHace(m){return m<1?L2('recién','agora'):m<60?L2('hace ','há ')+m+' min':m<1440?L2('hace ','há ')+Math.floor(m/60)+' h':L2('hace ','há ')+Math.floor(m/1440)+' d'}
   function vzFecha(ts){var d=new Date(ts*1000),p=function(n){return(n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())}
@@ -2044,9 +2076,10 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'guardar',token:t,ajustes:a}),keepalive:true}).catch(function(){})}
   safe(function(){var w=document.getElementById('vzW');if(!w)return;w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;VZ.hace=+b.getAttribute('data-h');[].forEach.call(w.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});var m=document.getElementById('vzMeta');if(m&&m.textContent){var d=new Date(Date.now()-VZ.hace*60000),q=function(n){return(n<10?'0':'')+n};m.textContent=m.textContent.replace(/\d\d\/\d\d \d\d:\d\d$/,q(d.getDate())+'/'+q(d.getMonth()+1)+' '+q(d.getHours())+':'+q(d.getMinutes()))}})});
   /* ---- preferencias de avisos: nivel minimo, fenomenos, silencio de noche y apariencia ---- */
-  function avPrefs(){return{km:+(LS('avKm')||5),n:+(LS('avNivel')||2),f:(LS('avFen')||'granizo,chuva,vento,raios').split(',').filter(Boolean),noche:LS('avNoche')!=='0',d:+(LS('avDesde')||23),h:+(LS('avHasta')||7)}}
+  function avPrefs(){return{km:+(LS('avKm')||5),n:+(LS('avNivel')||2),f:(LS('avFen')||'granizo,chuva,vento,raios,calor,frio,neve').split(',').filter(Boolean),noche:LS('avNoche')!=='0',d:+(LS('avDesde')||23),h:+(LS('avHasta')||7)}}
   function avFenDe(a){var t=((a.titulo_pt||'')+' '+(a.titulo_es||'')+' '+(a.evento||'')).toLowerCase(),f=[];
-    if(/granizo/.test(t))f.push('granizo');if(/chuva|lluvia|alag|inunda|acumulado/.test(t))f.push('chuva');if(/vento|viento|vendaval|ventania|r[aá]faga/.test(t))f.push('vento');if(/tempestade|tormenta|raio|rayo|el[eé]tric/.test(t))f.push('raios');return f}
+    if(/granizo/.test(t))f.push('granizo');if(/chuva|lluvia|alag|inunda|acumulado/.test(t))f.push('chuva');if(/vento|viento|vendaval|ventania|r[aá]faga/.test(t))f.push('vento');if(/tempestade|tormenta|raio|rayo|el[eé]tric/.test(t))f.push('raios');if(/calor|temperaturas? (muito )?altas?|temperaturas? extremas?/.test(t))f.push('calor');if(/fr[ií]o|geada|helada/.test(t))f.push('frio');if(/neve|nieve|nevada/.test(t))f.push('neve');return f}
+  safe(function(){if(!LS('avFen2')){var v=LS('avFen');if(v)LS('avFen',v+',calor,frio,neve');LS('avFen2','1')}});   /* 4/12: nuevos fenómenos activados para quien ya tenía elegidos los suyos */
   function avisoPasa(a){var p=avPrefs(),n=a.nivel==='rojo'?3:a.nivel==='naranja'?2:1;if(n<p.n)return false;
     var f=avFenDe(a);if(f.length&&!f.some(function(x){return p.f.indexOf(x)>-1}))return false;
     if(p.noche&&n<3){var h=new Date().getHours(),q=p.d>p.h?(h>=p.d||h<p.h):(h>=p.d&&h<p.h);if(q)return false}return true}
@@ -2582,12 +2615,119 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         var vz=(VZ.lista||[]).filter(function(x){return x.tipo==='granizo'&&x.min<=360});
         t+='<p style="margin:8px 0 0;font-size:14px"><b>'+T('Vecinos','Vizinhos')+':</b> '+(vz.length?vz.slice(0,4).map(function(x){return (x.tam?VZZ[x.tam][T(1,0)]+' ('+VZZ[x.tam][2]+')':T('granizo','granizo'))+' '+T('a ','a ')+x.km+' km, '+vzHace(x.min)+(vzVal(x)?' ✓':'')}).join(' · '):T('nadie reportó granizo cerca en las últimas 6 h.','ninguém relatou granizo perto nas últimas 6 h.'))+'</p>';
         e.innerHTML=t})}
-    function abrir(){S.hidden=false;document.body.style.overflow='hidden';pintar()}
+    function abrir(){S.hidden=false;document.body.style.overflow='hidden';pintar()}window.__rgAbrir=function(){abrir();setTimeout(function(){var g=document.getElementById('rgGr');if(g)g.parentNode.scrollIntoView({block:'start'})},400)};
     function cerrar(sinFoco){S.hidden=true;document.body.style.overflow='';var b=document.getElementById('ryBig');if(b&&!sinFoco)b.focus()}
     document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#ryBig'))abrir()});
     document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.id==='ryBig'){e.preventDefault();abrir()}if(e.key==='Escape'&&!S.hidden)cerrar()});
     document.getElementById('rgX').addEventListener('click',function(){cerrar()});
     S.addEventListener('click',function(e){if(e.target===S)cerrar()});
+  })();
+  /* ---- Granizo hoy en la pantalla principal (gratis): nivel estimado para lo que queda del día y señal de la semana ---- */
+  (function(){
+    function T(a,b){return root.getAttribute('data-lang')==='es'?a:b}
+    var DD={es:['dom','lun','mar','mié','jue','vie','sáb'],pt:['dom','seg','ter','qua','qui','sex','sáb']},J=null,JT=0;
+    function niv(c,fl,wc){var n=c<500?0:c<1500?1:c<2500?2:3;if(fl>4800&&n>0)n--;if(wc===96||wc===99)n=Math.max(n,2);return n}
+    function pintar(){var bg=document.getElementById('ryBig');if(!bg||!J)return;var e=document.getElementById('grHoy');
+      if(!e){e=document.createElement('div');e.id='grHoy';e.setAttribute('role','button');e.setAttribute('tabindex','0');bg.parentNode.insertBefore(e,bg.nextSibling);
+        e.addEventListener('click',function(){window.__rgAbrir&&window.__rgAbrir()});e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();window.__rgAbrir&&window.__rgAbrir()}})}
+      var h=J.hourly,hoy=J.current.time.slice(0,10),ahora=J.current.time.slice(0,13),mx=0,hmx='',dias={},k;
+      for(k=0;k<h.time.length;k++){var n=niv(h.cape[k]||0,h.freezing_level_height[k]||9999,h.weather_code[k]),d=h.time[k].slice(0,10);
+        if(d===hoy&&h.time[k]>=ahora&&n>mx){mx=n;hmx=h.time[k].slice(11,13)}if(d>hoy)dias[d]=Math.max(dias[d]||0,n)}
+      var r=window.__RIESGO||{};mx=Math.max(mx,Math.min(3,r.granizo||0));
+      var NG=[T('Bajo','Baixo'),T('Moderado','Moderado'),T('Alto','Alto'),T('Muy alto','Muito alto')];
+      var sem=Object.keys(dias).filter(function(d){return dias[d]>=2}).slice(0,3).map(function(d){return DD[T('es','pt')][new Date(d+'T12:00').getDay()]});
+      if(!document.getElementById('herr')&&window.__herr)e.parentNode.insertBefore(window.__herr(),e.nextSibling);
+      e.className='grh n'+mx;
+      e.innerHTML='<svg aria-hidden="true"><use href="#i-granizo"/></svg><div><small>'+T('Riesgo de granizo hoy','Risco de granizo hoje')+'</small><b>'+NG[mx]+'</b><em>'+(mx&&hmx?T('Más probable cerca de las ','Mais provável perto das ')+hmx+' h · ':'')+(sem.length?T('Posible también el ','Possível também ')+sem.join(', '):T('Sin señales de granizo en la semana','Sem sinais de granizo na semana'))+'</em><span class="hyb">'+(root.getAttribute('data-plan')==='premium'?T('Ver hora por hora','Ver hora a hora'):T('Hora por hora con Premium','Hora a hora com Premium'))+' ›</span></div>'}
+    function cargar(){if(J&&Date.now()-JT<30*60000){pintar();return}var g=C.geo;
+      fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&current=temperature_2m&hourly=cape,freezing_level_height,weather_code&forecast_days=7&timezone=auto')
+        .then(function(r){return r.json()}).then(function(j){if(j&&j.hourly&&j.current){J=j;JT=Date.now();pintar()}}).catch(function(){})}
+    setTimeout(cargar,1200);setInterval(cargar,10*60000);
+    var _pr=pintarRiesgo;pintarRiesgo=function(){_pr();safe(pintar)};
+  })();
+  /* ---- Herramientas: modo manejo (gratis), informe para el seguro e historial de la temporada (Premium) ---- */
+  (function(){
+    var S=document.getElementById('tlS'),B=document.getElementById('tlB');if(!S)return;
+    function T(a,b){return root.getAttribute('data-lang')==='es'?a:b}
+    function PM(){return root.getAttribute('data-plan')==='premium'}
+    function kmD(a1,o1,a2,o2){var k=Math.cos((a1+a2)/2*Math.PI/180);return Math.hypot((a1-a2)*111.2,(o1-o2)*111.2*k)}
+    function hm(t){var d=new Date(t*1000);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+    function fecha(f){var d=new Date(f+'T12:00');return d.toLocaleDateString(T('es-AR','pt-BR'),{weekday:'long',day:'numeric',month:'long'})}
+    function abrir(){S.hidden=false;document.body.style.overflow='hidden'}
+    function cerrar(){S.hidden=true;document.body.style.overflow='';mmParar()}
+    document.getElementById('tlX').addEventListener('click',cerrar);S.addEventListener('click',function(e){if(e.target===S)cerrar()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!S.hidden)cerrar()});
+    window.__herr=function(){var d=document.createElement('div');d.className='herr';d.id='herr';
+      d.innerHTML='<button type="button" data-h="mm"><i>🚗</i>'+T('Modo manejo','Modo direção')+'</button><button type="button" data-h="inf"><i>📄</i>'+T('Informe para el seguro','Relatório para o seguro')+(PM()?'':'<em>PREMIUM</em>')+'</button><button type="button" data-h="his"><i>📅</i>'+T('Historial de la temporada','Histórico da temporada')+(PM()?'':'<em>PREMIUM</em>')+'</button>';
+      d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var h=b.getAttribute('data-h');
+        if(h==='mm')return mmAbrir();if(!PM())return bloqueo();if(h==='inf')infAbrir();else hisAbrir()});return d};
+    /* ===== Modo manejo: con la app abierta, avisa con voz si entrás en lluvia o hay rayos cerca ===== */
+    var MM={w:null,t:0,lock:null,ult:'',pos:null};
+    function decir(t){try{var u=new SpeechSynthesisUtterance(t);u.lang=T('es-AR','pt-BR');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+    function pitido(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start();setTimeout(function(){o.stop();a.close()},350)}catch(e){}}
+    function mmPintar(cl,ic,tit,sub){var e=document.getElementById('mmE');if(!e)return;e.className='mmd '+cl;e.innerHTML='<div class="ic">'+ic+'</div><b>'+tit+'</b><p>'+sub+'</p><p class="hynt">'+T('Actualiza cada 2 minutos con tu ubicación. Funciona solo con la app abierta en pantalla.','Atualiza a cada 2 minutos com sua localização. Funciona só com o app aberto na tela.')+'</p>'}
+    function mmChequear(){var p=MM.pos;if(!p)return;
+      var cerca=null,dc=1e9;for(var id in CIUDAD){var g=CIUDAD[id].geo,d=kmD(p[0],p[1],g[0],g[1]);if(d<dc){dc=d;cerca=id}}
+      Promise.all([fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0].toFixed(3)+'&longitude='+p[1].toFixed(3)+'&minutely_15=precipitation&forecast_minutely_15=3&past_minutely_15=1&timezone=auto').then(function(r){return r.json()}).catch(function(){return null}),
+        fetch('/api/rayos.php?c='+encodeURIComponent(cerca||cid)).then(function(r){return r.json()}).catch(function(){return null})]).then(function(rs){
+        var m=rs[0],ry=rs[1],ahora=0,pronto=0,ray=0,rk=1e9;
+        if(m&&m.minutely_15){var pr=m.minutely_15.precipitation||[];ahora=Math.max(pr[0]||0,pr[1]||0);pronto=Math.max(pr[2]||0,pr[3]||0)}
+        if(ry&&ry.ok&&!ry.viejo)(ry.rayos||[]).forEach(function(r){if(r[2]>10)return;var d=kmD(p[0],p[1],r[0],r[1]);if(d<=10)ray++;if(d<rk)rk=d});
+        var est,cl,ic,tit,sub;
+        if(ray>=3){est='r';cl='r';ic='⚡';tit=T('Rayos cerca','Raios perto');sub=ray+T(' rayos a menos de 10 km en los últimos 10 minutos. Si podés, pará en un lugar seguro y quedate en el auto.',' raios a menos de 10 km nos últimos 10 minutos. Se puder, pare em local seguro e fique no carro.')}
+        else if(ahora>=0.5){est='l';cl='r';ic='🌧️';tit=T('Estás en zona de lluvia','Você está em área de chuva');sub=T('Bajá la velocidad, prendé las luces y dejá más distancia.','Reduza a velocidade, acenda os faróis e aumente a distância.')}
+        else if(pronto>=0.5){est='p';cl='a';ic='🌦️';tit=T('Lluvia en los próximos 30 min','Chuva nos próximos 30 min');sub=T('Según el pronóstico para donde estás ahora.','Segundo a previsão para onde você está agora.')}
+        else{est='v';cl='v';ic='✅';tit=T('Sin lluvia en tu zona','Sem chuva na sua área');sub=rk<300?T('Rayo más cercano a ','Raio mais próximo a ')+Math.round(rk)+' km.':T('Sin rayos cerca.','Sem raios perto.')}
+        mmPintar(cl,ic,tit,sub);
+        if(est!==MM.ult&&est!=='v'){pitido();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}decir(tit+'. '+sub)}else if(est==='v'&&MM.ult&&MM.ult!=='v')decir(T('Salís de la zona de lluvia.','Você saiu da área de chuva.'));
+        MM.ult=est})}
+    function mmAbrir(){B.innerHTML='<h2 id="tlT" style="margin:0 30px 6px 0">'+T('Modo manejo','Modo direção')+'</h2><div class="mmd v" id="mmE"><div class="ic">🚗</div><b>'+T('Avisos por voz mientras manejás','Avisos por voz enquanto você dirige')+'</b><p>'+T('Te avisa con un sonido y una voz si entrás en lluvia o hay rayos cerca, para que no tengas que mirar el celular.','Avisa com um som e uma voz se você entrar em chuva ou houver raios perto, para você não precisar olhar o celular.')+'</p><button type="button" class="rgbtn" id="mmGo">'+T('Empezar','Começar')+'</button><p class="hynt">'+T('Necesita tu ubicación y la app abierta en pantalla (la pantalla queda encendida). Poné el celular en un soporte: no lo uses mientras manejás.','Precisa da sua localização e do app aberto na tela (a tela fica ligada). Use um suporte: não mexa no celular enquanto dirige.')+'</p></div>';abrir();
+      document.getElementById('mmGo').addEventListener('click',function(){
+        if(!navigator.geolocation){mmPintar('a','📍',T('Sin ubicación','Sem localização'),T('Este navegador no da la ubicación.','Este navegador não fornece a localização.'));return}
+        decir(T('Modo manejo activado.','Modo direção ativado.'));
+        try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){MM.lock=l}).catch(function(){})}catch(e){}
+        mmPintar('v','📍',T('Buscando tu ubicación…','Buscando sua localização…'),'');
+        MM.w=navigator.geolocation.watchPosition(function(p){var nuevo=!MM.pos;MM.pos=[p.coords.latitude,p.coords.longitude];if(nuevo)mmChequear()},function(){mmPintar('a','📍',T('Sin permiso de ubicación','Sem permissão de localização'),T('Activalo en los ajustes del navegador para usar el modo manejo.','Ative nos ajustes do navegador para usar o modo direção.'))},{enableHighAccuracy:true,maximumAge:60000,timeout:20000});
+        MM.t=setInterval(mmChequear,120000)})}
+    function mmParar(){if(MM.w!==null){try{navigator.geolocation.clearWatch(MM.w)}catch(e){}MM.w=null}if(MM.t){clearInterval(MM.t);MM.t=0}if(MM.lock){try{MM.lock.release()}catch(e){}MM.lock=null}MM.ult='';MM.pos=null}
+    /* ===== Informe para el seguro (Premium) ===== */
+    function infAbrir(){var hoy=new Date(Date.now()-3*3600000).toISOString().slice(0,10),op='';
+      for(var i=0;i<3;i++){var f=new Date(Date.now()-3*3600000-i*86400000).toISOString().slice(0,10);if(f>='2026-12-01')op+='<option value="'+f+'">'+(i===0?T('Hoy','Hoje'):i===1?T('Ayer','Ontem'):T('Anteayer','Anteontem'))+' · '+fecha(f)+'</option>'}
+      B.innerHTML='<h2 id="tlT" style="margin:0 30px 4px 0">'+T('Informe para el seguro','Relatório para o seguro')+'</h2><p class="hynt" style="margin:0">'+T('Junta lo que registramos el día de la tormenta cerca de tu casa, campo o auto: rayos del satélite, avisos oficiales y reportes de vecinos con fotos. Lo podés guardar como PDF y mandarlo a tu aseguradora.','Reúne o que registramos no dia da tempestade perto da sua casa, sítio ou carro: raios do satélite, avisos oficiais e relatos dos vizinhos com fotos. Dá para salvar em PDF e mandar à seguradora.')+'</p>'+
+        '<div class="tlf"><label for="infF">'+T('Día','Dia')+'</label><select id="infF">'+op+'</select><label for="infL">'+T('Lugar','Local')+'</label><select id="infL"><option value="gps">'+T('Donde estoy ahora (GPS)','Onde estou agora (GPS)')+'</option><option value="dir">'+T('Una dirección','Um endereço')+'</option><option value="c">'+esc(C.nombre)+' ('+T('centro','centro')+')</option></select>'+
+        '<div id="infDB" hidden><label for="infD">'+T('Dirección','Endereço')+'</label><div class="tlrow"><input id="infD" placeholder="'+T('Calle y número, ciudad','Rua e número, cidade')+'"></div></div>'+
+        '<button type="button" class="rgbtn" id="infGo">'+T('Armar informe','Gerar relatório')+'</button></div><div id="infR"></div>';abrir();
+      document.getElementById('infL').addEventListener('change',function(){document.getElementById('infDB').hidden=this.value!=='dir'});
+      document.getElementById('infGo').addEventListener('click',function(){var r=document.getElementById('infR'),f=document.getElementById('infF').value,l=document.getElementById('infL').value;r.innerHTML='<p>'+T('Armando…','Gerando…')+'</p>';
+        function con(g,nom){fetch('/api/historial.php?informe=1&lat='+g[0].toFixed(4)+'&lon='+g[1].toFixed(4)+'&fecha='+f).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw 0;infPintar(j,nom)}).catch(function(){r.innerHTML='<p>'+T('No pudimos armar el informe. Probá de nuevo.','Não conseguimos gerar o relatório. Tente de novo.')+'</p>'})}
+        if(l==='c')return con(C.geo,C.nombre+' ('+T('centro','centro')+')');
+        if(l==='gps'){if(!navigator.geolocation){r.innerHTML='<p>'+T('Sin GPS: elegí una dirección.','Sem GPS: escolha um endereço.')+'</p>';return}navigator.geolocation.getCurrentPosition(function(p){con([p.coords.latitude,p.coords.longitude],T('Ubicación GPS','Localização GPS')+' '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4))},function(){r.innerHTML='<p>'+T('No tenemos permiso de ubicación: elegí una dirección.','Sem permissão de localização: escolha um endereço.')+'</p>'},{enableHighAccuracy:true,timeout:20000});return}
+        var q=document.getElementById('infD').value.trim();if(q.length<4){r.innerHTML='<p>'+T('Escribí la dirección.','Escreva o endereço.')+'</p>';return}
+        fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q)).then(function(x){return x.json()}).then(function(a){if(!a.length)throw 0;con([+a[0].lat,+a[0].lon],a[0].display_name)}).catch(function(){r.innerHTML='<p>'+T('No encontramos esa dirección.','Não encontramos esse endereço.')+'</p>'})})}
+    var VZTX={granizo:['Granizo','Granizo'],chuva:['Llueve','Chovendo'],alagamento:['Calle inundada','Rua alagada'],vendaval:['Viento fuerte','Vendaval'],raios:['Rayos','Raios'],outro:['Otro','Outro']};
+    var TAM={ervilha:['arveja (~0,5 cm)','ervilha (~0,5 cm)'],gude:['bolita (~1,5 cm)','bola de gude (~1,5 cm)'],noz:['nuez (~2,5 cm)','noz (~2,5 cm)'],ovo:['huevo (~5 cm)','ovo (~5 cm)']};
+    function infPintar(j,nom){var r=document.getElementById('infR'),es=T(0,1),o='';
+      o+='<div class="hyt" id="infDoc"><h3 style="margin:0 0 4px">'+T('Informe de tormenta','Relatório de tempestade')+'</h3><p style="margin:0;font-size:13.5px"><b>'+T('Fecha: ','Data: ')+'</b>'+esc(fecha(j.fecha))+'<br><b>'+T('Lugar: ','Local: ')+'</b>'+esc(nom)+'<br><b>'+T('Coordenadas: ','Coordenadas: ')+'</b>'+j.lat.toFixed(4)+', '+j.lon.toFixed(4)+'<br><b>'+T('Generado: ','Gerado: ')+'</b>'+new Date().toLocaleString(T('es-AR','pt-BR'))+'</p>';
+      o+='<h4 style="margin:12px 0 4px">'+T('RAYOS REGISTRADOS POR EL SATÉLITE','RAIOS REGISTRADOS PELO SATÉLITE')+'</h4>';
+      [['5','5 km'],['10','10 km'],['20','20 km']].forEach(function(k){var x=j.rayos[k[0]];o+='<p style="margin:2px 0;font-size:14px">'+T('A menos de ','A menos de ')+k[1]+': <b>'+x[0]+'</b>'+(x[0]?T(' rayos, entre las ',' raios, entre ')+hm(x[1])+T(' y las ',' e ')+hm(x[2]):T(' rayos',' raios'))+'</p>'});
+      o+='<h4 style="margin:12px 0 4px">'+T('AVISOS OFICIALES VIGENTES ESE DÍA','AVISOS OFICIAIS EM VIGOR NESSE DIA')+'</h4>'+(j.avisos.length?j.avisos.map(function(a){return '<p style="margin:2px 0;font-size:14px">• '+esc(es?a.pt:a.titulo)+(a.desde?' ('+hhmm(a.desde)+'–'+hhmm(a.hasta)+')':'')+'</p>'}).join(''):'<p style="margin:2px 0;font-size:14px">'+T('Ninguno registrado','Nenhum registrado')+(j.ciudad?T(' para ',' para ')+esc(j.ciudad.nombre)+' ('+j.ciudad.km+' km)':'')+'.</p>');
+      o+='<h4 style="margin:12px 0 4px">'+T('REPORTES DE VECINOS A MENOS DE 15 KM','RELATOS DE VIZINHOS A MENOS DE 15 KM')+'</h4>'+(j.vecinos.length?j.vecinos.map(function(v){return '<p style="margin:2px 0;font-size:14px">• '+hm(v.t)+' · '+esc((VZTX[v.tipo]||['?','?'])[es])+(v.tam&&TAM[v.tam]?' · '+esc(TAM[v.tam][es]):'')+' · '+T('a ','a ')+v.km+' km'+(v.confirman?' · '+v.confirman+T(' lo confirmaron',' confirmaram'):'')+(v.foto?' · <a href="/api/media.php?id='+esc(v.foto)+'" target="_blank" rel="noopener">'+T('foto','foto')+'</a>':'')+'</p>'}).join(''):'<p style="margin:2px 0;font-size:14px">'+T('Ninguno.','Nenhum.')+'</p>');
+      o+='<p class="hynt" style="margin-top:12px">'+T('Fuentes: satélite NOAA GOES-19 (datos públicos), avisos del SMN/INMET y reportes de usuarios de Alerta Sur. Registro desde el ','Fontes: satélite NOAA GOES-19 (dados públicos), avisos do INMET/SMN e relatos de usuários do Aviso Sul. Registro desde ')+'1/12/2026. '+T('Este informe resume datos públicos y de usuarios: no es un certificado oficial ni garantiza la cobertura. Avisá a tu aseguradora en el plazo de tu póliza y sumá tus propias fotos.','Este relatório resume dados públicos e de usuários: não é um certificado oficial nem garante a cobertura. Avise a seguradora no prazo da sua apólice e inclua suas próprias fotos.')+'</p></div>';
+      o+='<button type="button" class="rgbtn" id="infPdf">'+T('Guardar como PDF o imprimir','Salvar em PDF ou imprimir')+'</button>';
+      r.innerHTML=o;
+      document.getElementById('infPdf').addEventListener('click',function(){var w=window.open('','_blank');if(!w)return;w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+T('Informe de tormenta','Relatório de tempestade')+'</title><style>body{font-family:system-ui,Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h3{font-size:22px}h4{font-size:13px;letter-spacing:.03em;color:#444}a{color:#0645ad}.hynt{font-size:12px;color:#555}</style></head><body><p style="font-weight:800;font-size:14px">'+T('Alerta Sur · alerta independiente de tiempo severo','Aviso Sul · alerta independente de tempo severo')+'</p>'+document.getElementById('infDoc').innerHTML+'</body></html>');w.document.close();setTimeout(function(){w.focus();w.print()},400)})}
+    /* ===== Historial de la temporada (Premium) ===== */
+    function hisAbrir(){B.innerHTML='<h2 id="tlT" style="margin:0 30px 4px 0">'+T('Historial de la temporada','Histórico da temporada')+'</h2><p class="hynt" style="margin:0 0 8px">'+esc(C.nombre)+T(' · días con rayos, avisos o reportes de vecinos desde el 1/12/2026.',' · dias com raios, avisos ou relatos de vizinhos desde 1/12/2026.')+'</p><div id="hisR">'+T('Cargando…','Carregando…')+'</div>';abrir();
+      fetch('/api/historial.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){var e=document.getElementById('hisR'),ks=Object.keys(j.dias||{}),es=T(0,1);
+        if(!ks.length){e.innerHTML='<p>'+T('Todavía no registramos tormentas en esta ciudad esta temporada.','Ainda não registramos tempestades nesta cidade nesta temporada.')+'</p>';return}
+        var tot={r:0,av:0,gr:0};
+        e.innerHTML=ks.map(function(f){var d=j.dias[f],o='<div class="hidia"><b>'+esc(fecha(f))+'</b>';
+          if(d.r){tot.r++;o+='<span>⚡ '+T('hasta ','até ')+d.r+T(' rayos en 10 min',' raios em 10 min')+(d.rkm!=null?' · '+T('a ','a ')+d.rkm+' km':'')+'</span>'}
+          Object.keys(d.av||{}).forEach(function(t){tot.av++;var a=d.av[t];o+='<span class="'+esc(a.n||'')+'">'+esc(es?a.pt:t)+'</span>'});
+          var vz={};Object.keys(d.vz||{}).forEach(function(k){var x=d.vz[k].split(':');vz[x[0]]=(vz[x[0]]||0)+1;if(x[0]==='granizo')tot.gr++});
+          Object.keys(vz).forEach(function(t){o+='<span>👥 '+vz[t]+' '+esc((VZTX[t]||['?','?'])[es]).toLowerCase()+'</span>'});
+          return o+'</div>'}).join('');
+        e.insertAdjacentHTML('afterbegin','<p style="margin:0 0 8px;font-size:14px"><b>'+ks.length+'</b> '+T('días con eventos','dias com eventos')+' · <b>'+tot.r+'</b> '+T('con tormenta eléctrica','com tempestade elétrica')+' · <b>'+tot.gr+'</b> '+T('reportes de granizo','relatos de granizo')+'</p>')}).catch(function(){document.getElementById('hisR').textContent=T('No pudimos cargar el historial.','Não conseguimos carregar o histórico.')})}
   })();
 })();
 </script>

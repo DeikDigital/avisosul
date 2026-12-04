@@ -52,7 +52,7 @@ function hay_temporal($slug, $cfg) {
     if (!$ciu || !file_exists($vf)) return false;
     $v = json_decode(file_get_contents($vf), true) ?: [];
     $r = $cfg['relampago']; $desde = time() - 3600 * (float)($r['horas'] ?? 6); $quien = [];
-    foreach (($v['rep'] ?? []) as $x) {
+    foreach (($v['rep'] ?? []) as $x) { if (($x['tipo'] ?? '') === 'chuva') continue;   // "llueve" no es temporal
         if (($x['t'] ?? 0) < $desde) continue;
         $km = 6371 * 2 * asin(sqrt(pow(sin(deg2rad($x['lat'] - $ciu['lat']) / 2), 2) + cos(deg2rad($ciu['lat'])) * cos(deg2rad($x['lat'])) * pow(sin(deg2rad($x['lon'] - $ciu['lon']) / 2), 2)));
         if ($km > (float)($r['radio_km'] ?? 50)) continue;

@@ -57,7 +57,7 @@ function vecinos_cerca($c, $v) {
     if ($rep === null) { $f = dir_privado() . '/vecinos.json'; $rep = file_exists($f) ? ((json_decode(file_get_contents($f), true) ?: [])['rep'] ?? []) : []; }
     $quien = []; $hubo = false; $ahora = time();
     foreach ($rep as $x) {
-        if (!isset($x['lat'], $x['lon'], $x['t'])) continue;
+        if (!isset($x['lat'], $x['lon'], $x['t']) || ($x['tipo'] ?? '') === 'chuva') continue;   // "llueve" no es temporal
         $km = 6371 * 2 * asin(sqrt(pow(sin(deg2rad($x['lat'] - $c['lat']) / 2), 2) + cos(deg2rad($c['lat'])) * cos(deg2rad($x['lat'])) * pow(sin(deg2rad($x['lon'] - $c['lon']) / 2), 2)));
         if ($km > (float)$v['km']) continue;
         if ($x['t'] >= $ahora - 3600 * (float)$v['horas']) { $quien[$x['v'] ?? $x['id'] ?? uniqid()] = 1; foreach (($x['c'] ?? []) as $k => $_) $quien[is_string($k) ? $k : (string)$_] = 1; }
