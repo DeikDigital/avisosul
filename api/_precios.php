@@ -17,7 +17,7 @@ function precios_base() {
     return [
         'maximos' => ['ar' => ['mensal' => 9980, 'temporada' => 29980, 'anual' => 59980],
                       'br' => ['mensal' => 49.90, 'temporada' => 149.90, 'anual' => 299.90],
-                      'us' => ['mensal' => 9.99, 'temporada' => 29.99, 'anual' => 59.99]],
+                      'us' => ['mensal' => 6.99, 'temporada' => 19.99, 'anual' => 39.99]],
         'piso' => 70,
         'relampago' => ['activa' => true, 'descuento' => 70, 'radio_km' => 50, 'horas' => 6, 'min_vecinos' => 2],
         'campanas' => [
