@@ -60,7 +60,7 @@ def puntos_luz(m, n=N_LUCES, semilla=7):
         if all(math.hypot(x - a, y - b) > 0.11 for a, b, _, _ in out): out.append((x, y, rng.uniform(0, 6.28), rng.uniform(1.2, 3.0)))
     return out
 
-OSCURO = 0.06
+OSCURO = 0.24   # nube más oscura en reposo: más contraste con las luces de adentro
 _PUNTOS = {}
 
 def cuadro(base, m, t):
@@ -69,18 +69,18 @@ def cuadro(base, m, t):
     yy, xx = np.mgrid[0:h, 0:w]; X = xx / w; Y = yy / h
     pts = _PUNTOS.setdefault(id(m), puntos_luz(m))
     # 1) lucecitas cálidas: núcleo chico + halo, cada una titila a su ritmo
-    calor = np.full((h, w), 0.10)                                               # el algodón deja pasar un poco de luz
+    calor = np.full((h, w), 0.06)                                               # el algodón deja pasar un poco de luz
     for x, y, fase, vel in pts:
         tw = 0.62 + 0.38 * (0.5 + 0.5 * math.sin(t * vel * 2 * math.pi / 2.5 + fase))
         r2 = (X - x) ** 2 + ((Y - y) * 1.1) ** 2
-        calor += tw * (0.95 * np.exp(-r2 / (2 * 0.016 ** 2)) + 0.38 * np.exp(-r2 / (2 * 0.06 ** 2)))
+        calor += tw * (1.25 * np.exp(-r2 / (2 * 0.017 ** 2)) + 0.50 * np.exp(-r2 / (2 * 0.065 ** 2)))
     # 2) relámpagos azulados grandes y difusos
     azul = np.zeros((h, w))
     for (cx, cy), ev in RELAMPAGOS:
         I = brillo(ev, t)
         if I > 0.01: azul += I * np.exp(-(((X - cx) ** 2) + ((Y - cy) * 1.1) ** 2) / (2 * SIGMA ** 2))
-    g = (np.clip(calor, 0, 1.2) * m)[..., None] * (np.array(CALIDO, float) / 255) * 0.85 \
-        + (np.clip(azul, 0, 1.3) * m)[..., None] * (np.array(AZUL, float) / 255) * 1.0
+    g = (np.clip(calor, 0, 1.2) * m)[..., None] * (np.array(CALIDO, float) / 255) * 1.0 \
+        + (np.clip(azul, 0, 1.3) * m)[..., None] * (np.array(AZUL, float) / 255) * 1.15
     a[..., :3] = 1 - (1 - a[..., :3]) * (1 - np.clip(g, 0, 1))
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), "RGBA")
 
