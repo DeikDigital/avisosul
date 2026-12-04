@@ -2272,8 +2272,9 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 
   safe(function(){
     /* por defecto: claro de dia (7 a 20 h) y oscuro de noche; si la persona lo cambia a mano, vale hasta el proximo cambio de dia/noche */
-    function temaAuto(){var md=LS('temaModo');if(md==='light'||md==='night'){setTheme(md);return}var m=(LS('tema')||'').split('|');setTheme(m[1]===periodo()&&(m[0]==='night'||m[0]==='light')?m[0]:temaHora())}
-    temaAuto();setInterval(function(){var m=(LS('tema')||'').split('|');if(m[1]!==periodo()&&root.getAttribute('data-theme')!==temaHora())temaAuto()},300000);
+    function temaAuto(){var md=LS('temaModo');if(!md&&root.getAttribute('data-plan')==='premium')md='night';   /* Premium: oscuro por defecto, salvo que elija otro modo en Ajustes */
+      if(md==='light'||md==='night'){setTheme(md);return}var m=(LS('tema')||'').split('|');setTheme(m[1]===periodo()&&(m[0]==='night'||m[0]==='light')?m[0]:temaHora())}
+    temaAuto();try{new MutationObserver(function(){temaAuto()}).observe(root,{attributes:true,attributeFilter:['data-plan']})}catch(e){}setInterval(function(){var m=(LS('tema')||'').split('|');if(m[1]!==periodo()&&root.getAttribute('data-theme')!==temaHora())temaAuto()},300000);
     /* Idioma inicial:
        - Publicada: portugués por defecto. Un enlace con ?lang=es abre en español.
        - En pruebas (archivo local o localhost): siempre español.
