@@ -775,7 +775,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <header class="top">
     <div class="wrap">
       <div class="brand">
-        <span class="lrel"><img src="/assets/logo-nube-96.png?v=2" alt="" width="34" height="34"><i class="lrl" aria-hidden="true"></i></span>
+        <span class="lrel"><img src="/assets/logo-nube-96.png?v=3" alt="" width="34" height="34"><i class="lrl" aria-hidden="true"></i></span>
         <span class="bn">Aviso Sul</span><span class="pl" title="Premium" aria-label="Premium"><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></span>
       </div>
       <span class="hsp"></span>
@@ -1203,7 +1203,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 
 <div class="onb" id="cta" hidden role="dialog" aria-modal="true" aria-labelledby="ctaT">
   <div class="onbc gl ctac">
-    <span class="lrel" style="display:block;width:84px;margin:0 auto 6px"><img src="/assets/logo-nube.png?v=2" alt="" width="84" height="84" style="display:block"><i class="lrl" aria-hidden="true"></i></span>
+    <span class="lrel" style="display:block;width:84px;margin:0 auto 6px"><img src="/assets/logo-nube.png?v=3" alt="" width="84" height="84" style="display:block"><i class="lrl" aria-hidden="true"></i></span>
     <h2 id="ctaT"><span class="pt">Crie sua conta no Aviso Sul em um toque</span><span class="es">Creá tu cuenta en Aviso Sul en un toque</span></h2>
     <p class="ctap"><span class="pt">Assim seus lugares, sua cidade e seus ajustes ficam guardados e você os recupera em qualquer celular.</span><span class="es">Así tus lugares, tu ciudad y tus ajustes quedan guardados y los recuperás en cualquier celular.</span></p>
     <div id="ctaG" class="ctag"></div>
@@ -2049,7 +2049,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var lines=[[r.nivel?'⚠':'✓',r.alerta],['📍',r.lugar],['🕒',r.hora]];if(r.temp)lines.push(['🌡',r.temp]);if(msg)lines.push(['💬','“'+msg.slice(0,90)+(msg.length>90?'…':'')+'”']);
     lines.forEach(function(L,i){ctx.fillStyle=i===0?(r.nivel?'#FFD86B':'#A8E0B4'):'#E9F1F8';ctx.font=f(i===0?36:30,i===0);var t=L[0]+'  '+L[1];
       while(ctx.measureText(t).width>w-80*k&&t.length>4)t=t.slice(0,-2);if(t!==L[0]+'  '+L[1])t+='…';ctx.fillText(t,px,ty);ty+=(i===0?54:46)*k})}
-  function armarReporte(foto,msg){return Promise.all([ubicPrecisa(),cargarImg('/assets/logo-nube.png?v=2'),document.fonts&&document.fonts.load?document.fonts.load('700 40px "IBM Plex Sans"').catch(function(){}):0]).then(function(v){
+  function armarReporte(foto,msg){return Promise.all([ubicPrecisa(),cargarImg('/assets/logo-nube.png?v=3'),document.fonts&&document.fonts.load?document.fonts.load('700 40px "IBM Plex Sans"').catch(function(){}):0]).then(function(v){
     var r=datosReporte(v[0]);return cargarImg('/assets/ic/'+(r.nivel?'alerta':'ok')+'.png').then(function(ico){
       var lin=4+(r.temp?1:0)+(msg?1:0),hb=Math.round((200+lin*48));
       if(foto){return cargarImg(URL.createObjectURL(foto)).then(function(im){var W=Math.min(1440,im?im.naturalWidth:1080),k=W/1080,H=im?Math.round(im.naturalHeight*W/im.naturalWidth):0,c=document.createElement('canvas');
