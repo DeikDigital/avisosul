@@ -454,7 +454,8 @@ if ($acao === 'metaads' || $acao === 'metaads_ver') {   // anuncios que se prend
     }
     $log = leer('meta_ads_log.json');
     salir(['ok' => true, 'token' => cola($c['token']), 'adset_br' => $c['paises']['br']['adset'], 'adset_ar' => $c['paises']['ar']['adset'],
-        'hasta' => $c['hasta'], 'radio_km' => $c['radio_km'], 'prueba' => $c['prueba'], 'plan' => plan($c), 'log' => array_slice($log, -15)]);
+        'hasta' => $c['hasta'], 'radio_km' => $c['radio_km'], 'prueba' => $c['prueba'], 'modo' => $c['modo'] ?? 'rayos', 'plan' => plan($c),
+        'rayos' => (($c['modo'] ?? 'rayos') === 'rayos') ? rayos_plan($c) : null, 'log' => array_slice($log, -15)]);
 }
 if ($acao === 'regalar') {   // Premium de regalo (testers, socios): email + días; 0 días = quitar
     $em = strtolower(trim((string)($e['email'] ?? ''))); $dias = (int)($e['dias'] ?? 365);
