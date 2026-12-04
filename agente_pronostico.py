@@ -114,6 +114,8 @@ def nivel_cape(cape, fzl, conv):
     if conv is not None and conv < 0.3: n = min(n, 1)             # sin lluvia convectiva el modelo no dispara tormentas
     return n
 
+AIFS_MULT = 1   # AIFS da la lluvia convectiva acumulada en mm (kg/m²), IFS en metros
+
 def nivel_aifs(cp3):
     if cp3 is None: return None
     return 0 if cp3 < 0.5 else 1 if cp3 < 3 else 2               # AIFS no da energía (CAPE): solo convección, tope en 2
@@ -150,6 +152,8 @@ def main():
         return v, a, b
     def tarea_aifs(v):
         p = paso_de(aifs, v, 120)
+        if p is not None and p % 6: p += 3                     # AIFS sale cada 6 h: el paso intermedio usa el bloque de 6 h que lo contiene
+        if p is not None and p > 120: p = None
         if p is None: return v, None, None
         return v, ecmwf_paso(aifs, "aifs-single", p, {("cp", "")}), (ecmwf_paso(aifs, "aifs-single", p - 6, {("cp", "")}) if p > 6 else {})
     def tarea_gfs(v):
@@ -176,7 +180,7 @@ def main():
                 cape = a.get(("mucape", ""), [None] * NP)[i]
                 fz = fzl_de(*(a.get(k, [None] * NP)[i] for k in (("t", "700"), ("t", "500"), ("gh", "700"), ("gh", "500"))))
                 ni = nivel_cape(cape, fz, dif(a, b, ("cp", ""), i, 3)); mm = dif(a, b, ("tp", ""), i, 3); vv = a.get(("10fg", ""), [None] * NP)[i]
-            if c: na = nivel_aifs(dif(c, d, ("cp", ""), i, 6))
+            if c: na = nivel_aifs(dif(c, d, ("cp", ""), i, 6, AIFS_MULT))
             if g:
                 cpr = g.get(("cprat", "surface"), [None] * NP)[i]
                 ng = nivel_cape(g.get(("cape", "surface"), [None] * NP)[i], g.get(("gh", "isothermZero"), [None] * NP)[i], cpr * 10800 if cpr is not None else None)
