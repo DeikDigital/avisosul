@@ -699,15 +699,16 @@
   .ryB.n3,.punto,.pulse{animation:none!important}
 html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #pmoGo,html[data-twa] #pmoVf,html[data-twa] #pmoCod{display:none!important}html:not([data-twa]) .pmtwa{display:none}html[data-twa] #bInst{display:none!important}html[data-twa] .btn-tg .nt,html:not([data-twa]) .btn-tg .st{display:none}.pmtwa{margin:12px 0 4px;font-size:.95rem;opacity:.9;text-align:center}
 @media (max-width:380px){.top .brand{font-size:15px!important;gap:5px!important}.top .brand img{width:28px;height:28px}.brand .pl .crw{width:15px;height:15px}.brand .pl{margin-left:0}}
-.vzdn{margin:6px 0 0;text-align:right}.vzdn button{background:none;border:0;color:inherit;opacity:.6;font-size:.78rem;text-decoration:underline;padding:4px;cursor:pointer}  /* logo con relámpago interior: nube de algodón con luces adentro que se encienden de forma irregular
-     (máscara = interior de la nube, más fuerte en el centro de cada copo; sin el rayo ni el triángulo) */
+.vzdn{margin:6px 0 0;text-align:right}.vzdn button{background:none;border:0;color:inherit;opacity:.6;font-size:.78rem;text-decoration:underline;padding:4px;cursor:pointer}  /* logo con relámpago interior (referencias de Deik, 4/12): nube de algodón con lucecitas cálidas que titilan
+     y relámpagos azulados que la encienden por dentro. Máscara = interior de la nube (sin el rayo ni el triángulo). */
   .lrel{position:relative;display:inline-block;line-height:0;flex:none;isolation:isolate}
-  .lrel::before,.lrel::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(/assets/logo-nube-relampago-mascara.png?v=2) center/contain no-repeat;mask:url(/assets/logo-nube-relampago-mascara.png?v=2) center/contain no-repeat;mix-blend-mode:screen;opacity:0}
-  .lrel::before{background:radial-gradient(circle at 16% 50%,rgba(236,240,255,.95),rgba(232,236,255,0) 30%),radial-gradient(circle at 26% 64%,rgba(236,240,255,.8),rgba(232,236,255,0) 28%);animation:lrelA 5s infinite}
-  .lrel::after{background:radial-gradient(circle at 67% 42%,rgba(236,240,255,.95),rgba(232,236,255,0) 32%),radial-gradient(circle at 86% 56%,rgba(236,240,255,.75),rgba(232,236,255,0) 26%),radial-gradient(circle at 58% 22%,rgba(236,240,255,.7),rgba(232,236,255,0) 26%);animation:lrelB 5s infinite}
-  @keyframes lrelA{0%,5.9%{opacity:0}6.2%{opacity:.95}7.6%{opacity:.7}8.6%{opacity:.25}9.4%{opacity:.5}10.6%{opacity:.15}12.5%{opacity:.75}16.8%{opacity:.6}20%{opacity:0}40.9%{opacity:0}41.2%{opacity:.5}44%{opacity:0}60.9%{opacity:0}61.3%{opacity:.65}67%{opacity:.5}71%{opacity:.4}74%,100%{opacity:0}}
-  @keyframes lrelB{0%,20.9%{opacity:0}21.2%{opacity:.45}24%{opacity:0}33.9%{opacity:0}34.2%{opacity:.7}35.8%{opacity:.25}36.9%{opacity:1}40.8%{opacity:.75}45%{opacity:0}52.9%{opacity:0}53.3%{opacity:.6}58%{opacity:.4}62%{opacity:0}72.3%{opacity:0}72.6%{opacity:.7}75%{opacity:.1}83.9%{opacity:0}84.2%{opacity:.45}88%,100%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){.lrel::before{animation:none;opacity:.3}.lrel::after{animation:none;opacity:.3}}
+  .lrel::before,.lrel::after,.lrel .lrl{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(/assets/logo-nube-relampago-mascara.png?v=3) center/contain no-repeat;mask:url(/assets/logo-nube-relampago-mascara.png?v=3) center/contain no-repeat;mix-blend-mode:screen}
+  .lrel::before{background:radial-gradient(circle at 77% 59%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 71% 42%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 57% 42%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 31% 33%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 9% 51%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 93% 57%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),rgba(255,226,170,.10);animation:lrelT 2.6s ease-in-out infinite}
+  .lrel .lrl{background:radial-gradient(circle at 20% 51%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 62% 57%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 84% 47%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 52% 60%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%),radial-gradient(circle at 62% 32%,rgba(255,236,190,.95) 0,rgba(255,226,170,.55) 2.2%,rgba(255,226,170,0) 7%);animation:lrelT 3.4s ease-in-out -1.3s infinite}
+  .lrel::after{opacity:0;background:radial-gradient(circle at 18% 50%,rgba(175,208,255,.95),rgba(170,205,255,0) 34%),radial-gradient(circle at 68% 42%,rgba(175,208,255,.95),rgba(170,205,255,0) 36%),radial-gradient(circle at 58% 24%,rgba(175,208,255,.7),rgba(170,205,255,0) 28%);animation:lrelB 5s infinite}
+  @keyframes lrelT{0%,100%{opacity:.62}50%{opacity:1}}
+  @keyframes lrelB{0%,5.9%{opacity:0}6.2%{opacity:.85}7.6%{opacity:.5}8.6%{opacity:.15}9.4%{opacity:.45}10.6%{opacity:.1}12.5%{opacity:.65}16.8%{opacity:.5}20%{opacity:0}33.9%{opacity:0}34.2%{opacity:.7}35.8%{opacity:.25}36.9%{opacity:1}40.8%{opacity:.75}45%{opacity:0}52.9%{opacity:0}53.3%{opacity:.6}58%{opacity:.4}62%{opacity:0}60.9%{opacity:0}72.3%{opacity:0}72.6%{opacity:.6}75%{opacity:.1}83.9%{opacity:0}84.2%{opacity:.7}88%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.lrel::before,.lrel .lrl{animation:none;opacity:.85}.lrel::after{animation:none}}
 </style>
 <script src="/assets/medir.js?v=2" defer></script>
 <style>/* iPhone (Safari y Chrome): las ventanas se ajustan al alto visible real, sin quedar debajo de la barra del navegador */
@@ -774,7 +775,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <header class="top">
     <div class="wrap">
       <div class="brand">
-        <span class="lrel"><img src="/assets/logo-nube-96.png?v=2" alt="" width="34" height="34"></span>
+        <span class="lrel"><img src="/assets/logo-nube-96.png?v=2" alt="" width="34" height="34"><i class="lrl" aria-hidden="true"></i></span>
         <span class="bn">Aviso Sul</span><span class="pl" title="Premium" aria-label="Premium"><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></span>
       </div>
       <span class="hsp"></span>
@@ -1202,7 +1203,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 
 <div class="onb" id="cta" hidden role="dialog" aria-modal="true" aria-labelledby="ctaT">
   <div class="onbc gl ctac">
-    <span class="lrel" style="display:block;width:84px;margin:0 auto 6px"><img src="/assets/logo-nube.png?v=2" alt="" width="84" height="84" style="display:block"></span>
+    <span class="lrel" style="display:block;width:84px;margin:0 auto 6px"><img src="/assets/logo-nube.png?v=2" alt="" width="84" height="84" style="display:block"><i class="lrl" aria-hidden="true"></i></span>
     <h2 id="ctaT"><span class="pt">Crie sua conta no Aviso Sul em um toque</span><span class="es">Creá tu cuenta en Aviso Sul en un toque</span></h2>
     <p class="ctap"><span class="pt">Assim seus lugares, sua cidade e seus ajustes ficam guardados e você os recupera em qualquer celular.</span><span class="es">Así tus lugares, tu ciudad y tus ajustes quedan guardados y los recuperás en cualquier celular.</span></p>
     <div id="ctaG" class="ctag"></div>

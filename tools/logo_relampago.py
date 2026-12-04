@@ -12,15 +12,19 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 FPS = 25; DUR = 5.0
-# Luces dentro de una nube de algodón: varios focos suaves (x, y en fracción del logo) que se encienden y apagan
-# de forma irregular, como relámpagos vistos a través de la nube. Cada foco: lista de (inicio s, duración s, intensidad).
-LUCES = [((0.16, 0.50), [(0.30, 0.12, 0.95), (0.47, 0.08, 0.50), (0.62, 0.22, 0.75), (3.55, 0.10, 0.40)]),
-         ((0.67, 0.42), [(1.70, 0.09, 0.70), (1.84, 0.20, 1.00), (4.20, 0.12, 0.45)]),
-         ((0.58, 0.22), [(0.55, 0.18, 0.55), (2.65, 0.25, 0.60)]),
-         ((0.26, 0.64), [(2.05, 0.10, 0.50), (3.05, 0.30, 0.65)]),
-         ((0.86, 0.56), [(1.05, 0.15, 0.45), (3.62, 0.10, 0.70)])]
-SIGMA = 0.13            # tamaño de cada luz (fracción del ancho): grande y difusa, como luz atravesando algodón
-COLOR = (232, 236, 255) # blanco apenas azulado
+# Referencias de Deik (4/12): una nube de algodón con lucecitas adentro (cálidas, que titilan) y nubes mammatus
+# iluminadas por dentro por un relámpago azul. Dos capas:
+#  1) LUCECITAS: puntos de luz cálida con halo, siempre encendidos y titilando suave: la nube se ve traslúcida.
+#  2) RELÁMPAGOS: destellos grandes azulados dentro de la nube, irregulares, que la encienden desde adentro.
+N_LUCES = 11
+CALIDO = (255, 226, 170)
+AZUL = (170, 205, 255)
+RELAMPAGOS = [((0.18, 0.50), [(0.30, 0.12, 0.95), (0.47, 0.08, 0.50), (0.62, 0.22, 0.75)]),
+              ((0.68, 0.42), [(1.70, 0.09, 0.70), (1.84, 0.20, 1.00)]),
+              ((0.58, 0.24), [(2.65, 0.25, 0.60)]),
+              ((0.26, 0.62), [(3.05, 0.30, 0.65), (3.55, 0.10, 0.40)]),
+              ((0.84, 0.56), [(4.20, 0.12, 0.70)])]
+SIGMA = 0.15
 
 def mascara(src):
     """Interior de la nube (0-1): más fuerte en el centro de cada copo y suave hacia los bordes, para que la luz
@@ -44,21 +48,40 @@ def brillo(eventos, t):
         u = t - i0
         if 0 <= u < d + 0.4:
             x = I * (min(1.0, u / 0.03) if u < d else math.exp(-(u - d) / 0.12))   # sube rápido, se apaga suave
-            v = max(v, x * (0.82 + 0.18 * math.sin(u * 70 + i0 * 13)))             # titileo
+            v = max(v, x * (0.82 + 0.18 * math.sin(u * 70 + i0 * 13)))             # parpadeo
     return v
 
-OSCURO = 0.10
+def puntos_luz(m, n=N_LUCES, semilla=7):
+    """Lucecitas repartidas dentro de la nube (donde la máscara es fuerte), separadas entre sí."""
+    rng = np.random.default_rng(semilla); h, w = m.shape; ys, xs = np.where(m > 0.55); out = []
+    for _ in range(4000):
+        if len(out) >= n or not len(xs): break
+        k = rng.integers(len(xs)); x, y = xs[k] / w, ys[k] / h
+        if all(math.hypot(x - a, y - b) > 0.11 for a, b, _, _ in out): out.append((x, y, rng.uniform(0, 6.28), rng.uniform(1.2, 3.0)))
+    return out
+
+OSCURO = 0.06
+_PUNTOS = {}
 
 def cuadro(base, m, t):
     h, w = m.shape
     a = np.array(base).astype(float) / 255; a[..., :3] *= (1 - OSCURO * m[..., None])
-    yy, xx = np.mgrid[0:h, 0:w]; luz = np.zeros((h, w))
-    for (cx, cy), ev in LUCES:
+    yy, xx = np.mgrid[0:h, 0:w]; X = xx / w; Y = yy / h
+    pts = _PUNTOS.setdefault(id(m), puntos_luz(m))
+    # 1) lucecitas cálidas: núcleo chico + halo, cada una titila a su ritmo
+    calor = np.full((h, w), 0.10)                                               # el algodón deja pasar un poco de luz
+    for x, y, fase, vel in pts:
+        tw = 0.62 + 0.38 * (0.5 + 0.5 * math.sin(t * vel * 2 * math.pi / 2.5 + fase))
+        r2 = (X - x) ** 2 + ((Y - y) * 1.1) ** 2
+        calor += tw * (0.95 * np.exp(-r2 / (2 * 0.016 ** 2)) + 0.38 * np.exp(-r2 / (2 * 0.06 ** 2)))
+    # 2) relámpagos azulados grandes y difusos
+    azul = np.zeros((h, w))
+    for (cx, cy), ev in RELAMPAGOS:
         I = brillo(ev, t)
-        if I > 0.01: luz += I * np.exp(-(((xx / w - cx) ** 2) + ((yy / h - cy) * 1.1) ** 2) / (2 * SIGMA ** 2))
-    if luz.max() > 0.01:
-        g = (np.clip(luz, 0, 1.3) * m * 1.05)[..., None] * (np.array(COLOR, float) / 255)
-        a[..., :3] = 1 - (1 - a[..., :3]) * (1 - np.clip(g, 0, 1))
+        if I > 0.01: azul += I * np.exp(-(((X - cx) ** 2) + ((Y - cy) * 1.1) ** 2) / (2 * SIGMA ** 2))
+    g = (np.clip(calor, 0, 1.2) * m)[..., None] * (np.array(CALIDO, float) / 255) * 0.85 \
+        + (np.clip(azul, 0, 1.3) * m)[..., None] * (np.array(AZUL, float) / 255) * 1.0
+    a[..., :3] = 1 - (1 - a[..., :3]) * (1 - np.clip(g, 0, 1))
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), "RGBA")
 
 def main():
