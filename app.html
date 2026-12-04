@@ -1481,6 +1481,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   /* ---- ciudad e idioma segun desde donde se usa (ubicacion aproximada por IP, sin pedir permiso) ---- */
   safe(function(){var ses=null;try{ses=sessionStorage.getItem('avisosul-geoip')}catch(e){}if(!WEB||ses)return;try{sessionStorage.setItem('avisosul-geoip','1')}catch(e){}var primeraIP=!LS('geoip');LS('geoip','1');
     var ok=function(lat,lon,pais){var pp=pais==='AR'||pais==='UY'||pais==='PY'?'ar':pais==='BR'?'br':null;if(pp){var antes=LS('paisIP');LS('paisIP',pp);if(!PAISUSO&&pp!==PAISM&&antes!==pp){LS('geoip','');try{sessionStorage.removeItem('avisosul-geoip')}catch(e){}location.reload();return}}/* el huso horario del celular manda sobre la IP: hay operadoras argentinas cuya IP figura en Brasil (y al revés) */var choca=!!(PAISUSO&&pp&&pp!==PAISUSO),pl=PAISUSO||pp;
+      if(isFinite(lat)&&LS('cAquiF')!=='gps'){var bA=null,dA=1e9;for(var iA in CIUDAD){if(OCULTAS[iA]&&pp!=='ar')continue;var gA=CIUDAD[iA].geo,xA=Math.pow(gA[0]-lat,2)+Math.pow((gA[1]-lon)*Math.cos(lat*Math.PI/180),2);if(xA<dA){dA=xA;bA=iA}}
+        LS('cAqui',bA&&Math.sqrt(dA)*111<120?bA:'');LS('cAquiF','ip');setTimeout(function(){pushSuscribir(false)},0)}
       if(!LS('langM')&&!/[?&]lang=/.test(location.search)&&pl){var l2=pl==='br'?'pt':'es';if(root.getAttribute('data-lang')!==l2)setLang(l2)}
       var fija=LS('cSel')||LS('cGPS')||/[?&]c=/.test(location.search)||(/^\/([a-z]+)(\/|$)/.exec(location.pathname)&&CIUDAD[/^\/([a-z]+)/.exec(location.pathname)[1]]);
       if(!fija&&choca){var dest=PAISUSO==='ar'?(CIUDAD[cid]&&CIUDAD[cid].lang==='es'?null:'cordoba'):(CIUDAD[cid]&&CIUDAD[cid].lang==='pt'?null:'foz');if(dest&&dest!==cid&&CIUDAD[dest]){LS('c',dest);location.replace('/'+dest+'/'+location.search+location.hash)}return}
@@ -1491,10 +1493,12 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       .catch(function(){fetch('https://ipapi.co/json/').then(function(r){return r.json()}).then(function(j){ok(+j.latitude,+j.longitude,String(j.country_code||'').toUpperCase())}).catch(function(){})})});
   /* ---- ciudad por GPS: si ya hay permiso de ubicación, el link no trae ciudad y la persona no eligió una en el selector, abre la más cercana (hasta 150 km) ---- */
   var qcC=!!(qc&&CIUDAD[qc[1]]);
-  safe(function(){if(!WEB||qcC||LS('cSel')||!navigator.permissions||!navigator.geolocation)return;
+  safe(function(){if(!WEB||!navigator.permissions||!navigator.geolocation)return;
     navigator.permissions.query({name:'geolocation'}).then(function(p){if(p.state!=='granted')return;
       navigator.geolocation.getCurrentPosition(function(q){var la=q.coords.latitude,lo=q.coords.longitude,best=null,bd=1e9;
         for(var id in CIUDAD){var g=CIUDAD[id].geo,d=Math.pow(g[0]-la,2)+Math.pow((g[1]-lo)*Math.cos(la*Math.PI/180),2);if(d<bd){bd=d;best=id}}
+        var aq=best&&Math.sqrt(bd)*111<120?best:'';if(aq!==LS('cAqui')||LS('cAquiF')!=='gps'){LS('cAqui',aq);LS('cAquiF','gps');pushSuscribir(false)}
+        if(qcC||LS('cSel'))return;
         if(best&&Math.sqrt(bd)*111<150){LS('cGPS',best);if(best!==cid){LS('c',best);location.replace('/'+best+'/'+location.search+location.hash)}}},function(){},{maximumAge:600000,timeout:8000})}).catch(function(){})});
   /* ---- zonas oficiales: se cargan siempre (Mis lugares las usa); el mapa las dibuja cuando esta listo ---- */
   var ZONAS=null,COLZ={amarillo:'#f5d000',naranja:'#ff8a1f',rojo:'#ff3b30'};
@@ -2166,7 +2170,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   /* ---- push: avisos con la app cerrada. Sigue la ciudad elegida y, en Premium, la más cercana a cada lugar guardado ---- */
   function cercana(g){var b=null,bd=1e9;for(var k in CIUDAD){var c=CIUDAD[k].geo,d=Math.pow(c[0]-g[0],2)+Math.pow((c[1]-g[1])*Math.cos(g[0]*Math.PI/180),2);if(d<bd){bd=d;b=k}}return Math.sqrt(bd)*111<120?b:null}
   function pushSuscribir(forzar){try{if(!WEB||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
-    var sl=[cid];if(esPremium())LUG.forEach(function(u){var c=u.g&&cercana(u.g);if(c&&sl.indexOf(c)<0)sl.push(c)});
+    var sl=[cid],aq=LS('cAqui');if(aq&&CIUDAD[aq]&&aq!==cid)sl.push(aq);if(esPremium())LUG.forEach(function(u){var c=u.g&&cercana(u.g);if(c&&sl.indexOf(c)<0)sl.push(c)});
     var firma=sl.join(',')+'|'+(LS('cuenta')||'').slice(0,8)+'|'+(root.getAttribute('data-lang')||'')+'|'+new Date().toISOString().slice(0,10);
     if(!forzar&&LS('pushFirma')===firma)return;
     navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){if(s)return s;
