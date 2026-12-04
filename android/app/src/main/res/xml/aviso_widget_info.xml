@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Se adapta: 2x1 (temperatura y riesgo), 4x1 / 3x2 (más datos) y 4x2 o más (aviso oficial y rayos). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp" android:minHeight="40dp"
+    android:minResizeWidth="110dp" android:minResizeHeight="40dp"
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    android:maxResizeWidth="600dp" android:maxResizeHeight="400dp"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_mediano"
+    android:previewLayout="@layout/widget_grande"
+    android:previewImage="@drawable/widget_vista"
+    android:description="@string/widget_descripcion"
+    android:configure="com.avisosul.app.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
