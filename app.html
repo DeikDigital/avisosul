@@ -398,6 +398,7 @@
   .tools .cq{height:38px;padding:0 10px;font-size:13px;gap:5px;white-space:nowrap}.tools .cq svg{width:15px;height:15px}.tools .cq i{font-style:normal;font-size:9px;font-weight:800;padding:1px 6px;border-radius:999px;background:linear-gradient(160deg,#ffd24a,#c98a00);color:#2e2000}
   .cqs{max-width:440px;position:relative}.cqr{display:grid;gap:6px;margin-top:10px;text-align:left}
   .cqr button{font:inherit;text-align:left;color:inherit;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);cursor:pointer}.cqr button small{display:block;opacity:.7;font-size:12px}
+  #cqIn{text-transform:none!important}
   .cqsrc{display:block;margin-top:10px;font-size:11px;opacity:.6}
   .cqp{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;max-height:62vh;overflow:auto;padding:16px 16px 14px;border-radius:10px;background:rgba(20,34,53,.62);-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;box-shadow:0 12px 40px rgba(0,0,0,.45)!important;border:1px solid rgba(142,187,224,.35);color:#E9F1F8}
   [data-theme="light"] .cqp{background:rgba(255,255,255,.66);color:#16263A;border-color:#C6D4E2}
@@ -495,6 +496,8 @@
   .selc select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:inherit;font:inherit;font-size:14px;font-weight:700;padding:0 16px 0 0;min-width:0;width:100%;text-overflow:ellipsis;cursor:pointer;
     background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 5px center,right 0 center;background-size:5px 5px;background-repeat:no-repeat}
   .selc select option{color:#16263A}
+  .selb{appearance:none;background:transparent;border:0;color:inherit;font:inherit;font-size:14px;font-weight:700;padding:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}.selb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selb i{font-style:normal;opacity:.7}
+  .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .selc:focus-within{outline:3px solid var(--amber);outline-offset:2px}
   .tools .prc{margin:0;height:38px;padding:0 10px;font-size:13px;gap:5px;white-space:nowrap}.tools .prc svg{width:15px;height:15px}.tools .prc i{padding:1px 6px;font-size:9px}
   .tg.ico{width:38px;height:38px;padding:0!important;justify-content:center}
@@ -778,7 +781,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 
   <div class="tools">
     <div class="wrap">
-      <label class="selc"><span class="sr pt">Cidade</span><span class="sr es">Ciudad</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><select id="selCity"></select></label>
+      <label class="selc"><span class="sr pt">Cidade</span><span class="sr es">Ciudad</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><button type="button" id="selCity" class="selb" aria-haspopup="dialog"></button></label>
       <button type="button" class="tg cq" id="bCq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="pt">Outro lugar</span><span class="es">Otro lugar</span><i title="Premium"><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></i></button>
       <button type="button" class="tg prc" id="bPrec" title="Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="pt">Localização precisa</span><span class="es">Ubicación precisa</span><i title="Premium"><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></i></button>
       <button type="button" class="tg car" id="bCar" title="Premium · próximamente"><span aria-hidden="true">🚗</span>Car<i class="pr"><span class="pt">Em breve</span><span class="es">Pronto</span></i></button>
@@ -1206,11 +1209,11 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 <div class="onb" id="cqS" hidden role="dialog" aria-modal="true" aria-labelledby="cqT">
   <div class="onbc gl cqs">
     <button type="button" class="pmx" id="cqSX" aria-label="Fechar / Cerrar">×</button>
-    <h2 id="cqT"><span class="pt">Consultar um lugar</span><span class="es">Consultar un lugar</span></h2>
-    <form id="cqF" class="pmcod" style="border:0;margin:0;padding:0"><label for="cqIn"><span class="pt">Qualquer cidade, bairro ou endereço do mundo</span><span class="es">Cualquier ciudad, barrio o dirección del mundo</span></label>
-      <div><input id="cqIn" autocomplete="off" placeholder="Ej.: Buenos Aires · Ex.: Cascavel, PR"><button type="submit"><span class="pt">Buscar</span><span class="es">Buscar</span></button></div></form>
+    <h2 id="cqT"></h2>
+    <form id="cqF" class="pmcod" style="border:0;margin:0;padding:0"><label for="cqIn"><span class="pt">Escreva e escolha nas sugestões</span><span class="es">Escribí y elegí entre las sugerencias</span></label>
+      <div><input id="cqIn" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-controls="cqR" aria-expanded="false" placeholder="Ej.: Villa Allende · Ex.: Cascavel, PR"><button type="submit"><span class="pt">Buscar</span><span class="es">Buscar</span></button></div></form>
     <div id="cqR" class="cqr"></div>
-    <small class="cqsrc">Busca: © OpenStreetMap (Nominatim)</small>
+    <small class="cqsrc">Busca: © OpenStreetMap (Photon / Nominatim)</small>
   </div>
 </div>
 <div class="onb hyo" id="hyS" hidden role="dialog" aria-modal="true" aria-labelledby="hyT">
@@ -1401,8 +1404,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     e=document.querySelectorAll('[data-k]');for(i=0;i<e.length;i++){var k=e[i].getAttribute('data-k');if(t[k])e[i].textContent=t[k]}
     e=document.getElementById('fontes');if(e){e.innerHTML=C.fontes.map(function(f){return'<li>'+esc(f)+'</li>'}).join('')}
     e=document.getElementById('tels');if(e){e.innerHTML=C.tels.map(function(x){return'<a href="tel:'+x[0]+'">'+x[0]+' <small>'+esc(l==='es'?x[2]:x[1])+'</small></a>'}).join('')}
-    e=document.getElementById('selCity');if(e&&!e.options.length){var oh='<option value="__buscar">🔎 '+esc(l==='es'?'Buscar cualquier lugar del mundo…':'Buscar qualquer lugar do mundo…')+'</option>';for(var id2 in CIUDAD){if(OCULTAS[id2]&&id2!==cid&&PAISM!=='ar')continue;oh+='<option value="'+id2+'"'+(id2===cid?' selected':'')+'>'+esc(CIUDAD[id2].nombre)+'</option>'}e.innerHTML=oh;
-      e.addEventListener('change',function(){if(this.value==='__buscar'){this.value=cid;window.__cqAbrir&&window.__cqAbrir();return}LS('c',this.value);LS('cM','1');LS('cSel','1');LS('cGPS','');location.href=WEB?'/'+this.value+'/':'?c='+this.value})}
+    e=document.getElementById('selCity');if(e&&!e.__ok){e.__ok=1;e.addEventListener('click',function(){window.__cqAbrir&&window.__cqAbrir('ciudad')})}
+    if(e)e.innerHTML='<span>'+esc(C.nombre)+'</span><i aria-hidden="true">▾</i><em class="sr">'+esc(l==='es'?' · cambiar ciudad o ubicación':' · mudar cidade ou local')+'</em>';
     e=document.getElementById('cities');if(e){var h='';for(var id in CIUDAD){if(OCULTAS[id]&&id!==cid&&PAISM!=='ar')continue;h+='<a href="'+(WEB?'/'+id+'/':'?c='+id)+'"'+(id===cid?' aria-current="true"':'')+'>'+esc(CIUDAD[id].nombre)+'</a>'}e.innerHTML=h}
     document.title=MARCA+' — '+C.nombre;
     e=document.getElementById('bShare');if(e){e.href='https://wa.me/?text='+encodeURIComponent(t.ej+'\n\n'+(l==='es'?'Avisos gratis en tu WhatsApp: ':'Avisos grátis no seu WhatsApp: ')+'https://avisosul.com/'+cid+'/')}
@@ -1703,15 +1706,47 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     function cqRTxt(x,l){return x.f?(l==='es'?x.f[2]:x.f[1])+' · '+NV[l][x.n]:(l==='es'?'Sin riesgo':'Sem risco')}
     function cqZona(lg){for(var k in CIUDAD){var g=CIUDAD[k].geo,dy=(g[0]-lg.lat)*111,dx=(g[1]-lg.lon)*111*Math.cos(lg.lat*Math.PI/180);if(Math.sqrt(dx*dx+dy*dy)<120)return true}return false}
     var ult=null;try{ult=JSON.parse(LS('cqUlt')||'null')}catch(e){}
-    function abrirBusqueda(){S.hidden=false;setTimeout(function(){document.getElementById('cqIn').focus()},50)}
-    b.addEventListener('click',abrirBusqueda);window.__cqAbrir=abrirBusqueda;
+    var MODO='lugar',IN=document.getElementById('cqIn'),TQ=0,AB=null,SUG=[];
+    function abrirBusqueda(m){MODO=m==='ciudad'?'ciudad':'lugar';document.getElementById('cqT').textContent=MODO==='ciudad'?L2('Elegí tu ciudad o ubicación','Escolha sua cidade ou local'):L2('Consultar otro lugar','Consultar outro lugar');
+      IN.value='';sugerir('');S.hidden=false;setTimeout(function(){IN.focus()},50)}
+    b.addEventListener('click',function(){abrirBusqueda('lugar')});window.__cqAbrir=abrirBusqueda;
+    function sinTilde(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+    function cercana(la,lo){var m=null,dm=1e9;for(var k in CIUDAD){var g=CIUDAD[k].geo,dy=(g[0]-la)*111,dx=(g[1]-lo)*111*Math.cos(la*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<dm){dm=d;m=k}}return[m,dm]}
+    function irCiudad(id){S.hidden=true;LS('c',id);LS('cM','1');LS('cSel','1');LS('cGPS','');location.href=WEB?'/'+id+'/':'?c='+id}
+    function elegir(x){if(x.gps)return usarGps();
+      if(MODO==='ciudad'){if(x.id)return irCiudad(x.id);var c=cercana(x.lat,x.lon);if(c[1]<=40){toast&&toast(L2('Te mostramos ','Mostramos ')+CIUDAD[c[0]].nombre+L2(', la ciudad con avisos más cercana (',', a cidade com avisos mais próxima (')+Math.round(c[1])+' km).');setTimeout(function(){irCiudad(c[0])},900);return}}
+      S.hidden=true;consultar({n:x.n,d:x.d,lat:x.lat,lon:x.lon})}
+    function usarGps(){if(!navigator.geolocation)return;R.innerHTML='<p>'+L2('Buscando tu ubicación…','Buscando sua localização…')+'</p>';
+      navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,lo=p.coords.longitude,c=cercana(la,lo);
+        if(MODO==='ciudad'&&c[1]<=120){LS('cGPS','1');irCiudad(c[0]);return}S.hidden=true;consultar({n:L2('Mi ubicación','Minha localização'),d:la.toFixed(3)+', '+lo.toFixed(3),lat:la,lon:lo})},
+        function(){R.innerHTML='<p>'+L2('No tenemos permiso de ubicación. Escribí el lugar.','Sem permissão de localização. Escreva o lugar.')+'</p>'},{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+    function pintarSug(){R.innerHTML='';IN.setAttribute('aria-expanded',SUG.length?'true':'false');
+      SUG.forEach(function(x,k){var bt=document.createElement('button');bt.type='button';bt.setAttribute('role','option');
+        bt.innerHTML=(x.gps?'<b>📍 '+esc(x.n)+'</b>':'<b>'+esc(x.n)+'</b>')+(x.id?'<small>✓ '+L2('Ciudad con avisos oficiales en la app','Cidade com avisos oficiais no app')+'</small>':x.d?'<small>'+esc(x.d)+'</small>':'');
+        bt.addEventListener('click',function(){elegir(x)});R.appendChild(bt)})}
+    function sugerir(q){var qs=sinTilde(q.trim()),loc=[];
+      if(qs.length>=1)for(var k in CIUDAD){var n=sinTilde(CIUDAD[k].nombre);if(n.indexOf(qs)===0||n.indexOf(' '+qs)>-1)loc.push({id:k,n:CIUDAD[k].nombre,d:'',lat:CIUDAD[k].geo[0],lon:CIUDAD[k].geo[1]})}
+      loc.sort(function(a,b){return sinTilde(a.n).indexOf(qs)-sinTilde(b.n).indexOf(qs)});
+      SUG=(qs.length?[]:[{gps:1,n:L2('Usar mi ubicación actual','Usar minha localização atual')}]).concat(loc.slice(0,4));pintarSug();
+      clearTimeout(TQ);if(qs.length<3)return;
+      TQ=setTimeout(function(){try{AB&&AB.abort()}catch(e){}AB=window.AbortController?new AbortController():null;var g=C.geo;
+        fetch('https://photon.komoot.io/api/?limit=7&lat='+g[0].toFixed(2)+'&lon='+g[1].toFixed(2)+'&q='+encodeURIComponent(q.trim()),AB?{signal:AB.signal}:{}).then(function(r){return r.json()}).then(function(j){
+          if(sinTilde(IN.value.trim())!==qs)return;var vis={};loc.forEach(function(x){vis[sinTilde(x.n)]=1});
+          var ext=(j.features||[]).map(function(f){var p=f.properties||{},c=f.geometry&&f.geometry.coordinates||[0,0],nom=p.name||p.street||p.city||'';
+            if(p.housenumber&&p.street)nom=p.street+' '+p.housenumber;var det=[p.city!==nom?p.city:'',p.state,p.country].filter(Boolean).join(', ');return{n:nom,d:det,lat:c[1],lon:c[0]}})
+            .filter(function(x){if(!x.n)return false;var k2=sinTilde(x.n+'|'+x.d);if(vis[k2]||vis[sinTilde(x.n)]&&!x.d)return false;vis[k2]=1;return true});
+          SUG=loc.slice(0,4).concat(ext).slice(0,8);if(!SUG.length){R.innerHTML='<p>'+L2('Sin resultados todavía: seguí escribiendo.','Nenhum resultado ainda: continue escrevendo.')+'</p>';return}pintarSug()}).catch(function(){})},250)}
+    IN.addEventListener('input',function(){sugerir(IN.value)});
+    IN.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){var f=R.querySelector('button');if(f){e.preventDefault();f.focus()}}});
+    R.addEventListener('keydown',function(e){var a=document.activeElement;if(e.key==='ArrowDown'&&a.nextElementSibling){e.preventDefault();a.nextElementSibling.focus()}if(e.key==='ArrowUp'){e.preventDefault();(a.previousElementSibling||IN).focus()}});
     document.getElementById('cqSX').addEventListener('click',function(){S.hidden=true});S.addEventListener('click',function(e){if(e.target===S)S.hidden=true});
     document.getElementById('cqF').addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('cqIn').value.trim();if(q.length<2)return;
+      var pr=SUG.filter(function(x){return !x.gps})[0];if(pr){elegir(pr);return}
       R.innerHTML='<p>'+L2('Buscando…','Buscando…')+'</p>';
       fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language='+(root.getAttribute('data-lang')==='es'?'es':'pt-BR')+'&q='+encodeURIComponent(q))
         .then(function(r){return r.json()}).then(function(j){if(!j.length){R.innerHTML='<p>'+L2('No encontramos ese lugar. Probá con la ciudad y el país.','Não encontramos esse lugar. Tente com a cidade e o país.')+'</p>';return}
           R.innerHTML='';j.forEach(function(x){var bt=document.createElement('button');bt.type='button';var nom=(x.name||x.display_name.split(',')[0]);bt.innerHTML='<b>'+esc(nom)+'</b><small>'+esc(x.display_name)+'</small>';
-            bt.addEventListener('click',function(){S.hidden=true;consultar({n:nom,d:x.display_name,lat:+x.lat,lon:+x.lon})});R.appendChild(bt)})})
+            bt.addEventListener('click',function(){elegir({n:nom,d:x.display_name,lat:+x.lat,lon:+x.lon})});R.appendChild(bt)})})
         .catch(function(){R.innerHTML='<p>'+L2('No se pudo buscar. Revisá la conexión.','Não foi possível buscar. Confira a conexão.')+'</p>'})});
     function consultar(lg){ult=lg;LS('cqUlt',JSON.stringify(lg));M.hidden=true;P.hidden=false;var box=document.getElementById('cqB');
       box.innerHTML='<h3>'+esc(lg.n)+'</h3><p class="cqsub">'+L2('Consultando…','Consultando…')+'</p>';
