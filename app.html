@@ -2449,7 +2449,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       g+='<polygon points="'+X(0)+','+(H-18)+' '+pts+' '+X(ser.length-1)+','+(H-18)+'" fill="url(#hyGr)"/><polyline points="'+pts+'" fill="none" stroke="#FFB238" stroke-width="2.5" stroke-linejoin="round"/>';
       g+='<circle cx="'+X(imx)+'" cy="'+Y(mx)+'" r="4" fill="#1b2430" stroke="#FFB238" stroke-width="2"/><text x="'+X(imx)+'" y="'+(Y(mx)-7)+'" text-anchor="middle" font-size="9" fill="currentColor">'+T('Máx. ','Máx. ')+Math.round(mx)+'°</text>';
       g+='<circle cx="'+X(imn)+'" cy="'+Y(mn)+'" r="4" fill="#1b2430" stroke="#FFB238" stroke-width="2"/><text x="'+X(imn)+'" y="'+(Y(mn)+15)+'" text-anchor="middle" font-size="9" fill="currentColor">'+T('Mín. ','Mín. ')+Math.round(mn)+'°</text></svg>';
-      o+=g+'<div class="hyseg" role="group"><button type="button" data-m="t"'+(MODO==='t'?' class="on"':'')+'>Real</button><button type="button" data-m="s"'+(MODO==='s'?' class="on"':'')+'>'+T('Sensación','Sensação')+'</button></div><p class="hynt">'+(MODO==='t'?T('La temperatura real.','A temperatura real.'):T('Cómo se siente, sumando viento y humedad.','Como se sente, somando vento e umidade.'))+'</p>';
+      o+=g+'<p class="hynt" style="margin-top:2px">'+T('Tocá o deslizá el dedo sobre los gráficos para ver hora por hora.','Toque ou deslize o dedo nos gráficos para ver hora a hora.')+'</p><div class="hyseg" role="group"><button type="button" data-m="t"'+(MODO==='t'?' class="on"':'')+'>Real</button><button type="button" data-m="s"'+(MODO==='s'?' class="on"':'')+'>'+T('Sensación','Sensação')+'</button></div><p class="hynt">'+(MODO==='t'?T('La temperatura real.','A temperatura real.'):T('Cómo se siente, sumando viento y humedad.','Como se sente, somando vento e umidade.'))+'</p>';
       // lluvia
       var pmx=d.precipitation_probability_max[n]||0,R=function(v){return 10+(100-v)/100*80},rp=pp.map(function(v,i){return X(i).toFixed(1)+','+R(v).toFixed(1)}).join(' ');
       var r='<h4 style="margin-top:12px">'+T('PROBABILIDAD DE LLUVIA','PROBABILIDADE DE CHUVA')+'</h4><p class="hynt" style="margin:0 0 4px">'+T('Máxima del día: ','Máxima do dia: ')+pmx+'%</p><svg class="hych" viewBox="0 0 '+W+' 106" role="img" aria-label="'+T('Probabilidad de lluvia por hora','Probabilidade de chuva por hora')+'">';
@@ -2458,7 +2458,21 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       r+='<polygon points="'+X(0)+',90 '+rp+' '+X(pp.length-1)+',90" fill="#5BB8FF" fill-opacity=".25"/><polyline points="'+rp+'" fill="none" stroke="#5BB8FF" stroke-width="2"/></svg>';
       E.innerHTML=o+r;
       E.querySelectorAll('.hyds button').forEach(function(b){b.addEventListener('click',function(){dia(+b.getAttribute('data-n'))})});
-      E.querySelectorAll('.hyseg button').forEach(function(b){b.addEventListener('click',function(){MODO=b.getAttribute('data-m');dia(DSEL)})})}
+      E.querySelectorAll('.hyseg button').forEach(function(b){b.addEventListener('click',function(){MODO=b.getAttribute('data-m');dia(DSEL)})});
+      // recorrer hora a hora: tocar o deslizar sobre cualquiera de los dos gráficos mueve el cursor en ambos
+      var sv=E.querySelectorAll('svg.hych'),NS='http://www.w3.org/2000/svg';
+      function cur(i){i=Math.max(0,Math.min(ser.length-1,i));var x=X(i),hr=h.time[ix[i]].slice(11,13)+' h';
+        [[sv[0],Y(ser[i]),hr+' · '+Math.round(ser[i])+'° '+ic(h.weather_code[ix[i]]),22,H-18],[sv[1],R(pp[i]),hr+' · '+pp[i]+'%',10,90]].forEach(function(a){
+          var g=a[0].querySelector('.hycur');if(!g){g=document.createElementNS(NS,'g');g.setAttribute('class','hycur');a[0].appendChild(g)}
+          var tx=Math.max(34,Math.min(W-70,x));
+          g.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="'+a[3]+'" y2="'+a[4]+'" stroke="currentColor" stroke-width="1.5"/><circle cx="'+x+'" cy="'+a[1]+'" r="4.5" fill="#fff" stroke="#1b2430" stroke-width="2"/><rect x="'+(tx-34)+'" y="'+(a[3]-2)+'" width="68" height="15" rx="7" fill="#E9F1F8"/><text x="'+tx+'" y="'+(a[3]+9)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0E1A2A">'+a[2]+'</text>'})}
+      function pos(e,el){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;return Math.round((x-4)/((W-40)/(ser.length-1)))}
+      sv.forEach(function(el){el.style.touchAction='pan-y';el.style.cursor='crosshair';el.style.userSelect='none';el.style.webkitUserSelect='none';
+        el.addEventListener('pointerdown',function(e){el.setPointerCapture&&el.setPointerCapture(e.pointerId);cur(pos(e,el))});
+        el.addEventListener('pointermove',function(e){if(e.buttons||e.pointerType==='mouse')cur(pos(e,el))});
+        el.setAttribute('tabindex','0');el.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();CI+=(e.key==='ArrowRight'?1:-1);cur(CI)}})});
+      var CI=n===0?Math.max(0,ix.indexOf(ix.filter(function(i){return h.time[i]<=j.current.time})[ix.filter(function(i){return h.time[i]<=j.current.time}).length-1])):12;
+      var cur0=cur;cur=function(i){CI=Math.max(0,Math.min(ser.length-1,i));cur0(CI)};cur(CI)}
     var cache=null,cacheT=0;
     function abrir(){S.hidden=false;document.body.style.overflow='hidden';
       if(cache&&Date.now()-cacheT<15*60000){pintar(cache);return}
