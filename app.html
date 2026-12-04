@@ -587,7 +587,7 @@
   .cq7{display:grid;gap:4px}.cq7>div{display:grid;grid-template-columns:44px 26px 70px 1fr;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.07);font-size:13.5px}
   .cq7>div.n1{background:rgba(245,208,0,.16)}.cq7>div.n2{background:rgba(255,138,31,.18)}.cq7>div.n3{background:rgba(255,59,48,.18)}.cq7 i{font-style:normal}.cq7 small{opacity:.85}
   .hrin{display:flex;flex-direction:column;gap:6px}.hrr{display:flex;gap:8px}.hrc{display:block;color:var(--amber);flex:none}.hrc circle{fill:var(--card);stroke:var(--amber);stroke-width:2}
-  .wx .mm{margin-top:2px}
+  .wx .mm{margin-top:4px;font-size:15px;font-weight:600;color:var(--text)}
   .lgtmp{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.lgtmp b{display:block;font-size:14.5px}.lgtmp small{display:block;font-size:12.5px;color:var(--muted)}.lgtmp input[type=date]{margin-top:6px;font:inherit;font-size:16px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--strong)}.lgx{font-weight:600;color:var(--amber);font-size:12px}
   .preg{display:block;font-size:11.5px;font-weight:600;opacity:.6;text-decoration:line-through}.p50{display:inline-block;font-size:10px;font-weight:800;color:#05351c;background:#3ddc84;border-radius:4px;padding:1px 5px;margin:2px 0 3px}
   [data-pago="ar"] .pmp .pra,html:not([data-pago="ar"]) .pmp .prb{display:flex!important;flex-direction:column;align-items:center}
@@ -656,7 +656,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
 /* Chrome, Firefox, Edge y la app de Google en iPhone dibujan su barra de abajo encima de la página: se deja ese lugar libre */
 html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-bottom:96px}</style>
 <script>if(/(CriOS|FxiOS|EdgiOS|GSA\/)/.test(navigator.userAgent))document.documentElement.classList.add('iosbar')</script>
-<link rel="stylesheet" href="/assets/refinado.css?v=3"><script src="/assets/refinado.js?v=2" defer></script><script src="/assets/widget.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/refinado.css?v=4"><script src="/assets/refinado.js?v=2" defer></script><script src="/assets/widget.js?v=2" defer></script>
 </head>
 <body>
 
@@ -1399,7 +1399,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var hs=(WX.horas||[]).map(function(h){return +h.temp}).filter(function(x){return !isNaN(x)}).concat([+WX.temp]);
     var ta=+WX.temp,rh=+WX.humedad||0,ws=(+WX.viento_kmh||0)/3.6,ev=rh/100*6.105*Math.exp(17.27*ta/(237.7+ta)),st=Math.round(ta+0.33*ev-0.7*ws-4);
     var d0=WX.dias&&WX.dias[0]&&WX.dias[0].f===new Date(Date.now()-3*3600000).toISOString().slice(0,10)?WX.dias[0]:null;
-    set('wxMm',d0?(l==='es'?'Hoy: máx ':'Hoje: máx ')+d0.mx+'° · '+(l==='es'?'mín ':'mín ')+d0.mn+'°':(l==='es'?'Máx ':'Máx ')+Math.max.apply(null,hs)+'° · '+(l==='es'?'Mín ':'Mín ')+Math.min.apply(null,hs)+'° '+(l==='es'?'(próx. 12 h)':'(próx. 12 h)')+(rh?' · '+(l==='es'?'Sensación ':'Sensação ')+st+'°':''));
+    set('wxMm',d0?'Máx '+d0.mx+'° · Mín '+d0.mn+'°':(l==='es'?'Máx ':'Máx ')+Math.max.apply(null,hs)+'° · '+(l==='es'?'Mín ':'Mín ')+Math.min.apply(null,hs)+'° '+(l==='es'?'(próx. 24 h)':'(próx. 24 h)')+(rh?' · '+(l==='es'?'Sensación ':'Sensação ')+st+'°':''));
     set('wxIco2',WX.prox.ico||'');set('wxTemp2',WX.prox.temp+'°');set('wxDs2',WX.prox[l]||'');
     set('wxMt2',WX.prox.mm>0?(l==='es'?'Lluvia estimada ':'Chuva estimada ')+String(WX.prox.mm).replace('.',',')+' mm':(l==='es'?'Sin lluvia prevista':'Sem chuva prevista'));
     reloj();
@@ -1795,7 +1795,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       if(/geada|helada/.test(t))up('geada',n);if(/calor/.test(t))up('calor',n);if(/frio|frío/.test(t))up('frio',n);if(/seca|sequ|estiagem|umidade|humedad/.test(t))up('seca',n);if(/raio|rayo/.test(t))up('raios',n)}
     return r}
   function pintarRiesgo(){var e=document.getElementById('rk');if(!e)return;var l=root.getAttribute('data-lang')==='es'?'es':'pt';
-    var h=(WX&&WX.horas&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000))?WX.horas:[],r=riesgoDe(h);window.__RIESGO=r;if(VZ.lista.length)safe(vzPintar);
+    var h=(WX&&WX.horas&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000))?WX.horas.slice(0,12):[],r=riesgoDe(h);window.__RIESGO=r;if(VZ.lista.length)safe(vzPintar);
     safe(function(){var hay=FEN.some(function(f){return (r[f[0]]||0)>0}),u=document.querySelector('.rkt .rgi use');if(u)u.setAttribute('href',hay?'#i-riesgo':'#i-ok')});
     e.innerHTML=FEN.map(function(f){var n=r[f[0]]||0;return'<div class="rki n'+n+'"><svg aria-hidden="true"><use href="#i-'+f[0]+'"/></svg>'+esc(l==='es'?f[2]:f[1])+'<em>'+NV[l][n]+'</em></div>'}).join('');
     /* riesgo de ahora: solo la hora actual y los avisos ya vigentes; se muestran unicamente los fenomenos con nivel */
@@ -1848,7 +1848,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function wmo(c){for(var i=0;i<WMOT.length;i++)if(WMOT[i][0].indexOf(c)>=0)return WMOT[i];return[[],'','','']}
   function km(a,b){var R=6371,x=(b[0]-a[0])*Math.PI/180,y=(b[1]-a[1])*Math.PI/180,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
   /* ---- tablero personalizable: orden y visibilidad de cada cuadro, guardados en el dispositivo ---- */
-  var BLK=[['wx','Agora e próxima hora','Ahora y próxima hora'],['ya','Risco climatológico agora','Riesgo climatológico ahora'],['hrs','Próximas 12 horas','Próximas 12 horas'],['av','Avisos oficiais','Avisos oficiales'],['rk','Risco climatológico 12 h','Riesgo climatológico 12 h']];
+  var BLK=[['wx','Agora e próxima hora','Ahora y próxima hora'],['ya','Risco climatológico agora','Riesgo climatológico ahora'],['hrs','Próximas 24 horas','Próximas 24 horas'],['av','Avisos oficiais','Avisos oficiales'],['rk','Risco climatológico 12 h','Riesgo climatológico 12 h']];
   function dashGet(){return BLK.map(function(b){return{id:b[0],on:true}})}
   function dashGetViejo(){var d;try{d=JSON.parse(LS('dash')||'null')}catch(e){d=null}
     var ids=BLK.map(function(b){return b[0]});if(!d||!d.length)return ids.map(function(i){return{id:i,on:true}});

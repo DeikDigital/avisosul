@@ -17,10 +17,10 @@ API = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat}&lon=
 CONTACTO = os.environ.get("AVISOSUL_CONTACTO") or "https://avisosul.com"
 _RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
 CIUDADES = {c["slug"]: (c["lat"], c["lon"]) for c in json.load(open(_RUTA, encoding="utf-8"))}
-# Proximas 12 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
+# Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
 OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
-      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=12&timezone=America%2FSao_Paulo")
+      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=24&timezone=America%2FSao_Paulo")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 
