@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Rayos del satélite GOES-19 (instrumento GLM, datos públicos de NOAA) sobre el sur de Brasil y el centro de Argentina.
+"""Rayos del satélite GOES-19 (instrumento GLM, datos públicos de NOAA) sobre toda Argentina y todo Brasil
+(las ciudades de la app van primero cuando hay que recortar).
 Baja los archivos de los últimos minutos, se queda con los rayos de la zona y escribe rayos.json.
 Corre en GitHub Actions (necesita la librería netCDF4, que el hosting no tiene).
 Uso: python3 agente_rayos.py [salida.json]"""
@@ -9,7 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
 VENTANA_MIN = 15          # rayos que se muestran
 VENTANA_MOV = 30          # rayos que se usan para ver hacia dónde se mueve cada tormenta
-CAJA = (-41.0, -14.5, -72.0, -41.0)      # lat mín, lat máx, lon mín, lon máx
+CAJA = (-56.0, 6.0, -75.0, -34.0)       # toda Argentina y todo Brasil: lat mín, lat máx, lon mín, lon máx
+ZONA = (-41.0, -14.5, -72.0, -41.0)      # donde están las ciudades de la app: sus rayos y tormentas van primero en el archivo
 RADIO_KM = 40
 MAX_PUNTOS = 5000
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +61,9 @@ def leer(clave, dato):
 def km(a1, o1, a2, o2):
     p = math.pi / 180; x = (o2 - o1) * p * math.cos((a1 + a2) / 2 * p); y = (a2 - a1) * p
     return 6371 * math.hypot(x, y)
+
+def en_zona(a, b):
+    return ZONA[0] <= a <= ZONA[1] and ZONA[2] <= b <= ZONA[3]
 
 def agrupar(rayos, ahora):
     """Junta los rayos en tormentas (celdas de 0,2° pegadas entre sí) y calcula hacia dónde se mueve cada una:
@@ -143,8 +148,8 @@ def main():
     rayos.sort(key=lambda r: -r[2])
     out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": len(claves), "total": len(rayos),
            "fuente": "NOAA GOES-19 GLM", "ciudades": ciudades,
-           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia") if k in t} for t in tormentas[:60]],
-           "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in rayos[:MAX_PUNTOS]]}
+           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia") if k in t} for t in (sorted(tormentas, key=lambda t: not en_zona(t["lat"], t["lon"])))[:120]],
+           "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in sorted(rayos, key=lambda r: not en_zona(r[0], r[1]))[:MAX_PUNTOS]]}
     json.dump(out, open(salida, "w", encoding="utf-8"), separators=(",", ":"))
     print(f"archivos {len(claves)} · rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
 
