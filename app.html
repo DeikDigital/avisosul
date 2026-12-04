@@ -718,7 +718,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
 /* Chrome, Firefox, Edge y la app de Google en iPhone dibujan su barra de abajo encima de la página: se deja ese lugar libre */
 html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-bottom:96px}</style>
 <script>if(/(CriOS|FxiOS|EdgiOS|GSA\/)/.test(navigator.userAgent))document.documentElement.classList.add('iosbar')</script>
-<link rel="stylesheet" href="/assets/refinado.css?v=4"><script src="/assets/refinado.js?v=2" defer></script><script src="/assets/widget.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/refinado.css?v=4"><script src="/assets/refinado.js?v=3" defer></script><script src="/assets/widget.js?v=2" defer></script>
 </head>
 <body>
 
@@ -2691,7 +2691,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       var r=window.__RIESGO||{};mx=Math.max(mx,Math.min(3,r.granizo||0));var vv=D.vivo;if(vv&&vv.n>mx)mx=vv.n;
       var NG=[T('Bajo','Baixo'),T('Moderado','Moderado'),T('Alto','Alto'),T('Muy alto','Muito alto')];
       var sem=Object.keys(dias).sort().filter(function(d){return dias[d]>=2}).slice(0,3).map(function(d){return DD[T('es','pt')][new Date(d+'T12:00').getDay()]});
-      if(!document.getElementById('herr')&&window.__herr)e.parentNode.insertBefore(window.__herr(),e.nextSibling);
+      var hb=document.getElementById('herr');if(!hb&&window.__herr)hb=window.__herr();var hr=document.getElementById('hrs');   /* entre las próximas 24 h y los próximos 7 días */
+      if(hb&&hr&&hb.previousElementSibling!==hr)hr.parentNode.insertBefore(hb,hr.nextSibling);else if(hb&&!hr&&!hb.parentNode)e.parentNode.insertBefore(hb,e.nextSibling);
       e.className='grh n'+mx;
       var hz=tmx?new Date(tmx*1000).toLocaleTimeString(T('es-AR','pt-BR'),{hour:'2-digit',hourCycle:'h23',timeZone:TZ[cid]}).slice(0,2):'';
       var sub=vv?'⚡ '+(vv.min?T('En vivo: tormenta con granizo posible, llegaría en ~','Ao vivo: tempestade com granizo possível, chegaria em ~')+vv.min+' min':T('En vivo: tormenta con granizo posible sobre la ciudad','Ao vivo: tempestade com granizo possível sobre a cidade')):
@@ -2723,6 +2724,10 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var h=b.getAttribute('data-h');
         if(h==='wa'){var w=document.getElementById('waBox')||document.getElementById('ajustes');if(w){w.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){var t=document.getElementById('waTel');if(t&&!PM())return;if(t)t.focus({preventScroll:true})},700)}return}
         if(!PM())return bloqueo();if(h==='inf')infAbrir();else hisAbrir()});return d};
+    /* los botones van entre las próximas 24 h y los próximos 7 días, aunque todavía no haya datos de granizo */
+    function ubicar(){var hr=document.getElementById('hrs');if(!hr)return;var hb=document.getElementById('herr')||window.__herr();
+      if(hb.previousElementSibling!==hr)hr.parentNode.insertBefore(hb,hr.nextSibling)}
+    setTimeout(function(){safe(ubicar)},300);setTimeout(function(){safe(ubicar)},3000);
     /* ===== Modo manejo: con la app abierta, avisa con voz si entrás en lluvia o hay rayos cerca ===== */
     var MM={w:null,t:0,lock:null,ult:'',pos:null};
     function decir(t){try{var u=new SpeechSynthesisUtterance(t);u.lang=T('es-AR','pt-BR');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}

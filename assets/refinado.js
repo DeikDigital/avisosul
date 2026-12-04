@@ -31,7 +31,7 @@ window.rfDias=function(D){var hr=document.getElementById('hrs'),v=document.query
   var e=document.createElement('div');e.className='rf7';e.innerHTML='<h3><span class="pt">Próximos 7 dias</span><span class="es">Próximos 7 días</span></h3><ol>'+D.map(function(x){
    var d=new Date(x.f+'T12:00:00'),w=d.getDay(),pt=x.f===hoy?'hoje':DP[w],es=x.f===hoy?'hoy':DE[w];
    return'<li><span class="pt">'+pt+'</span><span class="es">'+es+'</span><i>'+svg(x.k)+'</i><b>'+Math.round(x.mx)+'°</b><span class="mn">/'+Math.round(x.mn)+'°</span>'+(x.mm>=1?'<span class="p">'+Math.round(x.mm)+' mm</span>':'')+'</li>'}).join('')+'</ol>';
-  hr.parentNode.insertBefore(e,hr.nextSibling)};
+  hr.parentNode.insertBefore(e,(hr.nextElementSibling&&hr.nextElementSibling.id==='herr'?hr.nextElementSibling:hr).nextSibling)};
 if(window.__RF7)window.rfDias(window.__RF7);
 
 })();
