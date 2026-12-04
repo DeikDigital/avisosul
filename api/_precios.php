@@ -7,6 +7,8 @@
    - La oferta relámpago vale solo en la ciudad donde hay un temporal (aviso oficial vigente o reportes de vecinos).
    - Argentina cobra con Mercado Pago (el monto lo pone este servidor). Brasil cobra con Hotmart, donde cada precio es una
      oferta fija: para un descuento hace falta su enlace de oferta; si no está cargado, se usa la del precio mínimo.
+   - Cuando Paddle está configurado (datos_privados/paddle.json), Brasil y el resto del mundo ("us", en dólares) cobran con
+     Paddle y el monto lo pone este servidor, igual que en Argentina.
    Configuración: datos_privados/precios.json (se edita desde /admin/). */
 
 const PLANES_P = ['mensal', 'temporada', 'anual'];
@@ -14,7 +16,8 @@ const PLANES_P = ['mensal', 'temporada', 'anual'];
 function precios_base() {
     return [
         'maximos' => ['ar' => ['mensal' => 9980, 'temporada' => 29980, 'anual' => 59980],
-                      'br' => ['mensal' => 49.90, 'temporada' => 149.90, 'anual' => 299.90]],
+                      'br' => ['mensal' => 49.90, 'temporada' => 149.90, 'anual' => 299.90],
+                      'us' => ['mensal' => 9.99, 'temporada' => 29.99, 'anual' => 59.99]],
         'piso' => 70,
         'relampago' => ['activa' => true, 'descuento' => 70, 'radio_km' => 50, 'horas' => 6, 'min_vecinos' => 2],
         'campanas' => [
@@ -28,14 +31,20 @@ function precios_base() {
 function precios_cfg() {
     $f = dir_privado() . '/precios.json';
     $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
-    return array_replace(precios_base(), $c);
+    $b = precios_base(); $r = array_replace($b, $c);
+    $r['maximos'] = array_replace($b['maximos'], $c['maximos'] ?? []);   // un precios.json viejo sin dólares sigue teniendo los de lista
+    return $r;
 }
-/* Redondeo comercial: Argentina termina en 990, Brasil en ,90. */
+function cfg_paddle() { $f = dir_privado() . '/paddle.json'; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
+function paddle_activo($pais) { $c = cfg_paddle(); return !empty($c['api_key']) && !empty($c['producto']) && in_array($pais, $c['paises'] ?? [], true); }
+/* Redondeo comercial: Argentina termina en 990, Brasil en ,90, dólares en ,99. */
 function redondear($pais, $x) {
     if ($pais === 'ar') return max(990, (int)(round(($x + 10) / 1000) * 1000 - 10));
+    if ($pais === 'us') return round(max(0, round($x - 0.99)) + 0.99, 2);
     $n = round($x - 0.90); return round(max(0, $n) + 0.90, 2);
 }
 function fmt_precio($pais, $x) {
+    if ($pais === 'us') return 'US$ ' . number_format($x, 2, '.', ',');
     return $pais === 'ar' ? '$ ' . number_format($x, 0, ',', '.') : 'R$ ' . number_format($x, 2, ',', '.');
 }
 function hoy_ar() { return (new DateTime('now', new DateTimeZone('America/Argentina/Cordoba')))->format('Y-m-d'); }
@@ -88,11 +97,12 @@ function precios_para($slug = '') {
     $d = min($d, $piso);
     $out = ['descuento' => $d, 'relampago' => $rel && $motivo && $motivo['id'] === 'relampago',
             'campana' => $motivo ? ['id' => $motivo['id'], 'es' => $motivo['es'], 'pt' => $motivo['pt'], 'hasta' => $motivo['hasta'] ?? null] : null];
-    $ofs = br_ofertas($cfg);
-    foreach (['ar', 'br'] as $pais) foreach (PLANES_P as $p) {
+    $ofs = br_ofertas($cfg); $brPaddle = paddle_activo('br'); $out['cobro'] = ['ar' => 'mercadopago', 'br' => $brPaddle ? 'paddle' : 'hotmart', 'us' => paddle_activo('us') ? 'paddle' : null];
+    foreach (['ar', 'br', 'us'] as $pais) foreach (PLANES_P as $p) {
+        if (empty($cfg['maximos'][$pais])) continue;
         $max = (float)$cfg['maximos'][$pais][$p]; $min = redondear($pais, $max * (1 - $piso / 100));
         $pr = $d ? max($min, redondear($pais, $max * (1 - $d / 100))) : $max; $link = null;
-        if ($pais === 'br') {   // Hotmart: solo precios con oferta cargada; si falta, el mínimo
+        if ($pais === 'br' && !$brPaddle) {   // Hotmart: solo precios con oferta cargada; si falta, el mínimo
             $o = $ofs[(string)$d][$p] ?? null;
             if ($d && !empty($o['link'])) { $pr = (float)($o['precio'] ?? $pr); $link = $o['link']; }
             else { $o = $ofs[(string)$piso][$p] ?? null; $pr = (float)($o['precio'] ?? $min); $link = $o['link'] ?? null; }

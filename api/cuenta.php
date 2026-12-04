@@ -48,7 +48,7 @@ function nv_de($tok) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    if (isset($_GET['cfg'])) { $gf = dir_privado() . '/google.json'; $gc = file_exists($gf) ? json_decode(file_get_contents($gf), true) : []; salir(['ok' => true, 'google' => cfg_google(), 'maps' => $gc['maps_key'] ?? null, 'hotmart' => hm_links($_GET['c'] ?? ''), 'mp' => mp_ok()]); }
+    if (isset($_GET['cfg'])) { $gf = dir_privado() . '/google.json'; $gc = file_exists($gf) ? json_decode(file_get_contents($gf), true) : []; salir(['ok' => true, 'google' => cfg_google(), 'maps' => $gc['maps_key'] ?? null, 'hotmart' => hm_links($_GET['c'] ?? ''), 'mp' => mp_ok(), 'paddle' => array_values(array_filter(['br', 'us'], 'paddle_activo'))]); }
     $c = cuenta_de($_GET['token'] ?? '');
     if (!$c) { $n = nv_de($_GET['token'] ?? ''); if ($n) salir(['ok' => true, 'email' => $n['email'], 'ajustes' => $n['ajustes'] ?? (object)[], 'premium' => nv_premium($_GET['token'] ?? '', $n), 'nv' => true]); }
     if (!$c) salir(['ok' => false, 'error' => 'sesion'], 401);
