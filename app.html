@@ -581,6 +581,7 @@
   /* cuando paso */
   .vzw{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.vzw button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--strong);cursor:pointer}.vzw button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
   /* ajustes de avisos */
+  #bCq>i{display:none}
   .hrin{display:flex;flex-direction:column;gap:6px}.hrr{display:flex;gap:8px}.hrc{display:block;color:var(--amber);flex:none}.hrc circle{fill:var(--card);stroke:var(--amber);stroke-width:2}
   .wx .mm{margin-top:2px}
   .lgtmp{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.lgtmp b{display:block;font-size:14.5px}.lgtmp small{display:block;font-size:12.5px;color:var(--muted)}.lgtmp input[type=date]{margin-top:6px;font:inherit;font-size:16px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--strong)}.lgx{font-weight:600;color:var(--amber);font-size:12px}
@@ -1152,8 +1153,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <div class="onbc gl cqs">
     <button type="button" class="pmx" id="cqSX" aria-label="Fechar / Cerrar">×</button>
     <h2 id="cqT"><span class="pt">Consultar um lugar</span><span class="es">Consultar un lugar</span></h2>
-    <form id="cqF" class="pmcod" style="border:0;margin:0;padding:0"><label for="cqIn"><span class="pt">Cidade, bairro, endereço ou região</span><span class="es">Ciudad, barrio, dirección o región</span></label>
-      <div><input id="cqIn" autocomplete="off" placeholder="Ex.: Cascavel, PR"><button type="submit"><span class="pt">Buscar</span><span class="es">Buscar</span></button></div></form>
+    <form id="cqF" class="pmcod" style="border:0;margin:0;padding:0"><label for="cqIn"><span class="pt">Qualquer cidade, bairro ou endereço do mundo</span><span class="es">Cualquier ciudad, barrio o dirección del mundo</span></label>
+      <div><input id="cqIn" autocomplete="off" placeholder="Ej.: Buenos Aires · Ex.: Cascavel, PR"><button type="submit"><span class="pt">Buscar</span><span class="es">Buscar</span></button></div></form>
     <div id="cqR" class="cqr"></div>
     <small class="cqsrc">Busca: © OpenStreetMap (Nominatim)</small>
   </div>
@@ -1337,8 +1338,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     e=document.querySelectorAll('[data-k]');for(i=0;i<e.length;i++){var k=e[i].getAttribute('data-k');if(t[k])e[i].textContent=t[k]}
     e=document.getElementById('fontes');if(e){e.innerHTML=C.fontes.map(function(f){return'<li>'+esc(f)+'</li>'}).join('')}
     e=document.getElementById('tels');if(e){e.innerHTML=C.tels.map(function(x){return'<a href="tel:'+x[0]+'">'+x[0]+' <small>'+esc(l==='es'?x[2]:x[1])+'</small></a>'}).join('')}
-    e=document.getElementById('selCity');if(e&&!e.options.length){var oh='';for(var id2 in CIUDAD){if(OCULTAS[id2]&&id2!==cid&&PAISM!=='ar')continue;oh+='<option value="'+id2+'"'+(id2===cid?' selected':'')+'>'+esc(CIUDAD[id2].nombre)+'</option>'}e.innerHTML=oh;
-      e.addEventListener('change',function(){LS('c',this.value);LS('cM','1');LS('cSel','1');LS('cGPS','');location.href=WEB?'/'+this.value+'/':'?c='+this.value})}
+    e=document.getElementById('selCity');if(e&&!e.options.length){var oh='<option value="__buscar">🔎 '+esc(l==='es'?'Buscar cualquier lugar del mundo…':'Buscar qualquer lugar do mundo…')+'</option>';for(var id2 in CIUDAD){if(OCULTAS[id2]&&id2!==cid&&PAISM!=='ar')continue;oh+='<option value="'+id2+'"'+(id2===cid?' selected':'')+'>'+esc(CIUDAD[id2].nombre)+'</option>'}e.innerHTML=oh;
+      e.addEventListener('change',function(){if(this.value==='__buscar'){this.value=cid;window.__cqAbrir&&window.__cqAbrir();return}LS('c',this.value);LS('cM','1');LS('cSel','1');LS('cGPS','');location.href=WEB?'/'+this.value+'/':'?c='+this.value})}
     e=document.getElementById('cities');if(e){var h='';for(var id in CIUDAD){if(OCULTAS[id]&&id!==cid&&PAISM!=='ar')continue;h+='<a href="'+(WEB?'/'+id+'/':'?c='+id)+'"'+(id===cid?' aria-current="true"':'')+'>'+esc(CIUDAD[id].nombre)+'</a>'}e.innerHTML=h}
     document.title=MARCA+' — '+C.nombre;
     e=document.getElementById('bShare');if(e){e.href='https://wa.me/?text='+encodeURIComponent(t.ej+'\n\n'+(l==='es'?'Avisos gratis en tu WhatsApp: ':'Avisos grátis no seu WhatsApp: ')+'https://avisosul.com/'+cid+'/')}
@@ -1614,14 +1615,15 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   safe(function(){var b=document.getElementById('bCq'),S=document.getElementById('cqS'),P=document.getElementById('cqP'),M=document.getElementById('cqM'),R=document.getElementById('cqR');if(!b)return;
     var WMO={0:['☀️','Céu limpo','Cielo despejado'],1:['🌤️','Poucas nuvens','Poco nublado'],2:['⛅','Parcialmente nublado','Parcialmente nublado'],3:['☁️','Nublado','Nublado'],45:['🌫️','Neblina','Niebla'],48:['🌫️','Neblina','Niebla'],51:['🌦️','Garoa','Llovizna'],53:['🌦️','Garoa','Llovizna'],55:['🌧️','Garoa forte','Llovizna fuerte'],61:['🌦️','Chuva fraca','Lluvia débil'],63:['🌧️','Chuva','Lluvia'],65:['🌧️','Chuva forte','Lluvia fuerte'],80:['🌦️','Pancadas','Chaparrones'],81:['🌧️','Pancadas fortes','Chaparrones fuertes'],82:['🌧️','Pancadas muito fortes','Chaparrones muy fuertes'],95:['⛈️','Tempestade','Tormenta'],96:['⛈️','Tempestade com granizo','Tormenta con granizo'],99:['⛈️','Tempestade com granizo forte','Tormenta con granizo fuerte']};
     function wmo(c){return WMO[c]||WMO[Math.floor(c/10)*10]||['🌡️','—','—']}
+    function cqZona(lg){for(var k in CIUDAD){var g=CIUDAD[k].geo,dy=(g[0]-lg.lat)*111,dx=(g[1]-lg.lon)*111*Math.cos(lg.lat*Math.PI/180);if(Math.sqrt(dx*dx+dy*dy)<80)return true}return false}
     var ult=null;try{ult=JSON.parse(LS('cqUlt')||'null')}catch(e){}
-    function abrirBusqueda(){if(!esPremium()){bloqueo();return}S.hidden=false;setTimeout(function(){document.getElementById('cqIn').focus()},50)}
-    b.addEventListener('click',abrirBusqueda);
+    function abrirBusqueda(){S.hidden=false;setTimeout(function(){document.getElementById('cqIn').focus()},50)}
+    b.addEventListener('click',abrirBusqueda);window.__cqAbrir=abrirBusqueda;
     document.getElementById('cqSX').addEventListener('click',function(){S.hidden=true});S.addEventListener('click',function(e){if(e.target===S)S.hidden=true});
     document.getElementById('cqF').addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('cqIn').value.trim();if(q.length<2)return;
       R.innerHTML='<p>'+L2('Buscando…','Buscando…')+'</p>';
-      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=br,ar,uy,py&accept-language='+(root.getAttribute('data-lang')==='es'?'es':'pt-BR')+'&q='+encodeURIComponent(q))
-        .then(function(r){return r.json()}).then(function(j){if(!j.length){R.innerHTML='<p>'+L2('No encontramos ese lugar. Probá con la ciudad y el estado.','Não encontramos esse lugar. Tente com a cidade e o estado.')+'</p>';return}
+      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language='+(root.getAttribute('data-lang')==='es'?'es':'pt-BR')+'&q='+encodeURIComponent(q))
+        .then(function(r){return r.json()}).then(function(j){if(!j.length){R.innerHTML='<p>'+L2('No encontramos ese lugar. Probá con la ciudad y el país.','Não encontramos esse lugar. Tente com a cidade e o país.')+'</p>';return}
           R.innerHTML='';j.forEach(function(x){var bt=document.createElement('button');bt.type='button';var nom=(x.name||x.display_name.split(',')[0]);bt.innerHTML='<b>'+esc(nom)+'</b><small>'+esc(x.display_name)+'</small>';
             bt.addEventListener('click',function(){S.hidden=true;consultar({n:nom,d:x.display_name,lat:+x.lat,lon:+x.lon})});R.appendChild(bt)})})
         .catch(function(){R.innerHTML='<p>'+L2('No se pudo buscar. Revisá la conexión.','Não foi possível buscar. Confira a conexão.')+'</p>'})});
@@ -1639,13 +1641,13 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         if(/tempest|tormenta/.test(t)){up('chuva',n);up('vendaval',n);up('raios',n);up('granizo',n)}if(/chuva|lluvia/.test(t))up('chuva',n);if(/vent|vient|vendaval/.test(t))up('vendaval',n);if(/granizo/.test(t))up('granizo',n)});
       var hay=FEN.some(function(f){return (r[f[0]]||0)>0}),orden=FEN.filter(function(f){return (r[f[0]]||0)>0}).sort(function(a,b){return r[b[0]]-r[a[0]]}),f0=orden[0],n0=f0?r[f0[0]]:0;
       var big='<div class="cqbig n'+n0+'"><svg aria-hidden="true"><use href="#i-'+(f0?f0[0]:'ok')+'"/></svg><div><small>'+L2('Riesgo climatológico en este lugar','Risco climatológico neste lugar')+'</small><b>'+(f0?esc(l==='es'?f0[2]:f0[1])+' · '+NV[l][n0]:L2('Sin riesgo','Sem risco'))+'</b>'+
-        (orden.length>1?'<em>+ '+orden.slice(1).map(function(f){return esc(l==='es'?f[2]:f[1])}).join(', ')+'</em>':'<em>'+L2('Próximas 12 horas, con avisos oficiales','Próximas 12 horas, com avisos oficiais')+'</em>')+'</div></div>';
+        (orden.length>1?'<em>+ '+orden.slice(1).map(function(f){return esc(l==='es'?f[2]:f[1])}).join(', ')+'</em>':'<em>'+(cqZona(lg)?L2('Próximas 12 horas, con avisos oficiales','Próximas 12 horas, com avisos oficiais'):L2('Próximas 12 horas, según el pronóstico','Próximas 12 horas, pela previsão'))+'</em>')+'</div></div>';
       box.innerHTML='<h3>'+esc(lg.n)+'</h3><p class="cqsub">'+esc(lg.d||'')+'</p>'+big+now+(h?'<div class="cqh">'+h+'</div>':'<p class="cqsub">'+L2('Pronóstico no disponible ahora.','Previsão indisponível agora.')+'</p>')+
         '<p class="cqsub" style="margin:0 0 6px"><svg aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px"><use href="#i-'+(hay?'riesgo':'ok')+'"/></svg> '+L2('Riesgo climatológico · 12 h','Risco climatológico · 12 h')+'</p>'+
         '<div class="cqk">'+FEN.map(function(f){var n=r[f[0]]||0;return '<div class="n'+n+'"><svg aria-hidden="true"><use href="#i-'+f[0]+'"/></svg>'+esc(l==='es'?f[2]:f[1])+'<em>'+NV[l][n]+'</em></div>'}).join('')+'</div>'+
-        (av.length?av.map(function(a){return '<div class="cqav '+esc(a.nivel)+'"><b>'+esc(l==='es'?a.titulo_es:a.titulo_pt)+'</b></div>'}).join(''):'<p class="cqsub">'+L2('Sin avisos oficiales del INMET para este punto ahora.','Sem avisos oficiais do INMET para este ponto agora.')+'</p>')+
-        '<p class="cqsub" style="margin-top:8px">'+L2('Pronóstico: Open-Meteo. Avisos: INMET. Estimación propia, no reemplaza a los avisos oficiales.','Previsão: Open-Meteo. Avisos: INMET. Estimativa própria, não substitui os avisos oficiais.')+'</p>'+
-        '<button type="button" class="cqwa" id="cqWa" aria-pressed="false">📲 <span>'+L2('Avisame de riesgos aquí por WhatsApp','Me avise dos riscos aqui pelo WhatsApp')+'</span><i><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></i></button><p class="cqwast" id="cqWaSt"></p>'+
+        (av.length?av.map(function(a){return '<div class="cqav '+esc(a.nivel)+'"><b>'+esc(l==='es'?a.titulo_es:a.titulo_pt)+'</b></div>'}).join(''):'<p class="cqsub">'+(cqZona(lg)?L2('Sin avisos oficiales del INMET ni del SMN para este punto ahora.','Sem avisos oficiais do INMET nem do SMN para este ponto agora.'):L2('Este lugar está fuera de las ciudades donde seguimos los avisos oficiales: mostramos solo el pronóstico.','Este lugar está fora ddas cidades onde acompanhamos os avisos oficiais: mostramos só a previsão.'))+'</p>')+
+        '<p class="cqsub" style="margin-top:8px">'+L2('Pronóstico: Open-Meteo. Avisos: INMET y SMN. Estimación propia, no reemplaza a los avisos oficiales.','Previsão: Open-Meteo. Avisos: INMET e SMN. Estimativa própria, não substitui os avisos oficiais.')+'</p>'+
+        (cqZona(lg)?'<button type="button" class="cqwa" id="cqWa" aria-pressed="false">📲 <span>'+L2('Avisame de riesgos aquí por WhatsApp','Me avise dos riscos aqui pelo WhatsApp')+'</span><i><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></i></button><p class="cqwast" id="cqWaSt"></p>':'')+
         '<button type="button" class="cqotro" id="cqOtro">🔎 '+L2('Consultar otro lugar','Consultar outro lugar')+'</button>';
       document.getElementById('cqOtro').addEventListener('click',function(){P.hidden=true;M.hidden=false;abrirBusqueda()});
       safe(function(){var bt=document.getElementById('cqWa'),st=document.getElementById('cqWaSt'),k=lg.lat.toFixed(3)+','+lg.lon.toFixed(3),m={};try{m=JSON.parse(LS('waLug')||'{}')}catch(e){}
@@ -1662,7 +1664,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       document.getElementById('cqMN').textContent=lg.n}
     document.getElementById('cqPX').addEventListener('click',function(){P.hidden=true;M.hidden=false});
     M.addEventListener('click',function(){if(ult){consultar(ult)}});
-    if(ult&&esPremium()){document.getElementById('cqMN').textContent=ult.n;M.hidden=false}});
+    if(ult){document.getElementById('cqMN').textContent=ult.n;M.hidden=false}});
   /* ---- alertas por WhatsApp (Premium): inscripcion en /api/whatsapp.php; se activa mandando "ATIVAR <codigo>" a nuestro numero ---- */
   function waPintar(){var e=document.getElementById('waEst'),f=document.getElementById('waForm');if(!e)return;var tel=LS('waTel'),cod=LS('waCod'),num=LS('waNum'),est=LS('waEstado');
     if(!tel){e.hidden=true;f.hidden=false;return}f.hidden=true;e.hidden=false;
