@@ -137,6 +137,7 @@ public class AvisoWidget extends AppWidgetProvider {
         String[] ng = Locale.getDefault().getLanguage().equals("es") ? new String[]{"bajo", "moderado", "alto", "muy alto"} : new String[]{"baixo", "moderado", "alto", "muito alto"};
         v.setTextViewText(R.id.granizo, ctx.getString(R.string.granizo) + ": " + ng[g]);
         v.setTextColor(R.id.granizo, g > 0 ? NIVEL[g] : 0xFFA9BCD0);
+        if (ri != null && "granizo".equals(ri.optString("f"))) v.setTextViewText(R.id.granizo, "");   // ya lo dice el riesgo
         if (layout == R.layout.widget_mediano) return v;
         JSONObject av = j.optJSONObject("aviso");
         if (av != null) {
