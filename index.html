@@ -453,5 +453,8 @@
 <script src="/assets/site.js?v=15"></script>
 <script src="/assets/medir.js?v=2" defer></script>
 <script>window.addEventListener("load",function(){try{var c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))return}catch(e){return}var s=document.createElement("script");s.type="module";s.src="/assets/logo3d.js?v=3";document.body.appendChild(s)})</script>
+<script>/* Google AdSense (assets/ads.json): solo carga el código para la revisión y los anuncios de la versión gratis; nada si no hay código de editor o si se abre dentro de la app de Play */
+(function(){try{if(sessionStorage.getItem('avisosul-twa')||/[?&]src=twa/.test(location.search))return}catch(e){}
+fetch('/assets/ads.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(!j||!/^ca-pub-\d{10,}$/.test(j.client||''))return;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(j.client);document.head.appendChild(s)}).catch(function(){})})();</script>
 </body>
 </html>

@@ -220,6 +220,7 @@
   .ad{margin:14px 0;padding:14px 16px;border-radius:8px;border:1px dashed var(--line);background:rgba(255,255,255,.04);text-align:center;font-size:14px;color:var(--muted);min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:4px}
   .ad small{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
   [data-plan="premium"] .ad{display:none}
+  .sinads .ad[data-gs]{display:none!important}.ad.adg{border-style:solid;min-height:0;padding:8px 8px 10px;text-align:left}.ad.adg small{display:block;margin:0 0 4px 2px}
   .perm{display:grid;gap:10px;margin-top:14px}
   .pb{font:inherit;color:inherit;text-align:left;padding:14px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
   .pb b{display:block;font-size:16px}.pb small{display:block;font-size:13px;color:var(--muted);margin-top:3px;min-height:1em}
@@ -2796,6 +2797,26 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
           Object.keys(vz).forEach(function(t){o+='<span>👥 '+vz[t]+' '+esc((VZTX[t]||['?','?'])[es]).toLowerCase()+'</span>'});
           return o+'</div>'}).join('');
         e.insertAdjacentHTML('afterbegin','<p style="margin:0 0 8px;font-size:14px"><b>'+ks.length+'</b> '+T('días con eventos','dias com eventos')+' · <b>'+tot.r+'</b> '+T('con tormenta eléctrica','com tempestade elétrica')+' · <b>'+tot.gr+'</b> '+T('reportes de granizo','relatos de granizo')+'</p>')}).catch(function(){document.getElementById('hisR').textContent=T('No pudimos cargar el historial.','Não conseguimos carregar o histórico.')})}
+  })();
+  /* ---- Google AdSense en la versión gratis (assets/ads.json). Reglas: nunca a Premium; no dentro de la app de Play salvo que
+     se active; el espacio de arriba queda para patrocinadores; con alerta roja o tormenta encima se ocultan los anuncios
+     para no tapar información de seguridad; nunca dentro de los paneles de avisos, riesgo o informes. ---- */
+  (function(){
+    var CFG=null,CARGADO=false;
+    function gratis(){return root.getAttribute('data-plan')!=='premium'}
+    function grave(){var r=window.__RIESGO||{},g=window.__GRD;for(var k in r)if(r[k]>=3)return true;
+      if(DATOS&&DATOS.avisos&&DATOS.avisos.some(function(a){return a.nivel==='rojo'&&(!a.hasta||new Date(a.hasta)>new Date())}))return true;
+      return !!(g&&g.vivo&&!g.vivo.min)}
+    function aplicar(){if(!CFG||!CFG.client||!/^ca-pub-\d{10,}$/.test(CFG.client))return;
+      var ok=gratis()&&(!TWA||CFG.en_app_android);root.classList.toggle('sinads',!ok||grave());if(!ok)return;
+      [['1','medio'],['2','abajo']].forEach(function(x){var e=document.querySelector('.ad[data-ad="'+x[0]+'"]'),sl=(CFG.slots||{})[x[1]];
+        if(!e||!sl||e.getAttribute('data-gs'))return;e.setAttribute('data-gs','1');e.classList.add('adg');
+        e.innerHTML='<small>'+L2('Publicidad','Publicidade')+'</small><ins class="adsbygoogle" style="display:block" data-ad-client="'+esc(CFG.client)+'" data-ad-slot="'+esc(sl)+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+        if(!CARGADO){CARGADO=true;var sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(CFG.client);document.head.appendChild(sc)}
+        try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}})}
+    fetch('/assets/ads.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){CFG=j;safe(aplicar)}).catch(function(){});
+    setInterval(function(){safe(aplicar)},60000);
+    try{new MutationObserver(function(){safe(aplicar)}).observe(root,{attributes:true,attributeFilter:['data-plan']})}catch(e){}
   })();
 })();
 </script>

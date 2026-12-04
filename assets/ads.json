@@ -1,0 +1,6 @@
+{
+  "_nota": "Google AdSense. Mientras client esté vacío no se carga nada. client = código de editor (ca-pub-...). slots = id de cada bloque de anuncios creado en AdSense (medio: entre los datos, abajo: al pie). en_app_android = mostrar también dentro de la app de Play.",
+  "client": "",
+  "slots": { "medio": "", "abajo": "" },
+  "en_app_android": false
+}
