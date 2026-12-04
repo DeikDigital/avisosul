@@ -40,7 +40,7 @@ function paddle_activo($pais) { $c = cfg_paddle(); return !empty($c['api_key']) 
 /* Redondeo comercial: Argentina termina en 990, Brasil en ,90, dólares en ,99. */
 function redondear($pais, $x) {
     if ($pais === 'ar') return max(990, (int)(round(($x + 10) / 1000) * 1000 - 10));
-    if ($pais === 'us') return round(max(0, round($x - 0.99)) + 0.99, 2);
+    if ($pais === 'us') return max(0.99, round(round($x * 2) / 2 - 0.01, 2));   // termina en ,49 o ,99
     $n = round($x - 0.90); return round(max(0, $n) + 0.90, 2);
 }
 function fmt_precio($pais, $x) {
