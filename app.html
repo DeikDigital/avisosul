@@ -2604,14 +2604,20 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         else{var tm=null;(j.tormentas||[]).forEach(function(x){var d=kmD(g[0],g[1],x.lat,x.lon);if(d<=300&&(!tm||d<tm[0]))tm=[d,x]});
           t+=tm?'<p class="hynt">'+T('Tormenta más cercana: a ','Tempestade mais próxima: a ')+Math.round(tm[0])+' km '+T('al ','ao ')+rumbo(g[0],g[1],tm[1].lat,tm[1].lon)+(tm[1].hacia?T(', se mueve hacia el ',', move-se para o ')+T(tm[1].hacia,tm[1].hacia.replace('O','W'))+(tm[1].vel?T(' a ',' a ')+tm[1].vel+' km/h':''):'')+'. '+T('Por ahora no viene hacia acá.','Por enquanto não vem para cá.')+'</p>':'<p class="hynt">'+T('No hay tormentas activas a menos de 300 km.','Não há tempestades ativas a menos de 300 km.')+'</p>'}
         e2.innerHTML=t});
-      if(PM())datosGranizo().then(function(j){var e=document.getElementById('rgGr');if(!e)return;var t='',k;
+      if(PM())Promise.resolve(null).then(function(j){var e=document.getElementById('rgGr');if(!e)return;var t='',k;
         var ag=avisos().filter(function(a){return /granizo/i.test((a.titulo_es||'')+' '+(a.titulo_pt||'')+' '+(a.descripcion||''))});
         t+='<p style="margin:0 0 6px;font-size:14px">'+(ag.length?'⚠️ '+T('Hay aviso oficial que menciona granizo','Há aviso oficial que menciona granizo')+(ag[0].hasta?T(' hasta las ',' até as ')+hhmm(ag[0].hasta):'')+'.':T('Ningún aviso oficial vigente menciona granizo.','Nenhum aviso oficial em vigor menciona granizo.'))+'</p>';
-        if(j){var hh=j.hourly,ns=hh.time.map(function(_,i){return nivGr(hh.cape[i]||0,hh.freezing_level_height[i]||9999,hh.weather_code[i])}),mx=Math.max.apply(null,ns);
-          var NG=[T('Bajo','Baixo'),T('Moderado','Moderado'),T('Alto','Alto'),T('Muy alto','Muito alto')];
-          t+='<p style="margin:0;font-size:14px">'+T('Potencial de granizo, próximas 12 h: ','Potencial de granizo, próximas 12 h: ')+'<b>'+NG[mx]+'</b>'+(mx?' ('+T('el más alto a las ','o mais alto às ')+hh.time[ns.indexOf(mx)].slice(11,13)+' h)':'')+'</p>';
-          t+='<div class="rgbar" aria-hidden="true">'+ns.map(function(n){return '<div class="n'+n+'" style="height:'+(12+n*29)+'%"></div>'}).join('')+'</div><div class="rgbx"><span>'+hh.time[0].slice(11,13)+' h</span><span>'+hh.time[hh.time.length-1].slice(11,13)+' h</span></div>';
-          t+='<p class="hynt">'+T('Estimado con la energía disponible para tormentas (CAPE) y la altura de congelamiento del modelo. Indica condiciones favorables, no confirma que vaya a caer.','Estimado com a energia disponível para tempestades (CAPE) e a altura de congelamento do modelo. Indica condições favoráveis, não confirma que vai cair.')+'</p>'}
+        var GD=window.__GRD,NG=[T('Bajo','Baixo'),T('Moderado','Moderado'),T('Alto','Alto'),T('Muy alto','Muito alto')];
+        if(GD&&GD.vivo)t+='<p style="margin:0 0 6px;font-size:15px;font-weight:800">⚡ '+T('En vivo: ','Ao vivo: ')+NG[GD.vivo.n]+(GD.vivo.min?T(' · la tormenta llegaría en ~',' · a tempestade chegaria em ~')+GD.vivo.min+' min':T(' · tormenta sobre la ciudad',' · tempestade sobre a cidade'))+'</p><p class="hynt" style="margin:0 0 8px">'+T('Calculado cada 5 minutos con la cantidad de rayos, si la tormenta se intensifica de golpe (salto de rayos) y el ambiente que pronostican los modelos.','Calculado a cada 5 minutos com a quantidade de raios, se a tempestade se intensifica de repente (salto de raios) e o ambiente previsto pelos modelos.')+'</p>';
+        if(GD){var S2=GD.serie,ahora=Date.now()/1000,ks=[];for(k=0;k<S2.t.length&&ks.length<(GD.fuente==='3m'?9:24);k++)if(S2.t[k]>=ahora-5400)ks.push(k);
+          if(ks.length){var ns=ks.map(function(k){return S2.n[k]}),mx=Math.max.apply(null,ns),hh=function(k){return new Date(S2.t[k]*1000).toLocaleTimeString(T('es-AR','pt-BR'),{hour:'2-digit',timeZone:TZ[cid]}).slice(0,2)+' h'};
+            t+='<p style="margin:0;font-size:14px">'+T('Potencial de granizo, próximas 24 h: ','Potencial de granizo, próximas 24 h: ')+'<b>'+NG[mx]+'</b>'+(mx?' ('+T('el más alto cerca de las ','o mais alto perto das ')+hh(ks[ns.indexOf(mx)])+')':'')+'</p>';
+            t+='<div class="rgbar" aria-hidden="true">'+ns.map(function(n){return '<div class="n'+n+'" style="height:'+(12+n*29)+'%"></div>'}).join('')+'</div><div class="rgbx"><span>'+hh(ks[0])+'</span><span>'+hh(ks[ks.length-1])+'</span></div>';
+            if(GD.fuente==='3m'){var km=ks[ns.indexOf(mx)],lv=function(c){return c==='-'||c===undefined?T('sin dato','sem dado'):NG[+c]};
+              t+='<p class="hynt" style="margin:6px 0 0">'+T('En esa hora, cada modelo: ','Nessa hora, cada modelo: ')+'ECMWF '+lv(S2.i[km])+' · AIFS (IA) '+lv(S2.a[km])+' · GFS '+lv(S2.f[km])+'.</p>';
+              var sm=ks.slice(0,8).reduce(function(a,k){return a+(S2.mm&&S2.mm[k]||0)},0),vm=Math.max.apply(null,ks.map(function(k){return S2.vk&&S2.vk[k]||0}));
+              t+='<p class="hynt" style="margin:2px 0 0">'+T('Lluvia prevista en 24 h: ','Chuva prevista em 24 h: ')+String(Math.round(sm*10)/10).replace('.',',')+' mm · '+T('ráfaga máxima: ','rajada máxima: ')+vm+' km/h.</p>'}
+            t+='<p class="hynt">'+(GD.fuente==='3m'?T('Pronóstico propio con 3 modelos: ECMWF IFS y AIFS (centro europeo, datos basados en productos del ECMWF, CC-BY-4.0) y GFS (NOAA). Combina la energía para tormentas, la altura de congelamiento y la lluvia convectiva. Indica condiciones favorables, no confirma que vaya a caer.','Previsão própria com 3 modelos: ECMWF IFS e AIFS (centro europeu, dados baseados em produtos do ECMWF, CC-BY-4.0) e GFS (NOAA). Combina a energia para tempestades, a altura de congelamento e a chuva convectiva. Indica condições favoráveis, não confirma que vai cair.'):T('Estimado con un modelo de respaldo (Open-Meteo). Indica condiciones favorables, no confirma que vaya a caer.','Estimado com um modelo de reserva (Open-Meteo). Indica condições favoráveis, não confirma que vai cair.'))+'</p>'}}
         var vz=(VZ.lista||[]).filter(function(x){return x.tipo==='granizo'&&x.min<=360});
         t+='<p style="margin:8px 0 0;font-size:14px"><b>'+T('Vecinos','Vizinhos')+':</b> '+(vz.length?vz.slice(0,4).map(function(x){return (x.tam?VZZ[x.tam][T(1,0)]+' ('+VZZ[x.tam][2]+')':T('granizo','granizo'))+' '+T('a ','a ')+x.km+' km, '+vzHace(x.min)+(vzVal(x)?' ✓':'')}).join(' · '):T('nadie reportó granizo cerca en las últimas 6 h.','ninguém relatou granizo perto nas últimas 6 h.'))+'</p>';
         e.innerHTML=t})}
@@ -2622,27 +2628,35 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     document.getElementById('rgX').addEventListener('click',function(){cerrar()});
     S.addEventListener('click',function(e){if(e.target===S)cerrar()});
   })();
-  /* ---- Granizo hoy en la pantalla principal (gratis): nivel estimado para lo que queda del día y señal de la semana ---- */
+  /* ---- Granizo hoy en la pantalla principal (gratis). Fuente: nuestro pronóstico de 3 modelos (ECMWF IFS, AIFS y GFS,
+     api/pronostico.php, cada 3 h) y, durante una tormenta, la estimación en vivo con los rayos (api/rayos.php, cada 5 min).
+     Si nuestro pronóstico no responde, se usa Open-Meteo como respaldo. Los datos quedan en window.__GRD para el detalle Premium. ---- */
   (function(){
     function T(a,b){return root.getAttribute('data-lang')==='es'?a:b}
-    var DD={es:['dom','lun','mar','mié','jue','vie','sáb'],pt:['dom','seg','ter','qua','qui','sex','sáb']},J=null,JT=0;
+    var DD={es:['dom','lun','mar','mié','jue','vie','sáb'],pt:['dom','seg','ter','qua','qui','sex','sáb']},D=null,DT=0;
     function niv(c,fl,wc){var n=c<500?0:c<1500?1:c<2500?2:3;if(fl>4800&&n>0)n--;if(wc===96||wc===99)n=Math.max(n,2);return n}
-    function pintar(){var bg=document.getElementById('ryBig');if(!bg||!J)return;var e=document.getElementById('grHoy');
+    function dia(t){return new Date(t*1000-3*3600000).toISOString().slice(0,10)}
+    function pintar(){var bg=document.getElementById('ryBig');if(!bg||!D)return;var e=document.getElementById('grHoy');
       if(!e){e=document.createElement('div');e.id='grHoy';e.setAttribute('role','button');e.setAttribute('tabindex','0');bg.parentNode.insertBefore(e,bg.nextSibling);
         e.addEventListener('click',function(){window.__rgAbrir&&window.__rgAbrir()});e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();window.__rgAbrir&&window.__rgAbrir()}})}
-      var h=J.hourly,hoy=J.current.time.slice(0,10),ahora=J.current.time.slice(0,13),mx=0,hmx='',dias={},k;
-      for(k=0;k<h.time.length;k++){var n=niv(h.cape[k]||0,h.freezing_level_height[k]||9999,h.weather_code[k]),d=h.time[k].slice(0,10);
-        if(d===hoy&&h.time[k]>=ahora&&n>mx){mx=n;hmx=h.time[k].slice(11,13)}if(d>hoy)dias[d]=Math.max(dias[d]||0,n)}
-      var r=window.__RIESGO||{};mx=Math.max(mx,Math.min(3,r.granizo||0));
+      var ahora=Date.now()/1000,hoy=dia(ahora),mx=0,tmx=0,dias={},k,S=D.serie;
+      for(k=0;k<S.t.length;k++){var d=dia(S.t[k]),n=S.n[k];if(d===hoy&&S.t[k]>=ahora-5400&&n>mx){mx=n;tmx=S.t[k]}if(d>hoy)dias[d]=Math.max(dias[d]||0,n)}
+      var r=window.__RIESGO||{};mx=Math.max(mx,Math.min(3,r.granizo||0));var vv=D.vivo;if(vv&&vv.n>mx)mx=vv.n;
       var NG=[T('Bajo','Baixo'),T('Moderado','Moderado'),T('Alto','Alto'),T('Muy alto','Muito alto')];
-      var sem=Object.keys(dias).filter(function(d){return dias[d]>=2}).slice(0,3).map(function(d){return DD[T('es','pt')][new Date(d+'T12:00').getDay()]});
+      var sem=Object.keys(dias).sort().filter(function(d){return dias[d]>=2}).slice(0,3).map(function(d){return DD[T('es','pt')][new Date(d+'T12:00').getDay()]});
       if(!document.getElementById('herr')&&window.__herr)e.parentNode.insertBefore(window.__herr(),e.nextSibling);
       e.className='grh n'+mx;
-      e.innerHTML='<svg aria-hidden="true"><use href="#i-granizo"/></svg><div><small>'+T('Riesgo de granizo hoy','Risco de granizo hoje')+'</small><b>'+NG[mx]+'</b><em>'+(mx&&hmx?T('Más probable cerca de las ','Mais provável perto das ')+hmx+' h · ':'')+(sem.length?T('Posible también el ','Possível também ')+sem.join(', '):T('Sin señales de granizo en la semana','Sem sinais de granizo na semana'))+'</em><span class="hyb">'+(root.getAttribute('data-plan')==='premium'?T('Ver hora por hora','Ver hora a hora'):T('Hora por hora con Premium','Hora a hora com Premium'))+' ›</span></div>'}
-    function cargar(){if(J&&Date.now()-JT<30*60000){pintar();return}var g=C.geo;
-      fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&current=temperature_2m&hourly=cape,freezing_level_height,weather_code&forecast_days=7&timezone=auto')
-        .then(function(r){return r.json()}).then(function(j){if(j&&j.hourly&&j.current){J=j;JT=Date.now();pintar()}}).catch(function(){})}
-    setTimeout(cargar,1200);setInterval(cargar,10*60000);
+      var hz=tmx?new Date(tmx*1000).toLocaleTimeString(T('es-AR','pt-BR'),{hour:'2-digit',minute:'2-digit',timeZone:TZ[cid]}).slice(0,2):'';
+      var sub=vv?'⚡ '+(vv.min?T('En vivo: tormenta con granizo posible, llegaría en ~','Ao vivo: tempestade com granizo possível, chegaria em ~')+vv.min+' min':T('En vivo: tormenta con granizo posible sobre la ciudad','Ao vivo: tempestade com granizo possível sobre a cidade')):
+        (mx&&hz?T('Más probable cerca de las ','Mais provável perto das ')+hz+' h · ':'')+(sem.length?T('Posible también el ','Possível também ')+sem.join(', '):T('Sin señales de granizo en la semana','Sem sinais de granizo na semana'));
+      e.innerHTML='<svg aria-hidden="true"><use href="#i-granizo"/></svg><div><small>'+T('Riesgo de granizo hoy','Risco de granizo hoje')+(D.fuente==='3m'?' · '+T('3 modelos','3 modelos'):'')+'</small><b>'+NG[mx]+'</b><em>'+sub+'</em><span class="hyb">'+(root.getAttribute('data-plan')==='premium'?T('Ver hora por hora','Ver hora a hora'):T('Hora por hora con Premium','Hora a hora com Premium'))+' ›</span></div>'}
+    function cargar(){var rv=fetch('/api/rayos.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){return j&&j.ok&&!j.viejo&&j.ciudad&&j.ciudad.gv?j.ciudad.gv:null}).catch(function(){return null});
+      var pr=(D&&D.fuente&&Date.now()-DT<30*60000)?Promise.resolve(null):fetch('/api/pronostico.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;
+        return{fuente:'3m',corridas:j.corridas,serie:{t:j.pasos,n:j.g.split('').map(Number),i:j.i,a:j.a,f:j.f,mm:j.mm,vk:j.vk}}}).catch(function(){var g=C.geo;
+        return fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&hourly=cape,freezing_level_height,weather_code&forecast_days=7&timezone=UTC')
+          .then(function(r){return r.json()}).then(function(h){h=h.hourly;return{fuente:'om',serie:{t:h.time.map(function(x){return Date.parse(x+'Z')/1000}),n:h.time.map(function(_,k){return niv(h.cape[k]||0,h.freezing_level_height[k]||9999,h.weather_code[k])})}}}).catch(function(){return null})});
+      Promise.all([pr,rv]).then(function(x){if(x[0]){D=x[0];DT=Date.now()}if(D){D.vivo=x[1];window.__GRD=D;pintar()}})}
+    setTimeout(cargar,1200);setInterval(cargar,5*60000);
     var _pr=pintarRiesgo;pintarRiesgo=function(){_pr();safe(pintar)};
   })();
   /* ---- Herramientas: modo manejo (gratis), informe para el seguro e historial de la temporada (Premium) ---- */
@@ -2699,7 +2713,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         '<button type="button" class="rgbtn" id="infGo">'+T('Armar informe','Gerar relatório')+'</button></div><div id="infR"></div>';abrir();
       document.getElementById('infL').addEventListener('change',function(){document.getElementById('infDB').hidden=this.value!=='dir'});
       document.getElementById('infGo').addEventListener('click',function(){var r=document.getElementById('infR'),f=document.getElementById('infF').value,l=document.getElementById('infL').value;r.innerHTML='<p>'+T('Armando…','Gerando…')+'</p>';
-        function con(g,nom){fetch('/api/historial.php?informe=1&lat='+g[0].toFixed(4)+'&lon='+g[1].toFixed(4)+'&fecha='+f).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw 0;infPintar(j,nom)}).catch(function(){r.innerHTML='<p>'+T('No pudimos armar el informe. Probá de nuevo.','Não conseguimos gerar o relatório. Tente de novo.')+'</p>'})}
+        function con(g,nom){fetch('/api/historial.php?informe=1&lat='+g[0].toFixed(4)+'&lon='+g[1].toFixed(4)+'&fecha='+f+'&lugar='+encodeURIComponent(nom)).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw 0;infPintar(j,nom)}).catch(function(){r.innerHTML='<p>'+T('No pudimos armar el informe. Probá de nuevo.','Não conseguimos gerar o relatório. Tente de novo.')+'</p>'})}
         if(l==='c')return con(C.geo,C.nombre+' ('+T('centro','centro')+')');
         if(l==='gps'){if(!navigator.geolocation){r.innerHTML='<p>'+T('Sin GPS: elegí una dirección.','Sem GPS: escolha um endereço.')+'</p>';return}navigator.geolocation.getCurrentPosition(function(p){con([p.coords.latitude,p.coords.longitude],T('Ubicación GPS','Localização GPS')+' '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4))},function(){r.innerHTML='<p>'+T('No tenemos permiso de ubicación: elegí una dirección.','Sem permissão de localização: escolha um endereço.')+'</p>'},{enableHighAccuracy:true,timeout:20000});return}
         var q=document.getElementById('infD').value.trim();if(q.length<4){r.innerHTML='<p>'+T('Escribí la dirección.','Escreva o endereço.')+'</p>';return}
@@ -2707,7 +2721,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var VZTX={granizo:['Granizo','Granizo'],chuva:['Llueve','Chovendo'],alagamento:['Calle inundada','Rua alagada'],vendaval:['Viento fuerte','Vendaval'],raios:['Rayos','Raios'],outro:['Otro','Outro']};
     var TAM={ervilha:['arveja (~0,5 cm)','ervilha (~0,5 cm)'],gude:['bolita (~1,5 cm)','bola de gude (~1,5 cm)'],noz:['nuez (~2,5 cm)','noz (~2,5 cm)'],ovo:['huevo (~5 cm)','ovo (~5 cm)']};
     function infPintar(j,nom){var r=document.getElementById('infR'),es=T(0,1),o='';
-      o+='<div class="hyt" id="infDoc"><h3 style="margin:0 0 4px">'+T('Informe de tormenta','Relatório de tempestade')+'</h3><p style="margin:0;font-size:13.5px"><b>'+T('Fecha: ','Data: ')+'</b>'+esc(fecha(j.fecha))+'<br><b>'+T('Lugar: ','Local: ')+'</b>'+esc(nom)+'<br><b>'+T('Coordenadas: ','Coordenadas: ')+'</b>'+j.lat.toFixed(4)+', '+j.lon.toFixed(4)+'<br><b>'+T('Generado: ','Gerado: ')+'</b>'+new Date().toLocaleString(T('es-AR','pt-BR'))+'</p>';
+      o+='<div class="hyt" id="infDoc"><h3 style="margin:0 0 4px">'+T('Informe de tormenta','Relatório de tempestade')+'</h3><p style="margin:0;font-size:13.5px"><b>'+T('Fecha: ','Data: ')+'</b>'+esc(fecha(j.fecha))+'<br><b>'+T('Lugar: ','Local: ')+'</b>'+esc(nom)+'<br><b>'+T('Coordenadas: ','Coordenadas: ')+'</b>'+j.lat.toFixed(4)+', '+j.lon.toFixed(4)+'<br><b>'+T('Generado: ','Gerado: ')+'</b>'+new Date((j.generado||Date.now()/1000)*1000).toLocaleString(T('es-AR','pt-BR'))+'</p>'+
+        (j.codigo?'<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;border:2px dashed currentColor;font-size:14px"><b>'+T('Código de verificación: ','Código de verificação: ')+esc(j.codigo)+'</b><br>'+T('La aseguradora puede comprobar este informe en ','A seguradora pode conferir este relatório em ')+'avisosul.com/verificar/?c='+esc(j.codigo)+'</p>':'');
       o+='<h4 style="margin:12px 0 4px">'+T('RAYOS REGISTRADOS POR EL SATÉLITE','RAIOS REGISTRADOS PELO SATÉLITE')+'</h4>';
       [['5','5 km'],['10','10 km'],['20','20 km']].forEach(function(k){var x=j.rayos[k[0]];o+='<p style="margin:2px 0;font-size:14px">'+T('A menos de ','A menos de ')+k[1]+': <b>'+x[0]+'</b>'+(x[0]?T(' rayos, entre las ',' raios, entre ')+hm(x[1])+T(' y las ',' e ')+hm(x[2]):T(' rayos',' raios'))+'</p>'});
       o+='<h4 style="margin:12px 0 4px">'+T('AVISOS OFICIALES VIGENTES ESE DÍA','AVISOS OFICIAIS EM VIGOR NESSE DIA')+'</h4>'+(j.avisos.length?j.avisos.map(function(a){return '<p style="margin:2px 0;font-size:14px">• '+esc(es?a.pt:a.titulo)+(a.desde?' ('+hhmm(a.desde)+'–'+hhmm(a.hasta)+')':'')+'</p>'}).join(''):'<p style="margin:2px 0;font-size:14px">'+T('Ninguno registrado','Nenhum registrado')+(j.ciudad?T(' para ',' para ')+esc(j.ciudad.nombre)+' ('+j.ciudad.km+' km)':'')+'.</p>');

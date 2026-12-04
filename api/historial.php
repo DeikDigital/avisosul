@@ -6,7 +6,9 @@
         - dias_AAAA-MM.json      por día y ciudad: rayos a menos de 40 km (máximo en 10 min), avisos oficiales y reportes de vecinos
         - vecinos_AAAA-MM.json   copia de los reportes de vecinos (sin texto), para el informe aunque el reporte original ya se haya borrado
    GET  ?c=slug                         -> días con tormenta en esa ciudad desde el 1/12/2026 (temporada)
-   GET  ?informe=1&lat&lon&fecha=AAAA-MM-DD -> todo lo registrado ese día cerca del punto (rayos a 5 y 10 km, avisos, vecinos)
+   GET  ?informe=1&lat&lon&fecha=AAAA-MM-DD[&lugar=texto] -> todo lo registrado ese día cerca del punto (rayos a 5, 10 y 20 km,
+        avisos, vecinos) y un código para verificar el informe (se guarda una copia en datos_privados/informes.json)
+   GET  ?verificar=CODIGO               -> la copia guardada de ese informe (la aseguradora la ve en avisosul.com/verificar/)
    Fuente de los rayos: NOAA GOES-19 GLM (datos públicos). Nada de esto es un certificado oficial. */
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/rayos.php';
@@ -74,9 +76,24 @@ if (!empty($_GET['informe'])) {
     foreach (h_leer('vecinos_' . substr($f, 0, 7) . '.json') as $id => $x) { if (h_fecha($x['t']) !== $f) continue; $d = h_km($lat, $lon, $x['lat'], $x['lon']); if ($d > 15) continue;
         $vec[] = ['tipo' => $x['tipo'], 'tam' => $x['tam'], 'km' => round($d, 1), 't' => $x['t'], 'foto' => ($x['m'] ?? null) ? $id : null, 'confirman' => $x['c']]; }
     usort($vec, fn($a, $b) => $a['t'] <=> $b['t']);
-    salir(['ok' => true, 'fecha' => $f, 'lat' => $lat, 'lon' => $lon, 'rayos' => ['5' => $r5, '10' => $r10, '20' => $r20],
+    $inf = ['fecha' => $f, 'lat' => $lat, 'lon' => $lon, 'lugar' => mb_substr(trim((string)($_GET['lugar'] ?? '')), 0, 160), 'rayos' => ['5' => $r5, '10' => $r10, '20' => $r20],
         'ciudad' => $cerca ? ['nombre' => $cerca['nombre'], 'km' => round($dc)] : null, 'avisos' => array_values(array_map(fn($k, $v) => $v + ['titulo' => $k], array_keys($dia['av'] ?? []), $dia['av'] ?? [])),
-        'vecinos' => $vec, 'desde' => H_DESDE, 'fuente_rayos' => 'NOAA GOES-19 GLM']);
+        'vecinos' => $vec, 'desde' => H_DESDE, 'fuente_rayos' => 'NOAA GOES-19 GLM'];
+    // código de verificación: no se puede adivinar (clave secreta del servidor) y la copia queda guardada tal como se emitió
+    $sec = dir_privado() . '/informes_clave.txt'; if (!file_exists($sec)) { file_put_contents($sec, bin2hex(random_bytes(24))); @chmod($sec, 0600); }
+    $inf['generado'] = time();
+    $h = strtoupper(substr(base_convert(substr(hash_hmac('sha256', json_encode($inf), trim(file_get_contents($sec))), 0, 15), 16, 36), 0, 10));
+    $cod = 'AS-' . substr(str_pad($h, 10, '0', STR_PAD_LEFT), 0, 5) . '-' . substr(str_pad($h, 10, '0', STR_PAD_LEFT), 5, 5);
+    con_archivo('informes.json', function ($d) use ($cod, $inf) { $d[$cod] = $inf; if (count($d) > 50000) $d = array_slice($d, -50000, null, true); return [$d, true]; });
+    header('Cache-Control: no-store');
+    salir(['ok' => true, 'codigo' => $cod] + $inf);
+}
+if (!empty($_GET['verificar'])) {
+    header('Cache-Control: no-store');
+    $c = strtoupper(preg_replace('/[^A-Za-z0-9-]/', '', (string)$_GET['verificar']));
+    $f = dir_privado() . '/informes.json'; $d = file_exists($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+    if (!isset($d[$c])) salir(['ok' => false, 'error' => 'no_existe'], 404);
+    salir(['ok' => true, 'codigo' => $c] + $d[$c]);
 }
 $s = preg_replace('/[^a-z0-9]/', '', (string)($_GET['c'] ?? ''));
 if ($s === '') salir(['ok' => false], 400);

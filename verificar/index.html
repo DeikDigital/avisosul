@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar informe de tormenta · Alerta Sur / Aviso Sul</title>
+<meta name="robots" content="noindex">
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:680px;margin:0 auto;padding:24px 18px;color:#14202e;background:#f4f7fa;line-height:1.45}
+  h1{font-size:24px;margin:0 0 4px}p.s{margin:0 0 18px;color:#4b5b6c}
+  form{display:flex;gap:8px;margin-bottom:18px}input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid #9fb2c6;border-radius:10px;text-transform:uppercase;letter-spacing:.05em}
+  button{font:inherit;font-weight:800;padding:10px 16px;border:0;border-radius:10px;background:#f2a71b;color:#2a1a00;cursor:pointer}
+  .r{background:#fff;border-radius:12px;padding:16px 18px;border:1px solid #d6e0ea}.ok{border-left:6px solid #1f9d55}.no{border-left:6px solid #c0392b}
+  h2{font-size:13px;letter-spacing:.03em;color:#4b5b6c;margin:16px 0 4px}ul{margin:0;padding-left:18px}small{color:#5b6b7c}
+</style>
+</head>
+<body>
+<h1 id="t">Verificar un informe de tormenta</h1>
+<p class="s" id="s">Ingresá el código que figura en el informe (por ejemplo AS-12ABC-34DEF) para ver la copia original guardada en nuestro servidor.</p>
+<form id="f"><input id="c" placeholder="AS-XXXXX-XXXXX" autocomplete="off" aria-label="Código"><button id="b">Verificar</button></form>
+<div id="r"></div>
+<script>
+(function(){
+  var pt=/^pt/i.test(navigator.language||'');function T(a,b){return pt?b:a}
+  if(pt){document.documentElement.lang='pt-BR';document.getElementById('t').textContent='Verificar um relatório de tempestade';document.getElementById('s').textContent='Digite o código que aparece no relatório (por exemplo AS-12ABC-34DEF) para ver a cópia original guardada no nosso servidor.';document.getElementById('b').textContent='Verificar'}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+  function hm(t){return new Date(t*1000).toLocaleTimeString(T('es-AR','pt-BR'),{hour:'2-digit',minute:'2-digit',timeZone:'America/Argentina/Cordoba'})}
+  var TIPO={granizo:['Granizo','Granizo'],chuva:['Lluvia','Chuva'],alagamento:['Calle inundada','Rua alagada'],vendaval:['Viento fuerte','Vendaval'],raios:['Rayos','Raios'],outro:['Otro','Outro']};
+  function ver(c){var r=document.getElementById('r');r.innerHTML='<p>'+T('Buscando…','Buscando…')+'</p>';
+    fetch('/api/historial.php?verificar='+encodeURIComponent(c)).then(function(x){return x.json()}).then(function(j){
+      if(!j.ok){r.innerHTML='<div class="r no"><b>'+T('No encontramos un informe con ese código.','Não encontramos um relatório com esse código.')+'</b><br><small>'+T('Revisá que esté bien escrito.','Confira se está escrito corretamente.')+'</small></div>';return}
+      var o='<div class="r ok"><b>✓ '+T('Informe auténtico, emitido por Alerta Sur / Aviso Sul','Relatório autêntico, emitido pelo Aviso Sul / Alerta Sur')+'</b><br><small>'+T('Código ','Código ')+esc(j.codigo)+' · '+T('emitido el ','emitido em ')+new Date(j.generado*1000).toLocaleString(T('es-AR','pt-BR'))+'</small>';
+      o+='<h2>'+T('FECHA Y LUGAR','DATA E LOCAL')+'</h2><p style="margin:0">'+esc(j.fecha)+(j.lugar?' · '+esc(j.lugar):'')+'<br>'+T('Coordenadas: ','Coordenadas: ')+j.lat.toFixed(4)+', '+j.lon.toFixed(4)+'</p>';
+      o+='<h2>'+T('RAYOS REGISTRADOS POR EL SATÉLITE NOAA GOES-19','RAIOS REGISTRADOS PELO SATÉLITE NOAA GOES-19')+'</h2><ul>';
+      ['5','10','20'].forEach(function(k){var x=j.rayos[k];o+='<li>'+T('A menos de ','A menos de ')+k+' km: <b>'+x[0]+'</b>'+(x[0]?T(' rayos, entre las ',' raios, entre ')+hm(x[1])+T(' y las ',' e ')+hm(x[2]):'')+'</li>'});
+      o+='</ul><h2>'+T('AVISOS OFICIALES VIGENTES ESE DÍA','AVISOS OFICIAIS EM VIGOR NESSE DIA')+'</h2>'+(j.avisos.length?'<ul>'+j.avisos.map(function(a){return '<li>'+esc(pt?a.pt:a.titulo)+'</li>'}).join('')+'</ul>':'<p style="margin:0">'+T('Ninguno registrado.','Nenhum registrado.')+'</p>');
+      o+='<h2>'+T('REPORTES DE VECINOS A MENOS DE 15 KM','RELATOS DE VIZINHOS A MENOS DE 15 KM')+'</h2>'+(j.vecinos.length?'<ul>'+j.vecinos.map(function(v){return '<li>'+hm(v.t)+' · '+esc((TIPO[v.tipo]||['?','?'])[pt?1:0])+' · '+v.km+' km'+(v.confirman?' · '+v.confirman+T(' confirmaciones',' confirmações'):'')+'</li>'}).join('')+'</ul>':'<p style="margin:0">'+T('Ninguno.','Nenhum.')+'</p>');
+      o+='<p><small>'+T('Este informe resume datos públicos (satélite NOAA, avisos del SMN/INMET) y reportes de usuarios. No es un certificado oficial ni garantiza la cobertura del seguro.','Este relatório resume dados públicos (satélite NOAA, avisos do INMET/SMN) e relatos de usuários. Não é um certificado oficial nem garante a cobertura do seguro.')+'</small></p></div>';r.innerHTML=o})
+      .catch(function(){r.innerHTML='<div class="r no">'+T('No se pudo consultar. Probá de nuevo.','Não foi possível consultar. Tente de novo.')+'</div>'})}
+  document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var c=document.getElementById('c').value.trim();if(c.length>5)ver(c)});
+  var q=/[?&]c=([A-Za-z0-9-]+)/.exec(location.search);if(q){document.getElementById('c').value=q[1];ver(q[1])}
+})();
+</script>
+</body>
+</html>

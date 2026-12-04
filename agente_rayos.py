@@ -88,6 +88,10 @@ def agrupar(rayos, ahora):
         ca = sum(r[0] for r in nue) / len(nue); co = sum(r[1] for r in nue) / len(nue)
         radio = sorted(km(ca, co, r[0], r[1]) for r in nue)[int(len(nue) * .8)]
         t = {"lat": round(ca, 2), "lon": round(co, 2), "n10": len(nue), "n": len(g), "radio": round(radio)}
+        # salto de rayos: si en los últimos 5 min caen el doble por minuto que en los 10 min anteriores, la tormenta se está
+        # intensificando (es una señal conocida que suele anticipar granizo y viento fuerte)
+        tref = max(r[2] for r in g); n5 = sum(1 for r in g if r[2] >= tref - 300); np_ = sum(1 for r in g if tref - 900 <= r[2] < tref - 300)
+        if n5 >= 15 and n5 / 5 >= 2 * max(np_, 1) / 10: t["salto"] = 1
         if len(vie) >= 8:
             va = sum(r[0] for r in vie) / len(vie); vo = sum(r[1] for r in vie) / len(vie)
             dt = (sum(r[2] for r in nue) / len(nue) - sum(r[2] for r in vie) / len(vie)) / 3600
@@ -117,8 +121,35 @@ def llegada(c, tormentas):
         if dmin > 25 + t["radio"] * .5: continue
         borde = max(0.0, tc - t["radio"] / t["vel"])       # el frente llega antes que el centro
         x = {"min": int(round(borde * 60 / 5) * 5), "km": round(d0), "vel": t["vel"], "hacia": t["hacia"], "rayos": t["n10"]}
+        if "gr" in t: x["gr"] = t["gr"]
         if mejor is None or x["min"] < mejor["min"]: mejor = x
     return mejor
+
+PRONOSTICO_URL = "https://raw.githubusercontent.com/DeikDigital/avisosul/pronostico-datos/pronostico.json"
+
+def entorno(pro, ahora):
+    """Del pronóstico propio (3 modelos), una función que da el nivel de granizo del ambiente (0-3) en un punto ahora."""
+    if not pro or not pro.get("pasos"): return lambda a, b: None
+    k = min(range(len(pro["pasos"])), key=lambda i: abs(pro["pasos"][i] - ahora))
+    if abs(pro["pasos"][k] - ahora) > 3 * 3600: return lambda a, b: None
+    gr = pro["grilla"]; fila = gr["g"][k]
+    def f(a, b):
+        i = round((a - gr["lat0"]) / gr["d"]); j = round((b - gr["lon0"]) / gr["d"])
+        if not (0 <= i < gr["nlat"] and 0 <= j < gr["nlon"]): return None
+        vals = [int(fila[x * gr["nlon"] + y]) for x in (i - 1, i, i + 1) for y in (j - 1, j, j + 1) if 0 <= x < gr["nlat"] and 0 <= y < gr["nlon"]]
+        return max(vals) if vals else None                     # la celda y sus vecinas: la tormenta pudo moverse
+    return f
+
+def granizo_vivo(t, env):
+    """Granizo estimado en vivo para una tormenta (0 bajo · 1 moderado · 2 alto · 3 muy alto): intensidad de rayos,
+    salto de rayos y el ambiente que pronostican los modelos en ese lugar."""
+    base = 0 if t["n10"] < 20 else 1 if t["n10"] < 80 else 2
+    if t.get("salto"): base += 1
+    e = env(t["lat"], t["lon"])
+    if e is None: return min(base, 2)
+    n = min(base, e + 1)
+    if base >= 2 and e >= 2: n = 3
+    return max(0, min(3, n))
 
 def main():
     salida = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "rayos.json")
@@ -132,6 +163,10 @@ def main():
     todos = [r for p in partes for r in p]
     rayos = [r for r in todos if r[2] >= ahora - VENTANA_MIN * 60]
     tormentas = agrupar(todos, ahora)
+    try: pro = json.loads(bajar(PRONOSTICO_URL, timeout=15))
+    except Exception: pro = None
+    env = entorno(pro, ahora)
+    for t in tormentas: t["gr"] = granizo_vivo(t, env)
     ultimo = max([inicio(c) for c in claves], default=0)
     ciudades = {}
     for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")):
@@ -144,11 +179,14 @@ def main():
         info = {"n15": n15, "n10": n10, "km": round(cerca)} if n15 else {}
         ll = llegada(c, tormentas)
         if ll: info["llega"] = ll
+        enc = [t["gr"] for t in tormentas if km(c["lat"], c["lon"], t["lat"], t["lon"]) <= t["radio"] + 15]   # tormentas encima de la ciudad
+        gv = max(enc) if enc else (ll.get("gr") if ll else None)
+        if gv: info["gv"] = {"n": gv, "min": 0 if enc else ll["min"]}
         if info: ciudades[c["slug"]] = info
     rayos.sort(key=lambda r: -r[2])
     out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": len(claves), "total": len(rayos),
            "fuente": "NOAA GOES-19 GLM", "ciudades": ciudades,
-           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia") if k in t} for t in (sorted(tormentas, key=lambda t: not en_zona(t["lat"], t["lon"])))[:120]],
+           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia", "salto", "gr") if k in t} for t in (sorted(tormentas, key=lambda t: not en_zona(t["lat"], t["lon"])))[:120]],
            "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in sorted(rayos, key=lambda r: not en_zona(r[0], r[1]))[:MAX_PUNTOS]]}
     json.dump(out, open(salida, "w", encoding="utf-8"), separators=(",", ":"))
     print(f"archivos {len(claves)} · rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
