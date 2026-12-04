@@ -407,6 +407,25 @@
   .cqk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.cqk div{text-align:center;font-size:12px;padding:6px 4px;border-radius:6px;background:rgba(142,187,224,.10);border:1px solid transparent}
   .cqk svg{width:34px;height:34px;display:block;margin:0 auto 2px}.cqk em{display:block;font-style:normal;font-weight:800;font-size:11px}.cqk .n1{border-color:#FFD23F}.cqk .n2{border-color:#FF8A1F}.cqk .n3{border-color:#E8452C}
   .cqmini[hidden],.cqp[hidden]{display:none!important}
+  .wxbt{cursor:pointer;position:relative;outline:2px solid var(--amber)!important;outline-offset:-2px}.wxbt:focus-visible{outline-width:3px!important}
+  .hyb{display:inline-flex;align-items:center;gap:3px;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--amber);color:var(--amber-ink);font-size:12.5px;font-weight:800}
+  @media (prefers-reduced-motion:no-preference){.hyb{animation:hyp 1.6s ease-in-out 1s 3}}@keyframes hyp{50%{transform:scale(1.07)}}
+  .hyc{max-width:480px;width:100%;position:relative;text-align:left;padding:18px 14px}
+  .hyh{text-align:center;margin:4px 30px 12px}.hyh h2{margin:0;font-size:20px}.hyh b{display:block;font-size:54px;line-height:1.05;font-weight:300}.hyh p{margin:2px 0;font-size:14.5px}
+  .hyt{border-radius:12px;background:rgba(142,187,224,.12);padding:10px 12px;margin-bottom:8px}[data-theme="light"] .hyt{background:rgba(23,33,44,.06)}
+  .hyt h4{margin:0 0 6px;font-size:11.5px;font-weight:800;letter-spacing:.02em;opacity:.7}
+  .hyhr{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}.hyhr div{flex:none;min-width:44px;text-align:center;font-size:12px}.hyhr i{display:block;font-style:normal;font-size:18px;margin:2px 0}.hyhr b{display:block;font-size:14px}.hyhr span{color:#5BB8FF;font-size:11px}
+  .hyd{display:grid;grid-template-columns:46px 26px 34px 1fr 34px;align-items:center;gap:6px;font-size:14px;padding:5px 0;border-top:1px solid rgba(142,187,224,.18)}.hyd:first-of-type{border-top:0}
+  .hyd small{display:block;color:#5BB8FF;font-size:10.5px;line-height:1}.hyd .mn{opacity:.7;text-align:right}.hyd .br{height:5px;border-radius:3px;background:rgba(142,187,224,.22);position:relative}.hyd .br i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#5BB8FF,#FFD23F,#FF8A1F)}
+  .hyg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hyg .hyt{margin:0;min-height:128px;display:flex;flex-direction:column}
+  .hyg .v{font-size:28px;font-weight:600;line-height:1.1}.hyg .s{font-size:14px;font-weight:600}.hyg p{margin:auto 0 0;font-size:12px;opacity:.8}.hyg svg{display:block;margin:2px auto}
+  .hyuv{height:5px;border-radius:3px;margin:8px 0 4px;background:linear-gradient(90deg,#3EB650,#FFD23F,#FF8A1F,#E8452C,#9B5DE5);position:relative}.hyuv i{position:absolute;top:-2px;width:9px;height:9px;border-radius:50%;background:#fff;border:1px solid #333;margin-left:-4px}
+  .hyds{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;text-align:center}.hyds button{font:inherit;font-size:14px;font-weight:600;color:inherit;background:none;border:0;border-radius:999px;padding:3px 0;cursor:pointer;min-height:44px}.hyds small{display:block;font-size:10.5px;font-weight:800;opacity:.75}#hyS .hyds button.on{background:#E9F1F8!important;background-image:none!important;color:#0E1A2A!important}[data-theme="light"] .hyds button.on{background:#16263A!important;color:#fff!important}
+  .hydl{text-align:center;font-size:13.5px;margin:4px 0 8px}.hydt{display:flex;align-items:baseline;gap:6px}.hydt b{font-size:34px;font-weight:600}.hydt span{font-size:34px;opacity:.55}.hydt i{font-style:normal;font-size:28px}
+  .hyc svg.hych{width:100%!important;height:auto!important;display:block;color:inherit}.hyg svg{width:auto!important;height:auto!important;max-width:100%}.hyd{cursor:pointer}
+  .hyseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:999px;background:rgba(142,187,224,.15);margin-top:6px}.hyseg button{font:inherit;font-size:14px;font-weight:700;color:inherit;border:0;background:none;border-radius:999px;padding:7px;cursor:pointer}.hyseg button.on{background:rgba(142,187,224,.4)!important}
+  .hynt{font-size:12.5px;opacity:.75;margin:6px 2px 0}
+  .hysrc{font-size:11px;opacity:.6;margin:10px 0 0;text-align:center}
   .ctac{max-width:420px}.ctap{font-size:14.5px;opacity:.85;margin:4px 0 14px}.ctag{display:flex;justify-content:center;min-height:0;margin-bottom:8px}.ctag:empty{display:none}
   .ctao{font-size:12.5px;opacity:.7;margin:6px 0 8px}.ctag:empty+.ctao{display:none}
   #ctaF input{text-transform:none}
@@ -748,8 +767,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       <h2><i class="dot off" id="nowDot"></i><span data-k="now"></span><b class="clk" id="bigClock"></b></h2>
       <p class="fecha" id="bigDate"></p>
       <div class="wx" id="wx">
-        <div class="wxb"><div class="lb"><span id="wxClock"></span> · <span class="pt">agora</span><span class="es">ahora</span></div>
-          <div class="big"><i id="wxIco"></i><span id="wxTemp"></span></div><div class="ds" id="wxDs"></div><div class="mt" id="wxMt"></div><div class="mt mm" id="wxMm"></div></div>
+        <div class="wxb wxbt" id="wxHoy" role="button" tabindex="0" aria-haspopup="dialog"><div class="lb"><span id="wxClock"></span> · <span class="pt">agora</span><span class="es">ahora</span></div>
+          <div class="big"><i id="wxIco"></i><span id="wxTemp"></span></div><div class="ds" id="wxDs"></div><div class="mt" id="wxMt"></div><div class="mt mm" id="wxMm"></div><span class="hyb"><span class="pt">Ver o dia</span><span class="es">Ver el día</span> ›</span></div>
         <div class="wxb"><div class="lb"><span class="pt">Próxima hora</span><span class="es">Próxima hora</span></div>
           <div class="big"><i id="wxIco2"></i><span id="wxTemp2"></span></div><div class="ds" id="wxDs2"></div><div class="mt" id="wxMt2"></div></div>
       </div>
@@ -1162,6 +1181,9 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     <div id="cqR" class="cqr"></div>
     <small class="cqsrc">Busca: © OpenStreetMap (Nominatim)</small>
   </div>
+</div>
+<div class="onb hyo" id="hyS" hidden role="dialog" aria-modal="true" aria-labelledby="hyT">
+  <div class="onbc gl hyc"><button type="button" class="pmx" id="hyX" aria-label="Fechar / Cerrar">×</button><div id="hyB"></div></div>
 </div>
 <aside class="cqp" id="cqP" hidden aria-live="polite"><button type="button" class="pmx" id="cqPX" aria-label="Fechar / Cerrar">×</button><div id="cqB"></div></aside>
 <button type="button" class="cqmini" id="cqM" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="cqMN"></span></button>
@@ -2354,6 +2376,103 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     setTimeout(all,6000);
   });
 
+
+  /* ---- Detalle del día: se abre tocando el cuadro de la temperatura (pronóstico Open-Meteo) ---- */
+  (function(){
+    var card=document.getElementById('wxHoy'),S=document.getElementById('hyS'),B=document.getElementById('hyB');if(!card||!S)return;
+    var IC={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',56:'🌦️',57:'🌦️',61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'🌨️',77:'🌨️',80:'🌧️',81:'🌧️',82:'🌧️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️'};
+    function ic(c){return IC[c]||'🌡️'}
+    function es(){return root.getAttribute('data-lang')==='es'}
+    function T(a,b){return es()?a:b}
+    var DIA={es:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],pt:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']};
+    var RUM=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+    function rumbo(g){var r=RUM[Math.round(g/22.5)%16];return es()?r:r.replace(/O/g,'W')}
+    function hh(t){return t.slice(11,16)}
+    function luna(d){var a=((d.getTime()-Date.UTC(2000,0,6,18,14))/86400000)%29.530589;if(a<0)a+=29.530589;
+      var f=(1-Math.cos(2*Math.PI*a/29.530589))/2,i=Math.round(a/29.530589*8)%8,
+        n=[['Luna nueva','Lua nova'],['Luna creciente','Lua crescente'],['Cuarto creciente','Quarto crescente'],['Gibosa creciente','Gibosa crescente'],['Luna llena','Lua cheia'],['Gibosa menguante','Gibosa minguante'],['Cuarto menguante','Quarto minguante'],['Luna menguante','Lua minguante']][i];
+      // dibujo: en el hemisferio sur la parte iluminada creciente queda a la izquierda
+      // hemisferio sur: creciente iluminada a la izquierda, menguante a la derecha
+      var der=a>=14.765,rx=Math.abs(1-2*f)*30,o1=der?1:0,o2=(f<.5)===der?0:1;
+      var d1='M40 10 A30 30 0 0 '+o1+' 40 70 A'+rx.toFixed(1)+' 30 0 0 '+o2+' 40 10Z';
+      return {f:f,n:T(n[0],n[1]),svg:'<svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="#2a3a52"/><path d="'+d1+'" fill="#e9eef5"/></svg>'}}
+    function uvTxt(u){return u<3?T('Bajo','Baixo'):u<6?T('Moderado','Moderado'):u<8?T('Alto','Alto'):u<11?T('Muy alto','Muito alto'):T('Extremo','Extremo')}
+    function pintar(j){
+      var c=j.current,h=j.hourly,d=j.daily,i0=0,k;for(k=0;k<h.time.length;k++){if(h.time[k]>=c.time.slice(0,13)){i0=k;break}}
+      var nom=(C&&C.nombre)||'',tmx=Math.max.apply(null,d.temperature_2m_max.slice(0,10)),tmn=Math.min.apply(null,d.temperature_2m_min.slice(0,10));
+      var o='<div class="hyh"><h2 id="hyT">'+esc(nom)+'</h2><b>'+Math.round(c.temperature_2m)+'°</b><p>'+T('Sensación térmica de ','Sensação térmica de ')+Math.round(c.apparent_temperature)+'°</p><p>'+T('Máxima: ','Máxima: ')+Math.round(d.temperature_2m_max[0])+'°  '+T('Mínima: ','Mínima: ')+Math.round(d.temperature_2m_min[0])+'°</p></div>';
+      o+='<div class="hyt"><h4>'+T('PRÓXIMAS 24 HORAS','PRÓXIMAS 24 HORAS')+'</h4><div class="hyhr">';
+      for(k=i0;k<i0+24&&k<h.time.length;k++)o+='<div>'+(k===i0?T('Ahora','Agora'):hh(h.time[k]).slice(0,2)+'h')+'<i>'+ic(h.weather_code[k])+'</i><b>'+Math.round(h.temperature_2m[k])+'°</b><span>'+(h.precipitation_probability[k]>=20?h.precipitation_probability[k]+'%':'&nbsp;')+'</span></div>';
+      o+='</div></div><div class="hyt" id="hyDia"></div><div class="hyt"><h4>'+T('PRÓXIMOS 10 DÍAS','PRÓXIMOS 10 DIAS')+'</h4>';
+      for(k=0;k<d.time.length&&k<10;k++){var mx=d.temperature_2m_max[k],mn=d.temperature_2m_min[k],L=(mn-tmn)/(tmx-tmn||1)*100,W=(mx-mn)/(tmx-tmn||1)*100,pp=d.precipitation_probability_max[k];
+        o+='<div class="hyd" role="button" tabindex="0" data-d="'+k+'"><span>'+(k===0?T('Hoy','Hoje'):DIA[es()?'es':'pt'][new Date(d.time[k]+'T12:00').getDay()])+'</span><span>'+ic(d.weather_code[k])+(pp>=20?'<small>'+pp+'%</small>':'')+'</span><span class="mn">'+Math.round(mn)+'°</span><span class="br"><i style="left:'+L.toFixed(1)+'%;width:'+Math.max(4,W).toFixed(1)+'%"></i></span><span>'+Math.round(mx)+'°</span></div>'}
+      o+='</div><div class="hyg">';
+      var st=Math.round(c.apparent_temperature),rl=Math.round(c.temperature_2m);
+      o+='<div class="hyt"><h4>'+T('SENSACIÓN','SENSAÇÃO')+'</h4><span class="v">'+st+'°</span><span class="s">'+T('Real: ','Real: ')+rl+'°</span><p>'+(st<rl-1?(c.wind_speed_10m>15?T('Más fresca por el viento.','Mais fresca por causa do vento.'):T('Se siente más fresca.','Parece mais fresca.')):st>rl+1?T('La humedad hace que se sienta más calor.','A umidade faz parecer mais quente.'):T('Parecida a la temperatura real.','Parecida com a temperatura real.'))+'</p></div>';
+      var wd=c.wind_direction_10m;
+      o+='<div class="hyt"><h4>'+T('VIENTO','VENTO')+'</h4><svg width="92" height="92" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="6" stroke-dasharray="1 5.28"/><text x="50" y="18" text-anchor="middle" font-size="10" fill="currentColor">N</text><text x="50" y="90" text-anchor="middle" font-size="10" fill="currentColor">S</text><text x="86" y="54" text-anchor="middle" font-size="10" fill="currentColor">E</text><text x="14" y="54" text-anchor="middle" font-size="10" fill="currentColor">'+T('O','W')+'</text><g transform="rotate('+(wd+180)+' 50 50)"><path d="M50 16 L55 28 L45 28Z" fill="currentColor"/><line x1="50" y1="26" x2="50" y2="84" stroke="currentColor" stroke-width="2.5"/></g><circle cx="50" cy="50" r="15" fill="var(--bg,#14223a)"/><text x="50" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">'+Math.round(c.wind_speed_10m)+'</text><text x="50" y="62" text-anchor="middle" font-size="7" fill="currentColor">km/h</text></svg><p>'+T('Ráfagas: ','Rajadas: ')+Math.round(c.wind_gusts_10m)+' km/h '+rumbo(wd)+'</p></div>';
+      var uv=c.uv_index||0,uh='';for(k=i0;k<h.time.length&&h.time[k].slice(0,10)===c.time.slice(0,10);k++)if(h.uv_index[k]>=3)uh=hh(h.time[k]);
+      o+='<div class="hyt"><h4>'+T('ÍNDICE UV','ÍNDICE UV')+'</h4><span class="v">'+Math.round(uv)+'</span><span class="s">'+uvTxt(uv)+'</span><div class="hyuv"><i style="left:'+Math.min(100,uv/11*100).toFixed(0)+'%"></i></div><p>'+(uh?T('Usá protección solar hasta las ','Use protetor solar até as ')+uh+'.':T('Sin necesidad de protección por el resto del día.','Sem necessidade de proteção no resto do dia.'))+'</p></div>';
+      var sr=d.sunrise[0],ss=d.sunset[0],sp=(Date.parse(c.time)-Date.parse(sr))/(Date.parse(ss)-Date.parse(sr)),sx=10+Math.max(0,Math.min(1,sp))*80,sy=60-Math.sin(Math.max(0,Math.min(1,sp))*Math.PI)*40,ed=sp>0&&sp<1;
+      o+='<div class="hyt"><h4>'+(ed?T('ATARDECER','PÔR DO SOL'):T('AMANECER','NASCER DO SOL'))+'</h4><span class="v">'+(ed?hh(ss):hh(sp>=1&&d.sunrise[1]?d.sunrise[1]:sr))+'</span><svg width="100" height="64" viewBox="0 0 100 64" aria-hidden="true"><path d="M10 60 Q50 -20 90 60" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><line x1="4" y1="60" x2="96" y2="60" stroke="currentColor" stroke-opacity=".35"/>'+(ed?'<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="5" fill="#FFD23F"/>':'')+'</svg><p>'+(ed?T('Amanecer: ','Nascer: ')+hh(sr):T('Atardecer: ','Pôr do sol: ')+hh(ss))+'</p></div>';
+      var pm=d.precipitation_sum[0]||0,pn=d.precipitation_sum[1]||0;
+      o+='<div class="hyt"><h4>'+T('PRECIPITACIÓN','PRECIPITAÇÃO')+'</h4><span class="v">'+String(Math.round(pm*10)/10).replace('.',',')+' mm</span><span class="s">'+T('Hoy','Hoje')+'</span><p>'+T('Pronóstico de ','Previsão de ')+String(Math.round(pn*10)/10).replace('.',',')+' mm '+T('mañana.','amanhã.')+'</p></div>';
+      var vis=c.visibility/1000;
+      o+='<div class="hyt"><h4>'+T('VISIBILIDAD','VISIBILIDADE')+'</h4><span class="v">'+(vis>=40?'+40':Math.round(vis))+' km</span><p>'+(vis>=20?T('Vista completamente despejada.','Visão totalmente limpa.'):vis>=5?T('Buena visibilidad.','Boa visibilidade.'):vis>=1?T('Visibilidad reducida (bruma).','Visibilidade reduzida (névoa).'):T('Niebla: manejá con cuidado.','Neblina: dirija com cuidado.'))+'</p></div>';
+      o+='<div class="hyt"><h4>'+T('HUMEDAD','UMIDADE')+'</h4><span class="v">'+Math.round(c.relative_humidity_2m)+'%</span><p>'+T('El punto de rocío actual es de ','O ponto de orvalho atual é de ')+Math.round(c.dew_point_2m)+'°.</p></div>';
+      var pr=Math.round(c.pressure_msl),pa=Math.max(0,Math.min(1,(pr-980)/60))*270-135;
+      o+='<div class="hyt"><h4>'+T('PRESIÓN','PRESSÃO')+'</h4><svg width="92" height="80" viewBox="0 0 100 86" aria-hidden="true"><path d="M21.7 78.3 A40 40 0 1 1 78.3 78.3" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="7" stroke-dasharray="1 3.2"/><g transform="rotate('+pa.toFixed(0)+' 50 50)"><rect x="48" y="6" width="4" height="13" rx="2" fill="currentColor"/></g><text x="50" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">'+pr.toLocaleString(es()?'es-AR':'pt-BR')+'</text><text x="50" y="64" text-anchor="middle" font-size="8" fill="currentColor">hPa</text><text x="26" y="86" text-anchor="middle" font-size="8" fill="currentColor">'+T('Baja','Baixa')+'</text><text x="74" y="86" text-anchor="middle" font-size="8" fill="currentColor">Alta</text></svg></div>';
+      var lu=luna(new Date());
+      o+='<div class="hyt"><h4>'+T('LUNA','LUA')+'</h4><span class="s">'+lu.n+'</span>'+lu.svg+'<p>'+T('Iluminada: ','Iluminada: ')+Math.round(lu.f*100)+'%</p></div>';
+      o+='</div><p class="hysrc">'+T('Pronóstico: ','Previsão: ')+'Open-Meteo · '+T('Datos actualizados: ','Dados atualizados: ')+hh(c.time)+'</p>';
+      B.innerHTML=o;J=j;dia(0);
+      B.querySelectorAll('.hyd').forEach(function(r){function go(){dia(+r.getAttribute('data-d'));document.getElementById('hyDia').scrollIntoView({behavior:'smooth',block:'start'})}
+        r.addEventListener('click',go);r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
+    var J=null,DSEL=0,MODO='t';
+    function dia(n){DSEL=n;var j=J,h=j.hourly,d=j.daily,E=document.getElementById('hyDia');if(!E)return;
+      var f=d.time[n],ix=[],k;for(k=0;k<h.time.length;k++)if(h.time[k].slice(0,10)===f)ix.push(k);if(!ix.length)return;
+      var ser=ix.map(function(i){return MODO==='s'?h.apparent_temperature[i]:h.temperature_2m[i]}),pp=ix.map(function(i){return h.precipitation_probability[i]||0});
+      var fd=new Date(f+'T12:00'),lab=fd.toLocaleDateString(es()?'es-AR':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
+      var o='<h4>'+T('ESTADO DEL CLIMA POR DÍA','TEMPO POR DIA')+'</h4><div class="hyds">';
+      for(k=0;k<d.time.length&&k<10;k++){var x=new Date(d.time[k]+'T12:00');o+='<button type="button" data-n="'+k+'"'+(k===n?' class="on" aria-pressed="true"':' aria-pressed="false"')+'><small>'+DIA[es()?'es':'pt'][x.getDay()].charAt(0)+'</small>'+x.getDate()+'</button>'}
+      o+='</div><p class="hydl">'+esc(lab.charAt(0).toUpperCase()+lab.slice(1))+'</p>';
+      var mx=Math.max.apply(null,ser),mn=Math.min.apply(null,ser),imx=ser.indexOf(mx),imn=ser.indexOf(mn);
+      o+='<div class="hydt"><b>'+Math.round(d.temperature_2m_max[n])+'°</b><span>'+Math.round(d.temperature_2m_min[n])+'°</span><i>'+ic(d.weather_code[n])+'</i></div>';
+      // grafico de temperatura: 0-24 h, eje de 5 en 5
+      var W=300,H=150,L0=Math.floor((mn-3)/5)*5,L1=Math.ceil((mx+3)/5)*5,X=function(i){return 4+i*(W-40)/(ser.length-1)},Y=function(t){return 22+(L1-t)/(L1-L0)*(H-40)};
+      var g='<svg class="hych" viewBox="0 0 '+W+' '+(H+14)+'" role="img" aria-label="'+T('Temperatura por hora','Temperatura por hora')+'"><defs><linearGradient id="hyGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A1F" stop-opacity=".55"/><stop offset="1" stop-color="#2E7DB5" stop-opacity=".35"/></linearGradient></defs>';
+      for(var t=L0;t<=L1;t+=5)g+='<line x1="0" x2="'+(W-34)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="currentColor" stroke-opacity=".15"/><text x="'+(W-2)+'" y="'+(Y(t)+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">'+t+'°</text>';
+      [6,12,18].forEach(function(hr){var xx=X(hr*(ser.length-1)/23);g+='<line x1="'+xx+'" x2="'+xx+'" y1="20" y2="'+(H-18)+'" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 3"/>'});
+      ['00','06','12','18'].forEach(function(hr,q){g+='<text x="'+(X(q*6*(ser.length-1)/23)+2)+'" y="'+(H-4)+'" font-size="9" fill="currentColor" opacity=".7">'+hr+'</text>'});
+      for(k=0;k<ser.length;k+=2)g+='<text x="'+X(k)+'" y="12" text-anchor="middle" font-size="11">'+ic(h.weather_code[ix[k]])+'</text>';
+      var pts=ser.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)}).join(' ');
+      g+='<polygon points="'+X(0)+','+(H-18)+' '+pts+' '+X(ser.length-1)+','+(H-18)+'" fill="url(#hyGr)"/><polyline points="'+pts+'" fill="none" stroke="#FFB238" stroke-width="2.5" stroke-linejoin="round"/>';
+      g+='<circle cx="'+X(imx)+'" cy="'+Y(mx)+'" r="4" fill="#1b2430" stroke="#FFB238" stroke-width="2"/><text x="'+X(imx)+'" y="'+(Y(mx)-7)+'" text-anchor="middle" font-size="9" fill="currentColor">'+T('Máx. ','Máx. ')+Math.round(mx)+'°</text>';
+      g+='<circle cx="'+X(imn)+'" cy="'+Y(mn)+'" r="4" fill="#1b2430" stroke="#FFB238" stroke-width="2"/><text x="'+X(imn)+'" y="'+(Y(mn)+15)+'" text-anchor="middle" font-size="9" fill="currentColor">'+T('Mín. ','Mín. ')+Math.round(mn)+'°</text></svg>';
+      o+=g+'<div class="hyseg" role="group"><button type="button" data-m="t"'+(MODO==='t'?' class="on"':'')+'>Real</button><button type="button" data-m="s"'+(MODO==='s'?' class="on"':'')+'>'+T('Sensación','Sensação')+'</button></div><p class="hynt">'+(MODO==='t'?T('La temperatura real.','A temperatura real.'):T('Cómo se siente, sumando viento y humedad.','Como se sente, somando vento e umidade.'))+'</p>';
+      // lluvia
+      var pmx=d.precipitation_probability_max[n]||0,R=function(v){return 10+(100-v)/100*80},rp=pp.map(function(v,i){return X(i).toFixed(1)+','+R(v).toFixed(1)}).join(' ');
+      var r='<h4 style="margin-top:12px">'+T('PROBABILIDAD DE LLUVIA','PROBABILIDADE DE CHUVA')+'</h4><p class="hynt" style="margin:0 0 4px">'+T('Máxima del día: ','Máxima do dia: ')+pmx+'%</p><svg class="hych" viewBox="0 0 '+W+' 106" role="img" aria-label="'+T('Probabilidad de lluvia por hora','Probabilidade de chuva por hora')+'">';
+      [0,20,40,60,80,100].forEach(function(v){r+='<line x1="0" x2="'+(W-34)+'" y1="'+R(v)+'" y2="'+R(v)+'" stroke="currentColor" stroke-opacity=".15"/><text x="'+(W-2)+'" y="'+(R(v)+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">'+v+'%</text>'});
+      ['00','06','12','18'].forEach(function(hr,q){r+='<text x="'+(X(q*6*(ser.length-1)/23)+2)+'" y="104" font-size="9" fill="currentColor" opacity=".7">'+hr+'</text>'});
+      r+='<polygon points="'+X(0)+',90 '+rp+' '+X(pp.length-1)+',90" fill="#5BB8FF" fill-opacity=".25"/><polyline points="'+rp+'" fill="none" stroke="#5BB8FF" stroke-width="2"/></svg>';
+      E.innerHTML=o+r;
+      E.querySelectorAll('.hyds button').forEach(function(b){b.addEventListener('click',function(){dia(+b.getAttribute('data-n'))})});
+      E.querySelectorAll('.hyseg button').forEach(function(b){b.addEventListener('click',function(){MODO=b.getAttribute('data-m');dia(DSEL)})})}
+    var cache=null,cacheT=0;
+    function abrir(){S.hidden=false;document.body.style.overflow='hidden';
+      if(cache&&Date.now()-cacheT<15*60000){pintar(cache);return}
+      B.innerHTML='<p style="text-align:center;margin:40px 0">'+T('Cargando el pronóstico…','Carregando a previsão…')+'</p>';
+      var g=(C&&C.geo)||[0,0];
+      fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset&forecast_days=10&timezone=auto')
+        .then(function(r){return r.json()}).then(function(j){if(!j||!j.current)throw 0;cache=j;cacheT=Date.now();if(!S.hidden)pintar(j)})
+        .catch(function(){B.innerHTML='<p style="text-align:center;margin:40px 0">'+T('No pudimos cargar el pronóstico. Probá de nuevo en un rato.','Não conseguimos carregar a previsão. Tente de novo daqui a pouco.')+'</p>'})}
+    function cerrar(){S.hidden=true;document.body.style.overflow='';card.focus()}
+    card.addEventListener('click',abrir);card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir()}});
+    document.getElementById('hyX').addEventListener('click',cerrar);
+    S.addEventListener('click',function(e){if(e.target===S)cerrar()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!S.hidden)cerrar()});
+  })();
 })();
 </script>
 </body>
