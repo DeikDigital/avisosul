@@ -10,6 +10,10 @@
         RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
         Como mucho una vez cada 3 horas por ciudad y suscripción.
    Premium elige la distancia de los rayos (10, 25 o 50 km, campo rkm); el resto usa RAYO_KM.
+   Premium: aviso la noche anterior. Entre las 21:00 y las 21:59 (hora de Brasilia/Buenos Aires, UTC-3) mira el
+        pronóstico de mañana de cada lugar (datos/<slug>_tiempo.json, MET Norway) y, si trae tormenta, manda
+        "Mañana puede haber tormenta en X" una sola vez por lugar y fecha. Se apaga con nant=0 en la suscripción.
+        Es un pronóstico, no un aviso oficial: el texto lo dice.
    Las suscripciones se guardan en datos_privados/push.json. */
 const RAYO_MIN = 10; const RAYO_KM = 15;   // gratis: fijo. Premium elige 10, 25 o 50 km (campo 'rkm' de la suscripción)
 const RAYO_KMS = [10, 25, 50];
@@ -17,6 +21,16 @@ function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }  
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
+const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
+
+/* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
+function tormenta_manana($slug, $dia, $ahora) {
+    $f = raiz_datos() . "/{$slug}_tiempo.json";
+    if (!file_exists($f) || filemtime($f) < $ahora - 6 * 3600) return null;   // pronóstico de hace más de 6 h: no avisamos
+    $d = json_decode(@file_get_contents($f), true) ?: [];
+    foreach ($d['dias'] ?? [] as $x) if (($x['f'] ?? '') === $dia) return ($x['k'] ?? '') === 'tormenta' ? $x : null;
+    return null;
+}
 
 function raiz_datos() { $r = dirname(__DIR__); return is_dir("$r/vivo/datos") ? "$r/vivo/datos" : "$r/datos"; }
 function email_de_token($tok) {
@@ -35,6 +49,10 @@ function email_de_token($tok) {
 if (PHP_SAPI === 'cli') {
     if (($argv[1] ?? '') !== 'enviar') { echo "uso: php push.php enviar [--prueba]\n"; exit(1); }
     $prueba = in_array('--prueba', $argv, true);
+    $local = new DateTime('now', new DateTimeZone('America/Sao_Paulo'));
+    foreach ($argv as $x) if (preg_match('/^--hora=(\d{1,2})$/', $x, $m) && $prueba) $local->setTime((int)$m[1], 5);   // solo para probar
+    $esNoche = (int)$local->format('G') === NOCHE_HORA;
+    $manana = (clone $local)->modify('+1 day')->format('Y-m-d');
     $ciud = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) ?: []) as $c) $ciud[$c['slug']] = $c;
     $prem = json_decode(@file_get_contents(dir_privado() . '/premium.json') ?: '{}', true) ?: [];
     $hoy = (new DateTime('now', new DateTimeZone('America/Argentina/Cordoba')))->format('Y-m-d');
@@ -55,7 +73,7 @@ if (PHP_SAPI === 'cli') {
             $rcache[$ck] = $n; }
         return $rcache[$ck];
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, &$env, &$mal, &$borr) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
@@ -90,6 +108,21 @@ if (PHP_SAPI === 'cli') {
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
+            /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
+            if ($esNoche && $esPrem && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                $k = 'n-' . $slug . '-' . $manana;
+                if (isset($s['env'][$k]) || !($t = tormenta_manana($slug, $manana, $ahora))) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $f = substr($manana, 8, 2) . '/' . substr($manana, 5, 2);
+                $mm = (float)($t['mm'] ?? 0); $lluvia = $mm >= 1 ? ($es ? ", unos " : ", uns ") . round($mm) . ' mm' : '';
+                $msg = $es
+                    ? ['title' => '⛈️ Mañana puede haber tormenta en ' . $nom, 'body' => "El pronóstico da tormenta para mañana $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). Es un pronóstico, no un aviso oficial: si sale uno, te avisamos. Tocá para ver el detalle."]
+                    : ['title' => '⛈️ Amanhã pode ter tempestade em ' . $nom, 'body' => "A previsão indica tempestade para amanhã $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). É uma previsão, não um aviso oficial: se sair um, avisamos. Toque para ver os detalhes."];
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'noche-' . $slug];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; } else $mal++;
+            }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
         unset($s);
@@ -120,6 +153,7 @@ if ($acao === 'suscribir') {
         $x['slugs'] = $slugs; $x['lang'] = ($e['lang'] ?? '') === 'es' ? 'es' : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
         $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
+        if (array_key_exists('nant', $e) && $e['nant'] !== null && !$e['nant']) $x['nant'] = 0; else unset($x['nant']);   // aviso la noche anterior: prendido salvo que lo apague
         $d[$id] = $x; return [$d, true];
     });
     salir(['ok' => (bool)$r]);
