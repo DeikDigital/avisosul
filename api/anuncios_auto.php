@@ -14,7 +14,12 @@
    MODO "rayos" (regla de Deik del 2/12, es el modo por defecto desde el 4/12): cada campaña tiene un grupo de ciudades.
    Se PRENDE cuando hay 5 o más rayos de los últimos 10 minutos a menos de 10 km de alguna ciudad del grupo (satélite
    GOES-19, api/rayos.php) y se PAUSA cuando pasan 2 pasadas seguidas (unos 20 min) sin rayos a menos de 30 km.
-   Con modo "rayos" no se usan los avisos oficiales para prender. En modo prueba solo anota lo que haría. */
+   Con modo "rayos" no se usan los avisos oficiales para prender. En modo prueba solo anota lo que haría.
+
+   PRONÓSTICO (Australia, Hail Ahead, 5/12): con el modo "rayos" también corren los grupos de 'pronostico', que se prenden
+   por tormenta eléctrica en el pronóstico de MET Norway (el satélite GOES no ve Australia). Un grupo sin campaña en Meta
+   solo deja la PROPUESTA en el registro para que Deik la apruebe. Entre rayos y pronóstico, como máximo 'max_prendidas'
+   campañas prendidas a la vez (las propuestas no cuentan); las que no entran quedan EN ESPERA. */
 require_once __DIR__ . '/_comun.php';
 
 const EVENTOS = '/(granizo|tempestade|tormenta|chuva|lluvia|precipita|vendaval|viento|vento|rajada|raio|rayo|el[eé]ctric|tornado)/iu';
@@ -40,6 +45,18 @@ function ma_cfg() {
                 'portoalegre', 'foz', 'chapeco', 'florianopolis', 'londrina', 'pontagrossa', 'guarapuava', 'franciscobeltrao', 'umuarama', 'campomourao',
                 'jacarezinho', 'uniaodavitoria', 'joinville', 'blumenau', 'lages', 'criciuma', 'passofundo', 'caxiasdosul', 'santamaria', 'santacruzdosul',
                 'uruguaiana', 'pelotas']],
+        ]],
+        'max_prendidas' => 2,      // regla de Deik (4/12): como máximo 2 campañas prendidas a la vez, sumando rayos y pronóstico
+        // Australia (Hail Ahead, decisión de Deik del 5/12): no hay rayos del satélite (GOES no la ve), así que se prende por
+        // pronóstico: tormenta eléctrica en el pronóstico de MET Norway (datos/<ciudad>_tiempo.json, campo "tormenta")
+        // en las próximas 'horas' horas en alguna ciudad del grupo; se pausa tras 'pasadas_off' pasadas sin tormenta en las
+        // próximas 'apagar_horas'. Grupo sin 'campana' = todavía no existe en Meta: solo se anota la propuesta para Deik.
+        'pronostico' => ['horas' => 2, 'apagar_horas' => 3, 'pasadas_off' => 2, 'vigencia_min' => 90, 'grupos' => [
+            ['nombre' => 'AU Queensland norte', 'campana' => '', 'ciudades' => ['cairns', 'townsville', 'mackay']],
+            ['nombre' => 'AU Queensland sur', 'campana' => '', 'ciudades' => ['brisbane', 'goldcoast', 'sunshinecoast', 'toowoomba', 'rockhampton', 'bundaberg']],
+            ['nombre' => 'AU Nueva Gales del Sur', 'campana' => '', 'ciudades' => ['sydney', 'newcastle', 'wollongong', 'canberra', 'dubbo', 'tamworth', 'wagga', 'albury']],
+            ['nombre' => 'AU Darwin', 'campana' => '', 'ciudades' => ['darwin']],
+            ['nombre' => 'AU Sur y Oeste', 'campana' => '', 'ciudades' => ['melbourne', 'geelong', 'ballarat', 'bendigo', 'adelaide', 'hobart', 'perth']],
         ]],
     ], $c);
 }
@@ -172,19 +189,72 @@ function rayos_plan($cfg) {
     }
     return $out;
 }
+/* Modo pronóstico (Australia): qué debería hacer cada grupo según el pronóstico de las próximas horas. */
+function pronostico_plan($cfg) {
+    $P = $cfg['pronostico'] ?? []; $out = [];
+    if (empty($P['grupos'])) return $out;
+    $raiz = dirname(__DIR__);
+    $dd = is_dir("$raiz/vivo/datos") ? "$raiz/vivo/datos" : "$raiz/datos";
+    $ciu = []; foreach ((json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: []) as $c) $ciu[$c['slug']] = $c;
+    foreach ($P['grupos'] as $g) {
+        $prender = false; $calma = true; $donde = []; $frescas = 0;
+        foreach ($g['ciudades'] as $sl) {
+            $j = json_decode((string)@file_get_contents("$dd/{$sl}_tiempo.json"), true);
+            if (!is_array($j) || !isset($j['tormenta']) || time() - strtotime($j['actualizado'] ?? '') > 60 * (float)$P['vigencia_min']) continue;
+            $frescas++;
+            foreach ($j['tormenta'] as $h) {
+                if ($h <= (int)$P['horas']) { $prender = true; $donde[$sl] = $ciu[$sl]['nombre'] ?? $sl; }
+                if ($h <= (int)$P['apagar_horas']) $calma = false;
+            }
+        }
+        $out[] = ['nombre' => $g['nombre'], 'campana' => $g['campana'] ?? '', 'tipo' => 'pronostico', 'prender' => $prender,
+                  'donde' => implode(', ', $donde), 'calma' => $calma, 'dato_viejo' => $frescas === 0];
+    }
+    return $out;
+}
 function rayos_aplicar($cfg) {
-    $plan = rayos_plan($cfg); $hechos = [];
-    $est = con_archivo('meta_ads_rayos.json', fn($d) => [$d, $d]); $nuevo = $est;
+    $plan = array_merge(rayos_plan($cfg), pronostico_plan($cfg)); $hechos = [];
+    $est = con_archivo('meta_ads_rayos.json', fn($d) => [$d, $d]); $nuevo = is_array($est) ? $est : [];
+    $clave = fn($x) => $x['campana'] !== '' ? $x['campana'] : 'grupo:' . $x['nombre'];
+    $max = (int)($cfg['max_prendidas'] ?? 2);
+    $cambiar = function ($x, $st, $txt) use ($cfg, &$hechos, &$nuevo, $clave) {
+        $id = $clave($x); $e = $nuevo[$id] ?? ['on' => false, 'calma' => 0];
+        if ($x['campana'] === '') {                                          // grupo sin campaña en Meta: no se crea sola
+            $hechos[] = ($st === 'ACTIVE' ? "PROPUESTA para Deik (no hay campaña): " : '') . $txt;
+        } elseif ($cfg['prueba'] || !$cfg['token']) { $hechos[] = '[prueba] ' . $txt; }
+        else {
+            try { graph($cfg, 'POST', $x['campana'], ['status' => $st]); $hechos[] = $txt; }
+            catch (Exception $ex) { $hechos[] = 'ERROR ' . $txt . ': ' . $ex->getMessage(); return; }   // se reintenta en la próxima pasada
+        }
+        $e['on'] = $st === 'ACTIVE'; $e['calma'] = 0; unset($e['espera']); $nuevo[$id] = $e;
+    };
+    // primero las pausas (liberan lugar para el tope de campañas prendidas), después las que se prenden
     foreach ($plan as $x) {
-        if ($x['dato_viejo']) continue;                                     // sin datos frescos del satélite no se toca nada
-        $id = $x['campana']; $e = $est[$id] ?? ['on' => false, 'calma' => 0];
-        if ($x['prender']) { $e['calma'] = 0; if ($e['on']) { $nuevo[$id] = $e; continue; } $txt = "PRENDER {$x['nombre']}: {$x['rayos']} rayos a menos de {$cfg['rayos']['km']} km de {$x['donde']}"; $st = 'ACTIVE'; }
-        else { if (!$e['on']) { $nuevo[$id] = $e; continue; } $e['calma'] = $x['calma'] ? $e['calma'] + 1 : 0;
-            if ($e['calma'] < (int)$cfg['rayos']['pasadas_off']) { $nuevo[$id] = $e; continue; }
-            $txt = "PAUSAR {$x['nombre']}: {$e['calma']} pasadas sin rayos a menos de {$cfg['rayos']['apagar_km']} km"; $st = 'PAUSED'; }
-        if ($cfg['prueba'] || !$cfg['token']) { $hechos[] = '[prueba] ' . $txt; $e['on'] = $st === 'ACTIVE'; if (!$e['on']) $e['calma'] = 0; $nuevo[$id] = $e; continue; }
-        try { graph($cfg, 'POST', $id, ['status' => $st]); $hechos[] = $txt; $e['on'] = $st === 'ACTIVE'; if (!$e['on']) $e['calma'] = 0; $nuevo[$id] = $e; }
-        catch (Exception $ex) { $hechos[] = 'ERROR ' . $txt . ': ' . $ex->getMessage(); $nuevo[$id] = $e; }   // se reintenta en la próxima pasada
+        if ($x['dato_viejo']) continue;                                     // sin datos frescos no se toca nada
+        $id = $clave($x); $e = $nuevo[$id] ?? ['on' => false, 'calma' => 0];
+        if ($x['prender']) { $e['calma'] = 0; $nuevo[$id] = $e; continue; }
+        if (!$e['on']) { unset($e['espera']); $nuevo[$id] = $e; continue; }
+        $e['calma'] = $x['calma'] ? $e['calma'] + 1 : 0; $nuevo[$id] = $e;
+        $off = ($x['tipo'] ?? 'rayos') === 'pronostico' ? (int)$cfg['pronostico']['pasadas_off'] : (int)$cfg['rayos']['pasadas_off'];
+        if ($e['calma'] < $off) continue;
+        $txt = ($x['tipo'] ?? 'rayos') === 'pronostico'
+            ? "PAUSAR {$x['nombre']}: {$e['calma']} pasadas sin tormenta en el pronóstico de las próximas {$cfg['pronostico']['apagar_horas']} h"
+            : "PAUSAR {$x['nombre']}: {$e['calma']} pasadas sin rayos a menos de {$cfg['rayos']['apagar_km']} km";
+        $cambiar($x, 'PAUSED', $txt);
+    }
+    foreach ($plan as $x) {
+        if ($x['dato_viejo'] || !$x['prender']) continue;
+        $id = $clave($x); $e = $nuevo[$id] ?? ['on' => false, 'calma' => 0];
+        if ($e['on']) continue;
+        $txt = ($x['tipo'] ?? 'rayos') === 'pronostico'
+            ? "PRENDER {$x['nombre']}: tormenta en el pronóstico de las próximas {$cfg['pronostico']['horas']} h en {$x['donde']}"
+            : "PRENDER {$x['nombre']}: {$x['rayos']} rayos a menos de {$cfg['rayos']['km']} km de {$x['donde']}";
+        $prendidas = count(array_filter($nuevo, fn($v, $k) => !empty($v['on']) && strpos((string)$k, 'grupo:') !== 0, ARRAY_FILTER_USE_BOTH));   // las propuestas sin campaña no cuentan
+        if ($x['campana'] !== '' && $prendidas >= $max) {                                            // tope de Deik: se anota una sola vez por tormenta
+            if (empty($e['espera'])) { $hechos[] = "EN ESPERA (ya hay $prendidas prendidas, tope $max): " . $txt; $e['espera'] = 1; $nuevo[$id] = $e; }
+            continue;
+        }
+        $cambiar($x, 'ACTIVE', $txt);
     }
     con_archivo('meta_ads_rayos.json', fn($d) => [$nuevo, true]);
     foreach ($hechos as $h) ma_log($h);
