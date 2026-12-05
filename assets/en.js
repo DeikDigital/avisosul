@@ -263,7 +263,14 @@
     'Tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️), abajo en el medio o arriba a la derecha.': 'Tap <b>Share</b> (the square with the arrow ⬆️), bottom centre or top right.',
     'Tocá <b>⋮</b> arriba a la derecha y elegí <b>Abrir en Chrome</b> (o en el navegador).': 'Tap <b>⋮</b> at the top right and choose <b>Open in Chrome</b> (or in browser).',
     'Tocá <b>⋯</b> arriba a la derecha y elegí <b>Abrir en el navegador</b> (o en Safari).': 'Tap <b>⋯</b> at the top right and choose <b>Open in browser</b> (or Safari).', 'Tocá el menú <b>≡</b>, abajo a la derecha.': 'Tap the <b>≡</b> menu at the bottom right.',
-    'Si tu navegador no tiene esa opción, abrí esta página en Chrome.': 'If your browser does not have that option, open this page in Chrome.'
+    'Si tu navegador no tiene esa opción, abrí esta página en Chrome.': 'If your browser does not have that option, open this page in Chrome.',
+    /* estado del cielo (pronóstico) */
+    'Cielo despejado': 'Clear sky', 'Despejado': 'Clear', 'Poco nublado': 'Mostly sunny', 'Algo nublado': 'Mostly sunny', 'Parcialmente nublado': 'Partly cloudy',
+    'Nublado': 'Cloudy', 'Niebla': 'Fog', 'Llovizna': 'Drizzle', 'Llovizna fuerte': 'Heavy drizzle', 'Lluvia débil': 'Light rain', 'Lluvia fuerte': 'Heavy rain',
+    'Chaparrones': 'Showers', 'Chaparrones fuertes': 'Heavy showers', 'Chaparrones muy fuertes': 'Very heavy showers', 'Tormenta con granizo': 'Storm with hail',
+    'Tormenta con granizo fuerte': 'Storm with heavy hail', 'Nieve': 'Snow',
+    /* aviso de cookies */
+    'Usamos cookies de Meta para medir nuestros anuncios. ': 'We use Meta cookies to measure our ads. ', 'Más info': 'More info', 'No, gracias': 'No, thanks'
   };
   /* textos con números o nombres en el medio */
   var P = [
@@ -280,6 +287,9 @@
     [/^Potencial de granizo, próximas 24 h: (.+)$/, 'Hail potential, next 24 h: $1'], [/^Lluvia prevista en 24 h: (.+)$/, 'Rain expected in 24 h: $1'],
     [/^Espacio disponible para comercios de (.+)$/, 'Space available for local businesses'],
     [/^.* reúne en un solo canal .*$/, 'Hail Ahead warns you before hail and severe storms reach your street, with time to move the car and get inside.'],
+    [/^Viento (\d+) km\/h · humedad (\d+)%$/, 'Wind $1 km/h · humidity $2%'],
+    [/^Máx (-?\d+)° · Mín (-?\d+)°( \(próx\. 24 h\))?( · Sensación (-?\d+)°)?$/, function (m, a, b, c, d, e) { return 'High ' + a + '° · Low ' + b + '°' + (c ? ' (next 24 h)' : '') + (d ? ' · Feels like ' + e + '°' : ''); }],
+    [/^Fuente de los avisos: (.+)\.$/, 'Warnings source: $1.'],
     [/Alerta Sur|Aviso Sul/g, MARCA_EN]
   ];
   var PRE = Object.keys(D).filter(function (k) { return / $|: $/.test(k) && k.length > 3; }).sort(function (a, b) { return b.length - a.length; });
