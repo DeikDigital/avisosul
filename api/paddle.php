@@ -10,7 +10,7 @@
         por el email de la cuenta, que viaja en custom_data.
 
    datos_privados/paddle.json (lo completa Deik, nunca va al repositorio):
-   { "entorno": "sandbox|live", "api_key": "pdl_...", "webhook_secret": "pdl_ntfset_...",
+   { "entorno": "sandbox|live", "api_key": "pdl_...", "webhook_secret": "pdl_ntfset_...", "cliente": "test_… o live_… (token público de Paddle.js)",
      "producto": "pro_...", "paises": ["br","us"] }
    En Paddle hace falta además: un "Default payment link" (Checkout > Checkout settings) apuntando a https://avisosul.com/app/,
    Pix activado para Brasil y el webhook https://avisosul.com/api/paddle.php?hook=1 con los eventos
@@ -94,6 +94,9 @@ if (isset($_GET['hook'])) {
     });
     salir(['ok' => true, 'estado' => $res]);
 }
+
+/* ---------- token público para Paddle.js (abre la ventana de pago en la app) ---------- */
+if (isset($_GET['cliente'])) salir(['ok' => true, 'token' => $cfg['cliente'] ?? null, 'entorno' => $cfg['entorno'] ?? 'live']);
 
 /* ---------- checkout ---------- */
 $e = entrada();

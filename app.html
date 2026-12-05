@@ -2219,7 +2219,14 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       if(manual&&LS('cuentaNv')==='1'){ctaVerificar(null,true);return}
       LS('pagoEspera','');toast((PAGOP==='ar'?L2('Todavía no llegó la confirmación. Con tarjeta o dinero en cuenta es al instante; en efectivo puede tardar hasta 2 días hábiles. Volvé a tocar "Ya pagué" más tarde.','A confirmação ainda não chegou. Toque em "Já paguei" mais tarde.'):L2('Todavía no llegó la confirmación. Con Pix o tarjeta suele ser al instante. Volvé a tocar "Ya pagué" en unos minutos.','A confirmação ainda não chegou. Com Pix ou cartão costuma ser na hora. Toque em "Já paguei" daqui a alguns minutos.')),false,12000)}).catch(function(){if(Date.now()<fin)setTimeout(vez,8000)})})()}
   safe(function(){var y=document.getElementById('pmoYa');if(y)y.addEventListener('click',function(){pagoVerificar(true)});
-    if(/[?&]pago=ok\b/.test(location.search)||(+LS('pagoEspera')||0)>Date.now()-3600000)setTimeout(function(){pagoVerificar(false)},1200);
+    var PTX=/[?&]_ptxn=(txn_[a-z0-9]+)/.exec(location.search);
+    if(!PTX&&(/[?&]pago=ok\b/.test(location.search)||(+LS('pagoEspera')||0)>Date.now()-3600000))setTimeout(function(){pagoVerificar(false)},1200);
+    /* Paddle: vuelve a la app con ?_ptxn=… y desde acá se abre su ventana de pago (Paddle.js con el token público) */
+    if(PTX)fetch('/api/paddle.php?cliente=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.token)return;
+      var sc=document.createElement('script');sc.src='https://cdn.paddle.com/paddle/v2/paddle.js';sc.onload=function(){try{if(j.entorno==='sandbox')Paddle.Environment.set('sandbox');
+        Paddle.Initialize({token:j.token,checkout:{settings:{displayMode:'overlay',theme:root.getAttribute('data-theme')==='light'?'light':'dark',locale:root.getAttribute('data-lang')==='es'?'es':'pt'}},
+          eventCallback:function(e){if(e&&e.name==='checkout.completed'){try{history.replaceState(null,'',location.pathname)}catch(x){}setTimeout(function(){pagoVerificar(false)},1500)}}})}catch(x){}};
+      document.head.appendChild(sc)}).catch(function(){});
     else if(LS('cuenta')&&WEB)fetch('/api/cuenta.php?token='+encodeURIComponent(LS('cuenta')),{cache:'no-store'}).then(function(r){return r.json()}).then(premSync).catch(function(){});
     /* al volver de segundo plano se revisa otra vez el Premium (compras recién hechas, regalos, ventana de verificadores); como mucho una vez por minuto */
     if(WEB){var premVolT=Date.now();document.addEventListener('visibilitychange',function(){if(document.hidden||!LS('cuenta')||Date.now()-premVolT<60000)return;premVolT=Date.now();fetch('/api/cuenta.php?token='+encodeURIComponent(LS('cuenta')),{cache:'no-store'}).then(function(r){return r.json()}).then(premSync).catch(function(){})})}

@@ -52,7 +52,7 @@ if ($acao === 'estado') {
         'hotmart' => ['hottok' => cola($hm['hottok'] ?? ''), 'checkout' => $hm['checkout'] ?? (object)[], 'planes' => $hm['planes'] ?? (object)[]],
         'mp' => ['access_token' => cola($mp['access_token'] ?? ''), 'webhook_secret' => cola($mp['webhook_secret'] ?? ''), 'cuenta' => $mp['cuenta'] ?? null],
         'paddle' => (function () { $p = leer('paddle.json'); return ['entorno' => $p['entorno'] ?? 'sandbox', 'api_key' => cola($p['api_key'] ?? ''), 'webhook_secret' => cola($p['webhook_secret'] ?? ''),
-            'producto' => $p['producto'] ?? '', 'producto_nombre' => $p['producto_nombre'] ?? '', 'paises' => $p['paises'] ?? [],
+            'producto' => $p['producto'] ?? '', 'producto_nombre' => $p['producto_nombre'] ?? '', 'paises' => $p['paises'] ?? [], 'cliente' => $p['cliente'] ?? '',
             'eventos' => array_map(fn($x) => ['t' => $x['t'], 'ev' => $x['ev'], 'plan' => $x['plan'] ?? ''], array_slice(leer('paddle_eventos.json'), -8))]; })(),
         'google' => (leer('google.json')['client_id'] ?? GOOGLE_CLIENT_ID),
         'precios' => precios_cfg(), 'precios_hoy' => precios_para(''),
@@ -113,7 +113,10 @@ if ($acao === 'paddle') {
     if ($key !== '' && !preg_match('/^pdl_(sdbx|live)_apikey_[A-Za-z0-9_]+$/', $key)) salir(['ok' => false, 'error' => 'pd_formato_key'], 400);
     if ($key !== '' && strpos($key, $ent === 'live' ? 'pdl_live_' : 'pdl_sdbx_') !== 0) salir(['ok' => false, 'error' => 'pd_entorno'], 400);
     if ($pro !== '' && !preg_match('/^pro_[a-z0-9]+$/', $pro)) salir(['ok' => false, 'error' => 'pd_producto'], 400);
-    $n = $pd; $n['entorno'] = $ent; if ($key !== '') $n['api_key'] = $key; if ($ws !== '') $n['webhook_secret'] = $ws; if ($pro !== '') $n['producto'] = $pro;
+    $cli = trim((string)($e['cliente'] ?? ''));
+    if ($cli !== '' && !preg_match('/^(test|live)_[A-Za-z0-9]+$/', $cli)) salir(['ok' => false, 'error' => 'pd_cliente'], 400);
+    if ($cli !== '' && strpos($cli, $ent === 'live' ? 'live_' : 'test_') !== 0) salir(['ok' => false, 'error' => 'pd_entorno'], 400);
+    $n = $pd; $n['entorno'] = $ent; if ($cli !== '') $n['cliente'] = $cli; if ($key !== '') $n['api_key'] = $key; if ($ws !== '') $n['webhook_secret'] = $ws; if ($pro !== '') $n['producto'] = $pro;
     $n['paises'] = array_values(array_intersect(['br', 'us'], (array)($e['paises'] ?? [])));
     if (empty($n['api_key']) || empty($n['producto'])) salir(['ok' => false, 'error' => 'pd_faltan'], 400);
     $ch = curl_init(($ent === 'live' ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com') . '/products/' . rawurlencode($n['producto']));

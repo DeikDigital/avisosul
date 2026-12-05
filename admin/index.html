@@ -196,6 +196,7 @@
       <label for="pdKey">API key <span id="pdKeyV" class="mut"></span></label><input id="pdKey" autocomplete="off" placeholder="pdl_…  (vacío = conservar la guardada)">
       <label for="pdWs">Secret key de Notifications <span id="pdWsV" class="mut"></span></label><input id="pdWs" autocomplete="off" placeholder="vacío = conservar la guardada">
       <label for="pdPro">ID del producto</label><input id="pdPro" autocomplete="off" placeholder="pro_…">
+      <label for="pdCli">Token del lado del cliente (Settings → Authentication → Client-side tokens; es público, empieza con <code>test_</code> o <code>live_</code>)</label><input id="pdCli" autocomplete="off" placeholder="test_…">
       <label>Cobrar con Paddle en</label>
       <p><label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px"><input type="checkbox" id="pdBr" style="width:auto;display:inline;margin:0"> Brasil (reales, Pix)</label><label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="pdUs" style="width:auto;display:inline;margin:0"> Resto del mundo (dólares)</label></p>
       <p class="mut">Con Brasil sin marcar, Brasil sigue cobrando con Hotmart.</p>
@@ -211,7 +212,7 @@
   var $=function(id){return document.getElementById(id)};
   function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
   function fecha(t){var d=new Date(t*1000);return d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
-  var ERR={no_admin:'Ese email no es administrador.',falta_hottok:'Falta el Hottok.',token_invalido:'Mercado Pago rechazó el token: revisá que sea el de producción.',formato_token:'El token tiene que empezar con APP_USR-.',falta_token:'Falta el Access Token.',url_mensal:'El enlace Mensal no es de Hotmart.',url_temporada:'El enlace de Temporada no es de Hotmart.',url_anual:'El enlace Anual no es de Hotmart.',pd_formato_key:'Esa no parece una API key de Paddle (empieza con pdl_).',pd_entorno:'La API key no es del entorno elegido (Sandbox o Live).',pd_producto:'El ID del producto empieza con pro_.',pd_faltan:'Faltan la API key o el ID del producto.',pd_key_invalida:'Paddle rechazó la API key.',pd_producto_no:'Paddle no encontró ese producto en este entorno.'};
+  var ERR={no_admin:'Ese email no es administrador.',falta_hottok:'Falta el Hottok.',token_invalido:'Mercado Pago rechazó el token: revisá que sea el de producción.',formato_token:'El token tiene que empezar con APP_USR-.',falta_token:'Falta el Access Token.',url_mensal:'El enlace Mensal no es de Hotmart.',url_temporada:'El enlace de Temporada no es de Hotmart.',url_anual:'El enlace Anual no es de Hotmart.',pd_formato_key:'Esa no parece una API key de Paddle (empieza con pdl_).',pd_entorno:'La API key no es del entorno elegido (Sandbox o Live).',pd_producto:'El ID del producto empieza con pro_.',pd_cliente:'El token del lado del cliente empieza con test_ o live_.',pd_faltan:'Faltan la API key o el ID del producto.',pd_key_invalida:'Paddle rechazó la API key.',pd_producto_no:'Paddle no encontró ese producto en este entorno.'};
   function login(){$('login').hidden=false;$('panel').hidden=true}
   function estado(){try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
@@ -220,7 +221,7 @@
     $('eHm').textContent=hOk?'configurado':'pendiente';$('eHm').className='est '+(hOk?'si':'no');
     $('eMp').textContent=mOk?'configurado':'pendiente';$('eMp').className='est '+(mOk?'si':'no');
     (function(p){if(!p)return;var on=!!(p.api_key&&p.producto&&p.paises.length);$('ePd').textContent=on?('activo en '+p.paises.join(' y ')+' · '+p.entorno):'pendiente';$('ePd').className='est '+(on?'si':'no');
-      $('pdEnt').value=p.entorno;$('pdKeyV').textContent=p.api_key?'(guardada '+p.api_key+')':'';$('pdWsV').textContent=p.webhook_secret?'(guardada '+p.webhook_secret+')':'';$('pdPro').value=p.producto||'';
+      $('pdEnt').value=p.entorno;$('pdKeyV').textContent=p.api_key?'(guardada '+p.api_key+')':'';$('pdWsV').textContent=p.webhook_secret?'(guardada '+p.webhook_secret+')':'';$('pdPro').value=p.producto||'';$('pdCli').value=p.cliente||'';
       $('pdBr').checked=p.paises.indexOf('br')>=0;$('pdUs').checked=p.paises.indexOf('us')>=0;
       $('tPd').innerHTML=(p.eventos||[]).slice().reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.ev+'</td><td>'+(x.plan||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún aviso.</td></tr>'})(j.paddle);
     if(j.precios)pxPintar(j.precios,j.precios_hoy);
@@ -250,7 +251,7 @@
     api('/api/admin.php',{acao:'mp',token:tok,access_token:$('mAt').value.trim(),webhook_secret:$('mWs').value.trim()}).then(function(j){
       $('mSt').innerHTML=j.ok?'<span class="ok">Guardado. Cuenta: '+(j.cuenta||'')+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('mAt').value='';$('mWs').value='';estado()}})};
   $('gPd').onclick=function(){$('pdSt').textContent='Verificando con Paddle…';var ps=[];if($('pdBr').checked)ps.push('br');if($('pdUs').checked)ps.push('us');
-    api('/api/admin.php',{acao:'paddle',token:tok,entorno:$('pdEnt').value,api_key:$('pdKey').value.trim(),webhook_secret:$('pdWs').value.trim(),producto:$('pdPro').value.trim(),paises:ps}).then(function(j){
+    api('/api/admin.php',{acao:'paddle',token:tok,entorno:$('pdEnt').value,api_key:$('pdKey').value.trim(),webhook_secret:$('pdWs').value.trim(),producto:$('pdPro').value.trim(),cliente:$('pdCli').value.trim(),paises:ps}).then(function(j){
       $('pdSt').innerHTML=j.ok?'<span class="ok">Guardado. Producto: '+(j.producto||'')+' · '+j.entorno+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('pdKey').value='';$('pdWs').value='';estado()}})};
   $('gGo').onclick=function(){$('gSt').textContent='Guardando…';
     api('/api/admin.php',{acao:'google',token:tok,client_id:$('gCid').value.trim()}).then(function(j){
