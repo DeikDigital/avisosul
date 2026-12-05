@@ -112,6 +112,10 @@ $idioma = $pais === 'br' ? 'pt' : 'en';
 $precio = ['description' => $PLANES[$plan][$idioma], 'name' => $PLANES[$plan][$idioma], 'product_id' => $cfg['producto'],
            'unit_price' => ['amount' => (string)(int)round($px['precio'] * 100), 'currency_code' => $MONEDA[$pais]], 'tax_mode' => 'account_setting'];
 if ($PLANES[$plan]['ciclo']) $precio['billing_cycle'] = $PLANES[$plan]['ciclo'];
+// prueba gratis en Brasil (mismo número que /admin/ → Hotmart → "Días gratis de prueba"): solo mensual y anual; Paddle pide la tarjeta o Pix Automático y cobra al terminar
+$hmc = (function () { $f = dir_privado() . '/hotmart.json'; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; })();
+$prDias = max(0, min(14, (int)($hmc['prueba_dias'] ?? 0)));
+if ($pais === 'br' && $prDias && $PLANES[$plan]['ciclo']) $precio['trial_period'] = ['interval' => 'day', 'frequency' => $prDias];
 $cuerpo = ['items' => [['quantity' => 1, 'price' => $precio]], 'collection_mode' => 'automatic',
            'custom_data' => ['email' => $email, 'plan' => $plan, 'pais' => $pais, 'ciudad' => preg_replace('/[^a-z0-9_-]/', '', (string)($e['ciudad'] ?? ''))]];
 [$code, $r] = pd_api('POST', '/transactions', $cfg, $cuerpo);
