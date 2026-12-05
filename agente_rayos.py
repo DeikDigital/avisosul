@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Rayos del satélite GOES-19 (instrumento GLM, datos públicos de NOAA) sobre toda Argentina y todo Brasil
-(las ciudades de la app van primero cuando hay que recortar).
-Baja los archivos de los últimos minutos, se queda con los rayos de la zona y escribe rayos.json.
+(las ciudades de la app van primero cuando hay que recortar) y, si se pide, sobre Estados Unidos (Fase 2).
+Baja los archivos de los últimos minutos, se queda con los rayos de cada zona y escribe rayos.json
+(y rayos_us.json con las mismas claves, para las ciudades de EE.UU. de ciudades_mundo.json).
+Los mismos archivos del satélite sirven para las dos zonas: se bajan una sola vez.
 Corre en GitHub Actions (necesita la librería netCDF4, que el hosting no tiene).
-Uso: python3 agente_rayos.py [salida.json]"""
+Uso: python3 agente_rayos.py [salida.json] [salida_us.json]"""
 import sys, os, json, re, time, math, tempfile, urllib.request, datetime
 from concurrent.futures import ThreadPoolExecutor
 
@@ -12,6 +14,7 @@ VENTANA_MIN = 15          # rayos que se muestran
 VENTANA_MOV = 30          # rayos que se usan para ver hacia dónde se mueve cada tormenta
 CAJA = (-56.0, 6.0, -75.0, -34.0)       # toda Argentina y todo Brasil: lat mín, lat máx, lon mín, lon máx
 ZONA = (-41.0, -14.5, -72.0, -41.0)      # donde están las ciudades de la app: sus rayos y tormentas van primero en el archivo
+CAJA_US = (24.0, 50.0, -125.0, -66.0)   # Estados Unidos continental (el oeste queda en el borde de lo que ve GOES-19)
 RADIO_KM = 40
 MAX_PUNTOS = 5000
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +46,10 @@ def traer(clave):
     except Exception as e:
         print("no se pudo bajar", clave[-60:], e); return clave, None
 
-def leer(clave, dato):
+def en_caja(a, b, caja):
+    return caja[0] <= a <= caja[1] and caja[2] <= b <= caja[3]
+
+def leer(clave, dato, cajas=(CAJA,)):
     """Lee un archivo ya bajado. Se llama de a uno: la librería HDF5 no admite varios hilos."""
     import netCDF4
     if not dato: return []
@@ -53,7 +59,7 @@ def leer(clave, dato):
         t = inicio(clave); o = []
         for i in range(len(la)):
             a, b = float(la[i]), float(lo[i])
-            if CAJA[0] <= a <= CAJA[1] and CAJA[2] <= b <= CAJA[3]: o.append((a, b, t))
+            if any(en_caja(a, b, c) for c in cajas): o.append((a, b, t))
         ds.close(); return o
     except Exception as e:
         print("no se pudo leer", clave[-60:], e); return []
@@ -63,7 +69,7 @@ def km(a1, o1, a2, o2):
     return 6371 * math.hypot(x, y)
 
 def en_zona(a, b):
-    return ZONA[0] <= a <= ZONA[1] and ZONA[2] <= b <= ZONA[3]
+    return en_caja(a, b, ZONA)
 
 def agrupar(rayos, ahora):
     """Junta los rayos en tormentas (celdas de 0,2° pegadas entre sí) y calcula hacia dónde se mueve cada una:
@@ -151,25 +157,17 @@ def granizo_vivo(t, env):
     if base >= 2 and e >= 2: n = 3
     return max(0, min(3, n))
 
-def main():
-    salida = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "rayos.json")
-    ahora = time.time(); u = datetime.datetime.fromtimestamp(ahora, datetime.timezone.utc)
-    claves = []
-    for dt in (u - datetime.timedelta(hours=1), u):
-        claves += listar(f"GLM-L2-LCFA/{dt:%Y}/{dt:%j}/{dt:%H}/")
-    claves = sorted({c for c in claves if (inicio(c) or 0) >= ahora - VENTANA_MOV * 60})
-    with ThreadPoolExecutor(8) as ex: bajados = list(ex.map(traer, claves))
-    partes = [leer(c, d) for c, d in bajados]
-    todos = [r for p in partes for r in p]
+def ciudades_us():
+    m = json.load(open(os.path.join(RAIZ, "ciudades_mundo.json"), encoding="utf-8"))
+    return [c for c in m["ciudades"] if c.get("pais") == "us"]
+
+def resumir(todos, ciudades_lista, ahora, ultimo, n_archivos, env, primero=lambda a, b: True):
+    """Arma el resumen de una zona: rayos de los últimos 15 min, tormentas con su movimiento y el dato de cada ciudad."""
     rayos = [r for r in todos if r[2] >= ahora - VENTANA_MIN * 60]
     tormentas = agrupar(todos, ahora)
-    try: pro = json.loads(bajar(PRONOSTICO_URL, timeout=15))
-    except Exception: pro = None
-    env = entorno(pro, ahora)
     for t in tormentas: t["gr"] = granizo_vivo(t, env)
-    ultimo = max([inicio(c) for c in claves], default=0)
     ciudades = {}
-    for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")):
+    for c in ciudades_lista:
         n15 = n10 = 0; cerca = None
         for a, b, t in rayos:
             d = km(c["lat"], c["lon"], a, b)
@@ -184,12 +182,37 @@ def main():
         if gv: info["gv"] = {"n": gv, "min": 0 if enc else ll["min"]}
         if info: ciudades[c["slug"]] = info
     rayos.sort(key=lambda r: -r[2])
-    out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": len(claves), "total": len(rayos),
+    out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": n_archivos, "total": len(rayos),
            "fuente": "NOAA GOES-19 GLM", "ciudades": ciudades,
-           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia", "salto", "gr") if k in t} for t in (sorted(tormentas, key=lambda t: not en_zona(t["lat"], t["lon"])))[:120]],
-           "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in sorted(rayos, key=lambda r: not en_zona(r[0], r[1]))[:MAX_PUNTOS]]}
+           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia", "salto", "gr", "dlat", "dlon") if k in t} for t in (sorted(tormentas, key=lambda t: not primero(t["lat"], t["lon"])))[:120]],
+           "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in sorted(rayos, key=lambda r: not primero(r[0], r[1]))[:MAX_PUNTOS]]}
+    print(f"rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)}")
+    return out
+
+def main():
+    salida = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "rayos.json")
+    salida_us = sys.argv[2] if len(sys.argv) > 2 else None
+    ahora = time.time(); u = datetime.datetime.fromtimestamp(ahora, datetime.timezone.utc)
+    claves = []
+    for dt in (u - datetime.timedelta(hours=1), u):
+        claves += listar(f"GLM-L2-LCFA/{dt:%Y}/{dt:%j}/{dt:%H}/")
+    claves = sorted({c for c in claves if (inicio(c) or 0) >= ahora - VENTANA_MOV * 60})
+    with ThreadPoolExecutor(8) as ex: bajados = list(ex.map(traer, claves))
+    cajas = (CAJA, CAJA_US) if salida_us else (CAJA,)
+    todos = [r for c, d in bajados for r in leer(c, d, cajas)]
+    try: pro = json.loads(bajar(PRONOSTICO_URL, timeout=15))
+    except Exception: pro = None
+    env = entorno(pro, ahora)
+    ultimo = max([inicio(c) for c in claves], default=0)
+    print(f"archivos {len(claves)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
+    sur = [r for r in todos if en_caja(r[0], r[1], CAJA)]
+    out = resumir(sur, json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")), ahora, ultimo, len(claves), env, en_zona)
     json.dump(out, open(salida, "w", encoding="utf-8"), separators=(",", ":"))
-    print(f"archivos {len(claves)} · rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
+    if salida_us:
+        us = [r for r in todos if en_caja(r[0], r[1], CAJA_US)]
+        # el pronóstico propio cubre solo el sur de Sudamérica: en EE.UU. el granizo en vivo sale solo de los rayos
+        out = resumir(us, ciudades_us(), ahora, ultimo, len(claves), lambda a, b: None)
+        json.dump(out, open(salida_us, "w", encoding="utf-8"), separators=(",", ":"))
 
 if __name__ == "__main__":
     main()

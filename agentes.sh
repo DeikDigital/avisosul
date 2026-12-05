@@ -6,6 +6,7 @@ echo "carpeta: $(pwd)"; python3 --version 2>&1
 mkdir -p vivo && cd vivo || exit 1
 python3 ../agente_inmet.py nuevos 2>&1 | tail -2
 python3 ../agente_smn.py nuevos 2>&1 | tail -2
+python3 ../agente_nws.py 2>&1 | tail -1
 python3 ../agente_tiempo.py 2>&1 | tail -2
 python3 ../agente_whatsapp.py 2>&1 | tail -2
 php ../api/push.php enviar 2>&1 | tail -2
