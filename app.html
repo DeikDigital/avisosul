@@ -2824,17 +2824,27 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       r.innerHTML=o;
       document.getElementById('infPdf').addEventListener('click',function(){var w=window.open('','_blank');if(!w)return;w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+T('Informe de tormenta','Relatório de tempestade')+'</title><style>body{font-family:system-ui,Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h3{font-size:22px}h4{font-size:13px;letter-spacing:.03em;color:#444}a{color:#0645ad}.hynt{font-size:12px;color:#555}</style></head><body><p style="font-weight:800;font-size:14px">'+T('Alerta Sur · alerta independiente de tiempo severo','Aviso Sul · alerta independente de tempo severo')+'</p>'+document.getElementById('infDoc').innerHTML+'</body></html>');w.document.close();setTimeout(function(){w.focus();w.print()},400)})}
     /* ===== Historial de la temporada (Premium) ===== */
-    function hisAbrir(){B.innerHTML='<h2 id="tlT" style="margin:0 30px 4px 0">'+T('Historial de la temporada','Histórico da temporada')+'</h2><p class="hynt" style="margin:0 0 8px">'+esc(C.nombre)+T(' · días con rayos, avisos o reportes de vecinos desde el 1/12/2026.',' · dias com raios, avisos ou relatos de vizinhos desde 1/12/2026.')+'</p><div id="hisR">'+T('Cargando…','Carregando…')+'</div>';abrir();
-      fetch('/api/historial.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){var e=document.getElementById('hisR'),ks=Object.keys(j.dias||{}),es=T(0,1);
-        if(!ks.length){e.innerHTML='<p>'+T('Todavía no registramos tormentas en esta ciudad esta temporada.','Ainda não registramos tempestades nesta cidade nesta temporada.')+'</p>';return}
+    function hisAbrir(){var op='<option value="c">'+esc(C.nombre)+' ('+T('centro','centro')+')</option>';
+      (typeof LUG!=='undefined'?LUG:[]).forEach(function(u,i){if(u&&u.g)op+='<option value="l'+i+'">'+esc(u.n)+'</option>'});
+      if(navigator.geolocation)op+='<option value="gps">'+T('Donde estoy ahora (GPS)','Onde estou agora (GPS)')+'</option>';
+      B.innerHTML='<h2 id="tlT" style="margin:0 30px 4px 0">'+T('Historial de la temporada','Histórico da temporada')+'</h2><p class="hynt" style="margin:0 0 8px">'+T('Días con rayos, avisos o reportes de vecinos desde el 1/12/2026, en cada uno de tus lugares.','Dias com raios, avisos ou relatos de vizinhos desde 1/12/2026, em cada um dos seus lugares.')+'</p>'+
+        '<div class="tlf"><label for="hisL">'+T('Lugar','Local')+'</label><select id="hisL">'+op+'</select></div><div id="hisR"></div>';abrir();
+      var sel=document.getElementById('hisL');sel.addEventListener('change',hisCargar);hisCargar()}
+    function hisCargar(){var v=document.getElementById('hisL').value,e=document.getElementById('hisR');e.innerHTML='<p>'+T('Cargando…','Carregando…')+'</p>';
+      function con(g){fetch('/api/historial.php?temporada=1&lat='+g[0].toFixed(3)+'&lon='+g[1].toFixed(3)).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;hisPintar(j)}).catch(function(){e.textContent=T('No pudimos cargar el historial.','Não conseguimos carregar o histórico.')})}
+      if(v==='c')return con(C.geo);
+      if(v==='gps')return navigator.geolocation.getCurrentPosition(function(p){con([p.coords.latitude,p.coords.longitude])},function(){e.innerHTML='<p>'+T('No tenemos permiso de ubicación: elegí uno de tus lugares.','Sem permissão de localização: escolha um dos seus lugares.')+'</p>'},{maximumAge:600000,timeout:15000});
+      var u=LUG[+v.slice(1)];if(u&&u.g)con(u.g)}
+    function hisPintar(j){var e=document.getElementById('hisR'),ks=Object.keys(j.dias||{}),es=T(0,1);
+        if(!ks.length){e.innerHTML='<p>'+T('Todavía no registramos tormentas cerca de este lugar esta temporada.','Ainda não registramos tempestades perto deste lugar nesta temporada.')+'</p>';return}
         var tot={r:0,av:0,gr:0};
         e.innerHTML=ks.map(function(f){var d=j.dias[f],o='<div class="hidia"><b>'+esc(fecha(f))+'</b>';
-          if(d.r){tot.r++;o+='<span>⚡ '+T('hasta ','até ')+d.r+T(' rayos en 10 min',' raios em 10 min')+(d.rkm!=null?' · '+T('a ','a ')+d.rkm+' km':'')+'</span>'}
+          if(d.rn){tot.r++;o+='<span>⚡ '+d.rn+T(' rayos a menos de 20 km',' raios a menos de 20 km')+(d.rkm!=null?' · '+T('el más cercano a ','o mais perto a ')+d.rkm+' km':'')+'</span>'}
           Object.keys(d.av||{}).forEach(function(t){tot.av++;var a=d.av[t];o+='<span class="'+esc(a.n||'')+'">'+esc(es?a.pt:t)+'</span>'});
           var vz={};Object.keys(d.vz||{}).forEach(function(k){var x=d.vz[k].split(':');vz[x[0]]=(vz[x[0]]||0)+1;if(x[0]==='granizo')tot.gr++});
           Object.keys(vz).forEach(function(t){o+='<span>👥 '+vz[t]+' '+esc((VZTX[t]||['?','?'])[es]).toLowerCase()+'</span>'});
           return o+'</div>'}).join('');
-        e.insertAdjacentHTML('afterbegin','<p style="margin:0 0 8px;font-size:14px"><b>'+ks.length+'</b> '+T('días con eventos','dias com eventos')+' · <b>'+tot.r+'</b> '+T('con tormenta eléctrica','com tempestade elétrica')+' · <b>'+tot.gr+'</b> '+T('reportes de granizo','relatos de granizo')+'</p>')}).catch(function(){document.getElementById('hisR').textContent=T('No pudimos cargar el historial.','Não conseguimos carregar o histórico.')})}
+        e.insertAdjacentHTML('afterbegin','<p style="margin:0 0 8px;font-size:14px"><b>'+ks.length+'</b> '+T('días con eventos','dias com eventos')+' · <b>'+tot.r+'</b> '+T('con tormenta eléctrica','com tempestade elétrica')+' · <b>'+tot.gr+'</b> '+T('reportes de granizo','relatos de granizo')+'</p>'+(j.ciudad?'<p class="hynt" style="margin:0 0 8px">'+T('Avisos oficiales de ','Avisos oficiais de ')+esc(j.ciudad.nombre)+(j.ciudad.km>3?' ('+j.ciudad.km+' km)':'')+'.</p>':''))}
   })();
   /* ---- Google AdSense en la versión gratis (assets/ads.json). Reglas: nunca a Premium; no dentro de la app de Play salvo que
      se active; el espacio de arriba queda para patrocinadores; con alerta roja o tormenta encima se ocultan los anuncios
