@@ -14,6 +14,11 @@
         pronóstico de mañana de cada lugar (datos/<slug>_tiempo.json, MET Norway) y, si trae tormenta, manda
         "Mañana puede haber tormenta en X" una sola vez por lugar y fecha. Se apaga con nant=0 en la suscripción.
         Es un pronóstico, no un aviso oficial: el texto lo dice.
+   Alarmas y horario de silencio de Ajustes (campo pf de la suscripción: n = nivel mínimo 1-3, f = fenómenos,
+        q = silencio de noche, d/h = desde/hasta en la hora del teléfono, tz = minutos respecto de UTC, rj = Premium
+        silencia también los extremos). Un aviso oficial que cae en el silencio no se marca como enviado: sale al
+        terminar el silencio si sigue vigente. Rayos y aviso de la noche anterior no son oficiales: se callan en el
+        silencio y los rayos solo salen si eligió "Tormenta eléctrica". Suscripciones sin pf (viejas): sin filtro.
    Las suscripciones se guardan en datos_privados/push.json. */
 const RAYO_MIN = 10; const RAYO_KM = 15;   // gratis: fijo. Premium elige 10, 25 o 50 km (campo 'rkm' de la suscripción)
 const RAYO_KMS = [10, 25, 50];
@@ -30,6 +35,41 @@ function tormenta_manana($slug, $dia, $ahora) {
     $d = json_decode(@file_get_contents($f), true) ?: [];
     foreach ($d['dias'] ?? [] as $x) if (($x['f'] ?? '') === $dia) return ($x['k'] ?? '') === 'tormenta' ? $x : null;
     return null;
+}
+
+/* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
+const FENS = ['granizo', 'chuva', 'vento', 'raios'];
+function fen_de($a) {
+    $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '')); $f = [];
+    if (preg_match('/granizo/u', $t)) $f[] = 'granizo';
+    if (preg_match('/chuva|lluvia|alag|inunda|acumulado/u', $t)) $f[] = 'chuva';
+    if (preg_match('/vento|viento|vendaval|ventania|r[aá]faga/u', $t)) $f[] = 'vento';
+    if (preg_match('/tempestade|tormenta|raio|rayo|el[eé]tric/u', $t)) $f[] = 'raios';
+    return $f;
+}
+function nivel_num($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (($a['nivel'] ?? '') === 'naranja' ? 2 : 1); }
+/* ¿Es horario de silencio para esta suscripción? (hora del teléfono, con su zona horaria) */
+function en_silencio($pf, $ahora) {
+    if (!$pf || empty($pf['q'])) return false;
+    $h = (int)gmdate('G', $ahora + 60 * (int)($pf['tz'] ?? -180)); $d = (int)($pf['d'] ?? 23); $hs = (int)($pf['h'] ?? 7);
+    return $d > $hs ? ($h >= $d || $h < $hs) : ($h >= $d && $h < $hs);
+}
+/* Aviso oficial: 'si' se manda, 'no' no corresponde nunca, 'luego' cae en el silencio (se reintenta) */
+function aviso_pasa($a, $pf, $esPrem, $ahora) {
+    if (!$pf) return 'si';
+    $n = nivel_num($a); if ($n < (int)($pf['n'] ?? 2)) return 'no';
+    $f = fen_de($a); if ($f && !array_intersect($f, $pf['f'] ?? FENS)) return 'no';
+    if (en_silencio($pf, $ahora) && ($n < 3 || ($esPrem && !empty($pf['rj'])))) return 'luego';
+    return 'si';
+}
+function limpiar_pf($x) {   // lo que manda la app al suscribirse -> lo que se guarda
+    if (!is_array($x)) return null;
+    $f = array_values(array_intersect(FENS, (array)($x['f'] ?? [])));
+    $tz = (int)($x['tz'] ?? -180); if ($tz < -720 || $tz > 840) $tz = -180;
+    $pf = ['n' => max(1, min(3, (int)($x['n'] ?? 2))), 'f' => $f ?: FENS, 'q' => empty($x['q']) ? 0 : 1,
+           'd' => max(0, min(23, (int)($x['d'] ?? 23))), 'h' => max(0, min(23, (int)($x['h'] ?? 7))), 'tz' => $tz];
+    if (!empty($x['rj'])) $pf['rj'] = 1;   // solo cuenta si es Premium (se revisa al enviar)
+    return $pf;
 }
 
 function raiz_datos() { $r = dirname(__DIR__); return is_dir("$r/vivo/datos") ? "$r/vivo/datos" : "$r/datos"; }
@@ -77,9 +117,12 @@ if (PHP_SAPI === 'cli') {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
+            $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora);   // rayos y noche anterior no son oficiales: se callan en el silencio
+            $quiereRayos = !$pf || in_array('raios', $pf['f'] ?? FENS, true);
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
                 $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
                 if (isset($s['env'][$k]) || $n >= 3) continue;
+                if (aviso_pasa($a, $pf, $esPrem, $ahora) !== 'si') { if ($prueba) echo "prueba → $id: filtrado " . ($a['nivel'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . "\n"; continue; }
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? '');
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
                 $cuerpo = ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.');
@@ -95,7 +138,7 @@ if (PHP_SAPI === 'cli') {
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
             $km = ($esPrem && in_array((int)($s['rkm'] ?? 0), RAYO_KMS, true)) ? (int)$s['rkm'] : RAYO_KM;
-            if (empty($s['_borrar'])) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+            if (empty($s['_borrar']) && !$calla && $quiereRayos) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
                 $nr = $rayos($slug, $km); $k = 'r-' . $slug;
                 if ($nr < rayo_min($km) || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug;
@@ -109,7 +152,7 @@ if (PHP_SAPI === 'cli') {
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
             /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
-            if ($esNoche && $esPrem && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+            if ($esNoche && $esPrem && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
                 $k = 'n-' . $slug . '-' . $manana;
                 if (isset($s['env'][$k]) || !($t = tormenta_manana($slug, $manana, $ahora))) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $f = substr($manana, 8, 2) . '/' . substr($manana, 5, 2);
@@ -154,6 +197,7 @@ if ($acao === 'suscribir') {
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
         $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
         if (array_key_exists('nant', $e) && $e['nant'] !== null && !$e['nant']) $x['nant'] = 0; else unset($x['nant']);   // aviso la noche anterior: prendido salvo que lo apague
+        if (array_key_exists('pf', $e)) { $pf = limpiar_pf($e['pf']); if ($pf) $x['pf'] = $pf; else unset($x['pf']); }   // alarmas y silencio de Ajustes
         $d[$id] = $x; return [$d, true];
     });
     salir(['ok' => (bool)$r]);

@@ -79,7 +79,7 @@ def pasa(a, pr):
     f = fenomenos(a)
     if f and not any(x in pr.get("fen", ["granizo", "chuva", "vento", "raios"]) for x in f):
         return False
-    if pr.get("noche") and n < 3:
+    if pr.get("noche") and (n < 3 or pr.get("rj")):                    # rj: Premium silencia también los extremos
         h = datetime.now(LOCAL).hour if LOCAL else datetime.now().hour
         d, hs = pr.get("desde", 23), pr.get("hasta", 7)
         if (h >= d or h < hs) if d > hs else (d <= h < hs):

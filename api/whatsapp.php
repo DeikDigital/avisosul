@@ -73,7 +73,7 @@ if ($acao === 'prefs') {   /* nivel minimo (1-3), fenomenos y silencio de noche,
     $fen = array_values(array_intersect((array)($e['fen'] ?? []), ['granizo', 'chuva', 'vento', 'raios']));
     $km = (int)($e['km'] ?? 5); if (!in_array($km, [5, 10, 20, 50], true)) $km = 5;
     $pr = ['nivel' => max(1, min(3, (int)($e['nivel'] ?? 2))), 'km' => $km, 'fen' => $fen ?: ['granizo', 'chuva', 'vento', 'raios'],
-           'noche' => !empty($e['noche']), 'desde' => max(0, min(23, (int)($e['desde'] ?? 23))), 'hasta' => max(0, min(23, (int)($e['hasta'] ?? 7)))];
+           'noche' => !empty($e['noche']), 'desde' => max(0, min(23, (int)($e['desde'] ?? 23))), 'hasta' => max(0, min(23, (int)($e['hasta'] ?? 7))), 'rj' => !empty($e['rj'])];   // rj: Premium silencia también los extremos
     $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $cod, $pr) {
         if (!isset($d[$tel]) || !hash_equals($d[$tel]['codigo'], $cod)) return [$d, ['ok' => false, 'error' => 'tel']];
         $d[$tel]['prefs'] = $pr; return [$d, ['ok' => true]];

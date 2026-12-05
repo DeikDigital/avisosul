@@ -997,7 +997,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       <div role="row" class="pr"><span class="pt">Hora em que a tempestade chega a cada lugar</span><span class="es">Hora en que la tormenta llega a cada lugar</span><i>—</i><em class="pt">Em breve</em><em class="es">Pronto</em></div>
       <div role="row"><span class="pt">Aviso na noite anterior</span><span class="es">Aviso la noche anterior</span><i>—</i><i>✓</i></div>
       <div role="row"><span class="pt">Raios perto de você, na distância que escolher</span><span class="es">Rayos cerca tuyo, a la distancia que elijas</span><i>—</i><i>✓</i></div>
-      <div role="row" class="pr"><span class="pt">Alarmes próprios e horário de silêncio</span><span class="es">Alarmas propias y horario de silencio</span><i>—</i><em class="pt">Em breve</em><em class="es">Pronto</em></div>
+      <div role="row"><span class="pt">Alarmes próprios e horário de silêncio</span><span class="es">Alarmas propias y horario de silencio</span><i>—</i><i>✓</i></div>
       <div role="row" class="pr"><span class="pt">Histórico da temporada por lugar</span><span class="es">Historial de la temporada por lugar</span><i>—</i><em class="pt">Em breve</em><em class="es">Pronto</em></div>
       <div role="row" class="pr"><span class="pt">Assistente do tempo com IA</span><span class="es">Asistente del tiempo con IA</span><i>—</i><em class="pt">Em breve</em><em class="es">Pronto</em></div>
     </div>
@@ -1080,6 +1080,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         <div class="fila"><div><b><span class="pt">De noite</span><span class="es">De noche</span></b><small id="avNocheT"></small>
           <div class="avhr" id="avHrs" style="margin-top:6px"><span class="pt">Silêncio das</span><span class="es">Silencio de</span><select id="avDesde" aria-label="Desde"></select><span class="pt">às</span><span class="es">a</span><select id="avHasta" aria-label="Hasta"></select></div></div>
           <label class="sw"><input type="checkbox" id="avNoche"><span></span></label></div>
+        <div class="fila" id="avRojoF"><div><b><span class="pt">Silenciar também os extremos</span><span class="es">Silenciar también los extremos</span> <i class="pmd2">Premium</i></b><small id="avRojoT"></small></div>
+          <label class="sw"><input type="checkbox" id="avRojo"><span></span></label></div>
         <div class="fila"><div><b><span class="pt">Aparência</span><span class="es">Apariencia</span></b><small><span class="pt">Automático segue a hora do dia</span><span class="es">Automático sigue la hora del día</span></small></div>
           <div class="avseg" id="avTema"><button type="button" data-v="auto"><span class="pt">Auto</span><span class="es">Auto</span></button><button type="button" data-v="light"><span class="pt">Claro</span><span class="es">Claro</span></button><button type="button" data-v="night"><span class="pt">Escuro</span><span class="es">Oscuro</span></button></div></div>
       </div>
@@ -2002,24 +2004,26 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   var _pw3=pintarWx;pintarWx=function(){_pw3();safe(precUI);safe(escena)};
   /* ---- permisos al principio: una pantalla en la primera visita. El navegador solo deja pedirlos despues de un toque. ---- */
   /* ---- cuenta: email con código o Google; guarda y recupera los ajustes del teléfono ---- */
-  var CTA_K=['c','cM','lang','langM','lugares','theme','avNivel','avKm','avFen','rayoKm','avNant','avNoche','avDesde','avHasta','temaModo','waTel','waCod','waNum','waEstado','waLug','cqUlt','prec','planElegido'];
+  var CTA_K=['c','cM','lang','langM','lugares','theme','avNivel','avKm','avFen','rayoKm','avNant','avNoche','avRojo','avDesde','avHasta','temaModo','waTel','waCod','waNum','waEstado','waLug','cqUlt','prec','planElegido'];
   function ctaSubir(){var t=LS('cuenta');if(!t||!WEB)return;var a={};CTA_K.forEach(function(k){var v=LS(k);if(v!==null&&v!==undefined&&v!=='')a[k]=v});
     fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'guardar',token:t,ajustes:a}),keepalive:true}).catch(function(){})}
   safe(function(){var w=document.getElementById('vzW');if(!w)return;w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;VZ.hace=+b.getAttribute('data-h');[].forEach.call(w.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});var m=document.getElementById('vzMeta');if(m&&m.textContent){var d=new Date(Date.now()-VZ.hace*60000),q=function(n){return(n<10?'0':'')+n};m.textContent=m.textContent.replace(/\d\d\/\d\d \d\d:\d\d$/,q(d.getDate())+'/'+q(d.getMonth()+1)+' '+q(d.getHours())+':'+q(d.getMinutes()))}})});
   /* ---- preferencias de avisos: nivel minimo, fenomenos, silencio de noche y apariencia ---- */
-  function avPrefs(){return{km:+(LS('avKm')||5),n:+(LS('avNivel')||2),f:(LS('avFen')||'granizo,chuva,vento,raios').split(',').filter(Boolean),noche:LS('avNoche')!=='0',d:+(LS('avDesde')||23),h:+(LS('avHasta')||7)}}
+  function avPrefs(){return{km:+(LS('avKm')||5),n:+(LS('avNivel')||2),f:(LS('avFen')||'granizo,chuva,vento,raios').split(',').filter(Boolean),noche:LS('avNoche')!=='0',d:+(LS('avDesde')||23),h:+(LS('avHasta')||7),rj:esPremium()&&LS('avRojo')==='1'}}
   function avFenDe(a){var t=((a.titulo_pt||'')+' '+(a.titulo_es||'')+' '+(a.evento||'')).toLowerCase(),f=[];
     if(/granizo/.test(t))f.push('granizo');if(/chuva|lluvia|alag|inunda|acumulado/.test(t))f.push('chuva');if(/vento|viento|vendaval|ventania|r[aá]faga/.test(t))f.push('vento');if(/tempestade|tormenta|raio|rayo|el[eé]tric/.test(t))f.push('raios');return f}
   function avisoPasa(a){var p=avPrefs(),n=a.nivel==='rojo'?3:a.nivel==='naranja'?2:1;if(n<p.n)return false;
     var f=avFenDe(a);if(f.length&&!f.some(function(x){return p.f.indexOf(x)>-1}))return false;
-    if(p.noche&&n<3){var h=new Date().getHours(),q=p.d>p.h?(h>=p.d||h<p.h):(h>=p.d&&h<p.h);if(q)return false}return true}
+    if(p.noche&&(n<3||p.rj)){var h=new Date().getHours(),q=p.d>p.h?(h>=p.d||h<p.h):(h>=p.d&&h<p.h);if(q)return false}return true}
   function avWa(){var t=LS('waTel'),c=LS('waCod');if(!t||!c)return;var p=avPrefs();
-    fetch('/api/whatsapp.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'prefs',tel:t,codigo:c,nivel:p.n,km:p.km,fen:p.f,noche:p.noche,desde:p.d,hasta:p.h})}).catch(function(){})}
+    fetch('/api/whatsapp.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'prefs',tel:t,codigo:c,nivel:p.n,km:p.km,fen:p.f,noche:p.noche,desde:p.d,hasta:p.h,rj:p.rj})}).catch(function(){})}
   safe(function(){var box=document.getElementById('avBox');if(!box)return;
     function pinta(){var p=avPrefs();[].forEach.call(document.querySelectorAll('#avNiv button'),function(b){b.setAttribute('aria-pressed',+b.dataset.v===p.n?'true':'false')});[].forEach.call(document.querySelectorAll('#avKm button'),function(b){b.setAttribute('aria-pressed',+b.dataset.v===p.km?'true':'false')});
       [].forEach.call(document.querySelectorAll('#avFen input'),function(i){i.checked=p.f.indexOf(i.value)>-1});
       document.getElementById('avNoche').checked=p.noche;document.getElementById('avHrs').style.opacity=p.noche?1:.45;
-      document.getElementById('avNocheT').textContent=p.noche?L2('Solo te despertamos si el aviso es extremo.','Só acordamos você se o aviso for extremo.'):L2('Te avisamos a cualquier hora.','Avisamos a qualquer hora.');
+      document.getElementById('avNocheT').textContent=p.noche?(p.rj?L2('En ese horario no te llega nada; lo que siga vigente te llega al terminar.','Nesse horário não chega nada; o que continuar valendo chega ao terminar.'):L2('Solo te despertamos si el aviso es extremo.','Só acordamos você se o aviso for extremo.')):L2('Te avisamos a cualquier hora.','Avisamos a qualquer hora.');
+      document.getElementById('avRojo').checked=p.rj;document.getElementById('avRojoF').style.opacity=p.noche?1:.45;
+      document.getElementById('avRojoT').textContent=p.rj?L2('Ni los avisos extremos suenan en tu horario de silencio.','Nem os avisos extremos tocam no seu horário de silêncio.'):L2('Los avisos extremos suenan aunque sea de noche.','Os avisos extremos tocam mesmo de noite.');
       var rk=esPremium()?(+LS('rayoKm')||25):0;[].forEach.call(document.querySelectorAll('#avRkm button'),function(b){b.setAttribute('aria-pressed',+b.dataset.v===rk?'true':'false')});
       document.getElementById('avRkmT').textContent=rk?L2('Te avisamos cuando el satélite ve rayos a menos de '+rk+' km de tus lugares.','Avisamos quando o satélite vê raios a menos de '+rk+' km dos seus lugares.'):L2('Elegí a qué distancia te avisamos de los rayos.','Escolha a que distância avisamos dos raios.');
       var na=esPremium()&&LS('avNant')!=='0';document.getElementById('avNant').checked=na;
@@ -2027,13 +2031,14 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       document.getElementById('avDesde').value=p.d;document.getElementById('avHasta').value=p.h;
       var tm=LS('temaModo')||'auto';[].forEach.call(document.querySelectorAll('#avTema button'),function(b){b.setAttribute('aria-pressed',b.dataset.v===tm?'true':'false')})}
     ['avDesde','avHasta'].forEach(function(id){var s=document.getElementById(id),o='';for(var i=0;i<24;i++)o+='<option value="'+i+'">'+(i<10?'0':'')+i+':00</option>';s.innerHTML=o;
-      s.addEventListener('change',function(){LS(id,s.value);pinta();avWa()})});
-    document.getElementById('avNiv').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;LS('avNivel',b.dataset.v);pinta();avWa()});
+      s.addEventListener('change',function(){LS(id,s.value);pinta();avWa();pushSuscribir(true)})});
+    document.getElementById('avNiv').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;LS('avNivel',b.dataset.v);pinta();avWa();pushSuscribir(true)});
     document.getElementById('avKm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;LS('avKm',b.dataset.v);pinta();avWa()});
     document.getElementById('avRkm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(!esPremium()){bloqueo();return}LS('rayoKm',b.dataset.v);pinta();ctaSubir();pushSuscribir(true);window.medir&&window.medir('rayo_km',null,{km:+b.dataset.v})});
-    document.getElementById('avFen').addEventListener('change',function(){var v=[].filter.call(document.querySelectorAll('#avFen input'),function(i){return i.checked}).map(function(i){return i.value});if(!v.length){pinta();return}LS('avFen',v.join(','));avWa()});
+    document.getElementById('avFen').addEventListener('change',function(){var v=[].filter.call(document.querySelectorAll('#avFen input'),function(i){return i.checked}).map(function(i){return i.value});if(!v.length){pinta();return}LS('avFen',v.join(','));avWa();pushSuscribir(true)});
     document.getElementById('avNant').addEventListener('change',function(){if(!esPremium()){this.checked=false;bloqueo();return}LS('avNant',this.checked?'1':'0');pinta();ctaSubir();pushSuscribir(true);window.medir&&window.medir('noche_ant',null,{on:this.checked?1:0})});
-    document.getElementById('avNoche').addEventListener('change',function(){LS('avNoche',this.checked?'1':'0');pinta();avWa()});
+    document.getElementById('avNoche').addEventListener('change',function(){LS('avNoche',this.checked?'1':'0');pinta();avWa();pushSuscribir(true)});
+    document.getElementById('avRojo').addEventListener('change',function(){if(!esPremium()){this.checked=false;bloqueo();return}LS('avRojo',this.checked?'1':'0');pinta();avWa();ctaSubir();pushSuscribir(true);window.medir&&window.medir('silencio_rojo',null,{on:this.checked?1:0})});
     document.getElementById('avTema').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;LS('temaModo',b.dataset.v);
       if(b.dataset.v==='auto'){LS('tema','');setTheme(temaHora())}else setTheme(b.dataset.v);pinta()});
     window.__avPinta=pinta;pinta()});
@@ -2198,12 +2203,13 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var sl=[cid],aq=LS('cAqui');if(aq&&CIUDAD[aq]&&aq!==cid)sl.push(aq);if(esPremium())LUG.forEach(function(u){var c=u.g&&cercana(u.g);if(c&&sl.indexOf(c)<0)sl.push(c)});
     var rkm=esPremium()?(+LS('rayoKm')||25):0;
     var nant=esPremium()&&LS('avNant')==='0'?0:1;
-    var firma=sl.join(',')+'|'+rkm+'|'+nant+'|'+(LS('cuenta')||'').slice(0,8)+'|'+(root.getAttribute('data-lang')||'')+'|'+new Date().toISOString().slice(0,10);
+    var ap=avPrefs(),pf={n:ap.n,f:ap.f,q:ap.noche?1:0,d:ap.d,h:ap.h,tz:-new Date().getTimezoneOffset(),rj:ap.rj?1:0};
+    var firma=sl.join(',')+'|'+rkm+'|'+nant+'|'+JSON.stringify(pf)+'|'+(LS('cuenta')||'').slice(0,8)+'|'+(root.getAttribute('data-lang')||'')+'|'+new Date().toISOString().slice(0,10);
     if(!forzar&&LS('pushFirma')===firma)return;
     navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){if(s)return s;
       return fetch('/api/push.php?clave=1').then(function(r){return r.json()}).then(function(j){var b=j.key.replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b+'==='.slice((b.length+3)%4)),u=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
         return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u})})})}).then(function(s){
-      return fetch('/api/push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'suscribir',sub:s.toJSON(),slugs:sl,lang:root.getAttribute('data-lang')==='es'?'es':'pt',pais:PAISM,token:LS('cuenta')||null,rkm:rkm||null,nant:nant})})}).then(function(r){if(r&&r.ok){LS('pushFirma',firma);window.medir&&window.medir('push_ok',null,null);}}).catch(function(){})}catch(e){}}
+      return fetch('/api/push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'suscribir',sub:s.toJSON(),slugs:sl,lang:root.getAttribute('data-lang')==='es'?'es':'pt',pais:PAISM,token:LS('cuenta')||null,rkm:rkm||null,nant:nant,pf:pf})})}).then(function(r){if(r&&r.ok){LS('pushFirma',firma);window.medir&&window.medir('push_ok',null,null);}}).catch(function(){})}catch(e){}}
   setTimeout(function(){pushSuscribir(false)},2500);
   /* ---- funciones premium: en el plan gratis muestran un aviso en lugar de abrirse ---- */
   function esPremium(){return root.getAttribute('data-plan')==='premium'}
