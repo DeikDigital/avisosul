@@ -1885,7 +1885,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       ps.forEach(function(g,i){LLEG[llKey(g)]=j.llega[i]||null});safe(lugPintar)}).catch(function(){})}
   safe(function(){setTimeout(llCargar,4000);setInterval(function(){if(!document.hidden)llCargar()},5*60000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-LLEGT>5*60000)llCargar()})});
   function llTxt(g){if(!esPremium()||!g)return'';var x=LLEG[llKey(g)];if(!x)return'';
-    var hm=function(t){return new Date(t).toLocaleTimeString(L2('es-AR','pt-BR'),{hour:'2-digit',minute:'2-digit'})};
+    var hm=function(t){return new Date(t).toLocaleTimeString(L2('es-AR','pt-BR'),{hour:'2-digit',minute:'2-digit',hour12:false})};
     if(x.ya)return'<span class="llg">⛈ '+L2('Tormenta encima ahora','Tempestade em cima agora')+'</span>';
     var e=Math.max(10,Math.round(x.min*.3)),a=Date.now()+Math.max(0,x.min-e)*60000,b=Date.now()+(x.min+e)*60000;
     return'<span class="llg">⏱ '+L2('Tormenta entre las ','Tempestade entre ')+hm(a)+L2(' y las ',' e ')+hm(b)+' · '+L2('estimado','estimativa')+'</span>'}
@@ -2886,7 +2886,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
           var vz={};Object.keys(d.vz||{}).forEach(function(k){var x=d.vz[k].split(':');vz[x[0]]=(vz[x[0]]||0)+1;if(x[0]==='granizo')tot.gr++});
           Object.keys(vz).forEach(function(t){o+='<span>👥 '+vz[t]+' '+esc((VZTX[t]||['?','?'])[es]).toLowerCase()+'</span>'});
           return o+'</div>'}).join('');
-        e.insertAdjacentHTML('afterbegin','<p style="margin:0 0 8px;font-size:14px"><b>'+ks.length+'</b> '+T('días con eventos','dias com eventos')+' · <b>'+tot.r+'</b> '+T('con tormenta eléctrica','com tempestade elétrica')+' · <b>'+tot.gr+'</b> '+T('reportes de granizo','relatos de granizo')+'</p>'+(j.ciudad?'<p class="hynt" style="margin:0 0 8px">'+T('Avisos oficiales de ','Avisos oficiais de ')+esc(j.ciudad.nombre)+(j.ciudad.km>3?' ('+j.ciudad.km+' km)':'')+'.</p>':''))}
+        e.insertAdjacentHTML('afterbegin','<p style="margin:0 0 8px;font-size:14px"><b>'+ks.length+'</b> '+(ks.length===1?T('día con eventos','dia com eventos'):T('días con eventos','dias com eventos'))+' · <b>'+tot.r+'</b> '+T('con tormenta eléctrica','com tempestade elétrica')+' · <b>'+tot.gr+'</b> '+T('reportes de granizo','relatos de granizo')+'</p>'+(j.ciudad?'<p class="hynt" style="margin:0 0 8px">'+T('Avisos oficiales de ','Avisos oficiais de ')+esc(j.ciudad.nombre)+(j.ciudad.km>3?' ('+j.ciudad.km+' km)':'')+'.</p>':''))}
   })();
   /* ---- Google AdSense en la versión gratis (assets/ads.json). Reglas: nunca a Premium; no dentro de la app de Play salvo que
      se active; el espacio de arriba queda para patrocinadores; con alerta roja o tormenta encima se ocultan los anuncios
