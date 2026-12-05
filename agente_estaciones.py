@@ -176,7 +176,7 @@ def main():
     try:
         argentina()
         estado = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
-        ciudades = json.load(open(os.path.join(BASE, "ciudades.json"), encoding="utf-8"))
+        ciudades = [c for c in json.load(open(os.path.join(BASE, "ciudades.json"), encoding="utf-8")) if c.get("pais") in ("ar", "br")]
         ciudades.sort(key=lambda c: 0 if c.get("slug") == "cordoba" else 1)
         prio = []
         for c in ciudades:

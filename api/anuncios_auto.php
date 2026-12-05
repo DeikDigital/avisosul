@@ -9,7 +9,12 @@
    Configuración (datos_privados/meta_ads.json, se carga desde /admin/):
      token, api ("v23.0"), prueba (true), hasta ("2026-12-14"), radio_km (40), horas_antes (6),
      paises: {br: {adset, niveles:[naranja,rojo]}, ar: {adset, niveles:[amarillo,naranja,rojo]}}
-   El token nunca se muestra ni se escribe en el registro. */
+   El token nunca se muestra ni se escribe en el registro.
+
+   MODO "rayos" (regla de Deik del 2/12, es el modo por defecto desde el 4/12): cada campaña tiene un grupo de ciudades.
+   Se PRENDE cuando hay 5 o más rayos de los últimos 10 minutos a menos de 10 km de alguna ciudad del grupo (satélite
+   GOES-19, api/rayos.php) y se PAUSA cuando pasan 2 pasadas seguidas (unos 20 min) sin rayos a menos de 30 km.
+   Con modo "rayos" no se usan los avisos oficiales para prender. En modo prueba solo anota lo que haría. */
 require_once __DIR__ . '/_comun.php';
 
 const EVENTOS = '/(granizo|tempestade|tormenta|chuva|lluvia|precipita|vendaval|viento|vento|rajada|raio|rayo|el[eé]ctric|tornado)/iu';
@@ -26,6 +31,16 @@ function ma_cfg() {
         'vecinos' => ['ar' => ['activo' => true, 'km' => 30, 'horas' => 6, 'min' => 2, 'dias_hubo' => 3],
                       'br' => ['activo' => false, 'km' => 30, 'horas' => 6, 'min' => 2, 'dias_hubo' => 0]],
         'radio_sierras_km' => 45,
+        'modo' => 'rayos',
+        'rayos' => ['min' => 5, 'km' => 10, 'apagar_km' => 30, 'pasadas_off' => 2, 'grupos' => [
+            ['nombre' => 'Curitiba', 'campana' => '120250757646370513', 'ciudades' => ['curitiba']],
+            ['nombre' => 'São Paulo', 'campana' => '120250752620810513', 'ciudades' => ['saopaulo']],
+            ['nombre' => 'NEA', 'campana' => '120250761752170513', 'ciudades' => ['resistencia', 'corrientes', 'formosa', 'posadas']],
+            ['nombre' => 'General', 'campana' => '120250676133890513', 'ciudades' => ['cordoba', 'carlospaz', 'vgbelgrano', 'altagracia', 'minaclavero', 'jesusmaria',
+                'portoalegre', 'foz', 'chapeco', 'florianopolis', 'londrina', 'pontagrossa', 'guarapuava', 'franciscobeltrao', 'umuarama', 'campomourao',
+                'jacarezinho', 'uniaodavitoria', 'joinville', 'blumenau', 'lages', 'criciuma', 'passofundo', 'caxiasdosul', 'santamaria', 'santacruzdosul',
+                'uruguaiana', 'pelotas']],
+        ]],
     ], $c);
 }
 function ma_guardar($c) { $f = dir_privado() . '/meta_ads.json'; file_put_contents($f, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); @chmod($f, 0600); }
@@ -42,7 +57,7 @@ function vecinos_cerca($c, $v) {
     if ($rep === null) { $f = dir_privado() . '/vecinos.json'; $rep = file_exists($f) ? ((json_decode(file_get_contents($f), true) ?: [])['rep'] ?? []) : []; }
     $quien = []; $hubo = false; $ahora = time();
     foreach ($rep as $x) {
-        if (!isset($x['lat'], $x['lon'], $x['t'])) continue;
+        if (!isset($x['lat'], $x['lon'], $x['t']) || ($x['tipo'] ?? '') === 'chuva') continue;   // "llueve" no es temporal
         $km = 6371 * 2 * asin(sqrt(pow(sin(deg2rad($x['lat'] - $c['lat']) / 2), 2) + cos(deg2rad($c['lat'])) * cos(deg2rad($x['lat'])) * pow(sin(deg2rad($x['lon'] - $c['lon']) / 2), 2)));
         if ($km > (float)$v['km']) continue;
         if ($x['t'] >= $ahora - 3600 * (float)$v['horas']) { $quien[$x['v'] ?? $x['id'] ?? uniqid()] = 1; foreach (($x['c'] ?? []) as $k => $_) $quien[is_string($k) ? $k : (string)$_] = 1; }
@@ -139,7 +154,45 @@ function aplicar($cfg) {
     return ['plan' => $plan, 'hechos' => $hechos];
 }
 
+/* Modo rayos: qué debería hacer cada campaña según los rayos de ahora. */
+function rayos_plan($cfg) {
+    require_once __DIR__ . '/rayos.php';
+    $R = $cfg['rayos']; $ry = rayos_datos(); $ahora = time();
+    $fresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60;
+    $ciu = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: []) as $c) $ciu[$c['slug']] = $c;
+    $km = function ($a, $b, $c, $d) { $k = cos(deg2rad(($a + $c) / 2)); return hypot(($a - $c) * 111.2, ($b - $d) * 111.2 * $k); };
+    $out = [];
+    foreach ($R['grupos'] as $g) {
+        $n10 = 0; $cerca = 1e9; $donde = '';
+        if ($fresco) foreach ($g['ciudades'] as $sl) { if (!isset($ciu[$sl])) continue; $c = $ciu[$sl]; $n = 0;
+            foreach ($ry['rayos'] ?? [] as $r) { $d = $km($c['lat'], $c['lon'], $r[0], $r[1]); if ($d < $cerca) $cerca = $d; if ($r[2] <= 10 && $d <= (float)$R['km']) $n++; }
+            if ($n > $n10) { $n10 = $n; $donde = $c['nombre']; } }
+        $out[] = ['nombre' => $g['nombre'], 'campana' => $g['campana'], 'prender' => $n10 >= (int)$R['min'], 'rayos' => $n10, 'donde' => $donde,
+                  'cerca_km' => $cerca < 1e9 ? round($cerca) : null, 'calma' => $cerca > (float)$R['apagar_km'], 'dato_viejo' => !$fresco];
+    }
+    return $out;
+}
+function rayos_aplicar($cfg) {
+    $plan = rayos_plan($cfg); $hechos = [];
+    $est = con_archivo('meta_ads_rayos.json', fn($d) => [$d, $d]); $nuevo = $est;
+    foreach ($plan as $x) {
+        if ($x['dato_viejo']) continue;                                     // sin datos frescos del satélite no se toca nada
+        $id = $x['campana']; $e = $est[$id] ?? ['on' => false, 'calma' => 0];
+        if ($x['prender']) { $e['calma'] = 0; if ($e['on']) { $nuevo[$id] = $e; continue; } $txt = "PRENDER {$x['nombre']}: {$x['rayos']} rayos a menos de {$cfg['rayos']['km']} km de {$x['donde']}"; $st = 'ACTIVE'; }
+        else { if (!$e['on']) { $nuevo[$id] = $e; continue; } $e['calma'] = $x['calma'] ? $e['calma'] + 1 : 0;
+            if ($e['calma'] < (int)$cfg['rayos']['pasadas_off']) { $nuevo[$id] = $e; continue; }
+            $txt = "PAUSAR {$x['nombre']}: {$e['calma']} pasadas sin rayos a menos de {$cfg['rayos']['apagar_km']} km"; $st = 'PAUSED'; }
+        if ($cfg['prueba'] || !$cfg['token']) { $hechos[] = '[prueba] ' . $txt; $e['on'] = $st === 'ACTIVE'; if (!$e['on']) $e['calma'] = 0; $nuevo[$id] = $e; continue; }
+        try { graph($cfg, 'POST', $id, ['status' => $st]); $hechos[] = $txt; $e['on'] = $st === 'ACTIVE'; if (!$e['on']) $e['calma'] = 0; $nuevo[$id] = $e; }
+        catch (Exception $ex) { $hechos[] = 'ERROR ' . $txt . ': ' . $ex->getMessage(); $nuevo[$id] = $e; }   // se reintenta en la próxima pasada
+    }
+    con_archivo('meta_ads_rayos.json', fn($d) => [$nuevo, true]);
+    foreach ($hechos as $h) ma_log($h);
+    return ['plan' => $plan, 'hechos' => $hechos];
+}
+
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
-    $r = aplicar(ma_cfg());
+    $cfg = ma_cfg();
+    $r = ($cfg['modo'] ?? 'rayos') === 'rayos' ? rayos_aplicar($cfg) : aplicar($cfg);
     echo $r['hechos'] ? implode("\n", $r['hechos']) . "\n" : "anuncios: sin cambios\n";
 }

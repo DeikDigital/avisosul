@@ -1,0 +1,34 @@
+name: Aviso Sul - pronostico propio (ECMWF IFS, AIFS y GFS)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: pronostico
+  cancel-in-progress: false
+jobs:
+  pronostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q eccodes
+      - name: Bajar el pronostico anterior (para no repetir si no hay corridas nuevas)
+        run: curl -sf -o /tmp/anterior.json "https://raw.githubusercontent.com/${{ github.repository }}/pronostico-datos/pronostico.json" || true
+      - name: Calcular granizo, lluvia y viento por ciudad y en la grilla
+        run: python3 agente_pronostico.py /tmp/pronostico.json /tmp/anterior.json
+      - name: Publicar en la rama "pronostico-datos" (un solo archivo, sin historial)
+        run: |
+          cmp -s /tmp/pronostico.json /tmp/anterior.json && { echo "sin cambios"; exit 0; }
+          cd /tmp && rm -rf pub && mkdir pub && cd pub
+          git init -q -b pronostico-datos
+          cp /tmp/pronostico.json .
+          git config user.name "avisosul-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add pronostico.json && git commit -q -m "pronostico"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pronostico-datos

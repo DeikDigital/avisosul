@@ -6,6 +6,7 @@
    POST {"acao":"precios","token","precios":{…}}  -> guarda precios.json (máximos, piso, campañas, relámpago, ofertas de Hotmart)
    POST {"acao":"google","token","client_id"}  -> guarda el Client ID de Google (ingreso con Google en la app)
    POST {"acao":"mp","token","access_token","webhook_secret"}                                          -> verifica y guarda mercadopago.json
+   POST {"acao":"paddle","token","entorno","api_key","webhook_secret","producto","paises"}              -> verifica y guarda paddle.json
    Un campo secreto vacío conserva el valor guardado. */
 require __DIR__ . '/_comun.php';
 require __DIR__ . '/_precios.php';
@@ -42,14 +43,31 @@ if ($acao === 'rayos_gh') {   // permiso de GitHub para lanzar la tarea de rayos
     salir(['ok' => true, 'cargado' => !empty($g['token']), 'desde' => $g['desde'] ?? null, 'msg' => $msg, 'ultimo_disparo' => leer('rayos_disparo.json') ?: null,
         'dato' => $ry ? ['ultimo' => $ry['ultimo'] ?? null, 'total' => $ry['total'] ?? null] : null]);
 }
+if ($acao === 'pagos_pendientes') {   // quién abrió el pago y no lo terminó (últimos 30 días), para recuperarlo a mano. Solo administrador.
+    $desde = time() - 30 * 86400; $prem = leer('premium.json'); $l = [];
+    $pago = function ($em, $t) use ($prem) { $x = $prem[$em] ?? null; return $x && ($x['act'] ?? 0) >= $t && ($x['estado'] ?? '') === 'activa'; };
+    foreach (leer('pagos_inicio.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => $x['via'] ?: 'hotmart', 'plan' => $x['plan'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])];
+    foreach (leer('mp_refs.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => 'mercadopago', 'plan' => $x['p'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])];
+    $PASO = ['PURCHASE_OUT_OF_SHOPPING_CART' => 'dejó sus datos y no pagó', 'PURCHASE_BILLET_PRINTED' => 'generó Pix o boleto', 'PURCHASE_WAITING_PAYMENT' => 'generó Pix o boleto', 'PURCHASE_EXPIRED' => 'se le venció el Pix o boleto', 'PURCHASE_CANCELED' => 'pago rechazado o cancelado'];
+    foreach (leer('hotmart_eventos.json') as $x) if (($x['t'] ?? 0) >= $desde && isset($PASO[$x['ev'] ?? ''])) {
+        $r = $x['raw']['data'] ?? []; $em = $x['email'] ?: strtolower((string)($r['buyer']['email'] ?? ''));
+        $l[] = ['t' => $x['t'], 'email' => $em, 'via' => 'hotmart', 'plan' => $x['off'] ?: '', 'paso' => $PASO[$x['ev']], 'nombre' => (string)($r['buyer']['name'] ?? ''), 'tel' => (string)($r['buyer']['phone'] ?? ($r['buyer']['checkout_phone'] ?? '')), 'pago' => $em ? $pago($em, $x['t']) : false];
+    }
+    usort($l, fn($a, $b) => $b['t'] <=> $a['t']);
+    salir(['ok' => true, 'lista' => array_slice($l, 0, 200)]);
+}
+
 if ($acao === 'estado') {
     $hm = leer('hotmart.json'); $mp = leer('mercadopago.json');
     $ev = array_slice(leer('hotmart_eventos.json'), -8); $evm = array_slice(leer('mp_eventos.json'), -8);
     $sin = [];   // ofertas que llegaron en avisos y no tienen plan asignado
     foreach (leer('premium.json') as $em => $x) if (!empty($x['pendiente'])) $sin[] = substr($x['pendiente'], strrpos($x['pendiente'], ':') + 1);
     salir(['ok' => true, 'admin' => $admin,
-        'hotmart' => ['hottok' => cola($hm['hottok'] ?? ''), 'checkout' => $hm['checkout'] ?? (object)[], 'planes' => $hm['planes'] ?? (object)[]],
+        'hotmart' => ['hottok' => cola($hm['hottok'] ?? ''), 'checkout' => $hm['checkout'] ?? (object)[], 'planes' => $hm['planes'] ?? (object)[], 'prueba_dias' => (int)($hm['prueba_dias'] ?? 0)],
         'mp' => ['access_token' => cola($mp['access_token'] ?? ''), 'webhook_secret' => cola($mp['webhook_secret'] ?? ''), 'cuenta' => $mp['cuenta'] ?? null],
+        'paddle' => (function () { $p = leer('paddle.json'); return ['entorno' => $p['entorno'] ?? 'sandbox', 'api_key' => cola($p['api_key'] ?? ''), 'webhook_secret' => cola($p['webhook_secret'] ?? ''),
+            'producto' => $p['producto'] ?? '', 'producto_nombre' => $p['producto_nombre'] ?? '', 'paises' => $p['paises'] ?? [], 'cliente' => $p['cliente'] ?? '',
+            'eventos' => array_map(fn($x) => ['t' => $x['t'], 'ev' => $x['ev'], 'plan' => $x['plan'] ?? ''], array_slice(leer('paddle_eventos.json'), -8))]; })(),
         'google' => (leer('google.json')['client_id'] ?? GOOGLE_CLIENT_ID),
         'precios' => precios_cfg(), 'precios_hoy' => precios_para(''),
         'smtp' => !empty(leer('smtp.json')['pass']),
@@ -79,6 +97,7 @@ if ($acao === 'hotmart') {
     // conserva asignaciones manuales previas que no choquen
     foreach (($hm['planes'] ?? []) as $k => $v) if (!isset($planes[$k])) $planes[$k] = $v;
     $hm['planes'] = $planes;
+    if (isset($e['prueba_dias'])) $hm['prueba_dias'] = max(0, min(14, (int)$e['prueba_dias']));   // días gratis de los planes de Hotmart (0 = sin prueba). La prueba se configura en cada plan de Hotmart.
     if (empty($hm['hottok'])) salir(['ok' => false, 'error' => 'falta_hottok'], 400);
     escribir('hotmart.json', $hm);
     salir(['ok' => true, 'planes' => $planes]);
@@ -101,6 +120,28 @@ if ($acao === 'mp') {
     $mp['promo_hasta'] = $mp['promo_hasta'] ?? '2026-12-25';
     escribir('mercadopago.json', $mp);
     salir(['ok' => true, 'cuenta' => $mp['cuenta'] ?? null]);
+}
+if ($acao === 'paddle') {
+    $pd = leer('paddle.json');
+    $ent = ($e['entorno'] ?? '') === 'live' ? 'live' : 'sandbox';
+    $key = trim((string)($e['api_key'] ?? '')); $ws = trim((string)($e['webhook_secret'] ?? '')); $pro = trim((string)($e['producto'] ?? ''));
+    if ($key !== '' && !preg_match('/^pdl_(sdbx|live)_apikey_[A-Za-z0-9_]+$/', $key)) salir(['ok' => false, 'error' => 'pd_formato_key'], 400);
+    if ($key !== '' && strpos($key, $ent === 'live' ? 'pdl_live_' : 'pdl_sdbx_') !== 0) salir(['ok' => false, 'error' => 'pd_entorno'], 400);
+    if ($pro !== '' && !preg_match('/^pro_[a-z0-9]+$/', $pro)) salir(['ok' => false, 'error' => 'pd_producto'], 400);
+    $cli = trim((string)($e['cliente'] ?? ''));
+    if ($cli !== '' && !preg_match('/^(test|live)_[A-Za-z0-9]+$/', $cli)) salir(['ok' => false, 'error' => 'pd_cliente'], 400);
+    if ($cli !== '' && strpos($cli, $ent === 'live' ? 'live_' : 'test_') !== 0) salir(['ok' => false, 'error' => 'pd_entorno'], 400);
+    $n = $pd; $n['entorno'] = $ent; if ($cli !== '') $n['cliente'] = $cli; if ($key !== '') $n['api_key'] = $key; if ($ws !== '') $n['webhook_secret'] = $ws; if ($pro !== '') $n['producto'] = $pro;
+    $n['paises'] = array_values(array_intersect(['br', 'us'], (array)($e['paises'] ?? [])));
+    if (empty($n['api_key']) || empty($n['producto'])) salir(['ok' => false, 'error' => 'pd_faltan'], 400);
+    $ch = curl_init(($ent === 'live' ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com') . '/products/' . rawurlencode($n['producto']));
+    curl_setopt_array($ch, [CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $n['api_key'], 'Paddle-Version: 1'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+    $r = json_decode(curl_exec($ch) ?: '', true); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($code === 401 || $code === 403) salir(['ok' => false, 'error' => 'pd_key_invalida'], 400);
+    if ($code !== 200) salir(['ok' => false, 'error' => 'pd_producto_no'], 400);
+    $n['producto_nombre'] = $r['data']['name'] ?? '';
+    escribir('paddle.json', $n);
+    salir(['ok' => true, 'producto' => $n['producto_nombre'], 'entorno' => $ent, 'paises' => $n['paises']]);
 }
 if ($acao === 'precios') {
     $in = $e['precios'] ?? null; if (!is_array($in)) salir(['ok' => false, 'error' => 'datos'], 400);
@@ -454,7 +495,8 @@ if ($acao === 'metaads' || $acao === 'metaads_ver') {   // anuncios que se prend
     }
     $log = leer('meta_ads_log.json');
     salir(['ok' => true, 'token' => cola($c['token']), 'adset_br' => $c['paises']['br']['adset'], 'adset_ar' => $c['paises']['ar']['adset'],
-        'hasta' => $c['hasta'], 'radio_km' => $c['radio_km'], 'prueba' => $c['prueba'], 'plan' => plan($c), 'log' => array_slice($log, -15)]);
+        'hasta' => $c['hasta'], 'radio_km' => $c['radio_km'], 'prueba' => $c['prueba'], 'modo' => $c['modo'] ?? 'rayos', 'plan' => plan($c),
+        'rayos' => (($c['modo'] ?? 'rayos') === 'rayos') ? rayos_plan($c) : null, 'log' => array_slice($log, -15)]);
 }
 if ($acao === 'regalar') {   // Premium de regalo (testers, socios): email + días; 0 días = quitar
     $em = strtolower(trim((string)($e['email'] ?? ''))); $dias = (int)($e['dias'] ?? 365);

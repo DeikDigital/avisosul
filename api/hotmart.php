@@ -35,6 +35,9 @@ $prodUcode = (string)(busca($d, 'product.ucode') ?? '');
 $tx = (string)(busca($d, 'purchase.transaction') ?? ($j['transaction'] ?? ''));
 $sub = (string)(busca($d, 'subscription.subscriber.code') ?? busca($d, 'subscriber.code') ?? ($j['subscriber_code'] ?? ''));
 $plano = (string)(busca($d, 'subscription.plan.name') ?? '');
+// prueba gratis: compra aprobada en cero o marcada como prueba por Hotmart
+$valor = busca($d, 'purchase.price.value') ?? busca($d, 'purchase.full_price.value');
+$prueba = (!empty(busca($d, 'purchase.is_free_trial')) || !empty(busca($d, 'subscription.is_free_trial')) || ($valor !== null && (float)$valor == 0.0)) ? max(1, (int)($cfg['prueba_dias'] ?? 7)) : 0;
 
 // registro de eventos (los últimos 300), para revisar la integración
 con_archivo('hotmart_eventos.json', function ($l) use ($ev, $email, $oferta, $prod, $tx, $sub, $j) {
@@ -47,7 +50,7 @@ $pl = $cfg['planes'][$oferta] ?? $cfg['planes'][$prod] ?? $cfg['planes'][$prodUc
 $ACTIVA = ['PURCHASE_APPROVED', 'PURCHASE_COMPLETE'];
 $QUITA = ['PURCHASE_REFUNDED', 'PURCHASE_CHARGEBACK', 'PURCHASE_PROTEST', 'PURCHASE_CANCELED', 'PURCHASE_EXPIRED'];
 
-$res = con_archivo('premium.json', function ($p) use ($ev, $email, $pl, $tx, $sub, $oferta, $plano, $ACTIVA, $QUITA) {
+$res = con_archivo('premium.json', function ($p) use ($ev, $email, $pl, $tx, $sub, $oferta, $plano, $ACTIVA, $QUITA, $prueba) {
     $x = $p[$email] ?? ['hasta' => 0, 'tx' => []];
     $ahora = time();
     if (in_array($ev, $ACTIVA, true)) {
@@ -57,6 +60,8 @@ $res = con_archivo('premium.json', function ($p) use ($ev, $email, $pl, $tx, $su
             [$m, $dd] = array_map('intval', explode('-', $pl['hasta']));
             $y = (int)date('Y'); $lim = mktime(23, 59, 59, $m, $dd, $y); if ($lim < $ahora) $lim = mktime(23, 59, 59, $m, $dd, $y + 1);
             $x['hasta'] = max($x['hasta'] ?? 0, $lim);
+        } elseif ($prueba) {   // inicio de la prueba gratis: Premium por los días de prueba; el primer cobro llega como otra compra aprobada
+            $x['hasta'] = max($x['hasta'] ?? 0, $ahora + ($prueba + 1) * 86400); $x['prueba'] = $ahora;
         } else {
             $x['hasta'] = max($x['hasta'] ?? 0, $ahora) + ((int)($pl['dias'] ?? 31) + 2) * 86400;   // 2 días de margen para la renovación
         }
@@ -65,7 +70,8 @@ $res = con_archivo('premium.json', function ($p) use ($ev, $email, $pl, $tx, $su
         if ($sub) $x['sub'] = $sub;
         unset($x['pendiente']);
     } elseif (in_array($ev, $QUITA, true)) {
-        if (!$tx || in_array($tx, $x['tx'] ?? [], true) || $ev !== 'PURCHASE_CANCELED') { $x['hasta'] = min($x['hasta'] ?? 0, $ahora); $x['estado'] = strtolower(str_replace('PURCHASE_', '', $ev)); }
+        // solo se quita Premium si el aviso es de una compra que se contó (un Pix o boleto que venció sin pagar no toca un Premium que ya existe)
+        if (!$tx || in_array($tx, $x['tx'] ?? [], true)) { $x['hasta'] = min($x['hasta'] ?? 0, $ahora); $x['estado'] = strtolower(str_replace('PURCHASE_', '', $ev)); }
     } elseif ($ev === 'SUBSCRIPTION_CANCELLATION') {
         $x['estado'] = 'cancelada';   // sigue con Premium hasta el final del período pagado
     } elseif ($ev === 'PURCHASE_DELAYED') {

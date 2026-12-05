@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+// Firma: la clave la guarda Deik y nunca va al repositorio. En GitHub Actions llega por secretos
+// (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASS, ANDROID_KEY_ALIAS, ANDROID_KEY_PASS); sin ellos se arma sin firmar.
+def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'com.avisosul.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.avisosul.app'
+        minSdk 21
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '2')
+        versionName System.getenv('VERSION_NAME') ?: '1.1.0'
+        manifestPlaceholders = [hostName: 'avisosul.com', defaultUrl: 'https://avisosul.com/app/?src=twa']
+        resValue 'string', 'asset_statements', '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://avisosul.com"}}]'
+    }
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASS')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'avisosul'
+                keyPassword System.getenv('ANDROID_KEY_PASS') ?: System.getenv('ANDROID_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'com.google.androidbrowserhelper:locationdelegation:1.1.1'
+}

@@ -1,5 +1,5 @@
 <?php
-/* Alerta de vecinos: reportes de granizo, alagamento, vendaval, rayos u otro fenómeno, con texto y foto o video opcionales.
+/* Alerta de vecinos: reportes de granizo, lluvia, calle inundada, vendaval, rayos u otro fenómeno, con texto y foto o video opcionales.
    GET  ?lat=&lon=&r=30|100|300  -> reportes de las últimas 72 h dentro del radio
    POST multipart (acao=novo, tipo, tam, texto, lat, lon, media=archivo opcional)   o JSON {"acao":"novo",...}
    POST JSON {"acao":"confirmar","id":"..."}
@@ -7,7 +7,7 @@
    Las fotos y videos quedan fuera de public_html y se borran junto con el reporte. */
 require __DIR__ . '/_comun.php';
 const HORAS = 72;
-const TIPOS = ['granizo', 'alagamento', 'vendaval', 'raios', 'outro'];
+const TIPOS = ['granizo', 'chuva', 'alagamento', 'vendaval', 'raios', 'outro'];
 const TAMS = ['ervilha', 'gude', 'noz', 'ovo'];
 const MEDIA_MAX = 25 * 1024 * 1024;
 const MIMES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];

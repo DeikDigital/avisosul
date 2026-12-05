@@ -38,13 +38,16 @@ function tormenta_manana($slug, $dia, $ahora) {
 }
 
 /* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
-const FENS = ['granizo', 'chuva', 'vento', 'raios'];
+const FENS = ['granizo', 'chuva', 'vento', 'raios', 'calor', 'frio', 'neve'];
 function fen_de($a) {
     $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '')); $f = [];
     if (preg_match('/granizo/u', $t)) $f[] = 'granizo';
     if (preg_match('/chuva|lluvia|alag|inunda|acumulado/u', $t)) $f[] = 'chuva';
     if (preg_match('/vento|viento|vendaval|ventania|r[aá]faga/u', $t)) $f[] = 'vento';
     if (preg_match('/tempestade|tormenta|raio|rayo|el[eé]tric/u', $t)) $f[] = 'raios';
+    if (preg_match('/calor|temperaturas? (muito )?altas?|temperaturas? extremas?/u', $t)) $f[] = 'calor';
+    if (preg_match('/fr[ií]o|geada|helada/u', $t)) $f[] = 'frio';
+    if (preg_match('/neve|nieve|nevada/u', $t)) $f[] = 'neve';
     return $f;
 }
 function nivel_num($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (($a['nivel'] ?? '') === 'naranja' ? 2 : 1); }

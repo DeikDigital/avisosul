@@ -163,6 +163,8 @@
       <label for="hM">Enlace de pago · Mensal</label><input id="hM" placeholder="https://pay.hotmart.com/XXXX?off=xxxx">
       <label for="hT">Enlace de pago · Passe da Temporada</label><input id="hT" placeholder="https://pay.hotmart.com/YYYY?off=yyyy">
       <label for="hA">Enlace de pago · Anual</label><input id="hA" placeholder="https://pay.hotmart.com/XXXX?off=zzzz">
+      <label for="hPr">Días gratis de prueba en Brasil (mensual y anual, Hotmart y Paddle; 0 = sin prueba)</label><input id="hPr" type="number" min="0" max="14" placeholder="0">
+      <p class="mut">En Hotmart la prueba se configura en cada plan; en Paddle la pone el servidor sola con este número.</p>
       <div id="sinPlan" hidden></div>
       <button id="gHm">Guardar Hotmart</button> <p id="hSt" class="mut"></p>
       <h2 style="margin-top:16px;font-size:15px">Últimos avisos de Hotmart</h2><table id="tHm"></table>
@@ -181,6 +183,35 @@
       <button id="gMp">Verificar y guardar Mercado Pago</button> <p id="mSt" class="mut"></p>
       <h2 style="margin-top:16px;font-size:15px">Últimos pagos de Mercado Pago</h2><table id="tMp"></table>
     </section>
+
+    <section class="card">
+      <h2>Pagos sin terminar <span class="est" id="ePp"></span></h2>
+      <p class="mut">Quién abrió el pago en los últimos 30 días (Mercado Pago, Hotmart o Paddle) y si después pagó. Sirve para escribirles y ayudarlos a terminar. Los emails solo se ven acá.</p>
+      <button id="bPp">Actualizar</button>
+      <table id="tPp"></table>
+    </section>
+
+    <section class="card">
+      <h2>Brasil y resto del mundo · Paddle <span class="est" id="ePd"></span></h2>
+      <ol class="mut">
+        <li>Probá primero en <b>Sandbox</b> (en Paddle, "Switch to Sandbox"). Cuando el pago de prueba ande, repetí estos pasos en <b>Live</b>.</li>
+        <li><b>Catalog → Products → New product</b>: nombre "Aviso Sul Premium", categoría "Standard digital goods". No hace falta crear precios: el monto lo pone el servidor. Copiá el ID (empieza con <code>pro_</code>).</li>
+        <li><b>Checkout → Checkout settings</b>: en "Default payment link" poné <code>https://avisosul.com/app/</code>. En "Payment methods" activá Pix, Apple Pay, Google Pay y PayPal.</li>
+        <li><b>Developer tools → Authentication → New API key</b>: nombre "avisosul", escritura en Transactions y lectura en Products. Copiá la clave.</li>
+        <li><b>Developer tools → Notifications → New destination</b>: URL <code>https://avisosul.com/api/paddle.php?hook=1</code>, eventos <code>transaction.completed</code>, <code>subscription.canceled</code>, <code>subscription.past_due</code>, <code>subscription.updated</code>, <code>adjustment.updated</code>. Copiá la <b>secret key</b>.</li>
+        <li>Pegá todo abajo y guardá: se comprueba con Paddle antes de guardar.</li>
+      </ol>
+      <label for="pdEnt">Entorno</label><select id="pdEnt" style="font-size:16px"><option value="sandbox">Sandbox (pruebas)</option><option value="live">Live (cobros reales)</option></select>
+      <label for="pdKey">API key <span id="pdKeyV" class="mut"></span></label><input id="pdKey" autocomplete="off" placeholder="pdl_…  (vacío = conservar la guardada)">
+      <label for="pdWs">Secret key de Notifications <span id="pdWsV" class="mut"></span></label><input id="pdWs" autocomplete="off" placeholder="vacío = conservar la guardada">
+      <label for="pdPro">ID del producto</label><input id="pdPro" autocomplete="off" placeholder="pro_…">
+      <label for="pdCli">Token del lado del cliente (Settings → Authentication → Client-side tokens; es público, empieza con <code>test_</code> o <code>live_</code>)</label><input id="pdCli" autocomplete="off" placeholder="test_…">
+      <label>Cobrar con Paddle en</label>
+      <p><label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px"><input type="checkbox" id="pdBr" style="width:auto;display:inline;margin:0"> Brasil (reales, Pix)</label><label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="pdUs" style="width:auto;display:inline;margin:0"> Resto del mundo (dólares)</label></p>
+      <p class="mut">Con Brasil sin marcar, Brasil sigue cobrando con Hotmart.</p>
+      <button id="gPd">Verificar y guardar Paddle</button> <p id="pdSt" class="mut"></p>
+      <h2 style="margin-top:16px;font-size:15px">Últimos avisos de Paddle</h2><table id="tPd"></table>
+    </section>
     <p class="mut">Los precios se manejan arriba, en "Precios y ofertas". Mercado Pago cobra lo que diga esa sección; en Hotmart cada % de descuento necesita su oferta creada y cargada ahí.</p>
   </div>
 </main>
@@ -190,7 +221,7 @@
   var $=function(id){return document.getElementById(id)};
   function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
   function fecha(t){var d=new Date(t*1000);return d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
-  var ERR={no_admin:'Ese email no es administrador.',falta_hottok:'Falta el Hottok.',token_invalido:'Mercado Pago rechazó el token: revisá que sea el de producción.',formato_token:'El token tiene que empezar con APP_USR-.',falta_token:'Falta el Access Token.',url_mensal:'El enlace Mensal no es de Hotmart.',url_temporada:'El enlace de Temporada no es de Hotmart.',url_anual:'El enlace Anual no es de Hotmart.'};
+  var ERR={no_admin:'Ese email no es administrador.',falta_hottok:'Falta el Hottok.',token_invalido:'Mercado Pago rechazó el token: revisá que sea el de producción.',formato_token:'El token tiene que empezar con APP_USR-.',falta_token:'Falta el Access Token.',url_mensal:'El enlace Mensal no es de Hotmart.',url_temporada:'El enlace de Temporada no es de Hotmart.',url_anual:'El enlace Anual no es de Hotmart.',pd_formato_key:'Esa no parece una API key de Paddle (empieza con pdl_).',pd_entorno:'La API key no es del entorno elegido (Sandbox o Live).',pd_producto:'El ID del producto empieza con pro_.',pd_cliente:'El token del lado del cliente empieza con test_ o live_.',pd_faltan:'Faltan la API key o el ID del producto.',pd_key_invalida:'Paddle rechazó la API key.',pd_producto_no:'Paddle no encontró ese producto en este entorno.'};
   function login(){$('login').hidden=false;$('panel').hidden=true}
   function estado(){try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
@@ -198,6 +229,10 @@
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
     $('eHm').textContent=hOk?'configurado':'pendiente';$('eHm').className='est '+(hOk?'si':'no');
     $('eMp').textContent=mOk?'configurado':'pendiente';$('eMp').className='est '+(mOk?'si':'no');
+    (function(p){if(!p)return;var on=!!(p.api_key&&p.producto&&p.paises.length);$('ePd').textContent=on?('activo en '+p.paises.join(' y ')+' · '+p.entorno):'pendiente';$('ePd').className='est '+(on?'si':'no');
+      $('pdEnt').value=p.entorno;$('pdKeyV').textContent=p.api_key?'(guardada '+p.api_key+')':'';$('pdWsV').textContent=p.webhook_secret?'(guardada '+p.webhook_secret+')':'';$('pdPro').value=p.producto||'';$('pdCli').value=p.cliente||'';
+      $('pdBr').checked=p.paises.indexOf('br')>=0;$('pdUs').checked=p.paises.indexOf('us')>=0;
+      $('tPd').innerHTML=(p.eventos||[]).slice().reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.ev+'</td><td>'+(x.plan||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún aviso.</td></tr>'})(j.paddle);
     if(j.precios)pxPintar(j.precios,j.precios_hoy);
     if(j.whatsapp){var w=j.whatsapp;$('eWa').textContent=w.activo?'encendido':'apagado';$('eWa').className='est '+(w.activo?'si':'no');$('waVt').textContent=w.verify_token;$('waPid').value=w.phone_number_id;$('waNum').value=w.numero_publico;$('waPl').value=w.plantilla;$('waTokV').textContent=w.token?'(guardado '+w.token+')':'';$('waSecV').textContent=w.app_secret?'(guardada '+w.app_secret+')':'';$('waAct').checked=w.activo}
     $('eSm').textContent=j.smtp?'buzón conectado':'pendiente';$('eSm').className='est '+(j.smtp?'si':'no');
@@ -208,22 +243,31 @@
       $('tEmb').innerHTML=d.length?'<tr><td>Día</td>'+P.map(function(k){return '<td>'+N[k]+'</td>'}).join('')+'</tr>'+d.map(function(x){return '<tr><td>'+x.slice(5).split('-').reverse().join('/')+'</td>'+P.map(function(k){var v=(E[x][k]||{});return '<td>'+(v.ar||0)+' / '+(v.br||0)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td>Todavía sin datos.</td></tr>'})(j.embudo);
     var gOk=!!j.google;$('eGo').textContent=gOk?'activo':'pendiente';$('eGo').className='est '+(gOk?'si':'no');$('gCidV').textContent=gOk?'(guardado '+j.google+')':'';
     $('hHotV').textContent=h.hottok?'(guardado '+h.hottok+')':'';$('mAtV').textContent=m.access_token?'(guardado '+m.access_token+(m.cuenta?' · '+m.cuenta:'')+')':'';$('mWsV').textContent=m.webhook_secret?'(guardada '+m.webhook_secret+')':'';
-    var c=h.checkout||{};$('hM').value=c.mensal||'';$('hT').value=c.temporada||'';$('hA').value=c.anual||'';
+    $('hPr').value=h.prueba_dias||0;var c=h.checkout||{};$('hM').value=c.mensal||'';$('hT').value=c.temporada||'';$('hA').value=c.anual||'';
     var s=$('sinPlan');if(j.ofertas_sin_plan&&j.ofertas_sin_plan.length){s.hidden=false;s.innerHTML='<label>Ofertas que llegaron en avisos y no tienen plan: elegí cuál es</label>'+j.ofertas_sin_plan.map(function(o){return'<p><code>'+o+'</code> <select data-o="'+o+'" style="font-size:16px"><option value="">—</option><option value="mensal">Mensal</option><option value="temporada">Temporada</option><option value="anual">Anual</option></select></p>'}).join('')}else s.hidden=true;
     $('tHm').innerHTML=(j.eventos_hotmart||[]).reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.ev+'</td><td>off '+(x.off||'—')+'</td><td>'+(x.email||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún aviso.</td></tr>';
+    try{pagosPend()}catch(e){}
     $('tMp').innerHTML=(j.eventos_mp||[]).reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.estado+'</td><td>'+x.plan+'</td><td>$ '+(x.monto||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún pago.</td></tr>';
   }).catch(function(){$('lSt').textContent='Sin conexión.';login()})}
+  function pagosPend(){api('/api/admin.php',{acao:'pagos_pendientes',token:tok}).then(function(j){if(!j.ok)return;var L=j.lista||[],sin=L.filter(function(x){return!x.pago}).length;
+    $('ePp').textContent=sin?sin+' sin terminar':'ninguno';$('ePp').className='est '+(sin?'no':'si');
+    function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    $('tPp').innerHTML=L.length?'<tr><td>Cuándo</td><td>Por</td><td>Plan</td><td>Paso</td><td>Email</td><td></td></tr>'+L.map(function(x){return '<tr><td>'+fecha(x.t)+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.paso)+(x.nombre?' · '+esc(x.nombre):'')+(x.tel?' · '+esc(x.tel):'')+'</td><td>'+esc(x.email)+'</td><td>'+(x.pago?'✓ pagó':'—')+'</td></tr>'}).join(''):'<tr><td class="mut">Nadie abrió el pago en los últimos 30 días.</td></tr>'})}
+  $('bPp').onclick=pagosPend;
   $('bCod').onclick=function(){var em=$('em').value.trim();if(!em)return;$('lSt').textContent='Enviando…';
     api('/api/cuenta.php',{acao:'codigo',email:em}).then(function(j){$('lSt').textContent=j.ok?'Listo: revisá tu correo (y la carpeta de spam).':'No se pudo enviar el código ('+(j.error||j._s)+').';if(j.ok)$('pCod').hidden=false})};
   $('bVer').onclick=function(){api('/api/cuenta.php',{acao:'verificar',email:$('em').value.trim(),codigo:$('cod').value.trim()}).then(function(j){
     if(!j.ok){$('lSt').textContent='Código incorrecto o vencido.';return}tok=j.token;try{localStorage.setItem(K,tok);localStorage.setItem('avisosul-cuentaEmail',j.email)}catch(e){}estado()})};
   $('salir').onclick=function(e){e.preventDefault();try{localStorage.removeItem(K)}catch(x){}tok=null;login()};
   $('gHm').onclick=function(){var ex={};document.querySelectorAll('#sinPlan select').forEach(function(s){if(s.value)ex[s.dataset.o]=s.value});$('hSt').textContent='Guardando…';
-    api('/api/admin.php',{acao:'hotmart',token:tok,hottok:$('hHot').value.trim(),checkout:{mensal:$('hM').value.trim(),temporada:$('hT').value.trim(),anual:$('hA').value.trim()},extra:ex}).then(function(j){
+    api('/api/admin.php',{acao:'hotmart',token:tok,hottok:$('hHot').value.trim(),checkout:{mensal:$('hM').value.trim(),temporada:$('hT').value.trim(),anual:$('hA').value.trim()},prueba_dias:+$('hPr').value||0,extra:ex}).then(function(j){
       $('hSt').innerHTML=j.ok?'<span class="ok">Guardado. Códigos reconocidos: '+Object.keys(j.planes||{}).join(', ')+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('hHot').value='';estado()}})};
   $('gMp').onclick=function(){$('mSt').textContent='Verificando con Mercado Pago…';
     api('/api/admin.php',{acao:'mp',token:tok,access_token:$('mAt').value.trim(),webhook_secret:$('mWs').value.trim()}).then(function(j){
       $('mSt').innerHTML=j.ok?'<span class="ok">Guardado. Cuenta: '+(j.cuenta||'')+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('mAt').value='';$('mWs').value='';estado()}})};
+  $('gPd').onclick=function(){$('pdSt').textContent='Verificando con Paddle…';var ps=[];if($('pdBr').checked)ps.push('br');if($('pdUs').checked)ps.push('us');
+    api('/api/admin.php',{acao:'paddle',token:tok,entorno:$('pdEnt').value,api_key:$('pdKey').value.trim(),webhook_secret:$('pdWs').value.trim(),producto:$('pdPro').value.trim(),cliente:$('pdCli').value.trim(),paises:ps}).then(function(j){
+      $('pdSt').innerHTML=j.ok?'<span class="ok">Guardado. Producto: '+(j.producto||'')+' · '+j.entorno+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('pdKey').value='';$('pdWs').value='';estado()}})};
   $('gGo').onclick=function(){$('gSt').textContent='Guardando…';
     api('/api/admin.php',{acao:'google',token:tok,client_id:$('gCid').value.trim()}).then(function(j){
       $('gSt').innerHTML=j.ok?'<span class="ok">Guardado. La app ya muestra el botón de Google.</span>':'<span class="err">'+(j.error==='formato_google'?'Ese no parece un Client ID de Google (termina en .apps.googleusercontent.com).':'No se pudo guardar.')+'</span>';if(j.ok){$('gCid').value='';estado()}})};

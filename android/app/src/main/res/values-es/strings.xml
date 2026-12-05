@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alerta Sur</string>
+    <string name="widget_nombre">Alerta Sur: riesgo ahora</string>
+    <string name="widget_descripcion">Temperatura, riesgo de granizo y avisos oficiales de tu ciudad</string>
+    <string name="widget_elegir">Elegí la ciudad del widget</string>
+    <string name="widget_buscar">Buscar ciudad</string>
+    <string name="widget_cargando">Actualizando…</string>
+    <string name="widget_sin_datos">Sin datos ahora. Tocá para abrir.</string>
+    <string name="granizo">Granizo</string>
+    <string name="sin_aviso">Sin avisos oficiales</string>
+    <string name="hasta">hasta</string>
+    <string name="rayos_km">⚡ %1$d rayos · %2$d km</string>
+    <string name="llega">llega en ~%1$d min</string>
+    <string name="act">Actualizado %1$s</string>
+</resources>

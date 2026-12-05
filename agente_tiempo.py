@@ -16,11 +16,12 @@ import datetime as dt, json, os, sys, urllib.request
 API = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat}&lon={lon}"
 CONTACTO = os.environ.get("AVISOSUL_CONTACTO") or "https://avisosul.com"
 _RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
-CIUDADES = {c["slug"]: (c["lat"], c["lon"]) for c in json.load(open(_RUTA, encoding="utf-8"))}
-# Proximas 12 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
+CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/Buenos_Aires" if c["pais"] == "ar" else "America/Sao_Paulo"))
+            for c in json.load(open(_RUTA, encoding="utf-8"))}
+# Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
 OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
-      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=12&timezone=America%2FSao_Paulo")
+      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=24&timezone={tz}")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 
@@ -95,7 +96,7 @@ def _peor(code):
     return RANGO.index(k) if k else len(RANGO)
 
 
-def dias(doc, ahora):
+def dias(doc, ahora, LOCAL=LOCAL):
     hoy = ahora.astimezone(LOCAL).date()
     out = {}
     for p in doc["properties"]["timeseries"]:
@@ -122,10 +123,13 @@ def main():
     prueba = sys.argv[1] if len(sys.argv) > 1 else None  # archivo JSON de ejemplo, para probar sin red
     ahora = dt.datetime.now(LOCAL)
     os.makedirs("datos", exist_ok=True)
-    for slug, (lat, lon) in CIUDADES.items():
+    from zoneinfo import ZoneInfo
+    for slug, (lat, lon, tz) in CIUDADES.items():
+        zl = ZoneInfo(tz)
         f = os.path.join("datos", slug + "_tiempo.json")
         # con 30 ciudades, cada una se actualiza cada ~30 min (no cada 10) para no pasar el limite diario de Open-Meteo
-        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < 25 * 60:
+        au = tz.startswith("Australia/")   # Australia: lo mínimo (cada 3 h y sin la tira de Open-Meteo)
+        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < (180 if au else 25) * 60:
             continue
         try:
             doc = leer(prueba or API.format(lat=lat, lon=lon))
@@ -133,13 +137,13 @@ def main():
                 ahora = dt.datetime.fromisoformat(doc["properties"]["timeseries"][0]["time"].replace("Z", "+00:00")).astimezone(LOCAL)
             r = resumen(doc, ahora)
             if r:
-                r["dias"] = dias(doc, ahora)
+                r["dias"] = dias(doc, ahora, zl)
         except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
             print(f"{slug}: sin datos ({e})")
             continue
-        if r and not prueba:
+        if r and not prueba and not au:
             try:
-                r["horas"] = horas(leer(OM.format(lat=lat, lon=lon)))
+                r["horas"] = horas(leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe=""))))
             except Exception as e:
                 print(f"{slug}: sin proximas horas ({e})")
         if r:
