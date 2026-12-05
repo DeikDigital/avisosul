@@ -308,6 +308,7 @@
   function nodo(n) {
     if (n.nodeType === 3) { var v = tr(n.nodeValue); if (v !== null && v !== n.nodeValue) n.nodeValue = v; return; }
     if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+    if (n.tagName === 'A') { var hr = n.getAttribute('href') || ''; if (/^\/privacidade\/?$/.test(hr)) n.setAttribute('href', '/privacy/'); else if (/^\/termos\/?$/.test(hr)) n.setAttribute('href', '/terms/'); }
     var h = n.innerHTML && n.innerHTML.trim(); if (h && H.hasOwnProperty(h)) { n.innerHTML = H[h]; return; }
     for (var a = 0; a < ATR.length; a++) { var x = n.getAttribute(ATR[a]); if (x) { var y = tr(x); if (y !== null) n.setAttribute(ATR[a], y); } }
     for (var c = n.firstChild; c; c = c.nextSibling) nodo(c);
