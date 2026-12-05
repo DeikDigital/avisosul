@@ -280,7 +280,9 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     }
     // cuentas: totales, por ciudad y altas por hora (últimas 48 h). Sin emails.
     $prem = leer('premium.json'); $cu = leer('cuentas.json');
-    $tot = ['cuentas' => 0, 'hoy' => 0, 'h24' => 0, 'd7' => 0, 'premium' => 0, 'activos24' => 0, 'ar' => 0, 'br' => 0];
+    $tot = ['cuentas' => 0, 'hoy' => 0, 'h24' => 0, 'd7' => 0, 'premium' => 0, 'activos24' => 0, 'ar' => 0, 'br' => 0, 'au' => 0, 'us' => 0];
+    $pp = [];   // por país: cuentas, Premium, altas de hoy y de 24 h (gráfico comparativo de la sala)
+    foreach (['ar', 'br', 'au', 'us'] as $p0) $pp[$p0] = ['cuentas' => 0, 'premium' => 0, 'hoy' => 0, 'h24' => 0];
     $horas = array_fill(0, 48, 0); $altas = [];
     // Las cuentas creadas con email sin código viven en cuentas_nv.json (una entrada por dispositivo): se suman una vez por email.
     $tot['sinverif'] = 0;
@@ -294,8 +296,11 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     $tot['sinverif'] = count($nvv ?? []);
     foreach ($cu + ($nvv ?? []) as $em => $c) {
         $t = (int)($c['creado'] ?? 0); $aj = (array)($c['ajustes'] ?? []); $s = (string)($aj['c'] ?? '');
-        $p = $pais_de[$s] ?? (($aj['lang'] ?? '') === 'es' ? 'ar' : 'br');
-        $tot['cuentas']++; $tot[$p]++;
+        $lg = (string)($aj['lang'] ?? ''); $p = $pais_de[$s] ?? ($lg === 'es' ? 'ar' : ($lg === 'en' ? 'au' : 'br'));
+        if (!isset($pp[$p])) $pp[$p] = ['cuentas' => 0, 'premium' => 0, 'hoy' => 0, 'h24' => 0];
+        $tot['cuentas']++; $tot[$p] = ($tot[$p] ?? 0) + 1; $pp[$p]['cuentas']++;
+        if ($t >= $hoy0) $pp[$p]['hoy']++; if ($t > $ahora - 86400) $pp[$p]['h24']++;
+        if ((int)($prem[$em]['hasta'] ?? 0) > $ahora) $pp[$p]['premium']++;
         if ($t >= $hoy0) $tot['hoy']++; if ($t > $ahora - 86400) $tot['h24']++; if ($t > $ahora - 7 * 86400) $tot['d7']++;
         if ((int)($c['visto'] ?? 0) > $ahora - 86400) $tot['activos24']++;
         $k = (int)floor(($ahora - $t) / 3600); if ($k >= 0 && $k < 48) $horas[47 - $k]++;
@@ -349,7 +354,7 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $gasto = $g ?: null;
     } catch (Throwable $x) { $ads = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     usort($altas, fn($a, $b) => $b['t'] <=> $a['t']);
-    salir(['ok' => true, 'ahora' => $ahora, 'ciudades' => array_values($ciu), 'tot' => $tot, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
+    salir(['ok' => true, 'ahora' => $ahora, 'ciudades' => array_values($ciu), 'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
         'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);
@@ -409,7 +414,7 @@ if ($acao === 'sala_ciudad') {   // cuadros de una ciudad: pronóstico 7 días (
     $bajar = function ($url, $ua) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => $ua]); $r = curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; curl_close($ch); return $ok ? $r : null; };
     $cache = function ($n, $seg, $fn) use ($dc) { $f = "$dc/$n.json"; if (file_exists($f) && filemtime($f) > time() - $seg) return json_decode(file_get_contents($f), true);
         $d = $fn(); if ($d !== null) { file_put_contents($f, json_encode($d, JSON_UNESCAPED_UNICODE)); return $d; } return file_exists($f) ? json_decode(file_get_contents($f), true) : null; };
-    $tz = new DateTimeZone('America/Argentina/Cordoba');
+    $tz = new DateTimeZone($c['tz'] ?? 'America/Argentina/Cordoba');   // días con la fecha local de la ciudad (Australia va 13-14 h adelante)
     $dias = $cache("pron_$s", 3600, function () use ($c, $bajar, $tz) {
         $r = $bajar('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' . round($c['lat'], 4) . '&lon=' . round($c['lon'], 4), SALA_UA_MET);
         $j = json_decode((string)$r, true); if (empty($j['properties']['timeseries'])) return null; $d = [];
@@ -432,10 +437,11 @@ if ($acao === 'sala_ciudad') {   // cuadros de una ciudad: pronóstico 7 días (
         }
         return $o;
     });
-    $br = $c['pais'] === 'br';
-    $not = $cache("not_$s", 1800, function () use ($c, $br, $bajar) {
-        $q = '"' . $c['nombre'] . '" ' . ($br ? '(temporal OR granizo OR tempestade OR vendaval)' : '(temporal OR granizo OR tormenta)');
-        $r = $bajar('https://news.google.com/rss/search?q=' . rawurlencode($q . ' when:14d') . ($br ? '&hl=pt-BR&gl=BR&ceid=BR:pt-419' : '&hl=es-419&gl=AR&ceid=AR:es-419'), SALA_UA_RSS);
+    $br = $c['pais'] === 'br'; $en = in_array($c['pais'], ['au', 'us'], true);
+    $not = $cache("not_$s", 1800, function () use ($c, $br, $en, $bajar) {
+        $q = '"' . $c['nombre'] . '" ' . ($en ? '(storm OR hail OR flood)' : ($br ? '(temporal OR granizo OR tempestade OR vendaval)' : '(temporal OR granizo OR tormenta)'));
+        $loc = $en ? ($c['pais'] === 'au' ? '&hl=en-AU&gl=AU&ceid=AU:en' : '&hl=en-US&gl=US&ceid=US:en') : ($br ? '&hl=pt-BR&gl=BR&ceid=BR:pt-419' : '&hl=es-419&gl=AR&ceid=AR:es-419');
+        $r = $bajar('https://news.google.com/rss/search?q=' . rawurlencode($q . ' when:14d') . $loc, SALA_UA_RSS);
         if (!$r) return null; $x = @simplexml_load_string($r); if (!$x) return null; $o = [];
         foreach ($x->channel->item as $it) { $o[] = ['t' => strtotime((string)$it->pubDate) ?: 0, 'tit' => mb_substr((string)$it->title, 0, 180), 'url' => (string)$it->link, 'medio' => (string)$it->source]; if (count($o) >= 40) break; }
         usort($o, fn($a, $b) => $b['t'] <=> $a['t']); return array_slice($o, 0, 12);

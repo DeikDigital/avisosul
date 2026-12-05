@@ -164,23 +164,27 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   <section>
     <h2>Qué mira la pantalla</h2>
     <div class="pila" id="vista">
-      <button class="t" data-c="general" data-v="general"><b>Vista general</b><small>todo el mapa</small></button>
+      <button class="t" data-c="general" data-v="general"><b>Vista general</b><small>todos los países</small></button>
       <button class="t" data-c="pais" data-a="ar" data-v="ar"><b>Argentina</b><small id="vAr"></small></button>
       <button class="t" data-c="pais" data-a="br" data-v="br"><b>Brasil</b><small id="vBr"></small></button>
+      <button class="t" data-c="pais" data-a="au" data-v="au"><b>Australia</b><small id="vAu"></small></button>
+      <button class="t" data-c="pais" data-a="us" data-v="us"><b>EE.UU.</b><small>en preparación</small></button>
       <button class="t" data-c="ronda" data-v="ronda"><b>Ronda</b><small>recorre las alertas</small></button>
     </div>
     <h2 style="margin-top:14px">Capas del mapa</h2>
     <div class="capm" id="capm"><button data-k="lluvia">Lluvia</button><button data-k="viento">Viento</button><button data-k="rayos">Rayos</button><button data-k="granizo">Granizo</button></div>
     <div class="capm" style="grid-template-columns:1fr"><button data-v="vidrio" id="bVid">Vidrio líquido</button></div>
+    <h2 style="margin-top:14px">Tamaño en la pantalla grande</h2>
+    <div class="capm" id="escm"><button data-e="menos">Más chico</button><button data-e="mas">Más grande</button></div>
     <h2 style="margin-top:14px">Ventanas de la ciudad</h2>
     <div class="capm" id="venm"><button data-w="wTv">En vivo</button><button data-w="wCam">Cámaras</button><button data-w="wRed">X e Instagram</button><button data-w="limpiar">Limpiar pantalla</button><button data-w="todo" style="grid-column:1/-1">Mostrar todo</button></div>
     <h2 style="margin-top:14px">Canal en vivo</h2>
-    <select id="tvSel"><option value="">Elegí un canal</option><optgroup label="Argentina"><option value="nac:C5N">C5N</option><option value="nac:TN">TN</option><option value="nac:A24">A24</option><option value="nac:Canal 26">Canal 26</option><option value="nac:Telefe Noticias">Telefe Noticias</option></optgroup><optgroup label="Brasil"><option value="nac:CNN Brasil">CNN Brasil</option><option value="nac:Jovem Pan News">Jovem Pan News</option><option value="nac:Record News">Record News</option><option value="nac:SBT News">SBT News</option><option value="nac:BandNews TV">BandNews TV</option></optgroup><option value="off">Cerrar el video</option></select>
+    <select id="tvSel"><option value="">Elegí un canal</option><optgroup label="Argentina"><option value="nac:C5N">C5N</option><option value="nac:TN">TN</option><option value="nac:A24">A24</option><option value="nac:Canal 26">Canal 26</option><option value="nac:Telefe Noticias">Telefe Noticias</option></optgroup><optgroup label="Brasil"><option value="nac:CNN Brasil">CNN Brasil</option><option value="nac:Jovem Pan News">Jovem Pan News</option><option value="nac:Record News">Record News</option><option value="nac:SBT News">SBT News</option><option value="nac:BandNews TV">BandNews TV</option></optgroup><optgroup label="Australia"><option value="nac:ABC News Australia">ABC News Australia</option><option value="nac:Sky News Australia">Sky News Australia</option><option value="nac:9 News">9 News</option><option value="nac:7NEWS">7NEWS</option></optgroup><option value="off">Cerrar el video</option></select>
     <div class="llave"><span>Sonido de la sala</span><button class="sw" id="son" role="switch" aria-checked="true" aria-label="Sonido de la sala"></button></div>
   </section>
   <section>
     <h2 id="cTit">Ciudades</h2>
-    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
+    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><button class="f" data-f="au">Australia</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
     <div id="lista"></div>
   </section>
   <section id="ficha">
@@ -216,14 +220,14 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function pintaLista(){var q=$('busca').value.trim().toLowerCase(),l=C.slice();
     if(q)l=l.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0});
     else if(filtro==='aviso')l=l.filter(function(x){return x.niv>0});
-    else if(filtro==='ar'||filtro==='br')l=l.filter(function(x){return x.p===filtro});
+    else if(filtro==='ar'||filtro==='br'||filtro==='au')l=l.filter(function(x){return x.p===filtro});
     l.sort(filtro==='cuentas'&&!q?function(a,b){return b.reg-a.reg||b.niv-a.niv}:function(a,b){return b.niv-a.niv||b.reg-a.reg||a.n.localeCompare(b.n)});
     if(filtro==='cuentas'&&!q)l=l.slice(0,24);
     $('lista').innerHTML=l.map(tecla).join('')||'<p class="vacio">'+(q?'Ninguna ciudad con ese nombre.':filtro==='aviso'?'Todo en calma: ninguna ciudad con aviso.':'Sin ciudades.')+'</p>';
     var n=C.filter(function(x){return x.niv>0}).length;$('cTit').textContent='Ciudades · '+n+' con aviso · el número es la cantidad de cuentas'}
   function pintaFicha(){var x=porS[sel];$('fVac').hidden=!!x;$('fCon').hidden=!x;if(!x)return;
     $('fNom').textContent=x.n;
-    $('fSub').textContent=(x.p==='ar'?'Argentina':'Brasil')+(x.temp!=null?' · '+Math.round(x.temp)+'°':'')+(x.viento!=null?' · viento '+Math.round(x.viento)+' km/h':'')+' · '+x.reg+(x.reg===1?' cuenta':' cuentas')+(x.reg24?' ('+x.reg24+' de hoy)':'')+(x.prem?' · '+x.prem+' Premium':'');
+    $('fSub').textContent=({ar:'Argentina',br:'Brasil',au:'Australia',us:'EE.UU.'}[x.p]||x.p)+(x.temp!=null?' · '+Math.round(x.temp)+'°':'')+(x.viento!=null?' · viento '+Math.round(x.viento)+' km/h':'')+' · '+x.reg+(x.reg===1?' cuenta':' cuentas')+(x.reg24?' ('+x.reg24+' de hoy)':'')+(x.prem?' · '+x.prem+' Premium':'');
     $('fAv').innerHTML=x.av&&x.av.length?x.av.slice(0,3).map(function(a){var n={amarillo:1,amarelo:1,naranja:2,laranja:2,rojo:3,vermelho:3}[String(a.n).toLowerCase()]||x.niv||1;return '<i style="color:'+COL[n]+'">'+esc(a.t)+'</i>'+(a.h?' hasta '+new Date(a.h*1000).toLocaleString('es-AR',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'')}).join('<br>'):'<span style="color:var(--calma)">Sin avisos vigentes.</span>';
     [].forEach.call($('cuadros').children,function(b){b.classList.toggle('on',b.dataset.q===cuadro)})}
   function dias(){var s=sel;if(!s)return;$('dias').innerHTML='';api({acao:'sala_ciudad',slug:s}).then(function(j){if(!j.ok||s!==sel)return;
@@ -232,6 +236,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function enfoca(s,avisa){sel=s;cuadro='pron';vista='';pintaVista();pintaLista();pintaFicha();dias();if(avisa)manda('foco',s,porS[s]?porS[s].n:s)}
 
   document.addEventListener('click',function(e){var b;
+    if(b=e.target.closest('#escm button')){manda('escala',b.dataset.e,b.textContent.toLowerCase());return}
     if(b=e.target.closest('#vista .t')){vista=b.dataset.v;sel=null;pintaVista();pintaLista();pintaFicha();manda(b.dataset.c,b.dataset.a,b.querySelector('b').textContent);return}
     if(b=e.target.closest('#lista .t')){enfoca(b.dataset.s,true);return}
     if(b=e.target.closest('.f')){filtro=b.dataset.f;$('busca').value='';[].forEach.call(document.querySelectorAll('.f'),function(x){x.classList.toggle('on',x===b)});pintaLista();return}
@@ -266,7 +271,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
         var it=[['avisos BR',m(c.filter(function(x){return x.p==='br'}),'act'),25],['avisos AR',m(c.filter(function(x){return x.p==='ar'}),'act'),25],['pronóstico',m(c,'wact'),50]];
         $('hTt').innerHTML='Desde el 1/12/2026 · al '+hh(j.ahora)+'<br>'+it.map(function(x){var v=!x[1]||(j.ahora-x[1])/60>x[2];return '<span style="color:'+(v?'var(--n3)':'inherit')+'">'+x[0]+' '+hh(x[1])+'</span>'}).join(' · ')})();C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
       var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length,m=l.filter(function(x){return !x.niv&&x.prox}).length;return (n?n+' con aviso ahora':'en calma ahora')+(m?' · '+m+' por empezar':'')};
-      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);
+      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);$('vAu').textContent=av(C.filter(function(x){return x.p==='au'}));
       // la mesa refleja la última orden que recibió la sala, venga de donde venga
       var c=j.cmd;if(c&&c.id!==ultCmd){var primera=ultCmd===null;ultCmd=c.id;
         if(c.cmd==='foco'&&porS[c.arg]){if(sel!==c.arg){sel=c.arg;vista='';dias()}}
