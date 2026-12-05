@@ -116,6 +116,11 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
   .now.gl>h2{grid-row:1}.now.gl>#bigDate{grid-row:2}.now.gl>#ryBig{grid-row:3}.now.gl>#blk-wx{grid-row:4}
   .now.gl>#blk-rk{grid-row:5 / span 3}.now.gl>#blk-ya{grid-row:8}
   .now.gl{grid-template-rows:repeat(6,auto) 1fr}.now.gl>#blk-av{grid-column:2;grid-row:5}.now.gl>#nowOf{grid-column:2;grid-row:6}.now.gl>#vzNow{grid-column:1 / span 2;grid-row:9}
+  /* granizo de hoy arriba a la derecha; horas, botones y 7 días debajo; avisos oficiales al final */
+  .now.gl{grid-template-rows:repeat(9,auto) 1fr}
+  .now.gl>#grHoy{grid-column:2;grid-row:2 / span 2;align-self:end;margin:0}
+  .now.gl>#blk-hrs{grid-row:4 / span 4;margin-top:14px}
+  .now.gl>#blk-av{grid-row:8}.now.gl>#nowOf{grid-row:9}.now.gl>#vzNow{grid-row:10}
   .rf7 h3{font-size:13px}.rf7 li{font-size:12.5px}.rf7 i{width:26px;height:26px}.rf7 b{font-size:16px}
 }
 /* modo claro: la tarjeta de riesgo sigue oscura (lluvia y relámpago), así que su texto va claro */
