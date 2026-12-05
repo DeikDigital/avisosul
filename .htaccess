@@ -1,5 +1,8 @@
 RewriteEngine On
 DirectoryIndex index.html
+# Hail Ahead (hailahead.com, dominio alias): por ahora la portada en inglés "próximamente"
+RewriteCond %{HTTP_HOST} ^(www\.)?hailahead\.com$ [NC]
+RewriteRule ^$ /hail/index.html [L]
 # paginas publicas por ciudad (para buscadores) y mapa del sitio
 RewriteRule ^granizo/?$ /granizo.php [L]
 RewriteRule ^granizo/([a-z0-9]+)/?$ /granizo.php?c=$1 [L]
