@@ -43,6 +43,20 @@ if ($acao === 'rayos_gh') {   // permiso de GitHub para lanzar la tarea de rayos
     salir(['ok' => true, 'cargado' => !empty($g['token']), 'desde' => $g['desde'] ?? null, 'msg' => $msg, 'ultimo_disparo' => leer('rayos_disparo.json') ?: null,
         'dato' => $ry ? ['ultimo' => $ry['ultimo'] ?? null, 'total' => $ry['total'] ?? null] : null]);
 }
+if ($acao === 'pagos_pendientes') {   // quién abrió el pago y no lo terminó (últimos 30 días), para recuperarlo a mano. Solo administrador.
+    $desde = time() - 30 * 86400; $prem = leer('premium.json'); $l = [];
+    $pago = function ($em, $t) use ($prem) { $x = $prem[$em] ?? null; return $x && ($x['act'] ?? 0) >= $t && ($x['estado'] ?? '') === 'activa'; };
+    foreach (leer('pagos_inicio.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => $x['via'] ?: 'hotmart', 'plan' => $x['plan'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])];
+    foreach (leer('mp_refs.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => 'mercadopago', 'plan' => $x['p'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])];
+    $PASO = ['PURCHASE_OUT_OF_SHOPPING_CART' => 'dejó sus datos y no pagó', 'PURCHASE_BILLET_PRINTED' => 'generó Pix o boleto', 'PURCHASE_WAITING_PAYMENT' => 'generó Pix o boleto', 'PURCHASE_EXPIRED' => 'se le venció el Pix o boleto', 'PURCHASE_CANCELED' => 'pago rechazado o cancelado'];
+    foreach (leer('hotmart_eventos.json') as $x) if (($x['t'] ?? 0) >= $desde && isset($PASO[$x['ev'] ?? ''])) {
+        $r = $x['raw']['data'] ?? []; $em = $x['email'] ?: strtolower((string)($r['buyer']['email'] ?? ''));
+        $l[] = ['t' => $x['t'], 'email' => $em, 'via' => 'hotmart', 'plan' => $x['off'] ?: '', 'paso' => $PASO[$x['ev']], 'nombre' => (string)($r['buyer']['name'] ?? ''), 'tel' => (string)($r['buyer']['phone'] ?? ($r['buyer']['checkout_phone'] ?? '')), 'pago' => $em ? $pago($em, $x['t']) : false];
+    }
+    usort($l, fn($a, $b) => $b['t'] <=> $a['t']);
+    salir(['ok' => true, 'lista' => array_slice($l, 0, 200)]);
+}
+
 if ($acao === 'estado') {
     $hm = leer('hotmart.json'); $mp = leer('mercadopago.json');
     $ev = array_slice(leer('hotmart_eventos.json'), -8); $evm = array_slice(leer('mp_eventos.json'), -8);

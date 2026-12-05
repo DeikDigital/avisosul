@@ -65,7 +65,8 @@ $res = con_archivo('premium.json', function ($p) use ($ev, $email, $pl, $tx, $su
         if ($sub) $x['sub'] = $sub;
         unset($x['pendiente']);
     } elseif (in_array($ev, $QUITA, true)) {
-        if (!$tx || in_array($tx, $x['tx'] ?? [], true) || $ev !== 'PURCHASE_CANCELED') { $x['hasta'] = min($x['hasta'] ?? 0, $ahora); $x['estado'] = strtolower(str_replace('PURCHASE_', '', $ev)); }
+        // solo se quita Premium si el aviso es de una compra que se contó (un Pix o boleto que venció sin pagar no toca un Premium que ya existe)
+        if (!$tx || in_array($tx, $x['tx'] ?? [], true)) { $x['hasta'] = min($x['hasta'] ?? 0, $ahora); $x['estado'] = strtolower(str_replace('PURCHASE_', '', $ev)); }
     } elseif ($ev === 'SUBSCRIPTION_CANCELLATION') {
         $x['estado'] = 'cancelada';   // sigue con Premium hasta el final del período pagado
     } elseif ($ev === 'PURCHASE_DELAYED') {

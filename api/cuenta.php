@@ -58,6 +58,16 @@ $e = entrada(); $acao = $e['acao'] ?? '';
 
 if ($acao === 'pago_inicio') {   // la sesión sin verificar que abre el pago queda habilitada para recibir el Premium de esa compra
     $em = nv_marca_pago($e['token'] ?? '');
+    // registro de quién abrió el pago (Hotmart o Paddle), para ver en /admin/ los pagos sin terminar y recuperarlos
+    $h = hash('sha256', (string)($e['token'] ?? ''));
+    $quien = $em ?: con_archivo('cuentas.json', function ($d) use ($h) { foreach ($d as $x => $c) if (isset($c['ses'][$h])) return [$d, $x]; return [$d, null]; });
+    if ($quien) {
+        $plan = preg_replace('/[^a-z]/', '', (string)($e['plan'] ?? '')); $pais = preg_replace('/[^a-z]/', '', (string)($e['pais'] ?? ''));
+        $via = in_array($e['via'] ?? '', ['hotmart', 'paddle'], true) ? $e['via'] : '';
+        con_archivo('pagos_inicio.json', function ($l) use ($quien, $plan, $pais, $via) {
+            $l[] = ['t' => time(), 'e' => $quien, 'plan' => $plan, 'pais' => $pais, 'via' => $via]; return [array_slice($l, -1000), true];
+        });
+    }
     salir(['ok' => true, 'nv' => (bool)$em]);
 }
 

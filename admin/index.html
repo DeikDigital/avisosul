@@ -183,6 +183,13 @@
     </section>
 
     <section class="card">
+      <h2>Pagos sin terminar <span class="est" id="ePp"></span></h2>
+      <p class="mut">Quién abrió el pago en los últimos 30 días (Mercado Pago, Hotmart o Paddle) y si después pagó. Sirve para escribirles y ayudarlos a terminar. Los emails solo se ven acá.</p>
+      <button id="bPp">Actualizar</button>
+      <table id="tPp"></table>
+    </section>
+
+    <section class="card">
       <h2>Brasil y resto del mundo · Paddle <span class="est" id="ePd"></span></h2>
       <ol class="mut">
         <li>Probá primero en <b>Sandbox</b> (en Paddle, "Switch to Sandbox"). Cuando el pago de prueba ande, repetí estos pasos en <b>Live</b>.</li>
@@ -237,8 +244,14 @@
     var c=h.checkout||{};$('hM').value=c.mensal||'';$('hT').value=c.temporada||'';$('hA').value=c.anual||'';
     var s=$('sinPlan');if(j.ofertas_sin_plan&&j.ofertas_sin_plan.length){s.hidden=false;s.innerHTML='<label>Ofertas que llegaron en avisos y no tienen plan: elegí cuál es</label>'+j.ofertas_sin_plan.map(function(o){return'<p><code>'+o+'</code> <select data-o="'+o+'" style="font-size:16px"><option value="">—</option><option value="mensal">Mensal</option><option value="temporada">Temporada</option><option value="anual">Anual</option></select></p>'}).join('')}else s.hidden=true;
     $('tHm').innerHTML=(j.eventos_hotmart||[]).reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.ev+'</td><td>off '+(x.off||'—')+'</td><td>'+(x.email||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún aviso.</td></tr>';
+    try{pagosPend()}catch(e){}
     $('tMp').innerHTML=(j.eventos_mp||[]).reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.estado+'</td><td>'+x.plan+'</td><td>$ '+(x.monto||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún pago.</td></tr>';
   }).catch(function(){$('lSt').textContent='Sin conexión.';login()})}
+  function pagosPend(){api('/api/admin.php',{acao:'pagos_pendientes',token:tok}).then(function(j){if(!j.ok)return;var L=j.lista||[],sin=L.filter(function(x){return!x.pago}).length;
+    $('ePp').textContent=sin?sin+' sin terminar':'ninguno';$('ePp').className='est '+(sin?'no':'si');
+    function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    $('tPp').innerHTML=L.length?'<tr><td>Cuándo</td><td>Por</td><td>Plan</td><td>Paso</td><td>Email</td><td></td></tr>'+L.map(function(x){return '<tr><td>'+fecha(x.t)+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.paso)+(x.nombre?' · '+esc(x.nombre):'')+(x.tel?' · '+esc(x.tel):'')+'</td><td>'+esc(x.email)+'</td><td>'+(x.pago?'✓ pagó':'—')+'</td></tr>'}).join(''):'<tr><td class="mut">Nadie abrió el pago en los últimos 30 días.</td></tr>'})}
+  $('bPp').onclick=pagosPend;
   $('bCod').onclick=function(){var em=$('em').value.trim();if(!em)return;$('lSt').textContent='Enviando…';
     api('/api/cuenta.php',{acao:'codigo',email:em}).then(function(j){$('lSt').textContent=j.ok?'Listo: revisá tu correo (y la carpeta de spam).':'No se pudo enviar el código ('+(j.error||j._s)+').';if(j.ok)$('pCod').hidden=false})};
   $('bVer').onclick=function(){api('/api/cuenta.php',{acao:'verificar',email:$('em').value.trim(),codigo:$('cod').value.trim()}).then(function(j){
