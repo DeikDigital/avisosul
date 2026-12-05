@@ -9,11 +9,71 @@
         Además, si el satélite (GOES-19, NOAA) ve tormenta eléctrica sobre una ciudad (RAYO_MIN rayos a menos de
         RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
         Como mucho una vez cada 3 horas por ciudad y suscripción.
+   Premium elige la distancia de los rayos (10, 25 o 50 km, campo rkm); el resto usa RAYO_KM.
+   Premium: aviso la noche anterior. Entre las 21:00 y las 21:59 (hora de Brasilia/Buenos Aires, UTC-3) mira el
+        pronóstico de mañana de cada lugar (datos/<slug>_tiempo.json, MET Norway) y, si trae tormenta, manda
+        "Mañana puede haber tormenta en X" una sola vez por lugar y fecha. Se apaga con nant=0 en la suscripción.
+        Es un pronóstico, no un aviso oficial: el texto lo dice.
+   Alarmas y horario de silencio de Ajustes (campo pf de la suscripción: n = nivel mínimo 1-3, f = fenómenos,
+        q = silencio de noche, d/h = desde/hasta en la hora del teléfono, tz = minutos respecto de UTC, rj = Premium
+        silencia también los extremos). Un aviso oficial que cae en el silencio no se marca como enviado: sale al
+        terminar el silencio si sigue vigente. Rayos y aviso de la noche anterior no son oficiales: se callan en el
+        silencio y los rayos solo salen si eligió "Tormenta eléctrica". Suscripciones sin pf (viejas): sin filtro.
    Las suscripciones se guardan en datos_privados/push.json. */
-const RAYO_MIN = 10; const RAYO_KM = 15;
+const RAYO_MIN = 10; const RAYO_KM = 15;   // gratis: fijo. Premium elige 10, 25 o 50 km (campo 'rkm' de la suscripción)
+const RAYO_KMS = [10, 25, 50];
+function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }   // a menos distancia alcanzan menos rayos
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
+const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
+
+/* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
+function tormenta_manana($slug, $dia, $ahora) {
+    $f = raiz_datos() . "/{$slug}_tiempo.json";
+    if (!file_exists($f) || filemtime($f) < $ahora - 6 * 3600) return null;   // pronóstico de hace más de 6 h: no avisamos
+    $d = json_decode(@file_get_contents($f), true) ?: [];
+    foreach ($d['dias'] ?? [] as $x) if (($x['f'] ?? '') === $dia) return ($x['k'] ?? '') === 'tormenta' ? $x : null;
+    return null;
+}
+
+/* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
+const FENS = ['granizo', 'chuva', 'vento', 'raios', 'calor', 'frio', 'neve'];
+function fen_de($a) {
+    $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '')); $f = [];
+    if (preg_match('/granizo/u', $t)) $f[] = 'granizo';
+    if (preg_match('/chuva|lluvia|alag|inunda|acumulado/u', $t)) $f[] = 'chuva';
+    if (preg_match('/vento|viento|vendaval|ventania|r[aá]faga/u', $t)) $f[] = 'vento';
+    if (preg_match('/tempestade|tormenta|raio|rayo|el[eé]tric/u', $t)) $f[] = 'raios';
+    if (preg_match('/calor|temperaturas? (muito )?altas?|temperaturas? extremas?/u', $t)) $f[] = 'calor';
+    if (preg_match('/fr[ií]o|geada|helada/u', $t)) $f[] = 'frio';
+    if (preg_match('/neve|nieve|nevada/u', $t)) $f[] = 'neve';
+    return $f;
+}
+function nivel_num($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (($a['nivel'] ?? '') === 'naranja' ? 2 : 1); }
+/* ¿Es horario de silencio para esta suscripción? (hora del teléfono, con su zona horaria) */
+function en_silencio($pf, $ahora) {
+    if (!$pf || empty($pf['q'])) return false;
+    $h = (int)gmdate('G', $ahora + 60 * (int)($pf['tz'] ?? -180)); $d = (int)($pf['d'] ?? 23); $hs = (int)($pf['h'] ?? 7);
+    return $d > $hs ? ($h >= $d || $h < $hs) : ($h >= $d && $h < $hs);
+}
+/* Aviso oficial: 'si' se manda, 'no' no corresponde nunca, 'luego' cae en el silencio (se reintenta) */
+function aviso_pasa($a, $pf, $esPrem, $ahora) {
+    if (!$pf) return 'si';
+    $n = nivel_num($a); if ($n < (int)($pf['n'] ?? 2)) return 'no';
+    $f = fen_de($a); if ($f && !array_intersect($f, $pf['f'] ?? FENS)) return 'no';
+    if (en_silencio($pf, $ahora) && ($n < 3 || ($esPrem && !empty($pf['rj'])))) return 'luego';
+    return 'si';
+}
+function limpiar_pf($x) {   // lo que manda la app al suscribirse -> lo que se guarda
+    if (!is_array($x)) return null;
+    $f = array_values(array_intersect(FENS, (array)($x['f'] ?? [])));
+    $tz = (int)($x['tz'] ?? -180); if ($tz < -720 || $tz > 840) $tz = -180;
+    $pf = ['n' => max(1, min(3, (int)($x['n'] ?? 2))), 'f' => $f ?: FENS, 'q' => empty($x['q']) ? 0 : 1,
+           'd' => max(0, min(23, (int)($x['d'] ?? 23))), 'h' => max(0, min(23, (int)($x['h'] ?? 7))), 'tz' => $tz];
+    if (!empty($x['rj'])) $pf['rj'] = 1;   // solo cuenta si es Premium (se revisa al enviar)
+    return $pf;
+}
 
 function raiz_datos() { $r = dirname(__DIR__); return is_dir("$r/vivo/datos") ? "$r/vivo/datos" : "$r/datos"; }
 function email_de_token($tok) {
@@ -32,6 +92,10 @@ function email_de_token($tok) {
 if (PHP_SAPI === 'cli') {
     if (($argv[1] ?? '') !== 'enviar') { echo "uso: php push.php enviar [--prueba]\n"; exit(1); }
     $prueba = in_array('--prueba', $argv, true);
+    $local = new DateTime('now', new DateTimeZone('America/Sao_Paulo'));
+    foreach ($argv as $x) if (preg_match('/^--hora=(\d{1,2})$/', $x, $m) && $prueba) $local->setTime((int)$m[1], 5);   // solo para probar
+    $esNoche = (int)$local->format('G') === NOCHE_HORA;
+    $manana = (clone $local)->modify('+1 day')->format('Y-m-d');
     $ciud = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) ?: []) as $c) $ciud[$c['slug']] = $c;
     $prem = json_decode(@file_get_contents(dir_privado() . '/premium.json') ?: '{}', true) ?: [];
     $hoy = (new DateTime('now', new DateTimeZone('America/Argentina/Cordoba')))->format('Y-m-d');
@@ -44,20 +108,24 @@ if (PHP_SAPI === 'cli') {
         return $cache[$slug];
     };
     $ry = rayos_datos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
-    $rayos = function ($slug) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de RAYO_KM km
+    $rayos = function ($slug, $km = RAYO_KM) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de $km km
         if (!$rfresco || !isset($ciud[$slug])) return 0;
-        if (!isset($rcache[$slug])) { $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $k = cos(deg2rad($la)); $n = 0;
-            foreach ($ry['rayos'] ?? [] as $r) if ($r[2] <= 10 && hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $k) <= RAYO_KM) $n++;
-            $rcache[$slug] = $n; }
-        return $rcache[$slug];
+        $ck = "$slug|$km";
+        if (!isset($rcache[$ck])) { $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $k = cos(deg2rad($la)); $n = 0;
+            foreach ($ry['rayos'] ?? [] as $r) if ($r[2] <= 10 && hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $k) <= $km) $n++;
+            $rcache[$ck] = $n; }
+        return $rcache[$ck];
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, &$env, &$mal, &$borr) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
+            $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora);   // rayos y noche anterior no son oficiales: se callan en el silencio
+            $quiereRayos = !$pf || in_array('raios', $pf['f'] ?? FENS, true);
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
                 $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
                 if (isset($s['env'][$k]) || $n >= 3) continue;
+                if (aviso_pasa($a, $pf, $esPrem, $ahora) !== 'si') { if ($prueba) echo "prueba → $id: filtrado " . ($a['nivel'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . "\n"; continue; }
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? '');
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
                 $cuerpo = ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.');
@@ -72,18 +140,34 @@ if (PHP_SAPI === 'cli') {
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break 2; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
-            if (empty($s['_borrar'])) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
-                $nr = $rayos($slug); $k = 'r-' . $slug;
-                if ($nr < RAYO_MIN || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
+            $km = ($esPrem && in_array((int)($s['rkm'] ?? 0), RAYO_KMS, true)) ? (int)$s['rkm'] : RAYO_KM;
+            if (empty($s['_borrar']) && !$calla && $quiereRayos) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                $nr = $rayos($slug, $km); $k = 'r-' . $slug;
+                if ($nr < rayo_min($km) || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug;
                 $msg = $es
-                    ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de " . RAYO_KM . ' km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar.']
-                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de " . RAYO_KM . ' km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar.'];
+                    ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de $km km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar."]
+                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de $km km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar."];
                 $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug];
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
+            }
+            /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
+            if ($esNoche && $esPrem && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                $k = 'n-' . $slug . '-' . $manana;
+                if (isset($s['env'][$k]) || !($t = tormenta_manana($slug, $manana, $ahora))) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $f = substr($manana, 8, 2) . '/' . substr($manana, 5, 2);
+                $mm = (float)($t['mm'] ?? 0); $lluvia = $mm >= 1 ? ($es ? ", unos " : ", uns ") . round($mm) . ' mm' : '';
+                $msg = $es
+                    ? ['title' => '⛈️ Mañana puede haber tormenta en ' . $nom, 'body' => "El pronóstico da tormenta para mañana $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). Es un pronóstico, no un aviso oficial: si sale uno, te avisamos. Tocá para ver el detalle."]
+                    : ['title' => '⛈️ Amanhã pode ter tempestade em ' . $nom, 'body' => "A previsão indica tempestade para amanhã $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). É uma previsão, não um aviso oficial: se sair um, avisamos. Toque para ver os detalhes."];
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'noche-' . $slug];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; } else $mal++;
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
@@ -114,6 +198,9 @@ if ($acao === 'suscribir') {
         $x['sub'] = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']]];
         $x['slugs'] = $slugs; $x['lang'] = ($e['lang'] ?? '') === 'es' ? 'es' : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
+        $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
+        if (array_key_exists('nant', $e) && $e['nant'] !== null && !$e['nant']) $x['nant'] = 0; else unset($x['nant']);   // aviso la noche anterior: prendido salvo que lo apague
+        if (array_key_exists('pf', $e)) { $pf = limpiar_pf($e['pf']); if ($pf) $x['pf'] = $pf; else unset($x['pf']); }   // alarmas y silencio de Ajustes
         $d[$id] = $x; return [$d, true];
     });
     salir(['ok' => (bool)$r]);

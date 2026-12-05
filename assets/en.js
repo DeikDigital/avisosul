@@ -8,9 +8,14 @@
   var MARCA_EN = 'Hail Ahead';
 
   var D = {
+    'Días con rayos, avisos o reportes de vecinos desde el 1/12/2026, en cada uno de tus lugares.': 'Days with lightning, warnings or neighbour reports since 1/12/2026, at each of your places.',
+    'Todavía no registramos tormentas cerca de este lugar esta temporada.': 'No storms recorded near this place yet this season.',
+    'No tenemos permiso de ubicación: elegí uno de tus lugares.': 'No location permission: pick one of your places.',
+    ' rayos a menos de 20 km': ' lightning strikes within 20 km', 'el más cercano a ': 'closest at ', 'Avisos oficiales de ': 'Official warnings for ',
+    'Tormenta encima ahora': 'Storm overhead now', 'Tormenta entre las ': 'Storm between ', ' y las ': ' and ', 'estimado': 'estimate',
     '% de descuento': '% off', 'Después vuelve a ': 'Then back to ', 'hasta el ': 'until ', 'horas.': 'hours.',
     'lo vieron': 'saw it', 'reportes coinciden': 'reports match', 'reportes en 5 min': 'reports in 5 min',
-    '· cambiar ciudad o ubicación': '· change city or location', '(próx. 24 h)': '(next 24 h)', ', hasta las ': ', until ',
+    '· cambiar ciudad o ubicación': '· change city or location', '(próx. 24 h)': '(next 24 h)', '(próx. 12 h)': '(next 12 h)', ', hasta las ': ', until ',
     ', la ciudad con avisos más cercana (': ', the nearest city with warnings (',
     '. Activá la ubicación para verlo donde estás.': '. Turn on location to see it where you are.',
     '. No recibir un aviso no significa que no haya riesgo.': '. No alert does not mean no risk.',
@@ -263,7 +268,14 @@
     'Tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️), abajo en el medio o arriba a la derecha.': 'Tap <b>Share</b> (the square with the arrow ⬆️), bottom centre or top right.',
     'Tocá <b>⋮</b> arriba a la derecha y elegí <b>Abrir en Chrome</b> (o en el navegador).': 'Tap <b>⋮</b> at the top right and choose <b>Open in Chrome</b> (or in browser).',
     'Tocá <b>⋯</b> arriba a la derecha y elegí <b>Abrir en el navegador</b> (o en Safari).': 'Tap <b>⋯</b> at the top right and choose <b>Open in browser</b> (or Safari).', 'Tocá el menú <b>≡</b>, abajo a la derecha.': 'Tap the <b>≡</b> menu at the bottom right.',
-    'Si tu navegador no tiene esa opción, abrí esta página en Chrome.': 'If your browser does not have that option, open this page in Chrome.'
+    'Si tu navegador no tiene esa opción, abrí esta página en Chrome.': 'If your browser does not have that option, open this page in Chrome.',
+    /* estado del cielo (pronóstico) */
+    'Cielo despejado': 'Clear sky', 'Despejado': 'Clear', 'Poco nublado': 'Mostly sunny', 'Algo nublado': 'Mostly sunny', 'Parcialmente nublado': 'Partly cloudy',
+    'Nublado': 'Cloudy', 'Niebla': 'Fog', 'Llovizna': 'Drizzle', 'Llovizna fuerte': 'Heavy drizzle', 'Lluvia débil': 'Light rain', 'Lluvia fuerte': 'Heavy rain',
+    'Chaparrones': 'Showers', 'Chaparrones fuertes': 'Heavy showers', 'Chaparrones muy fuertes': 'Very heavy showers', 'Tormenta con granizo': 'Storm with hail',
+    'Tormenta con granizo fuerte': 'Storm with heavy hail', 'Nieve': 'Snow',
+    /* aviso de cookies */
+    'Usamos cookies de Meta para medir nuestros anuncios. ': 'We use Meta cookies to measure our ads. ', 'Más info': 'More info', 'No, gracias': 'No, thanks'
   };
   /* textos con números o nombres en el medio */
   var P = [
@@ -280,6 +292,9 @@
     [/^Potencial de granizo, próximas 24 h: (.+)$/, 'Hail potential, next 24 h: $1'], [/^Lluvia prevista en 24 h: (.+)$/, 'Rain expected in 24 h: $1'],
     [/^Espacio disponible para comercios de (.+)$/, 'Space available for local businesses'],
     [/^.* reúne en un solo canal .*$/, 'Hail Ahead warns you before hail and severe storms reach your street, with time to move the car and get inside.'],
+    [/^Viento (\d+) km\/h · humedad (\d+)%$/, 'Wind $1 km/h · humidity $2%'],
+    [/^Máx (-?\d+)° · Mín (-?\d+)°( \(próx\. (\d+) h\))?( · Sensación (-?\d+)°)?$/, function (m, a, b, c, n, d, e) { return 'High ' + a + '° · Low ' + b + '°' + (c ? ' (next ' + n + ' h)' : '') + (d ? ' · Feels like ' + e + '°' : ''); }],
+    [/^Fuente de los avisos: (.+)\.$/, 'Warnings source: $1.'],
     [/Alerta Sur|Aviso Sul/g, MARCA_EN]
   ];
   var PRE = Object.keys(D).filter(function (k) { return / $|: $/.test(k) && k.length > 3; }).sort(function (a, b) { return b.length - a.length; });
@@ -298,6 +313,7 @@
   function nodo(n) {
     if (n.nodeType === 3) { var v = tr(n.nodeValue); if (v !== null && v !== n.nodeValue) n.nodeValue = v; return; }
     if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+    if (n.tagName === 'A') { var hr = n.getAttribute('href') || ''; if (/^\/privacidade\/?$/.test(hr)) n.setAttribute('href', '/privacy/'); else if (/^\/termos\/?$/.test(hr)) n.setAttribute('href', '/terms/'); }
     var h = n.innerHTML && n.innerHTML.trim(); if (h && H.hasOwnProperty(h)) { n.innerHTML = H[h]; return; }
     for (var a = 0; a < ATR.length; a++) { var x = n.getAttribute(ATR[a]); if (x) { var y = tr(x); if (y !== null) n.setAttribute(ATR[a], y); } }
     for (var c = n.firstChild; c; c = c.nextSibling) nodo(c);

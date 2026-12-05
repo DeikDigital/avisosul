@@ -103,7 +103,7 @@ def agrupar(rayos, ahora):
             dt = (sum(r[2] for r in nue) / len(nue) - sum(r[2] for r in vie) / len(vie)) / 3600
             dist = km(va, vo, ca, co)
             if dt > 0.1 and 8 <= dist / dt <= 130:      # entre 8 y 130 km/h: lo demás es ruido o una tormenta que crece en el lugar
-                t["vel"] = round(dist / dt); t["dlat"] = (ca - va) / dt; t["dlon"] = (co - vo) / dt
+                t["vel"] = round(dist / dt); t["dlat"] = round((ca - va) / dt, 4); t["dlon"] = round((co - vo) / dt, 4)
                 ang = math.degrees(math.atan2((co - vo) * math.cos(math.radians(ca)), ca - va)) % 360
                 t["hacia"] = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][int((ang + 22.5) // 45) % 8]
         out.append(t)
