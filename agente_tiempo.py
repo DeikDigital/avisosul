@@ -70,8 +70,11 @@ def resumen(doc, ahora):
     act, sig = serie[i]["data"], serie[i + 1]["data"]
     d = act["instant"]["details"]
     n1 = lambda x: x.get("next_1_hours") or {}
+    # horas desde ahora (0 = esta hora) con tormenta eléctrica en el pronóstico, en las próximas 6: la usa
+    # api/anuncios_auto.php para prender campañas por pronóstico donde no hay rayos del satélite (Australia)
+    tormenta = [k for k in range(6) if i + k < len(serie) and "thunder" in (n1(serie[i + k]["data"]).get("summary", {}).get("symbol_code") or "")]
     return {
-        "actualizado": ahora.isoformat(timespec="seconds"), "fuente": "MET Norway",
+        "actualizado": ahora.isoformat(timespec="seconds"), "fuente": "MET Norway", "tormenta": tormenta,
         "temp": round(d["air_temperature"]), "humedad": round(d.get("relative_humidity", 0)),
         "viento_kmh": round(d.get("wind_speed", 0) * 3.6), "viento_dir": round(d.get("wind_from_direction", 0)),
         "ahora": describir(n1(act).get("summary", {}).get("symbol_code")),
@@ -128,8 +131,8 @@ def main():
         zl = ZoneInfo(tz)
         f = os.path.join("datos", slug + "_tiempo.json")
         # con 30 ciudades, cada una se actualiza cada ~30 min (no cada 10) para no pasar el limite diario de Open-Meteo
-        au = tz.startswith("Australia/")   # Australia: lo mínimo (cada 3 h y sin la tira de Open-Meteo)
-        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < (180 if au else 25) * 60:
+        au = tz.startswith("Australia/")   # Australia: sin la tira de Open-Meteo; cada 30 min porque prende campañas por pronóstico
+        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < 25 * 60:
             continue
         try:
             doc = leer(prueba or API.format(lat=lat, lon=lon))

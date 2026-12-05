@@ -21,13 +21,14 @@ jobs:
           cache-dependency-path: .github/workflows/rayos.txt
       - run: pip install -q -r .github/workflows/rayos.txt
       - name: Bajar y resumir los rayos de los ultimos 15 minutos
-        run: python3 agente_rayos.py /tmp/rayos.json
-      - name: Publicar en la rama "rayos" (un solo archivo, sin historial)
+        run: python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json
+      - name: Publicar en la rama "rayos" (rayos.json y rayos_us.json, sin historial)
         run: |
           cd /tmp && rm -rf pub && mkdir pub && cd pub
           git init -q -b rayos
           cp /tmp/rayos.json .
+          [ -f /tmp/rayos_us.json ] && cp /tmp/rayos_us.json .
           git config user.name "avisosul-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add rayos.json && git commit -q -m "rayos"
+          git add rayos*.json && git commit -q -m "rayos"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos
