@@ -8,6 +8,11 @@
   var MARCA_EN = 'Hail Ahead';
 
   var D = {
+    'Días con rayos, avisos o reportes de vecinos desde el 1/12/2026, en cada uno de tus lugares.': 'Days with lightning, warnings or neighbour reports since 1/12/2026, at each of your places.',
+    'Todavía no registramos tormentas cerca de este lugar esta temporada.': 'No storms recorded near this place yet this season.',
+    'No tenemos permiso de ubicación: elegí uno de tus lugares.': 'No location permission: pick one of your places.',
+    ' rayos a menos de 20 km': ' lightning strikes within 20 km', 'el más cercano a ': 'closest at ', 'Avisos oficiales de ': 'Official warnings for ',
+    'Tormenta encima ahora': 'Storm overhead now', 'Tormenta entre las ': 'Storm between ', ' y las ': ' and ', 'estimado': 'estimate',
     '% de descuento': '% off', 'Después vuelve a ': 'Then back to ', 'hasta el ': 'until ', 'horas.': 'hours.',
     'lo vieron': 'saw it', 'reportes coinciden': 'reports match', 'reportes en 5 min': 'reports in 5 min',
     '· cambiar ciudad o ubicación': '· change city or location', '(próx. 24 h)': '(next 24 h)', '(próx. 12 h)': '(next 12 h)', ', hasta las ': ', until ',

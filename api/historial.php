@@ -6,6 +6,8 @@
         - dias_AAAA-MM.json      por día y ciudad: rayos a menos de 40 km (máximo en 10 min), avisos oficiales y reportes de vecinos
         - vecinos_AAAA-MM.json   copia de los reportes de vecinos (sin texto), para el informe aunque el reporte original ya se haya borrado
    GET  ?c=slug                         -> días con tormenta en esa ciudad desde el 1/12/2026 (temporada)
+   GET  ?temporada=1&lat&lon            -> lo mismo para cualquier lugar (Mis lugares, GPS): por día, rayos a menos de 20 km
+        (cantidad y el más cercano), avisos de la ciudad de la app más cercana si está a menos de 40 km, vecinos a menos de 15 km
    GET  ?informe=1&lat&lon&fecha=AAAA-MM-DD[&lugar=texto] -> todo lo registrado ese día cerca del punto (rayos a 5, 10 y 20 km,
         avisos, vecinos) y un código para verificar el informe (se guarda una copia en datos_privados/informes.json)
    GET  ?verificar=CODIGO               -> la copia guardada de ese informe (la aseguradora la ve en avisosul.com/verificar/)
@@ -87,6 +89,28 @@ if (!empty($_GET['informe'])) {
     con_archivo('informes.json', function ($d) use ($cod, $inf) { $d[$cod] = $inf; if (count($d) > 50000) $d = array_slice($d, -50000, null, true); return [$d, true]; });
     header('Cache-Control: no-store');
     salir(['ok' => true, 'codigo' => $cod] + $inf);
+}
+if (!empty($_GET['temporada'])) {
+    $lat = (float)($_GET['lat'] ?? 0); $lon = (float)($_GET['lon'] ?? 0);
+    if (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) salir(['ok' => false, 'error' => 'datos'], 400);
+    $out = [];
+    foreach (glob(h_dir() . '/rayos_*.json') ?: [] as $p) {
+        if (!preg_match('/rayos_(\d{4}-\d\d-\d\d)\.json$/', $p, $m) || $m[1] < H_DESDE) continue;
+        $n = 0; $km = null;
+        foreach (h_leer(basename($p)) as $c => $x) { [$a, $b] = array_map('floatval', explode(',', $c));
+            if (abs($a - $lat) > 0.25) continue; $d = h_km($lat, $lon, $a, $b); if ($d > 20) continue;
+            $n += $x[0]; $km = $km === null ? $d : min($km, $d); }
+        if ($n) $out[$m[1]] = ['rn' => $n, 'rkm' => (int)round($km)];
+    }
+    $cerca = null; $dc = 1e9; foreach (h_ciudades() as $c) { $d = h_km($lat, $lon, $c['lat'], $c['lon']); if ($d < $dc) { $dc = $d; $cerca = $c; } }
+    $m = new DateTime(H_DESDE); $fin = new DateTime('now');
+    while ($m <= $fin) { $ym = $m->format('Y-m');
+        if ($cerca && $dc <= 40) foreach (h_leer("dias_$ym.json") as $f => $cs) if (!empty($cs[$cerca['slug']]['av'])) $out[$f]['av'] = $cs[$cerca['slug']]['av'];
+        foreach (h_leer("vecinos_$ym.json") as $id => $x) { if (!isset($x['lat'], $x['t']) || h_km($lat, $lon, $x['lat'], $x['lon']) > 15) continue;
+            $out[h_fecha($x['t'])]['vz'][$id] = $x['tipo'] . (!empty($x['tam']) ? ':' . $x['tam'] : ''); }
+        $m->modify('first day of next month'); }
+    krsort($out);
+    salir(['ok' => true, 'desde' => H_DESDE, 'ciudad' => ($cerca && $dc <= 40) ? ['nombre' => $cerca['nombre'], 'km' => round($dc)] : null, 'dias' => $out]);
 }
 if (!empty($_GET['verificar'])) {
     header('Cache-Control: no-store');
