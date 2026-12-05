@@ -580,7 +580,7 @@
   #lugares .wrap{padding-top:28px;padding-bottom:10px}
   .lgc{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:8px;margin-bottom:10px;border:1.5px solid rgba(52,211,153,.55);background:rgba(52,211,153,.10)}
   .lgc.amarillo{border-color:rgba(245,208,0,.8);background:rgba(245,208,0,.12)}.lgc.naranja{border-color:rgba(255,138,31,.85);background:rgba(255,138,31,.14)}.lgc.rojo{border-color:rgba(255,59,48,.9);background:rgba(255,59,48,.15)}
-  .lgt{flex:1;min-width:0}.lgt b{display:block;font-size:17px;color:var(--strong)}.lgt span{font-size:13.5px;color:var(--muted)}
+  .lgt{flex:1;min-width:0}.lgt b{display:block;font-size:17px;color:var(--strong)}.lgt span{font-size:13.5px;color:var(--muted)}.lgt .llg{display:block;margin-top:2px;font-weight:700;color:var(--strong)}
   .lgc button{font:inherit;font-weight:700;font-size:13.5px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--strong);padding:6px 10px;cursor:pointer}.lgc button.x{padding:6px 9px}
   .lgnew{font:inherit;font-weight:700;width:100%;padding:12px;border-radius:8px;border:1.5px dashed rgba(128,128,128,.5);background:transparent;color:var(--strong);cursor:pointer}
   .lgf{margin-top:10px}.lgf input{width:100%;font:inherit;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--strong)}
@@ -1620,7 +1620,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function refPunto(){return YO||C.geo}
   function yoIniciar(){if(!navigator.geolocation||YO===false)return;
     navigator.geolocation.watchPosition(function(p){var n=[p.coords.latitude,p.coords.longitude],primera=!YO;YO=n;
-      safe(lugPintar);safe(ofPintar);safe(yoCapa);if(primera)safe(lugEval)},function(){},{enableHighAccuracy:false,maximumAge:300000,timeout:20000})}
+      safe(lugPintar);safe(ofPintar);safe(yoCapa);if(primera){safe(lugEval);safe(llCargar)}},function(){},{enableHighAccuracy:false,maximumAge:300000,timeout:20000})}
   safe(function(){if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state==='granted')yoIniciar();
       r.onchange=function(){if(r.state==='granted')yoIniciar()}}).catch(function(){})}});
   /* ---- rayos del satélite GOES-19 (NOAA): últimos 15 minutos, a menos de 300 km de la ciudad ---- */
@@ -1860,13 +1860,25 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function avId(u){var m=/(\d+)\s*$/.exec(u||'');return m?m[1]:''}
   function lugAvisos(g,ids){var o={amarillo:1,naranja:2,rojo:3};return((ZONAS&&ZONAS.avisos)||[]).filter(function(a){return(ids&&ids.indexOf(String(a.id))>=0)||(a.poligonos||[]).some(function(p){return dentro(g,p)||cerca(g,p)})})
     .sort(function(a,b){return(o[b.nivel]||0)-(o[a.nivel]||0)})}
+  /* ---- Premium: hora estimada en que la tormenta llega a cada lugar (api/llegada.php, con el movimiento de los rayos del satélite) ---- */
+  var LLEG={},LLEGT=0;
+  function llKey(g){return g[0].toFixed(3)+','+g[1].toFixed(3)}
+  function llCargar(){if(!esPremium())return;var ps=[];if(YO)ps.push(YO);LUG.forEach(function(u){if(u.g)ps.push(u.g)});if(!ps.length)return;
+    LLEGT=Date.now();fetch('/api/llegada.php?p='+ps.map(llKey).join(';')).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;LLEG={};
+      ps.forEach(function(g,i){LLEG[llKey(g)]=j.llega[i]||null});safe(lugPintar)}).catch(function(){})}
+  safe(function(){setTimeout(llCargar,4000);setInterval(function(){if(!document.hidden)llCargar()},5*60000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-LLEGT>5*60000)llCargar()})});
+  function llTxt(g){if(!esPremium()||!g)return'';var x=LLEG[llKey(g)];if(!x)return'';
+    var hm=function(t){return new Date(t).toLocaleTimeString(L2('es-AR','pt-BR'),{hour:'2-digit',minute:'2-digit'})};
+    if(x.ya)return'<span class="llg">⛈ '+L2('Tormenta encima ahora','Tempestade em cima agora')+'</span>';
+    var e=Math.max(10,Math.round(x.min*.3)),a=Date.now()+Math.max(0,x.min-e)*60000,b=Date.now()+(x.min+e)*60000;
+    return'<span class="llg">⏱ '+L2('Tormenta entre las ','Tempestade entre ')+hm(a)+L2(' y las ',' e ')+hm(b)+' · '+L2('estimado','estimativa')+'</span>'}
   function lugPintar(){var box=document.getElementById('lgList');if(!box)return;var l=root.getAttribute('data-lang')==='es'?'es':'pt';
     box.innerHTML=LUG.length?'':'<p class="lge">'+L2('Todavía no agregaste lugares.','Você ainda não adicionou lugares.')+'</p>';
     if(YO){var ay=lugAvisos(YO),y0=ay[0],dy=document.createElement('div');dy.className='lgc yo '+(y0?y0.nivel:'ok');
-      dy.innerHTML='<div class="lgt"><b>📍 '+L2('Donde estás ahora','Onde você está agora')+'</b><span>'+(y0?esc(l==='es'?y0.titulo_es:y0.titulo_pt)+' · '+L2('hasta las ','até as ')+hhmm(y0.hasta):(ZONAS?L2('Sin avisos oficiales','Sem avisos oficiais'):L2('Consultando…','Consultando…')))+'</span></div>';
+      dy.innerHTML='<div class="lgt"><b>📍 '+L2('Donde estás ahora','Onde você está agora')+'</b><span>'+(y0?esc(l==='es'?y0.titulo_es:y0.titulo_pt)+' · '+L2('hasta las ','até as ')+hhmm(y0.hasta):(ZONAS?L2('Sin avisos oficiales','Sem avisos oficiais'):L2('Consultando…','Consultando…')))+'</span>'+llTxt(YO)+'</div>';
       if(!LUG.length)box.innerHTML='';box.appendChild(dy)}
     LUG.forEach(function(u,i){var av=lugAvisos(u.g),a=av[0],d=document.createElement('div');d.className='lgc '+(a?a.nivel:'ok');
-      d.innerHTML='<div class="lgt"><b>'+esc(u.n)+(u.exp?' <small class="lgx">'+L2('hasta ','até ')+new Date(u.exp).toLocaleDateString(L2('es-AR','pt-BR'),{day:'2-digit',month:'2-digit'})+'</small>':'')+'</b><span>'+(a?esc(l==='es'?a.titulo_es:a.titulo_pt)+' · '+L2('hasta las ','até as ')+hhmm(a.hasta)+(av.length>1?' · +'+(av.length-1):''):(ZONAS?L2('Sin avisos oficiales','Sem avisos oficiais'):L2('Consultando…','Consultando…')))+'</span></div>'+
+      d.innerHTML='<div class="lgt"><b>'+esc(u.n)+(u.exp?' <small class="lgx">'+L2('hasta ','até ')+new Date(u.exp).toLocaleDateString(L2('es-AR','pt-BR'),{day:'2-digit',month:'2-digit'})+'</small>':'')+'</b><span>'+(a?esc(l==='es'?a.titulo_es:a.titulo_pt)+' · '+L2('hasta las ','até as ')+hhmm(a.hasta)+(av.length>1?' · +'+(av.length-1):''):(ZONAS?L2('Sin avisos oficiales','Sem avisos oficiais'):L2('Consultando…','Consultando…')))+'</span>'+llTxt(u.g)+'</div>'+
         '<button type="button" data-v="'+i+'">'+L2('Ver','Ver')+'</button><button type="button" class="x" data-q="'+i+'" aria-label="'+L2('Quitar','Remover')+'">×</button>';
       box.appendChild(d)});
     box.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){var u=LUG[+b.getAttribute('data-v')];document.getElementById('radar').scrollIntoView({behavior:'smooth'});
@@ -1884,7 +1896,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function lugAgregar(g){var n=(document.getElementById('lgName').value||'').trim()||L2('Mi lugar','Meu lugar');
     var u={id:String(Date.now()),n:n,g:[Math.round(g[0]*1e4)/1e4,Math.round(g[1]*1e4)/1e4]};var tp=document.getElementById('lgTmp'),hd=document.getElementById('lgHasta');if(tp&&tp.checked&&hd.value){u.exp=new Date(hd.value+'T23:59:59').getTime()}LUG.push(u);lugGuardar();if(tp){tp.checked=false;hd.hidden=true}
     var vis={};try{vis=JSON.parse(LS('lugvis')||'{}')||{}}catch(e){}lugAvisos(u.g).forEach(function(a){vis[u.id+'|'+a.id]=1});LS('lugvis',JSON.stringify(vis));
-    LUGPICK=null;document.getElementById('lgForm').hidden=true;document.getElementById('lgName').value='';lugPintar();
+    LUGPICK=null;document.getElementById('lgForm').hidden=true;document.getElementById('lgName').value='';lugPintar();safe(llCargar);
     document.getElementById('lugares').scrollIntoView({behavior:'smooth'})}
   safe(function(){var nw=document.getElementById('lgNew'),f=document.getElementById('lgForm'),stt=document.getElementById('lgSt');if(!nw)return;
     nw.addEventListener('click',function(){if(LUG.length>=(esPremium()?10:1)){if(!esPremium()){bloqueo();return}stt.textContent=L2('Llegaste al máximo de 10 lugares.','Você chegou ao máximo de 10 lugares.');f.hidden=false;return}

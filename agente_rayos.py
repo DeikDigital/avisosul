@@ -97,7 +97,7 @@ def agrupar(rayos, ahora):
             dt = (sum(r[2] for r in nue) / len(nue) - sum(r[2] for r in vie) / len(vie)) / 3600
             dist = km(va, vo, ca, co)
             if dt > 0.1 and 8 <= dist / dt <= 130:      # entre 8 y 130 km/h: lo demás es ruido o una tormenta que crece en el lugar
-                t["vel"] = round(dist / dt); t["dlat"] = (ca - va) / dt; t["dlon"] = (co - vo) / dt
+                t["vel"] = round(dist / dt); t["dlat"] = round((ca - va) / dt, 4); t["dlon"] = round((co - vo) / dt, 4)
                 ang = math.degrees(math.atan2((co - vo) * math.cos(math.radians(ca)), ca - va)) % 360
                 t["hacia"] = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][int((ang + 22.5) // 45) % 8]
         out.append(t)
@@ -186,7 +186,7 @@ def main():
     rayos.sort(key=lambda r: -r[2])
     out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": len(claves), "total": len(rayos),
            "fuente": "NOAA GOES-19 GLM", "ciudades": ciudades,
-           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia", "salto", "gr") if k in t} for t in (sorted(tormentas, key=lambda t: not en_zona(t["lat"], t["lon"])))[:120]],
+           "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia", "salto", "gr", "dlat", "dlon") if k in t} for t in (sorted(tormentas, key=lambda t: not en_zona(t["lat"], t["lon"])))[:120]],
            "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in sorted(rayos, key=lambda r: not en_zona(r[0], r[1]))[:MAX_PUNTOS]]}
     json.dump(out, open(salida, "w", encoding="utf-8"), separators=(",", ":"))
     print(f"archivos {len(claves)} · rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
