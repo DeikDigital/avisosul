@@ -112,7 +112,7 @@
     'No se pudo obtener la ubicación. Revisá el permiso.': 'Could not get your location. Check the permission.', 'No se pudo revisar el código. Revisá la conexión.': 'Could not check the code. Check your connection.',
     'No tenemos permiso de ubicación. Escribí el lugar.': 'No location permission. Type the place.', 'Noticias oficiales de la zona': 'Official local news', 'Notificaciones': 'Notifications',
     'Notificaciones activadas para ': 'Notifications on for ', 'Nuez': 'Walnut', 'Oscuro': 'Dark', 'Otras ubicaciones': 'Other locations', 'Otro': 'Other', 'Otro lugar': 'Another place',
-    'Otros avisos vigentes en el sur': 'Other current warnings nearby', 'Pagar con Mercado Pago': 'Pay', 'Pagar con Pix o tarjeta': 'Pay by card', 'Pagar en dólares con tarjeta': 'Pay by card',
+    'Otros avisos vigentes en el sur': 'Other current warnings nearby', 'Pagar con Mercado Pago': 'Pay', 'Pagar con Pix o tarjeta': 'Pay by card', 'Pagar en dólares con tarjeta': 'Pay by card', 'Premium llega muy pronto': 'Premium is coming soon',
     'Pago único, no se renueva solo. Tenés 10 días para arrepentirte y pedir la devolución.': 'One-off payment, no auto-renewal. You have 10 days to change your mind and get a refund.',
     'Pagás en dólares · ': 'Prices in US dollars · ', 'Para ': 'For ', 'Para abrir directo la ciudad más cercana. No guardamos tu ubicación.': 'To open the nearest city straight away. We do not store your location.',
     'Para avisarte cuando aparece un aviso oficial nuevo.': 'To alert you when a new risk appears.', 'Para el verano': 'For summer', 'Para mostrarte el tiempo de tu punto exacto. No se guarda.': 'To show the weather at your exact spot. It is not stored.',
