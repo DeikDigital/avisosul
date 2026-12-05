@@ -128,7 +128,8 @@ def main():
         zl = ZoneInfo(tz)
         f = os.path.join("datos", slug + "_tiempo.json")
         # con 30 ciudades, cada una se actualiza cada ~30 min (no cada 10) para no pasar el limite diario de Open-Meteo
-        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < 25 * 60:
+        au = tz.startswith("Australia/")   # Australia: lo mínimo (cada 3 h y sin la tira de Open-Meteo)
+        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < (180 if au else 25) * 60:
             continue
         try:
             doc = leer(prueba or API.format(lat=lat, lon=lon))
@@ -140,7 +141,7 @@ def main():
         except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
             print(f"{slug}: sin datos ({e})")
             continue
-        if r and not prueba:
+        if r and not prueba and not au:
             try:
                 r["horas"] = horas(leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe=""))))
             except Exception as e:
