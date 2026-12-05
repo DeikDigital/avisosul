@@ -8,6 +8,7 @@ $R = __DIR__;
 $DD = is_dir("$R/vivo/datos") ? "$R/vivo/datos" : "$R/datos";
 $HD = is_dir("$R/vivo/historial") ? "$R/vivo/historial" : "$R/historial";
 $CIU = json_decode(@file_get_contents("$R/ciudades.json") ?: '[]', true) ?: [];
+$CIU = array_values(array_filter($CIU, fn($x) => in_array($x['pais'] ?? '', ['ar', 'br'], true)));   // páginas públicas solo de Argentina y Brasil
 $TZ = new DateTimeZone('America/Argentina/Cordoba');
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function leerj($f) { return json_decode(@file_get_contents($f) ?: '', true) ?: []; }

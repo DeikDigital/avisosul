@@ -13,7 +13,7 @@ header('Access-Control-Allow-Origin: *');
 
 function w_raiz() { $r = dirname(__DIR__); return is_dir("$r/vivo/datos") ? "$r/vivo/datos" : "$r/datos"; }
 $ciu = json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [];
-if (!empty($_GET['lista'])) salir(['ok' => true, 'ciudades' => array_map(fn($c) => ['slug' => $c['slug'], 'nombre' => $c['nombre'], 'pais' => $c['pais']], $ciu)]);
+if (!empty($_GET['lista'])) salir(['ok' => true, 'ciudades' => array_values(array_map(fn($c) => ['slug' => $c['slug'], 'nombre' => $c['nombre'], 'pais' => $c['pais']], array_filter($ciu, fn($c) => in_array($c['pais'], ['ar', 'br'], true))))]);
 
 $s = preg_replace('/[^a-z0-9]/', '', (string)($_GET['c'] ?? '')); $C = null; $dist = null;
 if ($s !== '') foreach ($ciu as $c) if ($c['slug'] === $s) $C = $c;

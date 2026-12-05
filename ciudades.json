@@ -1,63 +1,823 @@
 [
- {"slug": "portoalegre", "nombre": "Porto Alegre", "pais": "br", "lang": "pt", "lat": -30.0346, "lon": -51.2177, "inmet": "Metropolitana de Porto Alegre"},
- {"slug": "curitiba", "nombre": "Curitiba", "pais": "br", "lang": "pt", "lat": -25.4284, "lon": -49.2733, "inmet": "Metropolitana de Curitiba"},
- {"slug": "saopaulo", "nombre": "São Paulo", "pais": "br", "lang": "pt", "lat": -23.5505, "lon": -46.6333, "inmet": "Metropolitana de São Paulo"},
- {"slug": "rio", "nombre": "Rio de Janeiro", "pais": "br", "lang": "pt", "lat": -22.9068, "lon": -43.1729, "inmet": "Metropolitana do Rio de Janeiro"},
- {"slug": "belohorizonte", "nombre": "Belo Horizonte", "pais": "br", "lang": "pt", "lat": -19.9167, "lon": -43.9345, "inmet": "Metropolitana de Belo Horizonte"},
- {"slug": "goiania", "nombre": "Goiânia", "pais": "br", "lang": "pt", "lat": -16.6869, "lon": -49.2648, "inmet": "Centro Goiano"},
- {"slug": "foz", "nombre": "Foz do Iguaçu", "pais": "br", "lang": "pt", "lat": -25.5478, "lon": -54.5882, "inmet": "Oeste Paranaense"},
- {"slug": "chapeco", "nombre": "Chapecó", "pais": "br", "lang": "pt", "lat": -27.1004, "lon": -52.6152, "inmet": "Oeste Catarinense"},
- {"slug": "florianopolis", "nombre": "Florianópolis", "pais": "br", "lang": "pt", "lat": -27.5954, "lon": -48.548, "inmet": "Grande Florianópolis"},
- {"slug": "cordoba", "nombre": "Córdoba", "pais": "ar", "lang": "es", "lat": -31.4201, "lon": -64.1888, "smn": "CORDOBA:Capital"},
- {"slug": "londrina", "nombre": "Londrina", "pais": "br", "lang": "pt", "lat": -23.3045, "lon": -51.1696, "inmet": "Norte Central Paranaense", "uf": "pr"},
- {"slug": "pontagrossa", "nombre": "Ponta Grossa", "pais": "br", "lang": "pt", "lat": -25.0945, "lon": -50.1633, "inmet": "Centro Oriental Paranaense", "uf": "pr"},
- {"slug": "guarapuava", "nombre": "Guarapuava", "pais": "br", "lang": "pt", "lat": -25.3935, "lon": -51.4562, "inmet": "Centro-Sul Paranaense", "uf": "pr"},
- {"slug": "franciscobeltrao", "nombre": "Francisco Beltrão", "pais": "br", "lang": "pt", "lat": -26.0783, "lon": -53.055, "inmet": "Sudoeste Paranaense", "uf": "pr"},
- {"slug": "umuarama", "nombre": "Umuarama", "pais": "br", "lang": "pt", "lat": -23.7656, "lon": -53.3201, "inmet": "Noroeste Paranaense", "uf": "pr"},
- {"slug": "campomourao", "nombre": "Campo Mourão", "pais": "br", "lang": "pt", "lat": -24.0463, "lon": -52.378, "inmet": "Centro Ocidental Paranaense", "uf": "pr"},
- {"slug": "jacarezinho", "nombre": "Jacarezinho", "pais": "br", "lang": "pt", "lat": -23.1606, "lon": -49.9694, "inmet": "Norte Pioneiro Paranaense", "uf": "pr"},
- {"slug": "uniaodavitoria", "nombre": "União da Vitória", "pais": "br", "lang": "pt", "lat": -26.2304, "lon": -51.0873, "inmet": "Sudeste Paranaense", "uf": "pr"},
- {"slug": "joinville", "nombre": "Joinville", "pais": "br", "lang": "pt", "lat": -26.3045, "lon": -48.8487, "inmet": "Norte Catarinense", "uf": "sc"},
- {"slug": "blumenau", "nombre": "Blumenau", "pais": "br", "lang": "pt", "lat": -26.9194, "lon": -49.0661, "inmet": "Vale do Itajaí", "uf": "sc"},
- {"slug": "lages", "nombre": "Lages", "pais": "br", "lang": "pt", "lat": -27.8157, "lon": -50.3264, "inmet": "Serrana", "uf": "sc"},
- {"slug": "criciuma", "nombre": "Criciúma", "pais": "br", "lang": "pt", "lat": -28.6775, "lon": -49.3697, "inmet": "Sul Catarinense", "uf": "sc"},
- {"slug": "passofundo", "nombre": "Passo Fundo", "pais": "br", "lang": "pt", "lat": -28.262, "lon": -52.4083, "inmet": "Noroeste Rio-grandense", "uf": "rs"},
- {"slug": "caxiasdosul", "nombre": "Caxias do Sul", "pais": "br", "lang": "pt", "lat": -29.1678, "lon": -51.1794, "inmet": "Nordeste Rio-grandense", "uf": "rs"},
- {"slug": "santamaria", "nombre": "Santa Maria", "pais": "br", "lang": "pt", "lat": -29.6868, "lon": -53.8149, "inmet": "Centro Ocidental Rio-grandense", "uf": "rs"},
- {"slug": "santacruzdosul", "nombre": "Santa Cruz do Sul", "pais": "br", "lang": "pt", "lat": -29.7175, "lon": -52.4258, "inmet": "Centro Oriental Rio-grandense", "uf": "rs"},
- {"slug": "uruguaiana", "nombre": "Uruguaiana", "pais": "br", "lang": "pt", "lat": -29.7547, "lon": -57.0883, "inmet": "Sudoeste Rio-grandense", "uf": "rs"},
- {"slug": "pelotas", "nombre": "Pelotas", "pais": "br", "lang": "pt", "lat": -31.7654, "lon": -52.3376, "inmet": "Sudeste Rio-grandense", "uf": "rs"},
- {"slug": "carlospaz", "nombre": "Villa Carlos Paz", "pais": "ar", "lang": "es", "lat": -31.4241, "lon": -64.4978, "smn": "CORDOBA:Punilla", "sierras": true},
- {"slug": "vgbelgrano", "nombre": "Villa General Belgrano", "pais": "ar", "lang": "es", "lat": -31.9786, "lon": -64.56, "smn": "CORDOBA:Calamuchita", "sierras": true},
- {"slug": "altagracia", "nombre": "Alta Gracia", "pais": "ar", "lang": "es", "lat": -31.6529, "lon": -64.4283, "smn": "CORDOBA:Santa María", "sierras": true},
- {"slug": "minaclavero", "nombre": "Mina Clavero", "pais": "ar", "lang": "es", "lat": -31.7212, "lon": -65.0062, "smn": "CORDOBA:San Alberto", "sierras": true},
- {"slug": "jesusmaria", "nombre": "Jesús María", "pais": "ar", "lang": "es", "lat": -30.9815, "lon": -64.0943, "smn": "CORDOBA:Colón", "sierras": true},
- {"slug": "riocuarto", "nombre": "Río Cuarto", "pais": "ar", "lang": "es", "lat": -33.1232, "lon": -64.3493, "smn": "CORDOBA:Río Cuarto", "sierras": false},
- {"slug": "villamaria", "nombre": "Villa María", "pais": "ar", "lang": "es", "lat": -32.4075, "lon": -63.24, "smn": "CORDOBA:General San Martín", "sierras": false},
- {"slug": "sanfrancisco", "nombre": "San Francisco", "pais": "ar", "lang": "es", "lat": -31.4283, "lon": -62.0828, "smn": "CORDOBA:San Justo", "sierras": false},
- {"slug": "marcosjuarez", "nombre": "Marcos Juárez", "pais": "ar", "lang": "es", "lat": -32.6978, "lon": -62.1067, "smn": "CORDOBA:Marcos Juárez", "sierras": false},
- {"slug": "bellville", "nombre": "Bell Ville", "pais": "ar", "lang": "es", "lat": -32.6259, "lon": -62.6887, "smn": "CORDOBA:Unión", "sierras": false},
- {"slug": "generaldeheza", "nombre": "General Deheza", "pais": "ar", "lang": "es", "lat": -32.7558, "lon": -63.7886, "smn": "CORDOBA:Juárez Celman", "sierras": false},
- {"slug": "hernando", "nombre": "Hernando", "pais": "ar", "lang": "es", "lat": -32.4266, "lon": -63.7333, "smn": "CORDOBA:Tercero Arriba", "sierras": false},
- {"slug": "generalroca", "nombre": "General Roca (Córdoba)", "pais": "ar", "lang": "es", "lat": -32.7317, "lon": -61.9162, "smn": "CORDOBA:Marcos Juárez", "sierras": false},
- {"slug": "rosario", "nombre": "Rosario", "pais": "ar", "lang": "es", "lat": -32.9468, "lon": -60.6393, "smn": "SANTA FE:Rosario", "sierras": false},
- {"slug": "santafe", "nombre": "Santa Fe", "pais": "ar", "lang": "es", "lat": -31.6333, "lon": -60.7, "smn": "SANTA FE:La Capital", "sierras": false},
- {"slug": "rafaela", "nombre": "Rafaela", "pais": "ar", "lang": "es", "lat": -31.2503, "lon": -61.4867, "smn": "SANTA FE:Castellanos", "sierras": false},
- {"slug": "esperanza", "nombre": "Esperanza", "pais": "ar", "lang": "es", "lat": -31.4488, "lon": -60.9317, "smn": "SANTA FE:Las Colonias", "sierras": false},
- {"slug": "venadotuerto", "nombre": "Venado Tuerto", "pais": "ar", "lang": "es", "lat": -33.7456, "lon": -61.9688, "smn": "SANTA FE:General López", "sierras": false},
- {"slug": "casilda", "nombre": "Casilda", "pais": "ar", "lang": "es", "lat": -33.0442, "lon": -61.1681, "smn": "SANTA FE:Caseros", "sierras": false},
- {"slug": "canadadegomez", "nombre": "Cañada de Gómez", "pais": "ar", "lang": "es", "lat": -32.8164, "lon": -61.3949, "smn": "SANTA FE:Iriondo", "sierras": false},
- {"slug": "sanlorenzo", "nombre": "San Lorenzo", "pais": "ar", "lang": "es", "lat": -32.7451, "lon": -60.737, "smn": "SANTA FE:San Lorenzo", "sierras": false},
- {"slug": "lasrosas", "nombre": "Las Rosas", "pais": "ar", "lang": "es", "lat": -32.4767, "lon": -61.5804, "smn": "SANTA FE:Belgrano", "sierras": false},
- {"slug": "pergamino", "nombre": "Pergamino", "pais": "ar", "lang": "es", "lat": -33.8895, "lon": -60.5736, "smn": "BUENOS AIRES:Pergamino", "sierras": false},
- {"slug": "sannicolas", "nombre": "San Nicolás", "pais": "ar", "lang": "es", "lat": -33.3333, "lon": -60.2167, "smn": "BUENOS AIRES:San Nicolás", "sierras": false},
- {"slug": "junin", "nombre": "Junín", "pais": "ar", "lang": "es", "lat": -34.5939, "lon": -60.9464, "smn": "BUENOS AIRES:Junín", "sierras": false},
- {"slug": "rojas", "nombre": "Rojas", "pais": "ar", "lang": "es", "lat": -34.1953, "lon": -60.7347, "smn": "BUENOS AIRES:Rojas", "sierras": false},
- {"slug": "arrecifes", "nombre": "Arrecifes", "pais": "ar", "lang": "es", "lat": -34.0638, "lon": -60.1031, "smn": "BUENOS AIRES:Arrecifes", "sierras": false},
- {"slug": "colonba", "nombre": "Colón (Buenos Aires)", "pais": "ar", "lang": "es", "lat": -33.8953, "lon": -61.0991, "smn": "BUENOS AIRES:Colón", "sierras": false},
- {"slug": "sanpedro", "nombre": "San Pedro", "pais": "ar", "lang": "es", "lat": -33.6797, "lon": -59.6669, "smn": "BUENOS AIRES:San Pedro", "sierras": false},
- {"slug": "posadas", "nombre": "Posadas", "pais": "ar", "lang": "es", "lat": -27.3671, "lon": -55.8961, "smn": "MISIONES:Capital"},
- {"slug": "formosa", "nombre": "Formosa", "pais": "ar", "lang": "es", "lat": -26.1775, "lon": -58.1781, "smn": "FORMOSA:Formosa"},
- {"slug": "resistencia", "nombre": "Resistencia", "pais": "ar", "lang": "es", "lat": -27.4514, "lon": -58.9867, "smn": "CHACO:San Fernando"},
- {"slug": "corrientes", "nombre": "Corrientes", "pais": "ar", "lang": "es", "lat": -27.4692, "lon": -58.8306, "smn": "CORRIENTES:Capital"}
+ {
+  "slug": "portoalegre",
+  "nombre": "Porto Alegre",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -30.0346,
+  "lon": -51.2177,
+  "inmet": "Metropolitana de Porto Alegre"
+ },
+ {
+  "slug": "curitiba",
+  "nombre": "Curitiba",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -25.4284,
+  "lon": -49.2733,
+  "inmet": "Metropolitana de Curitiba"
+ },
+ {
+  "slug": "saopaulo",
+  "nombre": "São Paulo",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -23.5505,
+  "lon": -46.6333,
+  "inmet": "Metropolitana de São Paulo"
+ },
+ {
+  "slug": "rio",
+  "nombre": "Rio de Janeiro",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -22.9068,
+  "lon": -43.1729,
+  "inmet": "Metropolitana do Rio de Janeiro"
+ },
+ {
+  "slug": "belohorizonte",
+  "nombre": "Belo Horizonte",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -19.9167,
+  "lon": -43.9345,
+  "inmet": "Metropolitana de Belo Horizonte"
+ },
+ {
+  "slug": "goiania",
+  "nombre": "Goiânia",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -16.6869,
+  "lon": -49.2648,
+  "inmet": "Centro Goiano"
+ },
+ {
+  "slug": "foz",
+  "nombre": "Foz do Iguaçu",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -25.5478,
+  "lon": -54.5882,
+  "inmet": "Oeste Paranaense"
+ },
+ {
+  "slug": "chapeco",
+  "nombre": "Chapecó",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -27.1004,
+  "lon": -52.6152,
+  "inmet": "Oeste Catarinense"
+ },
+ {
+  "slug": "florianopolis",
+  "nombre": "Florianópolis",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -27.5954,
+  "lon": -48.548,
+  "inmet": "Grande Florianópolis"
+ },
+ {
+  "slug": "cordoba",
+  "nombre": "Córdoba",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.4201,
+  "lon": -64.1888,
+  "smn": "CORDOBA:Capital"
+ },
+ {
+  "slug": "londrina",
+  "nombre": "Londrina",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -23.3045,
+  "lon": -51.1696,
+  "inmet": "Norte Central Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "pontagrossa",
+  "nombre": "Ponta Grossa",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -25.0945,
+  "lon": -50.1633,
+  "inmet": "Centro Oriental Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "guarapuava",
+  "nombre": "Guarapuava",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -25.3935,
+  "lon": -51.4562,
+  "inmet": "Centro-Sul Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "franciscobeltrao",
+  "nombre": "Francisco Beltrão",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -26.0783,
+  "lon": -53.055,
+  "inmet": "Sudoeste Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "umuarama",
+  "nombre": "Umuarama",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -23.7656,
+  "lon": -53.3201,
+  "inmet": "Noroeste Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "campomourao",
+  "nombre": "Campo Mourão",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -24.0463,
+  "lon": -52.378,
+  "inmet": "Centro Ocidental Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "jacarezinho",
+  "nombre": "Jacarezinho",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -23.1606,
+  "lon": -49.9694,
+  "inmet": "Norte Pioneiro Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "uniaodavitoria",
+  "nombre": "União da Vitória",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -26.2304,
+  "lon": -51.0873,
+  "inmet": "Sudeste Paranaense",
+  "uf": "pr"
+ },
+ {
+  "slug": "joinville",
+  "nombre": "Joinville",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -26.3045,
+  "lon": -48.8487,
+  "inmet": "Norte Catarinense",
+  "uf": "sc"
+ },
+ {
+  "slug": "blumenau",
+  "nombre": "Blumenau",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -26.9194,
+  "lon": -49.0661,
+  "inmet": "Vale do Itajaí",
+  "uf": "sc"
+ },
+ {
+  "slug": "lages",
+  "nombre": "Lages",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -27.8157,
+  "lon": -50.3264,
+  "inmet": "Serrana",
+  "uf": "sc"
+ },
+ {
+  "slug": "criciuma",
+  "nombre": "Criciúma",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -28.6775,
+  "lon": -49.3697,
+  "inmet": "Sul Catarinense",
+  "uf": "sc"
+ },
+ {
+  "slug": "passofundo",
+  "nombre": "Passo Fundo",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -28.262,
+  "lon": -52.4083,
+  "inmet": "Noroeste Rio-grandense",
+  "uf": "rs"
+ },
+ {
+  "slug": "caxiasdosul",
+  "nombre": "Caxias do Sul",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -29.1678,
+  "lon": -51.1794,
+  "inmet": "Nordeste Rio-grandense",
+  "uf": "rs"
+ },
+ {
+  "slug": "santamaria",
+  "nombre": "Santa Maria",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -29.6868,
+  "lon": -53.8149,
+  "inmet": "Centro Ocidental Rio-grandense",
+  "uf": "rs"
+ },
+ {
+  "slug": "santacruzdosul",
+  "nombre": "Santa Cruz do Sul",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -29.7175,
+  "lon": -52.4258,
+  "inmet": "Centro Oriental Rio-grandense",
+  "uf": "rs"
+ },
+ {
+  "slug": "uruguaiana",
+  "nombre": "Uruguaiana",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -29.7547,
+  "lon": -57.0883,
+  "inmet": "Sudoeste Rio-grandense",
+  "uf": "rs"
+ },
+ {
+  "slug": "pelotas",
+  "nombre": "Pelotas",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -31.7654,
+  "lon": -52.3376,
+  "inmet": "Sudeste Rio-grandense",
+  "uf": "rs"
+ },
+ {
+  "slug": "carlospaz",
+  "nombre": "Villa Carlos Paz",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.4241,
+  "lon": -64.4978,
+  "smn": "CORDOBA:Punilla",
+  "sierras": true
+ },
+ {
+  "slug": "vgbelgrano",
+  "nombre": "Villa General Belgrano",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.9786,
+  "lon": -64.56,
+  "smn": "CORDOBA:Calamuchita",
+  "sierras": true
+ },
+ {
+  "slug": "altagracia",
+  "nombre": "Alta Gracia",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.6529,
+  "lon": -64.4283,
+  "smn": "CORDOBA:Santa María",
+  "sierras": true
+ },
+ {
+  "slug": "minaclavero",
+  "nombre": "Mina Clavero",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.7212,
+  "lon": -65.0062,
+  "smn": "CORDOBA:San Alberto",
+  "sierras": true
+ },
+ {
+  "slug": "jesusmaria",
+  "nombre": "Jesús María",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -30.9815,
+  "lon": -64.0943,
+  "smn": "CORDOBA:Colón",
+  "sierras": true
+ },
+ {
+  "slug": "riocuarto",
+  "nombre": "Río Cuarto",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.1232,
+  "lon": -64.3493,
+  "smn": "CORDOBA:Río Cuarto",
+  "sierras": false
+ },
+ {
+  "slug": "villamaria",
+  "nombre": "Villa María",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.4075,
+  "lon": -63.24,
+  "smn": "CORDOBA:General San Martín",
+  "sierras": false
+ },
+ {
+  "slug": "sanfrancisco",
+  "nombre": "San Francisco",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.4283,
+  "lon": -62.0828,
+  "smn": "CORDOBA:San Justo",
+  "sierras": false
+ },
+ {
+  "slug": "marcosjuarez",
+  "nombre": "Marcos Juárez",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.6978,
+  "lon": -62.1067,
+  "smn": "CORDOBA:Marcos Juárez",
+  "sierras": false
+ },
+ {
+  "slug": "bellville",
+  "nombre": "Bell Ville",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.6259,
+  "lon": -62.6887,
+  "smn": "CORDOBA:Unión",
+  "sierras": false
+ },
+ {
+  "slug": "generaldeheza",
+  "nombre": "General Deheza",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.7558,
+  "lon": -63.7886,
+  "smn": "CORDOBA:Juárez Celman",
+  "sierras": false
+ },
+ {
+  "slug": "hernando",
+  "nombre": "Hernando",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.4266,
+  "lon": -63.7333,
+  "smn": "CORDOBA:Tercero Arriba",
+  "sierras": false
+ },
+ {
+  "slug": "generalroca",
+  "nombre": "General Roca (Córdoba)",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.7317,
+  "lon": -61.9162,
+  "smn": "CORDOBA:Marcos Juárez",
+  "sierras": false
+ },
+ {
+  "slug": "rosario",
+  "nombre": "Rosario",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.9468,
+  "lon": -60.6393,
+  "smn": "SANTA FE:Rosario",
+  "sierras": false
+ },
+ {
+  "slug": "santafe",
+  "nombre": "Santa Fe",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.6333,
+  "lon": -60.7,
+  "smn": "SANTA FE:La Capital",
+  "sierras": false
+ },
+ {
+  "slug": "rafaela",
+  "nombre": "Rafaela",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.2503,
+  "lon": -61.4867,
+  "smn": "SANTA FE:Castellanos",
+  "sierras": false
+ },
+ {
+  "slug": "esperanza",
+  "nombre": "Esperanza",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -31.4488,
+  "lon": -60.9317,
+  "smn": "SANTA FE:Las Colonias",
+  "sierras": false
+ },
+ {
+  "slug": "venadotuerto",
+  "nombre": "Venado Tuerto",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.7456,
+  "lon": -61.9688,
+  "smn": "SANTA FE:General López",
+  "sierras": false
+ },
+ {
+  "slug": "casilda",
+  "nombre": "Casilda",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.0442,
+  "lon": -61.1681,
+  "smn": "SANTA FE:Caseros",
+  "sierras": false
+ },
+ {
+  "slug": "canadadegomez",
+  "nombre": "Cañada de Gómez",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.8164,
+  "lon": -61.3949,
+  "smn": "SANTA FE:Iriondo",
+  "sierras": false
+ },
+ {
+  "slug": "sanlorenzo",
+  "nombre": "San Lorenzo",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.7451,
+  "lon": -60.737,
+  "smn": "SANTA FE:San Lorenzo",
+  "sierras": false
+ },
+ {
+  "slug": "lasrosas",
+  "nombre": "Las Rosas",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -32.4767,
+  "lon": -61.5804,
+  "smn": "SANTA FE:Belgrano",
+  "sierras": false
+ },
+ {
+  "slug": "pergamino",
+  "nombre": "Pergamino",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.8895,
+  "lon": -60.5736,
+  "smn": "BUENOS AIRES:Pergamino",
+  "sierras": false
+ },
+ {
+  "slug": "sannicolas",
+  "nombre": "San Nicolás",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.3333,
+  "lon": -60.2167,
+  "smn": "BUENOS AIRES:San Nicolás",
+  "sierras": false
+ },
+ {
+  "slug": "junin",
+  "nombre": "Junín",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -34.5939,
+  "lon": -60.9464,
+  "smn": "BUENOS AIRES:Junín",
+  "sierras": false
+ },
+ {
+  "slug": "rojas",
+  "nombre": "Rojas",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -34.1953,
+  "lon": -60.7347,
+  "smn": "BUENOS AIRES:Rojas",
+  "sierras": false
+ },
+ {
+  "slug": "arrecifes",
+  "nombre": "Arrecifes",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -34.0638,
+  "lon": -60.1031,
+  "smn": "BUENOS AIRES:Arrecifes",
+  "sierras": false
+ },
+ {
+  "slug": "colonba",
+  "nombre": "Colón (Buenos Aires)",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.8953,
+  "lon": -61.0991,
+  "smn": "BUENOS AIRES:Colón",
+  "sierras": false
+ },
+ {
+  "slug": "sanpedro",
+  "nombre": "San Pedro",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -33.6797,
+  "lon": -59.6669,
+  "smn": "BUENOS AIRES:San Pedro",
+  "sierras": false
+ },
+ {
+  "slug": "posadas",
+  "nombre": "Posadas",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -27.3671,
+  "lon": -55.8961,
+  "smn": "MISIONES:Capital"
+ },
+ {
+  "slug": "formosa",
+  "nombre": "Formosa",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -26.1775,
+  "lon": -58.1781,
+  "smn": "FORMOSA:Formosa"
+ },
+ {
+  "slug": "resistencia",
+  "nombre": "Resistencia",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -27.4514,
+  "lon": -58.9867,
+  "smn": "CHACO:San Fernando"
+ },
+ {
+  "slug": "corrientes",
+  "nombre": "Corrientes",
+  "pais": "ar",
+  "lang": "es",
+  "lat": -27.4692,
+  "lon": -58.8306,
+  "smn": "CORRIENTES:Capital"
+ },
+ {
+  "slug": "sydney",
+  "nombre": "Sydney",
+  "pais": "au",
+  "lang": "en",
+  "lat": -33.87,
+  "lon": 151.21,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "melbourne",
+  "nombre": "Melbourne",
+  "pais": "au",
+  "lang": "en",
+  "lat": -37.81,
+  "lon": 144.96,
+  "tz": "Australia/Melbourne"
+ },
+ {
+  "slug": "brisbane",
+  "nombre": "Brisbane",
+  "pais": "au",
+  "lang": "en",
+  "lat": -27.47,
+  "lon": 153.03,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "perth",
+  "nombre": "Perth",
+  "pais": "au",
+  "lang": "en",
+  "lat": -31.95,
+  "lon": 115.86,
+  "tz": "Australia/Perth"
+ },
+ {
+  "slug": "adelaide",
+  "nombre": "Adelaide",
+  "pais": "au",
+  "lang": "en",
+  "lat": -34.93,
+  "lon": 138.6,
+  "tz": "Australia/Adelaide"
+ },
+ {
+  "slug": "goldcoast",
+  "nombre": "Gold Coast",
+  "pais": "au",
+  "lang": "en",
+  "lat": -28.02,
+  "lon": 153.4,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "newcastle",
+  "nombre": "Newcastle",
+  "pais": "au",
+  "lang": "en",
+  "lat": -32.93,
+  "lon": 151.78,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "canberra",
+  "nombre": "Canberra",
+  "pais": "au",
+  "lang": "en",
+  "lat": -35.28,
+  "lon": 149.13,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "sunshinecoast",
+  "nombre": "Sunshine Coast",
+  "pais": "au",
+  "lang": "en",
+  "lat": -26.65,
+  "lon": 153.07,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "wollongong",
+  "nombre": "Wollongong",
+  "pais": "au",
+  "lang": "en",
+  "lat": -34.42,
+  "lon": 150.89,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "geelong",
+  "nombre": "Geelong",
+  "pais": "au",
+  "lang": "en",
+  "lat": -38.15,
+  "lon": 144.36,
+  "tz": "Australia/Melbourne"
+ },
+ {
+  "slug": "hobart",
+  "nombre": "Hobart",
+  "pais": "au",
+  "lang": "en",
+  "lat": -42.88,
+  "lon": 147.33,
+  "tz": "Australia/Hobart"
+ },
+ {
+  "slug": "townsville",
+  "nombre": "Townsville",
+  "pais": "au",
+  "lang": "en",
+  "lat": -19.26,
+  "lon": 146.82,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "cairns",
+  "nombre": "Cairns",
+  "pais": "au",
+  "lang": "en",
+  "lat": -16.92,
+  "lon": 145.77,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "darwin",
+  "nombre": "Darwin",
+  "pais": "au",
+  "lang": "en",
+  "lat": -12.46,
+  "lon": 130.84,
+  "tz": "Australia/Darwin"
+ },
+ {
+  "slug": "toowoomba",
+  "nombre": "Toowoomba",
+  "pais": "au",
+  "lang": "en",
+  "lat": -27.56,
+  "lon": 151.95,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "ballarat",
+  "nombre": "Ballarat",
+  "pais": "au",
+  "lang": "en",
+  "lat": -37.56,
+  "lon": 143.85,
+  "tz": "Australia/Melbourne"
+ },
+ {
+  "slug": "bendigo",
+  "nombre": "Bendigo",
+  "pais": "au",
+  "lang": "en",
+  "lat": -36.76,
+  "lon": 144.28,
+  "tz": "Australia/Melbourne"
+ },
+ {
+  "slug": "albury",
+  "nombre": "Albury-Wodonga",
+  "pais": "au",
+  "lang": "en",
+  "lat": -36.08,
+  "lon": 146.92,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "mackay",
+  "nombre": "Mackay",
+  "pais": "au",
+  "lang": "en",
+  "lat": -21.14,
+  "lon": 149.19,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "rockhampton",
+  "nombre": "Rockhampton",
+  "pais": "au",
+  "lang": "en",
+  "lat": -23.38,
+  "lon": 150.51,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "bundaberg",
+  "nombre": "Bundaberg",
+  "pais": "au",
+  "lang": "en",
+  "lat": -24.87,
+  "lon": 152.35,
+  "tz": "Australia/Brisbane"
+ },
+ {
+  "slug": "tamworth",
+  "nombre": "Tamworth",
+  "pais": "au",
+  "lang": "en",
+  "lat": -31.09,
+  "lon": 150.93,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "wagga",
+  "nombre": "Wagga Wagga",
+  "pais": "au",
+  "lang": "en",
+  "lat": -35.12,
+  "lon": 147.37,
+  "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "dubbo",
+  "nombre": "Dubbo",
+  "pais": "au",
+  "lang": "en",
+  "lat": -32.25,
+  "lon": 148.6,
+  "tz": "Australia/Sydney"
+ }
 ]

@@ -21,6 +21,7 @@ def ciudades():
     pob = m["poblacion_ar_br"]
     out = [dict(c) for c in m["ciudades"]]
     for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")):
+        if c["pais"] not in ("ar", "br"): continue      # Australia ya está en ciudades_mundo.json
         out.append({"slug": c["slug"], "nombre": c["nombre"], "pais": c["pais"], "lat": c["lat"], "lon": c["lon"], "pob": pob.get(c["slug"], 60)})
     return out
 
