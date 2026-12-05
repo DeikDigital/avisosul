@@ -1477,7 +1477,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     set('wxMt',(l==='es'?'Viento ':'Vento ')+WX.viento_kmh+' km/h · '+(l==='es'?'humedad ':'umidade ')+WX.humedad+'%');
     var hs=(WX.horas||[]).map(function(h){return +h.temp}).filter(function(x){return !isNaN(x)}).concat([+WX.temp]);
     var ta=+WX.temp,rh=+WX.humedad||0,ws=(+WX.viento_kmh||0)/3.6,ev=rh/100*6.105*Math.exp(17.27*ta/(237.7+ta)),st=Math.round(ta+0.33*ev-0.7*ws-4);
-    var d0=WX.dias&&WX.dias[0]&&WX.dias[0].f===new Date(Date.now()-3*3600000).toISOString().slice(0,10)?WX.dias[0]:null;
+    var d0=WX.dias&&WX.dias[0]&&WX.dias[0].f===new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)?WX.dias[0]:null;
     set('wxMm',d0?'Máx '+d0.mx+'° · Mín '+d0.mn+'°':(l==='es'?'Máx ':'Máx ')+Math.max.apply(null,hs)+'° · '+(l==='es'?'Mín ':'Mín ')+Math.min.apply(null,hs)+'° '+(l==='es'?'(próx. 24 h)':'(próx. 24 h)')+(rh?' · '+(l==='es'?'Sensación ':'Sensação ')+st+'°':''));
     set('wxIco2',WX.prox.ico||'');set('wxTemp2',WX.prox.temp+'°');set('wxDs2',WX.prox[l]||'');
     set('wxMt2',WX.prox.mm>0?(l==='es'?'Lluvia estimada ':'Chuva estimada ')+String(WX.prox.mm).replace('.',',')+' mm':(l==='es'?'Sin lluvia prevista':'Sem chuva prevista'));
