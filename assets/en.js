@@ -10,7 +10,7 @@
   var D = {
     '% de descuento': '% off', 'Después vuelve a ': 'Then back to ', 'hasta el ': 'until ', 'horas.': 'hours.',
     'lo vieron': 'saw it', 'reportes coinciden': 'reports match', 'reportes en 5 min': 'reports in 5 min',
-    '· cambiar ciudad o ubicación': '· change city or location', '(próx. 24 h)': '(next 24 h)', ', hasta las ': ', until ',
+    '· cambiar ciudad o ubicación': '· change city or location', '(próx. 24 h)': '(next 24 h)', '(próx. 12 h)': '(next 12 h)', ', hasta las ': ', until ',
     ', la ciudad con avisos más cercana (': ', the nearest city with warnings (',
     '. Activá la ubicación para verlo donde estás.': '. Turn on location to see it where you are.',
     '. No recibir un aviso no significa que no haya riesgo.': '. No alert does not mean no risk.',
@@ -288,7 +288,7 @@
     [/^Espacio disponible para comercios de (.+)$/, 'Space available for local businesses'],
     [/^.* reúne en un solo canal .*$/, 'Hail Ahead warns you before hail and severe storms reach your street, with time to move the car and get inside.'],
     [/^Viento (\d+) km\/h · humedad (\d+)%$/, 'Wind $1 km/h · humidity $2%'],
-    [/^Máx (-?\d+)° · Mín (-?\d+)°( \(próx\. 24 h\))?( · Sensación (-?\d+)°)?$/, function (m, a, b, c, d, e) { return 'High ' + a + '° · Low ' + b + '°' + (c ? ' (next 24 h)' : '') + (d ? ' · Feels like ' + e + '°' : ''); }],
+    [/^Máx (-?\d+)° · Mín (-?\d+)°( \(próx\. (\d+) h\))?( · Sensación (-?\d+)°)?$/, function (m, a, b, c, n, d, e) { return 'High ' + a + '° · Low ' + b + '°' + (c ? ' (next ' + n + ' h)' : '') + (d ? ' · Feels like ' + e + '°' : ''); }],
     [/^Fuente de los avisos: (.+)\.$/, 'Warnings source: $1.'],
     [/Alerta Sur|Aviso Sul/g, MARCA_EN]
   ];
