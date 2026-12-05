@@ -63,7 +63,7 @@ if ($acao === 'estado') {
     $sin = [];   // ofertas que llegaron en avisos y no tienen plan asignado
     foreach (leer('premium.json') as $em => $x) if (!empty($x['pendiente'])) $sin[] = substr($x['pendiente'], strrpos($x['pendiente'], ':') + 1);
     salir(['ok' => true, 'admin' => $admin,
-        'hotmart' => ['hottok' => cola($hm['hottok'] ?? ''), 'checkout' => $hm['checkout'] ?? (object)[], 'planes' => $hm['planes'] ?? (object)[]],
+        'hotmart' => ['hottok' => cola($hm['hottok'] ?? ''), 'checkout' => $hm['checkout'] ?? (object)[], 'planes' => $hm['planes'] ?? (object)[], 'prueba_dias' => (int)($hm['prueba_dias'] ?? 0)],
         'mp' => ['access_token' => cola($mp['access_token'] ?? ''), 'webhook_secret' => cola($mp['webhook_secret'] ?? ''), 'cuenta' => $mp['cuenta'] ?? null],
         'paddle' => (function () { $p = leer('paddle.json'); return ['entorno' => $p['entorno'] ?? 'sandbox', 'api_key' => cola($p['api_key'] ?? ''), 'webhook_secret' => cola($p['webhook_secret'] ?? ''),
             'producto' => $p['producto'] ?? '', 'producto_nombre' => $p['producto_nombre'] ?? '', 'paises' => $p['paises'] ?? [], 'cliente' => $p['cliente'] ?? '',
@@ -97,6 +97,7 @@ if ($acao === 'hotmart') {
     // conserva asignaciones manuales previas que no choquen
     foreach (($hm['planes'] ?? []) as $k => $v) if (!isset($planes[$k])) $planes[$k] = $v;
     $hm['planes'] = $planes;
+    if (isset($e['prueba_dias'])) $hm['prueba_dias'] = max(0, min(14, (int)$e['prueba_dias']));   // días gratis de los planes de Hotmart (0 = sin prueba). La prueba se configura en cada plan de Hotmart.
     if (empty($hm['hottok'])) salir(['ok' => false, 'error' => 'falta_hottok'], 400);
     escribir('hotmart.json', $hm);
     salir(['ok' => true, 'planes' => $planes]);

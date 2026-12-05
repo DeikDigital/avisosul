@@ -163,6 +163,8 @@
       <label for="hM">Enlace de pago · Mensal</label><input id="hM" placeholder="https://pay.hotmart.com/XXXX?off=xxxx">
       <label for="hT">Enlace de pago · Passe da Temporada</label><input id="hT" placeholder="https://pay.hotmart.com/YYYY?off=yyyy">
       <label for="hA">Enlace de pago · Anual</label><input id="hA" placeholder="https://pay.hotmart.com/XXXX?off=zzzz">
+      <label for="hPr">Días gratis de prueba (planes mensual y anual de Hotmart; 0 = sin prueba)</label><input id="hPr" type="number" min="0" max="14" placeholder="0">
+      <p class="mut">Antes, configurá la prueba gratis en cada plan de Hotmart. Este número solo cambia lo que dice la app y cuántos días de Premium da el aviso de la prueba.</p>
       <div id="sinPlan" hidden></div>
       <button id="gHm">Guardar Hotmart</button> <p id="hSt" class="mut"></p>
       <h2 style="margin-top:16px;font-size:15px">Últimos avisos de Hotmart</h2><table id="tHm"></table>
@@ -241,7 +243,7 @@
       $('tEmb').innerHTML=d.length?'<tr><td>Día</td>'+P.map(function(k){return '<td>'+N[k]+'</td>'}).join('')+'</tr>'+d.map(function(x){return '<tr><td>'+x.slice(5).split('-').reverse().join('/')+'</td>'+P.map(function(k){var v=(E[x][k]||{});return '<td>'+(v.ar||0)+' / '+(v.br||0)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td>Todavía sin datos.</td></tr>'})(j.embudo);
     var gOk=!!j.google;$('eGo').textContent=gOk?'activo':'pendiente';$('eGo').className='est '+(gOk?'si':'no');$('gCidV').textContent=gOk?'(guardado '+j.google+')':'';
     $('hHotV').textContent=h.hottok?'(guardado '+h.hottok+')':'';$('mAtV').textContent=m.access_token?'(guardado '+m.access_token+(m.cuenta?' · '+m.cuenta:'')+')':'';$('mWsV').textContent=m.webhook_secret?'(guardada '+m.webhook_secret+')':'';
-    var c=h.checkout||{};$('hM').value=c.mensal||'';$('hT').value=c.temporada||'';$('hA').value=c.anual||'';
+    $('hPr').value=h.prueba_dias||0;var c=h.checkout||{};$('hM').value=c.mensal||'';$('hT').value=c.temporada||'';$('hA').value=c.anual||'';
     var s=$('sinPlan');if(j.ofertas_sin_plan&&j.ofertas_sin_plan.length){s.hidden=false;s.innerHTML='<label>Ofertas que llegaron en avisos y no tienen plan: elegí cuál es</label>'+j.ofertas_sin_plan.map(function(o){return'<p><code>'+o+'</code> <select data-o="'+o+'" style="font-size:16px"><option value="">—</option><option value="mensal">Mensal</option><option value="temporada">Temporada</option><option value="anual">Anual</option></select></p>'}).join('')}else s.hidden=true;
     $('tHm').innerHTML=(j.eventos_hotmart||[]).reverse().map(function(x){return'<tr><td>'+fecha(x.t)+'</td><td>'+x.ev+'</td><td>off '+(x.off||'—')+'</td><td>'+(x.email||'')+'</td></tr>'}).join('')||'<tr><td class="mut">Todavía no llegó ningún aviso.</td></tr>';
     try{pagosPend()}catch(e){}
@@ -258,7 +260,7 @@
     if(!j.ok){$('lSt').textContent='Código incorrecto o vencido.';return}tok=j.token;try{localStorage.setItem(K,tok);localStorage.setItem('avisosul-cuentaEmail',j.email)}catch(e){}estado()})};
   $('salir').onclick=function(e){e.preventDefault();try{localStorage.removeItem(K)}catch(x){}tok=null;login()};
   $('gHm').onclick=function(){var ex={};document.querySelectorAll('#sinPlan select').forEach(function(s){if(s.value)ex[s.dataset.o]=s.value});$('hSt').textContent='Guardando…';
-    api('/api/admin.php',{acao:'hotmart',token:tok,hottok:$('hHot').value.trim(),checkout:{mensal:$('hM').value.trim(),temporada:$('hT').value.trim(),anual:$('hA').value.trim()},extra:ex}).then(function(j){
+    api('/api/admin.php',{acao:'hotmart',token:tok,hottok:$('hHot').value.trim(),checkout:{mensal:$('hM').value.trim(),temporada:$('hT').value.trim(),anual:$('hA').value.trim()},prueba_dias:+$('hPr').value||0,extra:ex}).then(function(j){
       $('hSt').innerHTML=j.ok?'<span class="ok">Guardado. Códigos reconocidos: '+Object.keys(j.planes||{}).join(', ')+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('hHot').value='';estado()}})};
   $('gMp').onclick=function(){$('mSt').textContent='Verificando con Mercado Pago…';
     api('/api/admin.php',{acao:'mp',token:tok,access_token:$('mAt').value.trim(),webhook_secret:$('mWs').value.trim()}).then(function(j){
