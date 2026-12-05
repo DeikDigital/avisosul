@@ -272,6 +272,7 @@
     [/^Pagar (US\$ [\d.]+)(\/mes|\/año)? · tarjeta$/, function (m, a, b) { return 'Pay ' + a + (b === '/mes' ? '/month' : b === '/año' ? '/year' : '') + ' · card'; }],
     [/^Ver planes · desde (.+)\/mes$/, 'See plans · from $1/month'], [/^(\d+) % de descuento$/, '$1 % off'],
     [/^Actualizado (.+)\. No recibir un aviso no significa que no haya riesgo\.$/, 'Updated $1. No alert does not mean no risk.'],
+    [/^(🔥|⚡) (.+?): (\d+) % de descuento(?: hasta el (\d+)\/(\d+))?\.(?: (.*))?$/, function (m, ic, c, d, dd, mm, r) { var MES = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']; return ic + ' ' + (D[c] || c) + ': ' + d + '% off' + (dd ? ' until ' + (+dd) + ' ' + MES[+mm] : '') + '.' + (r ? ' ' + (r === '¡Último día!' ? 'Last day!' : r.replace(/^Quedan (\d+) días\.$/, '$1 days left.')) : ''); }],
     [/^Ahora en (.+)$/, 'Now in $1'], [/^Now en (.+)$/, 'Now in $1'], [/^Riesgo en (.+) en las próximas 12 h$/, 'Risk in $1 in the next 12 h'],
     [/^Hoy: máx (.+) · mín (.+)$/, 'Today: high $1 · low $2'], [/^Riesgo de granizo hoy · 3 modelos$/, 'Hail risk today · 3 models'],
     [/^El rayo más cercano cayó a (.+), hace (.+)\.?$/, 'Nearest strike: $1, $2 ago.'], [/^La tormenta llegaría en unos (\d+) min\.?$/, 'The storm could arrive in about $1 min.'],
