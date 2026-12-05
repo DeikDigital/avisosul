@@ -6,6 +6,8 @@ RewriteRule ^$ /hail/index.html [L]
 # Privacidad y Términos en inglés (Hail Ahead)
 RewriteRule ^privacy/?$ /hail/privacy.html [L]
 RewriteRule ^terms/?$ /hail/terms.html [L]
+RewriteRule ^pricing/?$ /hail/pricing.html [L]
+RewriteRule ^refunds/?$ /reembolso/index.html [L]
 # paginas publicas por ciudad (para buscadores) y mapa del sitio
 RewriteRule ^granizo/?$ /granizo.php [L]
 RewriteRule ^granizo/([a-z0-9]+)/?$ /granizo.php?c=$1 [L]
