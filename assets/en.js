@@ -158,7 +158,7 @@
     'Todavía no llegó la confirmación. Con tarjeta o dinero en cuenta es al instante; en efectivo puede tardar hasta 2 días hábiles. Volvé a tocar "Ya pagué" más tarde.': 'The confirmation has not arrived yet. Tap "I have paid" again later.',
     'Tormenta eléctrica': 'Thunderstorm', 'Tu casa, el trabajo, la casa de tu mamá, la costa.': 'Your home, work, your mum’s place, the beach house.', 'Tu cuenta': 'Your account',
     'Tu cuenta y tus datos': 'Your account and data', 'Tu prueba Premium terminó': 'Your Premium trial has ended', 'Tu punto exacto por GPS. Pronóstico: Open-Meteo. Los avisos oficiales son los de ': 'Your exact GPS spot. Forecast: ECMWF and MET Norway. Warnings shown are for ',
-    'Términos de uso': 'Terms of use', 'Ubicación': 'Location', 'Ubicación precisa': 'Exact location', 'Ubicación precisa, estés donde estés': 'Exact location, wherever you are',
+    'Términos de uso': 'Terms of use', 'Reembolsos': 'Refunds', 'Ubicación': 'Location', 'Ubicación precisa': 'Exact location', 'Ubicación precisa, estés donde estés': 'Exact location, wherever you are',
     'Un toque y queda el ícono en tu pantalla de inicio, sin ocupar memoria.': 'One tap and the icon is on your home screen, using no storage.', 'Usalo en tu celular': 'Use it on your phone',
     'Usar mi ubicación': 'Use my location', 'Usar mi ubicación actual': 'Use my current location', 'Uso sin publicidad': 'Ad-free', 'Vale para las notificaciones y para el WhatsApp.': 'Applies to notifications and WhatsApp.',
     'Validado': 'Confirmed', 'Ver': 'View', 'Ver Premium': 'See Premium', 'Ver cómo': 'Show me how', 'Ver detalle': 'See details', 'Ver el aviso oficial en INMET': 'See the official warning',
