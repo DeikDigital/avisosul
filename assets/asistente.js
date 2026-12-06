@@ -57,7 +57,21 @@
     + '@keyframes iaMano{0%,100%{transform:scale(1) rotate(0)}15%,45%,75%{transform:scale(1) rotate(-28deg)}30%,60%,90%{transform:scale(1) rotate(14deg)}}'
     + '@keyframes iaDeriva{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-5%,-9%) rotate(-3deg)}40%{transform:translate(3%,-4%) rotate(2deg)}60%{transform:translate(-2%,-11%) rotate(-1deg)}80%{transform:translate(4%,-6%) rotate(3deg)}}'
     + '@keyframes iaSombra{0%,100%{transform:scale(1);opacity:.9}20%{transform:translateX(-5%) scale(.75);opacity:.55}40%{transform:translateX(3%) scale(.88);opacity:.75}60%{transform:translateX(-2%) scale(.7);opacity:.5}80%{transform:translateX(4%) scale(.82);opacity:.65}}'
-    + '@media (prefers-reduced-motion:reduce){.iaF .iaSo,.iaF.iaSaluda .iaMn,.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
+    + '.iaF .iaC img{transition:filter .6s}.iaF.iaE-lluvia .iaC img{filter:brightness(.86) saturate(.75)}.iaF.iaE-granizo .iaC img{filter:brightness(.8) saturate(.7)}.iaF.iaE-rayo .iaC img{filter:brightness(.62) saturate(.6) contrast(1.1)}.iaF.iaE-viento .iaC img{filter:brightness(.92)}.iaF.iaE-nieve .iaC img{filter:brightness(1.02) saturate(.6)}.iaF.iaN3 .iaC img{filter:brightness(.55) saturate(.6) contrast(1.15)}'
+    + '.iaF .iaSol{position:absolute;left:-4%;top:-6%;width:50%;height:50%;border-radius:50%;opacity:0;transform:scale(.4);transition:opacity .5s,transform .5s;background:radial-gradient(circle,#ffe36b 0 38%,#ffc21a 39% 46%,transparent 47%),repeating-conic-gradient(#ffcf3f 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(circle,#000 0 70%,transparent 71%);mask:radial-gradient(circle,#000 0 70%,transparent 71%)}.iaF.iaE-sol .iaSol{opacity:1;transform:scale(1);animation:iaGira 14s linear infinite}'
+    + '.iaF .iaFx{position:absolute;left:12%;right:12%;top:62%;height:50%;pointer-events:none}.iaF .iaFx>i{position:absolute;top:0;margin:0;padding:0;min-width:0;opacity:0}'
+    + '.iaF.iaE-lluvia .iaFx>i{width:6.5%;height:21%;border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:#5ab0ff;animation:iaCae 1s linear infinite}'
+    + '.iaF.iaE-granizo .iaFx>i{width:12%;height:12%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cfe6ff 60%,#9cc4ea);box-shadow:0 0 2px rgba(255,255,255,.8);animation:iaCae .8s cubic-bezier(.5,0,1,1) infinite}'
+    + '.iaF.iaE-nieve .iaFx>i{width:10%;height:10%;border-radius:50%;background:#fff;box-shadow:0 0 3px #fff;animation:iaNieva 2.4s ease-in-out infinite}'
+    + '.iaF.iaE-viento .iaFx{top:30%;left:-20%;right:-20%}.iaF.iaE-viento .iaFx>i{height:5%;width:40%;border-radius:9px;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:iaSopla 1.6s linear infinite}.iaF.iaE-viento .iaC img{rotate:-6deg}'
+    + '.iaF.iaE-rayo .iaFx>i:first-child{left:38%;top:-2%;width:22%;height:46%;opacity:0;background:#ffd23f;clip-path:polygon(55% 0,20% 52%,48% 52%,30% 100%,85% 38%,56% 38%,78% 0);animation:iaDestello 3.2s infinite}.iaF.iaE-rayo .iaFx>i:not(:first-child){display:none}.iaF.iaE-rayo .iaC img{animation:iaFlash 3.2s infinite}'
+    + '.iaF .iaFx>i:nth-child(1){left:8%;animation-delay:0s}.iaF .iaFx>i:nth-child(2){left:30%;animation-delay:.35s}.iaF .iaFx>i:nth-child(3){left:52%;animation-delay:.7s}.iaF .iaFx>i:nth-child(4){left:74%;animation-delay:.2s}.iaF .iaFx>i:nth-child(5){left:90%;animation-delay:.55s}'
+    + '.iaF.iaE-viento .iaFx>i:nth-child(1){top:0;left:0}.iaF.iaE-viento .iaFx>i:nth-child(2){top:35%;left:0}.iaF.iaE-viento .iaFx>i:nth-child(3){top:70%;left:0}.iaF.iaE-viento .iaFx>i:nth-child(n+4){display:none}'
+    + '.iaF .iaCj{position:absolute;top:35%;width:11%;height:0;border-top:3px solid #1b2433;border-radius:3px;opacity:0;transition:opacity .3s}.iaF .iaCj.l{left:34.5%;transform:rotate(14deg)}.iaF .iaCj.r{left:53.5%;transform:rotate(-14deg)}.iaF.iaN3 .iaCj{opacity:1}'
+    + '.iaF.iaN1 .iaSm,.iaF.iaN2 .iaSm{height:2.5%;top:63%;border-radius:3px}.iaF.iaN3 .iaSm{height:6%;top:63%;border:3px solid #1b2433;border-bottom:0;border-radius:99px 99px 0 0}.iaF.iaN1 .iaCk,.iaF.iaN2 .iaCk,.iaF.iaN3 .iaCk{opacity:.35}'
+    + '@keyframes iaGira{to{rotate:360deg}}@keyframes iaCae{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(170%);opacity:0}}@keyframes iaNieva{0%{transform:translate(0,0);opacity:0}20%{opacity:1}50%{transform:translate(60%,90%)}100%{transform:translate(-30%,220%);opacity:0}}'
+    + '@keyframes iaSopla{0%{transform:translateX(-30%);opacity:0}20%{opacity:1}100%{transform:translateX(260%);opacity:0}}@keyframes iaDestello{0%,82%,100%{opacity:0}84%,90%{opacity:1}87%{opacity:.3}}@keyframes iaFlash{0%,82%,100%{filter:brightness(.62) saturate(.6) contrast(1.1)}85%,89%{filter:brightness(1.25) saturate(.8)}}'
+    + '@media (prefers-reduced-motion:reduce){.iaF .iaSol,.iaF .iaFx>i,.iaF.iaE-rayo .iaC img,.iaF .iaSo,.iaF.iaSaluda .iaMn,.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
     + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
     + '.iaP[hidden],.iaF[hidden],.iaS[hidden]{display:none}.iaS{position:fixed;inset:0;z-index:59;background:var(--scrim)}'
     + '.iaH{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.iaH b{flex:1;font-size:16px}.iaH small{font-size:11px;color:var(--muted);font-weight:600}'
@@ -79,7 +93,7 @@
 
   var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H13l-4 3v-3z"/><path d="M10 12h.01M13.5 12h.01"/></svg>';
   /* la nube del logo con carita: es el botón flotante del asistente */
-  var NUBE = '<i class="iaSo" aria-hidden="true"></i><span class="iaC" aria-hidden="true"><img src="/assets/nube-asistente.webp?v=3" alt="" width="70" height="70"><i class="iaMn"><svg viewBox="0 0 40 40"><defs><linearGradient id="iaMg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dbe6"/></linearGradient></defs><g fill="#a3b0c2"><circle cx="20" cy="26" r="11"/><circle cx="11" cy="16" r="7"/><circle cx="20" cy="11" r="7.5"/><circle cx="29" cy="16" r="7"/></g><g fill="url(#iaMg)"><circle cx="20" cy="26" r="10"/><circle cx="11" cy="16" r="6"/><circle cx="20" cy="11" r="6.5"/><circle cx="29" cy="16" r="6"/></g></svg></i><i class="iaCh"><b></b><b></b><b></b></i><i class="iaOj l"></i><i class="iaOj r"></i><i class="iaCk l"></i><i class="iaCk r"></i><i class="iaSm"></i></span>';
+  var NUBE = '<i class="iaSo" aria-hidden="true"></i><span class="iaC" aria-hidden="true"><i class="iaSol"></i><img src="/assets/nube-asistente.webp?v=3" alt="" width="70" height="70"><i class="iaMn"><svg viewBox="0 0 40 40"><defs><linearGradient id="iaMg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dbe6"/></linearGradient></defs><g fill="#a3b0c2"><circle cx="20" cy="26" r="11"/><circle cx="11" cy="16" r="7"/><circle cx="20" cy="11" r="7.5"/><circle cx="29" cy="16" r="7"/></g><g fill="url(#iaMg)"><circle cx="20" cy="26" r="10"/><circle cx="11" cy="16" r="6"/><circle cx="20" cy="11" r="6.5"/><circle cx="29" cy="16" r="6"/></g></svg></i><i class="iaCh"><b></b><b></b><b></b></i><i class="iaOj l"></i><i class="iaOj r"></i><i class="iaCk l"></i><i class="iaCk r"></i><i class="iaSm"></i><i class="iaCj l"></i><i class="iaCj r"></i><i class="iaFx"></i></span>';
   var F = document.createElement('button'); F.type = 'button'; F.className = 'iaF'; F.hidden = true;
   var S = document.createElement('div'); S.className = 'iaS'; S.hidden = true;
   var P = document.createElement('div'); P.className = 'iaP'; P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); P.setAttribute('aria-labelledby', 'iaT');
@@ -89,7 +103,7 @@
   document.body.appendChild(F); document.body.appendChild(S); document.body.appendChild(P);
 
   function textos() {
-    var x = t(); F.innerHTML = NUBE + '<span class="iaTip">' + x.tip + '</span><span class="iaK">IA</span><span class="iaPm">Premium</span>'; F.title = x.btn; F.setAttribute('aria-label', x.btn);
+    var x = t(); ESTADO = ''; F.innerHTML = NUBE + '<span class="iaTip">' + x.tip + '</span><span class="iaK">IA</span><span class="iaPm">Premium</span>'; F.title = x.btn; F.setAttribute('aria-label', x.btn);
     q('iaT').textContent = x.tit; q('iaMic').setAttribute('aria-label', x.mic); q('iaMic').title = x.mic; q('iaV').setAttribute('aria-label', x.voz); q('iaV').title = x.voz; q('iaV').setAttribute('aria-pressed', VOZ ? 'true' : 'false'); q('iaX').setAttribute('aria-label', x.cer); q('iaQ').placeholder = x.ph; q('iaE').textContent = x.env;
     if (!q('iaN').dataset.n) q('iaN').textContent = x.pie;
   }
@@ -184,11 +198,28 @@
   var VIGILO = null, VISTO = true, MODO = '';
   window.addEventListener('resize', pedirUbicar);
   /* para que se note que es un botón: cada tanto salta y hace una onda, más seguido al principio */
+  /* la nube se viste según el tiempo y la alerta de ahora del lugar elegido: sol, lluvia, granizo, rayos, viento o nieve,
+     y la cara pasa de tranquila a atenta o preocupada según el nivel */
+  var NIVEL = 0, ESTADO = '';
+  function vestir() {
+    var e = A.estado ? A.estado() : null; if (!e) return;
+    var ra = e.ra || {}, n = 0, f = '', pri = { granizo: 4, raios: 3, vendaval: 2, chuva: 1 };
+    for (var k in pri) { var v = ra[k] || 0; if (v > n || (v === n && v > 0 && pri[k] > (pri[f] || 0))) { n = v; f = k } }
+    var c = (e.code || '').toLowerCase(), est = { granizo: 'granizo', raios: 'rayo', vendaval: 'viento', chuva: 'lluvia' }[f] || '';
+    if (!est) est = /thunder/.test(c) ? 'rayo' : /snow|sleet/.test(c) ? 'nieve' : /rain|drizzle|shower/.test(c) ? 'lluvia' : /clearsky|fair/.test(c) && !/night/.test(c) ? 'sol' : '';
+    if (!est && e.temp !== null && e.temp <= 0) est = 'nieve';
+    var clave = est + n; if (clave === ESTADO) return; ESTADO = clave; NIVEL = n;
+    F.className = F.className.replace(/\biaE-\w+|\biaN\d/g, '').replace(/\s+/g, ' ').trim();
+    if (est) F.classList.add('iaE-' + est); F.classList.add('iaN' + n);
+    var fx = F.querySelector('.iaFx'); if (fx && !fx.children.length) fx.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+  }
+  setInterval(vestir, 3000); setTimeout(vestir, 800);
+
   /* mientras nadie la usa, saluda con la manito; las primeras veces también hace una onda dorada */
   var ACT = Date.now(), ULT = 0, saludos = 0;
   ['pointerdown', 'keydown', 'scroll'].forEach(function (n) { window.addEventListener(n, function () { ACT = Date.now() }, { passive: true }) });
   setInterval(function () { if (F.hidden || abierto || document.hidden) return; var t = Date.now();
-    if (t - ACT > 4000 && t - ULT > (saludos < 3 ? 7000 : 14000)) { ULT = t; saludos++; momento('iaSaluda', 2600); if (saludos <= 3) momento('iaLlama', 2900) } }, 1000);
+    if (t - ACT > 4000 && t - ULT > (saludos < 3 || NIVEL >= 2 ? 7000 : 14000)) { ULT = t; saludos++; if (NIVEL < 3) momento('iaSaluda', 2600); if (saludos <= 3 || NIVEL >= 2) momento('iaLlama', 2900) } }, 1000);
   function momento(c, ms) { F.classList.remove(c); void F.offsetWidth; F.classList.add(c); clearTimeout(F['_' + c]); F['_' + c] = setTimeout(function () { F.classList.remove(c) }, ms) }
 
   /* la nube está viva: mira hacia donde tocás o movés el mouse, se sorprende si tocás la pantalla,
@@ -211,7 +242,7 @@
 
   /* solo si el servidor tiene el asistente encendido; también pasa a ✓ la fila de la tabla Gratis/Premium */
   fetch('/api/asistente.php', { cache: 'no-store' }).then(function (r) { return r.json() }).then(function (j) {
-    if (!j || !j.activo) return; TOPE = j.tope || 10; textos(); F.hidden = false; ubicar();
+    if (!j || !j.activo) return; TOPE = j.tope || 10; textos(); F.hidden = false; ubicar(); vestir();
     try { if (!sessionStorage.getItem('avisosul-iaTip')) { sessionStorage.setItem('avisosul-iaTip', '1'); setTimeout(function () { var e = F.querySelector('.iaTip'); if (!e || F.hidden) return; e.classList.add('on'); setTimeout(function () { e.classList.remove('on') }, 5000) }, 2500) } } catch (e) {}
     [].forEach.call(document.querySelectorAll('[role="row"].pr'), function (r) {
       if (!/IA|AI/.test(r.textContent)) return; r.classList.remove('pr'); [].forEach.call(r.querySelectorAll('em'), function (e) { e.remove() });
