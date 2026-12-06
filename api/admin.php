@@ -465,6 +465,40 @@ if ($acao === 'smtp') {   // contraseña del buzón contato@avisosul.com (la esc
     $ok = enviar_mail($admin, 'Prueba de envío · Aviso Sul', "Si ves este mail en la bandeja de entrada (no en spam), el envío por contato@avisosul.com funciona.\n\nhttps://avisosul.com");
     salir(['ok' => $ok]);
 }
+if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
+    require_once __DIR__ . '/asistente.php';
+    $c = as_cfg(); $msg = '';
+    $k = trim((string)($e['api_key'] ?? ''));
+    if ($k !== '') {
+        if (!preg_match('/^sk-ant-[A-Za-z0-9_-]{20,200}$/', $k)) salir(['ok' => false, 'error' => 'formato_clave'], 400);
+        $ch = curl_init('https://api.anthropic.com/v1/models/' . AS_MODELO);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => ['x-api-key: ' . $k, 'anthropic-version: 2026-10-21']]);
+        curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        if ($code === 401 || $code === 403) salir(['ok' => false, 'error' => 'clave_invalida'], 400);
+        if ($code !== 200) salir(['ok' => false, 'error' => 'anthropic_' . $code], 400);
+        $c['api_key'] = $k; $c['desde'] = time(); $msg = 'Clave válida y guardada.';
+    }
+    if (!empty($e['borrar'])) { unset($c['api_key']); $c['activo'] = false; $msg = 'Clave borrada del servidor.'; }
+    if (isset($e['activo'])) $c['activo'] = (bool)$e['activo'] && !empty($c['api_key']);
+    if (isset($e['tope_usuario'])) $c['tope_usuario'] = max(1, min(100, (int)$e['tope_usuario']));
+    if (isset($e['tope_dia'])) $c['tope_dia'] = max(1, min(20000, (int)$e['tope_dia']));
+    if (isset($e['api_key']) || isset($e['activo']) || isset($e['borrar']) || isset($e['tope_usuario'])) escribir('anthropic.json', $c);
+    $resp = null;
+    $pq = trim((string)($e['probar'] ?? ''));
+    if ($pq !== '' && !empty($c['api_key'])) {   // pregunta de prueba de Deik: no cuenta en su tope, sí en el costo
+        [$txt, $err, $uso] = as_preguntar($c, mb_substr($pq, 0, 500), preg_replace('/[^a-z0-9]/', '', (string)($e['c'] ?? 'portoalegre')), in_array($e['lang'] ?? '', ['es', 'pt', 'en'], true) ? $e['lang'] : 'es', '', []);
+        as_registrar(null, $uso, $err && $err !== 'refusal' ? $err : null);
+        $resp = $txt ?? ('Sin respuesta (' . $err . ').');
+    }
+    $u = leer('asistente_uso.json'); $dias = $u['dias'] ?? []; $hoy = as_hoy(); $mes = substr($hoy, 0, 7);
+    $usd = fn($x) => round(($x['in'] ?? 0) / 1e6 * AS_USD_IN + ($x['out'] ?? 0) / 1e6 * AS_USD_OUT, 4);
+    $m = ['n' => 0, 'usd' => 0.0]; foreach ($dias as $f => $x) if (substr($f, 0, 7) === $mes) { $m['n'] += $x['n'] ?? 0; $m['usd'] += $usd($x); }
+    $h = $dias[$hoy] ?? [];
+    salir(['ok' => true, 'msg' => $msg, 'respuesta' => $resp, 'clave' => cola($c['api_key'] ?? ''), 'desde' => $c['desde'] ?? null, 'activo' => as_activo($c),
+        'tope_usuario' => as_tope_usuario($c), 'tope_dia' => as_tope_dia($c), 'modelo' => AS_MODELO,
+        'hoy' => ['n' => $h['n'] ?? 0, 'usuarios' => count($h['u'] ?? []), 'usd' => $usd($h), 'err' => $h['err'] ?? 0],
+        'mes' => ['n' => $m['n'], 'usd' => round($m['usd'], 3)], 'ultimo_error' => $u['ultimo_error'] ?? null]);
+}
 if ($acao === 'pixel') {
     $px = preg_replace('/\D/', '', (string)($e['pixel'] ?? ''));
     if ($px !== '' && (strlen($px) < 10 || strlen($px) > 20)) salir(['ok' => false, 'error' => 'formato_pixel'], 400);
