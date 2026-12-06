@@ -71,7 +71,7 @@
     + '.iaF.iaN1 .iaSm,.iaF.iaN2 .iaSm{height:2.5%;top:63%;border-radius:3px}.iaF.iaN3 .iaSm{height:6%;top:63%;border:3px solid #1b2433;border-bottom:0;border-radius:99px 99px 0 0}.iaF.iaN1 .iaCk,.iaF.iaN2 .iaCk,.iaF.iaN3 .iaCk{opacity:.35}'
     + '@keyframes iaGira{to{rotate:360deg}}@keyframes iaCae{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(170%);opacity:0}}@keyframes iaNieva{0%{transform:translate(0,0);opacity:0}20%{opacity:1}50%{transform:translate(60%,90%)}100%{transform:translate(-30%,220%);opacity:0}}'
     + '@keyframes iaSopla{0%{transform:translateX(-30%);opacity:0}20%{opacity:1}100%{transform:translateX(260%);opacity:0}}@keyframes iaDestello{0%,82%,100%{opacity:0}84%,90%{opacity:1}87%{opacity:.3}}@keyframes iaFlash{0%,82%,100%{filter:brightness(.62) saturate(.6) contrast(1.1)}85%,89%{filter:brightness(1.25) saturate(.8)}}'
-    + '@media (prefers-reduced-motion:reduce){.iaF .iaSol,.iaF .iaFx>i,.iaF.iaE-rayo .iaC img,.iaF .iaSo,.iaF.iaSaluda .iaMn,.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC,.iaF.iaViaja .iaC,.iaF.iaHop .iaC{animation:none!important}.iaF.iaIn{transition:none}.iaF .iaC img{rotate:none}}'
+    /* Deik quiere que Nimbus se mueva siempre: muchos Android activan 'reducir animaciones' con el ahorro de batería y lo dejaban quieto */
     + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(82vh,660px);display:flex;flex-direction:column;overflow:hidden;color:var(--text);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#bfe3ff 0,#e9f5ff 120px,#f7fbff 100%);box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:iaSube .35s cubic-bezier(.2,1.2,.4,1)}'
     + '[data-theme="dark"] .iaP,:root:not([data-theme="light"]) .iaP{background:linear-gradient(180deg,#2a4f7a 0,#16283f 130px,#101d2e 100%)}'
     + '.iaP::before,.iaP::after{content:"";position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(1px)}.iaP::before{width:140px;height:44px;top:96px;left:-40px;box-shadow:60px -14px 0 6px rgba(255,255,255,.35);animation:iaNubeFondo 26s linear infinite}.iaP::after{width:110px;height:34px;top:58%;right:-50px;box-shadow:-46px -10px 0 4px rgba(255,255,255,.25);animation:iaNubeFondo 34s linear infinite reverse;opacity:.6}'
@@ -286,7 +286,7 @@
   setInterval(function () { if (F.hidden || abierto || document.hidden) return; var t = Date.now();
     if (VIAJE) return;
     /* en su casa (cuadro Ahora): saltitos para mostrar que está, y cada tanto viaja a otro cuadro */
-    if (F.classList.contains('iaIn') && t - ACT > 3000 && t - ULTV > (visitas < 2 ? 11000 : 24000) && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) { visitar(); ULT = t; return }
+    if (F.classList.contains('iaIn') && t - ACT > 3000 && t - ULTV > (visitas < 2 ? 11000 : 24000)) { visitar(); ULT = t; return }
     if (t - ACT > 4000 && t - ULT > (saludos < 3 || NIVEL >= 2 ? 7000 : 14000)) { ULT = t; saludos++;
       if (F.classList.contains('iaIn') && saludos % 2) { momento('iaHop', 1100); return }
       if (NIVEL < 3) momento('iaSaluda', 2600); if (saludos <= 3 || NIVEL >= 2) momento('iaLlama', 2900) } }, 1000);
