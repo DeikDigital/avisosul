@@ -116,7 +116,20 @@ if (PHP_SAPI === 'cli') {
             $rcache[$ck] = $n; }
         return $rcache[$ck];
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, &$env, &$mal, &$borr) {
+    /* Novedad de Nimbus (asistente con IA): se cuenta una sola vez a cada suscripción, el primer momento en que alguno
+       de sus lugares tiene inestabilidad (aviso oficial vigente, rayos cerca, o lluvia/tormenta ahora o en las próximas horas).
+       Solo si el asistente está encendido en /admin/. */
+    $ia = json_decode(@file_get_contents(dir_privado() . '/anthropic.json') ?: '{}', true) ?: [];
+    $nimbusOn = !empty($ia['api_key']) && !empty($ia['activo']);
+    $inestable = function ($slug) use ($avisos, $rayos, $ahora) {
+        if ($avisos($slug) || $rayos($slug) >= rayo_min(RAYO_KM)) return true;
+        $t = json_decode(@file_get_contents(raiz_datos() . "/{$slug}_tiempo.json") ?: '{}', true) ?: [];
+        if (!$t || $ahora - (strtotime($t['actualizado'] ?? '') ?: 0) > 3 * 3600) return false;
+        if (preg_match('/rain|thunder|shower|drizzle|sleet/i', (string)($t['ahora']['code'] ?? ''))) return true;
+        foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
+        return false;
+    };
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
@@ -153,6 +166,20 @@ if (PHP_SAPI === 'cli') {
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
+            }
+            if ($nimbusOn && empty($s['_borrar']) && !$calla && empty($s['nimbus']) && $n < 3) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                if (!$inestable($slug)) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $en = ($s['lang'] ?? '') === 'en';
+                $msg = $en ? ['title' => '☁️ Meet Nimbus, your weather buddy', 'body' => "Unsettled weather around $nom today. Ask Nimbus if it will rain, whether to head out, or how to use the app. Tap to chat."]
+                    : ($es ? ['title' => '☁️ Conocé a Nimbus, tu asistente del tiempo', 'body' => "Hoy hay inestabilidad en $nom. Preguntale a Nimbus si va a llover, si conviene salir o cómo usar la app. Tocá para hablar con él."]
+                           : ['title' => '☁️ Conheça o Nimbus, seu assistente do tempo', 'body' => "Hoje tem instabilidade em $nom. Pergunte ao Nimbus se vai chover, se dá para sair ou como usar o app. Toque para falar com ele."]);
+                if (!$esPrem) { $msg['body'] .= $en ? ' Premium feature.' : ($es ? ' Exclusivo de Premium.' : ' Exclusivo do Premium.'); $msg['premium'] = '/app/#premium'; $msg['accion'] = 'Ver Premium'; }
+                $msg += ['url' => '/' . $slug . '/#nimbus', 'tag' => 'nimbus'];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
+                elseif ($code >= 200 && $code < 300) { $s['nimbus'] = $ahora; $env++; $n++; } else $mal++;
+                break;
             }
             /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
             if ($esNoche && $esPrem && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
