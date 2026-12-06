@@ -107,7 +107,7 @@ if (PHP_SAPI === 'cli') {
         }
         return $cache[$slug];
     };
-    $ry = rayos_datos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
+    $ry = rayos_todos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
     $rayos = function ($slug, $km = RAYO_KM) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de $km km
         if (!$rfresco || !isset($ciud[$slug])) return 0;
         $ck = "$slug|$km";

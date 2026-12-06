@@ -819,5 +819,554 @@
   "lat": -32.25,
   "lon": 148.6,
   "tz": "Australia/Sydney"
+ },
+ {
+  "slug": "newyork",
+  "nombre": "New York",
+  "pais": "us",
+  "lang": "en",
+  "lat": 40.71,
+  "lon": -74.01,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "chicago",
+  "nombre": "Chicago",
+  "pais": "us",
+  "lang": "en",
+  "lat": 41.88,
+  "lon": -87.63,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "dallas",
+  "nombre": "Dallas–Fort Worth",
+  "pais": "us",
+  "lang": "en",
+  "lat": 32.78,
+  "lon": -96.8,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "houston",
+  "nombre": "Houston",
+  "pais": "us",
+  "lang": "en",
+  "lat": 29.76,
+  "lon": -95.37,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "atlanta",
+  "nombre": "Atlanta",
+  "pais": "us",
+  "lang": "en",
+  "lat": 33.75,
+  "lon": -84.39,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "washington",
+  "nombre": "Washington",
+  "pais": "us",
+  "lang": "en",
+  "lat": 38.91,
+  "lon": -77.04,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "philadelphia",
+  "nombre": "Philadelphia",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.95,
+  "lon": -75.17,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "miami",
+  "nombre": "Miami",
+  "pais": "us",
+  "lang": "en",
+  "lat": 25.76,
+  "lon": -80.19,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "phoenix",
+  "nombre": "Phoenix",
+  "pais": "us",
+  "lang": "en",
+  "lat": 33.45,
+  "lon": -112.07,
+  "tz": "America/Phoenix"
+ },
+ {
+  "slug": "detroit",
+  "nombre": "Detroit",
+  "pais": "us",
+  "lang": "en",
+  "lat": 42.33,
+  "lon": -83.05,
+  "tz": "America/Detroit"
+ },
+ {
+  "slug": "minneapolis",
+  "nombre": "Minneapolis",
+  "pais": "us",
+  "lang": "en",
+  "lat": 44.98,
+  "lon": -93.27,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "tampa",
+  "nombre": "Tampa",
+  "pais": "us",
+  "lang": "en",
+  "lat": 27.95,
+  "lon": -82.46,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "denver",
+  "nombre": "Denver",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.74,
+  "lon": -104.99,
+  "tz": "America/Denver"
+ },
+ {
+  "slug": "stlouis",
+  "nombre": "St. Louis",
+  "pais": "us",
+  "lang": "en",
+  "lat": 38.63,
+  "lon": -90.2,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "orlando",
+  "nombre": "Orlando",
+  "pais": "us",
+  "lang": "en",
+  "lat": 28.54,
+  "lon": -81.38,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "charlotte",
+  "nombre": "Charlotte",
+  "pais": "us",
+  "lang": "en",
+  "lat": 35.23,
+  "lon": -80.84,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "sanantonio",
+  "nombre": "San Antonio",
+  "pais": "us",
+  "lang": "en",
+  "lat": 29.42,
+  "lon": -98.49,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "austin",
+  "nombre": "Austin",
+  "pais": "us",
+  "lang": "en",
+  "lat": 30.27,
+  "lon": -97.74,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "cincinnati",
+  "nombre": "Cincinnati",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.1,
+  "lon": -84.51,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "kansascity",
+  "nombre": "Kansas City",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.1,
+  "lon": -94.58,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "columbus",
+  "nombre": "Columbus",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.96,
+  "lon": -83.0,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "indianapolis",
+  "nombre": "Indianapolis",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.77,
+  "lon": -86.16,
+  "tz": "America/Indiana/Indianapolis"
+ },
+ {
+  "slug": "nashville",
+  "nombre": "Nashville",
+  "pais": "us",
+  "lang": "en",
+  "lat": 36.16,
+  "lon": -86.78,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "raleigh",
+  "nombre": "Raleigh",
+  "pais": "us",
+  "lang": "en",
+  "lat": 35.78,
+  "lon": -78.64,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "oklahomacity",
+  "nombre": "Oklahoma City",
+  "pais": "us",
+  "lang": "en",
+  "lat": 35.47,
+  "lon": -97.52,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "louisville",
+  "nombre": "Louisville",
+  "pais": "us",
+  "lang": "en",
+  "lat": 38.25,
+  "lon": -85.76,
+  "tz": "America/Kentucky/Louisville"
+ },
+ {
+  "slug": "memphis",
+  "nombre": "Memphis",
+  "pais": "us",
+  "lang": "en",
+  "lat": 35.15,
+  "lon": -90.05,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "birmingham",
+  "nombre": "Birmingham",
+  "pais": "us",
+  "lang": "en",
+  "lat": 33.52,
+  "lon": -86.8,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "neworleans",
+  "nombre": "New Orleans",
+  "pais": "us",
+  "lang": "en",
+  "lat": 29.95,
+  "lon": -90.07,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "tulsa",
+  "nombre": "Tulsa",
+  "pais": "us",
+  "lang": "en",
+  "lat": 36.15,
+  "lon": -95.99,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "omaha",
+  "nombre": "Omaha",
+  "pais": "us",
+  "lang": "en",
+  "lat": 41.26,
+  "lon": -95.93,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "littlerock",
+  "nombre": "Little Rock",
+  "pais": "us",
+  "lang": "en",
+  "lat": 34.75,
+  "lon": -92.29,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "desmoines",
+  "nombre": "Des Moines",
+  "pais": "us",
+  "lang": "en",
+  "lat": 41.59,
+  "lon": -93.62,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "wichita",
+  "nombre": "Wichita",
+  "pais": "us",
+  "lang": "en",
+  "lat": 37.69,
+  "lon": -97.34,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "jacksonms",
+  "nombre": "Jackson",
+  "pais": "us",
+  "lang": "en",
+  "lat": 32.3,
+  "lon": -90.18,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "calgary",
+  "nombre": "Calgary",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 51.05,
+  "lon": -114.07,
+  "tz": "America/Edmonton"
+ },
+ {
+  "slug": "edmonton",
+  "nombre": "Edmonton",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 53.55,
+  "lon": -113.49,
+  "tz": "America/Edmonton"
+ },
+ {
+  "slug": "reddeer",
+  "nombre": "Red Deer",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 52.27,
+  "lon": -113.81,
+  "tz": "America/Edmonton"
+ },
+ {
+  "slug": "toronto",
+  "nombre": "Toronto",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 43.65,
+  "lon": -79.38,
+  "tz": "America/Toronto"
+ },
+ {
+  "slug": "montreal",
+  "nombre": "Montréal",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 45.5,
+  "lon": -73.57,
+  "tz": "America/Toronto"
+ },
+ {
+  "slug": "vancouver",
+  "nombre": "Vancouver",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 49.28,
+  "lon": -123.12,
+  "tz": "America/Vancouver"
+ },
+ {
+  "slug": "ottawa",
+  "nombre": "Ottawa",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 45.42,
+  "lon": -75.7,
+  "tz": "America/Toronto"
+ },
+ {
+  "slug": "winnipeg",
+  "nombre": "Winnipeg",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 49.9,
+  "lon": -97.14,
+  "tz": "America/Winnipeg"
+ },
+ {
+  "slug": "quebec",
+  "nombre": "Québec City",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 46.81,
+  "lon": -71.21,
+  "tz": "America/Toronto"
+ },
+ {
+  "slug": "hamilton",
+  "nombre": "Hamilton",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 43.26,
+  "lon": -79.87,
+  "tz": "America/Toronto"
+ },
+ {
+  "slug": "regina",
+  "nombre": "Regina",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 50.45,
+  "lon": -104.61,
+  "tz": "America/Regina"
+ },
+ {
+  "slug": "saskatoon",
+  "nombre": "Saskatoon",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 52.13,
+  "lon": -106.67,
+  "tz": "America/Regina"
+ },
+ {
+  "slug": "halifax",
+  "nombre": "Halifax",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 44.65,
+  "lon": -63.57,
+  "tz": "America/Halifax"
+ },
+ {
+  "slug": "londonon",
+  "nombre": "London (Ontario)",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 42.98,
+  "lon": -81.25,
+  "tz": "America/Toronto"
+ },
+ {
+  "slug": "johannesburg",
+  "nombre": "Johannesburg",
+  "pais": "za",
+  "lang": "en",
+  "lat": -26.2,
+  "lon": 28.05,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "pretoria",
+  "nombre": "Pretoria",
+  "pais": "za",
+  "lang": "en",
+  "lat": -25.75,
+  "lon": 28.19,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "capetown",
+  "nombre": "Cape Town",
+  "pais": "za",
+  "lang": "en",
+  "lat": -33.92,
+  "lon": 18.42,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "durban",
+  "nombre": "Durban",
+  "pais": "za",
+  "lang": "en",
+  "lat": -29.86,
+  "lon": 31.02,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "gqeberha",
+  "nombre": "Gqeberha",
+  "pais": "za",
+  "lang": "en",
+  "lat": -33.96,
+  "lon": 25.6,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "bloemfontein",
+  "nombre": "Bloemfontein",
+  "pais": "za",
+  "lang": "en",
+  "lat": -29.12,
+  "lon": 26.21,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "polokwane",
+  "nombre": "Polokwane",
+  "pais": "za",
+  "lang": "en",
+  "lat": -23.9,
+  "lon": 29.45,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "mbombela",
+  "nombre": "Mbombela",
+  "pais": "za",
+  "lang": "en",
+  "lat": -25.47,
+  "lon": 30.97,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "pietermaritzburg",
+  "nombre": "Pietermaritzburg",
+  "pais": "za",
+  "lang": "en",
+  "lat": -29.6,
+  "lon": 30.38,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "eastlondon",
+  "nombre": "East London",
+  "pais": "za",
+  "lang": "en",
+  "lat": -33.02,
+  "lon": 27.91,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "kimberley",
+  "nombre": "Kimberley",
+  "pais": "za",
+  "lang": "en",
+  "lat": -28.74,
+  "lon": 24.77,
+  "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "rustenburg",
+  "nombre": "Rustenburg",
+  "pais": "za",
+  "lang": "en",
+  "lat": -25.67,
+  "lon": 27.24,
+  "tz": "Africa/Johannesburg"
  }
 ]

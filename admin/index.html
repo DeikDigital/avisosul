@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Configuración de cobros · Aviso Sul / Alerta Sur</title>
+<title>Comando mundial · Aviso Sul / Hail Ahead</title>
 <style>
   :root{--bg:#142235;--card:#1F3350;--line:#2E4A6B;--txt:#e8eef5;--mut:#9fb2c7;--amber:#FFB238;--ok:#3ddc84;--err:#ff6b5e}
   *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{max-width:720px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 6px}p{margin:6px 0}
+  main{max-width:960px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 6px}p{margin:6px 0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
   label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--mut)}
   input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:6px;border:1px solid var(--line);background:#0f1b2b;color:var(--txt)}
@@ -21,14 +21,15 @@
   table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;border-top:1px solid var(--line)}
   .cal td,.cal th{padding:4px 5px;border-top:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}.cal th{color:var(--mut);font-weight:700}.cal td:first-child{white-space:nowrap}
   .mz{display:flex;gap:2px}.mz i{display:block;width:13px;height:13px;border-radius:2px;background:#0f1b2b}.mz i.t1{background:#6b5a2a}.mz i.t2{background:var(--amber)}.mz i.hoy{outline:2px solid #fff;outline-offset:1px}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.kpi div{background:#0f1b2b;border:1px solid var(--line);border-radius:6px;padding:8px 10px}.kpi b{display:block;font-size:22px}.kpi small{color:var(--mut)}
   .sem{font-weight:800;padding:2px 8px;border-radius:4px}.sem.ok{background:var(--ok);color:#05351c}.sem.falta{background:#5a2a2a;color:#ffd0cc}.sem.pasado{background:var(--amber);color:#2e2000}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>Configuración de cobros</h1>
-  <p class="mut">Hotmart (Brasil) y Mercado Pago (Argentina). Lo que pegues acá se guarda en el servidor, fuera de la web pública, y nunca se vuelve a mostrar completo.</p>
+  <h1>Comando mundial</h1>
+  <p class="mut">Aviso Sul (Argentina y Brasil) y Hail Ahead (Australia, EE.UU., Canadá y Sudáfrica): países, campañas y cobros. <a href="/admin/sala/" style="color:var(--amber)">Abrir la sala de control</a>. Lo que pegues acá se guarda en el servidor, fuera de la web pública, y nunca se vuelve a mostrar completo.</p>
 
   <section class="card" id="login" hidden>
     <h2>Entrá con tu email de administrador</h2>
@@ -43,6 +44,7 @@
     <p class="mut">Sesión: <b id="quien"></b> · <a href="#" id="salir" style="color:var(--amber)">salir</a></p>
 
     <section class="card" id="secCal">
+      <div id="calKpi" class="kpi"></div>
       <h2>Países y temporadas <span class="est" id="eCal"></span></h2>
       <p class="mut">Objetivo: siempre entre 1 y 2 campañas prendidas por día, todo el año, rotando países por temporada de tormentas. Se actualiza solo con el agente de anuncios.</p>
       <p id="calHoy"></p>
@@ -255,11 +257,13 @@
     var st={ok:'en objetivo',falta:'sin campañas',pasado:'pasado del tope'};$('eCal').textContent=j.n+' de '+j.objetivo.min+'–'+j.objetivo.max+' · '+st[j.semaforo];$('eCal').className='est '+(j.semaforo==='ok'?'si':'no');
     var pr=j.prendidas.map(function(x){return e(x.n)}).join(', ');var pp=j.propuestas.map(function(x){return e(x.n)}).join(', ');
     var ls=j.paises.filter(function(x){return j.listos_hoy.indexOf(x.c)>=0}).map(function(x){return x.f+' '+e(x.n)}).join(', ');
-    $('calHoy').innerHTML='Prendidas ahora: <b>'+(pr||'ninguna')+'</b>'+(pp?' · Propuestas sin campaña: '+pp:'')+'<br>Pueden sumar campañas este mes (temporada fuerte y cobrando): <b>'+(ls||'ninguno')+'</b>'+(j.paddle_vivo?'':'<br><span class="mut">Australia y EE.UU. esperan a Paddle en vivo.</span>');
-    $('tCal').innerHTML='<tr><th>País</th><th>Temporada</th><th>Disparo</th><th>Cobro</th><th>Estado</th></tr>'+j.paises.map(function(x){
+    $('calHoy').innerHTML='Prendidas ahora: <b>'+(pr||'ninguna')+'</b>'+(pp?' · Propuestas sin campaña: '+pp:'')+'<br>Pueden sumar campañas este mes (temporada fuerte y cobrando): <b>'+(ls||'ninguno')+'</b>'+(j.paddle_vivo?'':'<br><span class="mut">Australia, EE.UU., Canadá y Sudáfrica ya usan la app gratis (Premium 7 días gratis) y cobran cuando Paddle esté en vivo.</span>');
+    var ab=j.paises.filter(function(x){return x.vivo&&x.vivo.ciudades}),sm=function(k){return ab.reduce(function(a,x){return a+x.vivo[k]},0)};
+    $('calKpi').innerHTML='<div><b>'+ab.length+'</b><small>países abiertos</small></div><div><b>'+sm('ciudades')+'</b><small>ciudades</small></div><div><b>'+sm('aviso')+'</b><small>con aviso oficial ahora</small></div><div><b>'+sm('torm')+'</b><small>con tormenta en 6 h</small></div>';
+    $('tCal').innerHTML='<tr><th>País</th><th>Temporada</th><th>Ahora</th><th>Disparo</th><th>Cobro</th><th>Estado</th></tr>'+j.paises.map(function(x){var v=x.vivo;
       var mz='<div class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===j.mes?' hoy':'')+'" title="'+M[i]+'"></i>'}).join('')+'</div>';
       var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
-      return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
+      return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+(v?v.ciudades+' ciudades<br>'+(v.aviso?'<span class="err">'+v.aviso+' con aviso</span><br>':'')+(v.torm?'<span class="ok">⚡ '+v.torm+' con tormenta en 6 h</span>'+(v.donde.length?'<br><span class="mut">'+e(v.donde.join(', '))+'</span>':''):'<span class="mut">sin tormentas en 6 h</span>'):'<span class="mut">sin abrir</span>')+'</td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
   function estado(){try{calVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Sala de control · Alerta Sur</title>
+<title>Comando mundial · Aviso Sul / Hail Ahead</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="mundo.css?v=1">
 <style>
@@ -175,11 +175,21 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
 .tmp .r{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:2px 0;white-space:nowrap}.tmp .r .nm{color:var(--bruma);overflow:hidden;text-overflow:ellipsis}.tmp .r.f .nm{color:var(--hielo)}
 .tmp .mz{display:flex;gap:1px}.tmp .mz i{display:block;width:6px;height:10px;border-radius:1px;background:rgba(255,255,255,.08)}.tmp .mz i.t1{background:rgba(255,178,56,.38)}.tmp .mz i.t2{background:var(--rayo)}.tmp .mz i.hoy{outline:1px solid #fff}
 .tmp .on{color:#3ddc84;font-weight:600}.tmp .pg{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:none}.tmp .pg.no{background:#6b7590}
+.cmd{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:640;display:flex;gap:6px;pointer-events:auto;zoom:var(--k)}
+body.dockon .cmd{top:102px}
+.cmd .t{min-width:0;width:150px;overflow:hidden;padding:7px 10px 8px;background:var(--pan,rgba(14,17,48,.72));border:1px solid var(--hair,rgba(255,255,255,.12));border-radius:10px;font-size:12px;color:var(--bruma);cursor:pointer;line-height:1.3}
+.cmd .t:hover{border-color:rgba(255,210,60,.5)}.cmd .t.on{border-color:var(--rayo)}
+.cmd .t header{display:flex;align-items:center;gap:6px;color:var(--hielo);font-weight:600;font-size:13px;white-space:nowrap}.cmd .t header time{margin-left:auto;font-weight:400;color:var(--bruma);font-variant-numeric:tabular-nums}
+.cmd .t .k{display:flex;justify-content:space-between;gap:4px;margin-top:4px}.cmd .t .k span b{display:block;font-size:17px;font-weight:600;color:var(--hielo);line-height:1.1}.cmd .t .k span.hot b{color:var(--rayo)}.cmd .t .k span.av b{color:#ff8a3c}
+.cmd .t .st{margin-top:4px;font-size:11px;white-space:nowrap}.cmd .t .st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc84;margin-right:4px}.cmd .t .st i.g{background:#6fa8ff}
+.cmd .tot{width:176px;padding:7px 12px;background:rgba(255,210,60,.10);border:1px solid rgba(255,210,60,.45);border-radius:10px;font-size:12px;color:var(--bruma);line-height:1.35}
+.cmd .tot b{color:var(--hielo);font-weight:600}.cmd .tot .big{display:block;font-size:13px;letter-spacing:.06em;color:var(--rayo);font-weight:700}
+@media(max-width:1700px){.cmd .t{width:140px;padding:6px 8px}.cmd .t .k span b{font-size:15px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
 <div id="map"></div>
 <div class="izq" id="pIzq" data-nom="Datos"><button class="min" data-min="pIzq" title="Minimizar">–</button>
-  <div class="marca">Alerta Sur<span>sala de control</span></div>
+  <div class="marca">Comando mundial<span>Aviso Sul · Hail Ahead</span></div>
   <div class="mision"><b id="tm">T−0</b><small id="tmL"></small></div>
   <div class="cifras"><div class="hoy"><b id="kH">–</b><small>altas hoy</small></div><div><b id="kT">–</b><small>cuentas</small></div><div><b id="kP">–</b><small>Premium</small></div></div>
   <div class="pp"><div class="tot"><b id="ppN">0</b><small>suscriptos en total · <span id="ppP">0</span> Premium</small></div><div id="ppL"></div><div class="ley"><i></i>cuentas<i class="p"></i>Premium</div></div>
@@ -197,6 +207,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
 <div class="foco" id="foco" hidden data-nom="Ciudad"></div>
 <div class="cinta" id="als" data-nom="Alertas"></div>
 <nav class="selp" id="selp" aria-label="Países"></nav>
+<div class="cmd" id="cmd" aria-label="Comando mundial"></div>
 <nav class="banderas" id="bnd" aria-label="Países con alertas hoy"></nav>
 <div class="cartel" id="ban" hidden></div>
 <div class="capas" id="capas" role="group" aria-label="Capas del mapa" data-nom="Capas">
@@ -221,13 +232,13 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
 
 <div class="puerta" id="gate" hidden><div><p>Para abrir la sala, entrá primero como administrador en <a href="/admin/">/admin/</a> y volvé a esta página.</p></div></div>
 <script src="leaflet.js"></script>
-<script src="mundo.js?v=2"></script>
+<script src="mundo.js?v=3"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
   var LANZ=new Date('2026-12-01T06:00:00-03:00').getTime(),FIN=new Date('2026-12-14T00:00:00-03:00').getTime(),TZ='America/Argentina/Cordoba';
   var D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null,mira=null,radar=null,rdT=null,rdInfo='',CI={},cuadro='pron',avisado={};
-  var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','#ffc94a','#ff8a3c','#ff4d5e'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'},PAIS={ar:'Argentina',br:'Brasil',au:'Australia',us:'Estados Unidos'};
+  var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','#ffc94a','#ff8a3c','#ff4d5e'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'},PAIS={ar:'Argentina',br:'Brasil',au:'Australia',us:'Estados Unidos',ca:'Canadá',za:'Sudáfrica'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var hm=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ})};
   var ars=function(x){return '$ '+Math.round(+x||0).toLocaleString('es-AR')},p2=function(n){return (n<10?'0':'')+n};
@@ -277,7 +288,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
   $('als').addEventListener('click',function(e){var d=e.target.closest('div[data-s]');if(d)enfocar(d.dataset.s)});
   function cartel(t,sub,cl,ms){var b=$('ban');b.className='cartel '+(cl||'');b.innerHTML=esc(t)+(sub?'<small>'+esc(sub)+'</small>':'');b.hidden=false;clearTimeout(b._t);b._t=setTimeout(function(){b.hidden=true},ms||7000)}
   function frescura(c,ahora){var m=function(l,k){return l.reduce(function(a,x){return Math.max(a,x[k]||0)},0)},br=c.filter(function(x){return x.p==='br'}),ar=c.filter(function(x){return x.p==='ar'});
-    var au=c.filter(function(x){return x.p==='au'}),it=[['Avisos BR',m(br,'act'),25],['Avisos AR',m(ar,'act'),25]].concat(m(au,'act')?[['Avisos AU',m(au,'act'),25]]:[]).concat([['Pronóstico',m(c,'wact'),50]]);
+    var au=c.filter(function(x){return x.p==='au'}),us=c.filter(function(x){return x.p==='us'}),cn=c.filter(function(x){return x.p==='ca'}),it=[['Avisos BR',m(br,'act'),25],['Avisos AR',m(ar,'act'),25]].concat(m(au,'act')?[['Avisos AU',m(au,'act'),25]]:[]).concat(us.length?[['Avisos US',m(us,'act'),25]]:[]).concat(cn.length?[['Avisos CA',m(cn,'act'),25]]:[]).concat([['Pronóstico',m(c,'wact'),50]]);
     return 'Datos: '+it.map(function(x){var min=x[1]?Math.round((ahora-x[1])/60):null,v=min==null||min>x[2];return '<span style="color:'+(v?'#ff4b3c':'#9fb2c8')+'">'+x[0]+' '+(min==null?'sin dato':x[1]?hm(x[1]):'')+'</span>'}).join(' · ')}
   function etq(p){return '<em class="'+p+'">'+p+'</em>'}
   function pinta(j){D=j;var c=j.ciudades,t=j.tot;
@@ -303,7 +314,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
     j.vecinos.forEach(function(x){ev.push(['v',x.t,(TIPO[x.tipo]||'⚠️')+' Vecino reporta '+esc(x.tipo)+(x.tx?': '+esc(x.tx):''),'z'+x.t+x.lat])});al.forEach(function(x){ev.push(['a',x.av[0]&&x.av[0].d||j.ahora,esc(x.n)+' con '+NIV[x.niv],'l'+x.s+x.niv])});
     ev.sort(function(a,b){return a[1]-b[1]});var primera=!vistos;if(primera)vistos={};
     ev.forEach(function(e){if(vistos[e[3]])return;vistos[e[3]]=1;log(e[0],e[1],e[2]);if(!primera){if(e[0]==='p'){bip(880,.5);cartel('Venta Premium','','msg',6000)}else if(e[0]==='r')bip(660);else if(e[0]==='a')bip(330,.6)}});
-    pintaSeg();tmpPinta(j.calendario);capasPinta();if(window.SM)SM.pinta(j);if(foco)pintaFocoActual();else if(primera)general();
+    pintaSeg();tmpPinta(j.calendario);cmdPinta(j);capasPinta();if(window.SM)SM.pinta(j);if(foco)pintaFocoActual();else if(primera)general();
     if(j.cmd&&j.cmd.id!==cmdId){var viejo=cmdId===null&&j.ahora-j.cmd.t>20;cmdId=j.cmd.id;if(!viejo)orden(j.cmd)}
   }
   function orden(c){clearInterval(ronda);ronda=null;
@@ -328,6 +339,20 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
     h+=c.paises.map(function(x){var mz='<span class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===c.mes?' hoy':'')+'"></i>'}).join('')+'</span>';
       return '<div class="r'+(x.temporada===2?' f':'')+'" title="'+esc(x.n+' · '+x.disp+' · '+x.pago+(x.falta?' · falta: '+x.falta:''))+'">'+(x.prendidas?'<span class="on">'+x.prendidas+'⚡</span>':'')+'<span class="nm">'+esc(x.n)+'</span>'+(window.SM?SM.flag(x.c,16):'')+mz+'<span class="pg'+(x.cobra?'':' no')+'" title="'+(x.cobra?'cobra':'todavía no cobra')+'"></span></div>'}).join('');
     el.innerHTML=h}
+  /* Comando mundial: una tarjeta por país abierto (hora local, ciudades, avisos, tormentas en el pronóstico, cuentas, cobro) */
+  var CMDTZ={ar:'America/Argentina/Cordoba',br:'America/Sao_Paulo',au:'Australia/Sydney',us:'America/Chicago',ca:'America/Toronto',za:'Africa/Johannesburg'};
+  function cmdPinta(j){var el=$('cmd');if(!el)return;var c=j.calendario;if(!c||!c.paises){el.innerHTML='';return}var pp=j.paises||{};
+    var ab=c.paises.filter(function(x){return x.vivo&&x.vivo.ciudades});
+    var tc=ab.reduce(function(a,x){return a+x.vivo.ciudades},0),ta=ab.reduce(function(a,x){return a+x.vivo.aviso},0),tt=ab.reduce(function(a,x){return a+x.vivo.torm},0);
+    var sel=window.SM?SM.elegido():'todos',st={ok:'en objetivo',falta:'sin campañas',pasado:'pasado del tope'};
+    var h='<div class="tot"><span class="big">COMANDO MUNDIAL</span><b>'+ab.length+'</b> países · <b>'+tc+'</b> ciudades<br><b>'+ta+'</b> con aviso · <b>'+tt+'</b> con tormenta 6 h<br>Campañas <b>'+c.n+'</b> de '+c.objetivo.min+'–'+c.objetivo.max+' · '+st[c.semaforo]+'</div>';
+    h+=ab.map(function(x){var v=x.vivo,q=pp[x.c]||{},hr='';try{hr=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:CMDTZ[x.c]})}catch(e){}
+      var nm=x.c==='us'?'EE.UU.':x.n;
+      return '<div class="t'+(sel===x.c?' on':'')+'" data-p="'+x.c+'" title="'+esc((v.donde.length?'Tormenta en el pronóstico: '+v.donde.join(', ')+' · ':'')+x.disp+' · '+x.pago)+'"><header>'+(window.SM?SM.flag(x.c,16):'')+esc(nm)+'<time>'+hr+'</time></header>'+
+        '<div class="k"><span><b>'+v.ciudades+'</b>ciudades</span><span class="av"><b>'+v.aviso+'</b>avisos</span><span class="hot"><b>'+v.torm+'</b>tormenta</span></div>'+
+        '<div class="st"><i class="'+(x.cobra?'':'g')+'"></i>'+(x.cobra?esc(x.pago):'gratis · 7 días')+' · '+(q.cuentas||0)+' ctas.'+(x.prendidas?' · <b style="color:var(--rayo)">'+x.prendidas+'⚡</b>':'')+'</div></div>'}).join('');
+    el.innerHTML=h}
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#cmd .t');if(t&&window.SM)SM.pais(t.dataset.p)});
   function trae(){if(!tok){$('gate').hidden=false;return}fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'sala',token:tok})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){$('gate').hidden=false;return}$('gate').hidden=true;pinta(j)}).catch(function(){})}
   var ryL=null,RY=null;
   function rayos(){fetch('/api/rayos.php').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;RY=j;if(ryL)map.removeLayer(ryL);var g=L.layerGroup();
@@ -438,7 +463,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
     belohorizonte:[['Rádio Itatiaia','Rádio Itatiaia ao vivo','itatiaia'],['BandNews FM BH','BandNews BH ao vivo','bandnews']],
     cordoba:[['Canal 10 Córdoba','Canal 10 Córdoba en vivo','canal 10'],['El Doce','El Doce en vivo','eldoce'],['Telefe Córdoba','Telefe Córdoba en vivo','telefe cordoba'],['Cadena 3','Cadena 3 en vivo','cadena 3'],['Telediario','Telediario Digital en vivo','telediario']]};
   function locPon(s,i){var x=(LOC[s]||[])[i];if(!x)return;$('tvA').textContent='Buscando la transmisión de '+x[0]+'…';buscaV(x[1]).then(function(it){var v=it.filter(function(y){return nrm(y.ch).indexOf(x[2])>=0})[0];if(v)tvPon(v.id);else{$('tvP').hidden=true;$('tvA').textContent=x[0]+' no está transmitiendo ahora en YouTube.'}})}
-  function vivos(s,tipo){var c=ciu(s);if(!c)return Promise.resolve({it:[],grupos:[]});var br=c.p==='br',en=c.p==='au'||c.p==='us',nom=c.n.split(' (')[0],est=EST[s]||'';
+  function vivos(s,tipo){var c=ciu(s);if(!c)return Promise.resolve({it:[],grupos:[]});var br=c.p==='br',en=['au','us','ca','za'].indexOf(c.p)>=0,nom=c.n.split(' (')[0],est=EST[s]||'';
     var qs=function(n){return en?(tipo==='cam'?[n+' live cam',n+' webcam live']:[n+' news live',n+' weather live']):tipo==='cam'?(br?[n+' câmera ao vivo',n+' live cam',n+' webcam ao vivo']:[n+' cámara en vivo',n+' live cam',n+' webcam en vivo']):(br?[n+' notícias ao vivo','jornal '+n+' ao vivo',n+' tempo agora ao vivo']:[n+' noticias en vivo','canal '+n+' en vivo',n+' clima en vivo'])};
     var ok=function(x){return tipo==='cam'?(esCam(x)||/ponte|puente|avenida|praia|playa|tr[aâá]nsito|skyline|vista|panor[aâá]mic|rodovia|ruta|lago|rio |costanera|orla/i.test(x.t))&&!/uber|motorista|gameplay|jogo|game/i.test(x.t+' '+x.ch):esNot(x)&&!esCam(x)};
     var busca=function(n){return Promise.all(qs(n).map(buscaV)).then(junta)};
@@ -473,7 +498,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
   function cuentas(s){var L0=NWS[s]||((ciu(s)||{}).p==='au'?['_au']:(ciu(s)||{}).p==='ar'?NWS.cordoba:['_'+(({'Rio Grande do Sul':'rs','Santa Catarina':'sc','Paraná':'pr'})[EST[s]]||'br'),'_br']),out=[];
     L0.forEach(function(x){if(typeof x==='string')out=out.concat(NWS[x]||[]);else out.push(x)});return out}
   function pintaRed(){var s=vCiu,c=ciu(s);if(s==='us:prep'){enPrep();return}$('redCiu').textContent=c?c.n:'';[].forEach.call($('redTabs').children,function(b){b.classList.toggle('on',b.dataset.t===redTab)});if(!c){$('redC').innerHTML='';return}
-    var br=c.p==='br',nom=c.n.split(' (')[0],kw=c.p==='au'?'(storm OR hail OR flood)':br?'(chuva OR temporal OR granizo OR alagamento)':'(tormenta OR granizo OR lluvia OR temporal)',q=encodeURIComponent('"'+nom+'" '+kw);
+    var br=c.p==='br',nom=c.n.split(' (')[0],kw=['au','us','ca','za'].indexOf(c.p)>=0?'(storm OR hail OR flood)':br?'(chuva OR temporal OR granizo OR alagamento)':'(tormenta OR granizo OR lluvia OR temporal)',q=encodeURIComponent('"'+nom+'" '+kw);
     if(redTab==='ig'){var tag=nrm(nom).replace(/[^a-z]/g,'');$('redC').innerHTML='<p>Instagram no deja mostrar publicaciones de un lugar dentro de otra página: estos accesos abren la búsqueda en una pestaña nueva.</p><div class="cta"><a href="https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(nom+(br?' chuva':' tormenta'))+'" target="_blank" rel="noopener">Buscar '+esc(nom)+(br?' chuva':' tormenta')+'</a><a href="https://www.instagram.com/explore/tags/'+tag+'/" target="_blank" rel="noopener">#'+tag+'</a><a href="https://www.instagram.com/explore/tags/'+(br?'chuva':'tormenta')+tag+'/" target="_blank" rel="noopener">#'+(br?'chuva':'tormenta')+tag+'</a><a href="https://www.instagram.com/explore/tags/'+(br?'defesacivil':'defensacivil')+'/" target="_blank" rel="noopener">#'+(br?'defesacivil':'defensacivil')+'</a></div>';return}
     var ac=cuentas(s),conH=ac.filter(function(x){return x[2]});if(!redAcc||!conH.some(function(x){return x[2]===redAcc}))redAcc=conH.length?conH[0][2]:null;
     $('redC').innerHTML='<div class="cta"><a href="https://x.com/search?q='+q+'&f=live" target="_blank" rel="noopener">Lo último en X sobre '+esc(nom)+'</a></div><div class="acc">'+ac.map(function(x){return x[2]?'<button data-h="'+x[2]+'" class="'+(x[2]===redAcc?'on':'')+'">'+esc(x[1])+'</button>':'<a href="https://x.com/search?q='+encodeURIComponent('"'+x[3]+'"')+'&f=live" target="_blank" rel="noopener" style="display:inline-block;padding:5px 9px;border-radius:7px;background:rgba(233,241,248,.04);color:var(--bruma);font-size:12px;text-decoration:none">'+esc(x[1])+' ↗</a>'}).join('')+'</div>'+

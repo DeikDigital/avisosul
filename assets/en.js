@@ -117,7 +117,7 @@
     'No se pudo obtener la ubicación. Revisá el permiso.': 'Could not get your location. Check the permission.', 'No se pudo revisar el código. Revisá la conexión.': 'Could not check the code. Check your connection.',
     'No tenemos permiso de ubicación. Escribí el lugar.': 'No location permission. Type the place.', 'Noticias oficiales de la zona': 'Official local news', 'Notificaciones': 'Notifications',
     'Notificaciones activadas para ': 'Notifications on for ', 'Nuez': 'Walnut', 'Oscuro': 'Dark', 'Otras ubicaciones': 'Other locations', 'Otro': 'Other', 'Otro lugar': 'Another place',
-    'Otros avisos vigentes en el sur': 'Other current warnings nearby', 'Pagar con Mercado Pago': 'Pay', 'Pagar con Pix o tarjeta': 'Pay by card', 'Pagar en dólares con tarjeta': 'Pay by card', 'Probá Premium gratis 14 días': 'Try Premium free for 14 days', 'Ya usaste la prueba gratis en este dispositivo. Te avisamos cuando se habilite el pago.': 'You have already used the free trial on this device. We will let you know when paid plans open.', '¡Listo! Tenés Premium gratis por 14 días en este dispositivo.': 'Done! You have free Premium for 14 days on this device.',
+    'Otros avisos vigentes en el sur': 'Other current warnings nearby', 'Pagar con Mercado Pago': 'Pay', 'Pagar con Pix o tarjeta': 'Pay by card', 'Pagar en dólares con tarjeta': 'Pay by card', 'Probá Premium gratis 7 días': 'Try Premium free for 7 days', 'Ya usaste la prueba gratis en este dispositivo. Te avisamos cuando se habilite el pago.': 'You have already used the free trial on this device. We will let you know when paid plans open.', '¡Listo! Tenés Premium gratis por 7 días en este dispositivo.': 'Done! You have free Premium for 14 days on this device.',
     'Pago único, no se renueva solo. Tenés 10 días para arrepentirte y pedir la devolución.': 'One-off payment, no auto-renewal. You have 10 days to change your mind and get a refund.',
     'Pagás en dólares · ': 'Prices in US dollars · ', 'Para ': 'For ', 'Para abrir directo la ciudad más cercana. No guardamos tu ubicación.': 'To open the nearest city straight away. We do not store your location.',
     'Para avisarte cuando aparece un aviso oficial nuevo.': 'To alert you when a new risk appears.', 'Para el verano': 'For summer', 'Para mostrarte el tiempo de tu punto exacto. No se guarda.': 'To show the weather at your exact spot. It is not stored.',
@@ -297,12 +297,31 @@
     [/^Fuente de los avisos: (.+)\.$/, 'Warnings source: $1.'],
     [/Alerta Sur|Aviso Sul/g, MARCA_EN]
   ];
+  /* Rayos en vivo: GOES-19 cubre EE.UU. y Canadá, no Australia ni Sudáfrica. Ahí se usa la traducción real. */
+  var RY = {
+    'Sin rayos a menos de 40 km en los últimos 15 min.': 'No lightning within 40 km in the last 15 min.',
+    'Sin rayos a menos de 300 km en los últimos 15 minutos.': 'No lightning within 300 km in the last 15 minutes.',
+    'No hay tormentas activas a menos de 300 km.': 'No active storms within 300 km.'
+  };
+  /* EE.UU. y Canadá traen avisos oficiales (NWS, Environment Canada): ahí "sin avisos" se dice tal cual */
+  var OF = {
+    'Sin avisos oficiales vigentes.': 'No official warnings in effect.', 'Sin avisos oficiales vigentes': 'No official warnings in effect',
+    'Sin avisos oficiales': 'No official warnings', 'Ningún aviso oficial vigente toca este punto.': 'No official warning covers this spot.',
+    'Sin avisos oficiales vigentes en la región.': 'No official warnings in the region.', 'Ningún aviso oficial vigente menciona granizo.': 'No official warning mentions hail.'
+  };
+  for (var k3 in OF) RY[k3] = OF[k3];
+  var SITIO = { us: 'weather.gov', ca: 'weather.gc.ca', za: 'weathersa.co.za' };
+  function conRayos() { var p = R.getAttribute('data-pc'); return p === 'us' || p === 'ca'; }
+  ['Sin rayos a menos de 40 km en los últimos 15 min.', 'Sin rayos a menos de 300 km en los últimos 15 minutos.', 'No hay tormentas activas a menos de 300 km.'].forEach(function (k) {
+    if (D[k]) D[k] = D[k].replace('in Australia', 'here');
+  });
   var PRE = Object.keys(D).filter(function (k) { return / $|: $/.test(k) && k.length > 3; }).sort(function (a, b) { return b.length - a.length; });
-  var VAL = {}; for (var k in D) VAL[D[k]] = 1;
+  var VAL = {}; for (var k in D) VAL[D[k]] = 1; for (var k2 in RY) VAL[RY[k2]] = 1;
 
-  function tr(t) { var r = tr0(t); return r === null ? null : r.replace(/Alerta Sur|Aviso Sul/g, MARCA_EN); }
+  function tr(t) { var r = tr0(t); if (r === null) return null; var st = SITIO[R.getAttribute('data-pc')]; if (st) r = r.replace(/bom\.gov\.au/g, st); return r.replace(/Alerta Sur|Aviso Sul/g, MARCA_EN); }
   function tr0(t) {
     var k = t.trim(); if (!k || VAL[k]) return null;
+    if (RY.hasOwnProperty(k) && conRayos()) return t.replace(k, RY[k]);
     if (D.hasOwnProperty(k)) return t.replace(k, D[k]);
     for (var i = 0; i < P.length - 1; i++) if (P[i][0].test(k)) { P[i][0].lastIndex = 0; return t.replace(k, k.replace(P[i][0], P[i][1])); }
     for (var j = 0; j < PRE.length; j++) if (k.indexOf(PRE[j]) === 0) return t.replace(PRE[j], D[PRE[j]]);
@@ -318,11 +337,12 @@
     for (var a = 0; a < ATR.length; a++) { var x = n.getAttribute(ATR[a]); if (x) { var y = tr(x); if (y !== null) n.setAttribute(ATR[a], y); } }
     for (var c = n.firstChild; c; c = c.nextSibling) nodo(c);
   }
-  /* fechas y horas en inglés de Australia */
+  /* fechas y horas en inglés: el formato del celular si está en inglés (en-US, en-CA, en-ZA...), si no el de Australia */
+  var LOC = (function () { var l = (navigator.language || ''); return /^en-(AU|US|CA|ZA|GB|NZ)/i.test(l) ? l : 'en-AU'; })();
   ['toLocaleDateString', 'toLocaleTimeString', 'toLocaleString'].forEach(function (f) {
-    var o = Date.prototype[f]; Date.prototype[f] = function (l, op) { if (typeof l === 'string' && /^(es|pt)/.test(l)) l = 'en-AU'; return o.call(this, l, op); };
+    var o = Date.prototype[f]; Date.prototype[f] = function (l, op) { if (typeof l === 'string' && /^(es|pt)/.test(l)) l = LOC; return o.call(this, l, op); };
   });
-  var IDF = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, op) { if (typeof l === 'string' && /^(es|pt)/.test(l)) l = 'en-AU'; return new IDF(l, op); };
+  var IDF = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, op) { if (typeof l === 'string' && /^(es|pt)/.test(l)) l = LOC; return new IDF(l, op); };
   Intl.DateTimeFormat.prototype = IDF.prototype; Intl.DateTimeFormat.supportedLocalesOf = IDF.supportedLocalesOf;
 
   function arrancar() {

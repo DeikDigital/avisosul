@@ -44,7 +44,7 @@ if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'llega
     header('Cache-Control: public, max-age=120');
     $multi = isset($_GET['p']);
     $ps = $multi ? explode(';', (string)$_GET['p']) : [($_GET['lat'] ?? '') . ',' . ($_GET['lon'] ?? '')];
-    $ry = rayos_datos(); $fresco = $ry && time() - (int)($ry['ultimo'] ?? 0) <= 45 * 60;
+    $ry = rayos_todos(); $fresco = $ry && time() - (int)($ry['ultimo'] ?? 0) <= 45 * 60;
     $out = [];
     foreach (array_slice($ps, 0, 11) as $q) {
         $x = array_map('floatval', explode(',', $q . ','));
