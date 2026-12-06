@@ -34,21 +34,25 @@
   var css = '.iaF{position:fixed;right:10px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:49;width:66px;height:66px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:bottom .25s}'
     + '.iaF .iaC{position:absolute;inset:0;animation:iaFl 3.6s ease-in-out infinite}.iaF .iaC img{width:100%;height:100%;display:block}'
     + '.iaF .iaC>i{margin:0;padding:0;min-width:0;min-height:0;max-width:none;font-size:0;line-height:0;box-sizing:border-box}'
-    + '.iaF .iaO{position:absolute;top:39%;width:9%;height:12%;background:#1b2433;border-radius:50%;animation:iaBl 4.6s infinite}.iaF .iaO::after{content:"";position:absolute;top:18%;left:22%;width:38%;height:32%;background:#fff;border-radius:50%}'
-    + '.iaF .iaO.l{left:63%}.iaF .iaO.r{left:76%}.iaF .iaSm{position:absolute;left:66.5%;top:51%;width:13%;height:6%;border:2.4px solid #1b2433;border-top:0;border-radius:0 0 99px 99px;transition:height .2s}'
-    + '.iaF .iaCk{position:absolute;top:50%;width:6%;height:3.5%;background:rgba(255,120,120,.55);border-radius:50%}.iaF .iaCk.l{left:58%}.iaF .iaCk.r{left:85%}'
-    + '.iaF:hover .iaSm,.iaF:focus-visible .iaSm{height:9%}.iaF:hover .iaC,.iaF:focus-visible .iaC{animation:iaHi .6s ease-in-out 2}'
+    + '.iaF .iaOj{position:absolute;top:41%;width:10.5%;height:14.5%;background:#1b2433;border-radius:50%;animation:iaBl 4.6s infinite}.iaF .iaOj::after{content:"";position:absolute;top:18%;left:22%;width:38%;height:32%;background:#fff;border-radius:50%}'
+    + '.iaF .iaOj.l{left:35%}.iaF .iaOj.r{left:56%}.iaF .iaSm{position:absolute;left:41%;top:60%;width:17%;height:8%;border:3px solid #1b2433;border-top:0;border-radius:0 0 99px 99px;transition:height .2s}'
+    + '.iaF .iaCk{position:absolute;top:58%;width:9%;height:5%;background:rgba(255,120,130,.5);border-radius:50%}.iaF .iaCk.l{left:24%}.iaF .iaCk.r{left:67%}'
+    + '.iaF:hover .iaSm,.iaF:focus-visible .iaSm{height:12%}.iaF:hover .iaC,.iaF:focus-visible .iaC{animation:iaHi .6s ease-in-out 2}'
     + '.iaF .iaPm,.iaF .iaK{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;white-space:nowrap}.iaF .iaPm{background:var(--amber);color:var(--amber-ink)}.iaF .iaK{display:none;background:var(--card);color:var(--text);border:1px solid var(--line)}'
     + '[data-plan="premium"] .iaF .iaPm{display:none}[data-plan="premium"] .iaF .iaK{display:block}'
     + '.iaF .iaTip{position:absolute;right:74px;bottom:22px;white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--line);padding:7px 11px;border-radius:12px 12px 2px 12px;font-size:13px;font-weight:700;opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s;pointer-events:none}.iaF .iaTip.on{opacity:1;transform:none}'
     + '@keyframes iaFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes iaBl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}@keyframes iaHi{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}'
     + '.ryB.iaTiene{padding-right:78px!important}.iaF.iaIn{position:absolute;right:10px;top:50%;bottom:auto;width:60px;height:60px;margin-top:-30px;z-index:2;transition:none}.iaF.iaIn .iaPm,.iaF.iaIn .iaK{bottom:0;font-size:8.5px;padding:0 5px}.iaF.iaIn .iaTip{display:none}'
-    + '.iaF .iaO{translate:var(--ex,0) var(--ey,0);transition:translate .18s ease-out,height .15s}.iaF .iaC img{rotate:var(--tl,0deg);transition:rotate .35s ease-out}'
-    + '.iaF.iaWow .iaO{height:15%;top:37.5%}.iaF.iaWow .iaSm{height:4%;width:7%;left:69.5%;border-radius:50%;border-top:2.4px solid #1b2433}'
-    + '.iaF.iaApr .iaC{animation:none;transform:scale(.86,.8) translateY(6%);transition:transform .08s}.iaF.iaFeliz .iaC{animation:iaRebote .5s ease-out}.iaF.iaFeliz .iaO{height:5%;top:42%;border-radius:99px 99px 0 0;background:none;border:2.2px solid #1b2433;border-bottom:0}.iaF.iaFeliz .iaO::after{display:none}.iaF.iaFeliz .iaSm{height:10%}'
+    + '.iaF .iaOj{translate:var(--ex,0) var(--ey,0);transition:translate .18s ease-out,height .15s}.iaF .iaC img{rotate:var(--tl,0deg);transition:rotate .35s ease-out}'
+    + '.iaF.iaWow .iaOj{height:18%;top:39%}.iaF.iaWow .iaSm{height:7%;width:8%;left:45.5%;top:61%;border-radius:50%;border-top:3px solid #1b2433}'
+    + '.iaF.iaApr .iaC{animation:none;transform:scale(.86,.8) translateY(6%);transition:transform .08s}.iaF.iaFeliz .iaC{animation:iaRebote .5s ease-out}.iaF.iaFeliz .iaOj{height:6%;top:45%;border-radius:99px 99px 0 0;background:none;border:3px solid #1b2433;border-bottom:0}.iaF.iaFeliz .iaOj::after{display:none}.iaF.iaFeliz .iaSm{height:12%}'
     + '.iaF.iaLlega .iaC{animation:iaLlega .6s cubic-bezier(.3,1.5,.5,1)}'
     + '@keyframes iaRebote{0%{transform:scale(.86,.8)}40%{transform:scale(1.12,1.08) translateY(-8%)}70%{transform:scale(.97,1.02)}100%{transform:none}}@keyframes iaLlega{0%{transform:translateY(-40%) scale(.4);opacity:0}100%{transform:none;opacity:1}}'
-    + '@media (prefers-reduced-motion:reduce){.iaF .iaC,.iaF .iaO,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
+    + '.iaF .iaCh{position:absolute;top:3%;right:0;display:flex;gap:2px;align-items:center;padding:4px 5px;border-radius:9px 9px 9px 2px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:1}.iaF .iaCh b{width:4px;height:4px;border-radius:50%;background:#2b6fd6;animation:iaPun 1.2s infinite}.iaF .iaCh b:nth-child(2){animation-delay:.15s}.iaF .iaCh b:nth-child(3){animation-delay:.3s}'
+    + '.iaF::before{content:"";position:absolute;inset:8%;border-radius:50%;border:2px solid var(--amber);opacity:0;pointer-events:none}.iaF.iaLlama::before{animation:iaOnda 1.4s ease-out 2}.iaF.iaLlama .iaC{animation:iaSalto .9s ease-in-out}'
+    + '.iaF.iaArr{bottom:auto}'
+    + '@keyframes iaPun{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-3px);opacity:1}}@keyframes iaOnda{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.5);opacity:0}}@keyframes iaSalto{0%,100%{transform:none}20%{transform:translateY(-14%) rotate(-6deg)}40%{transform:translateY(0) scale(1.06,.94)}60%{transform:translateY(-7%) rotate(5deg)}80%{transform:none}}'
+    + '@media (prefers-reduced-motion:reduce){.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
     + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
     + '.iaP[hidden],.iaF[hidden],.iaS[hidden]{display:none}.iaS{position:fixed;inset:0;z-index:59;background:var(--scrim)}'
     + '.iaH{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.iaH b{flex:1;font-size:16px}.iaH small{font-size:11px;color:var(--muted);font-weight:600}'
@@ -70,7 +74,7 @@
 
   var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H13l-4 3v-3z"/><path d="M10 12h.01M13.5 12h.01"/></svg>';
   /* la nube del logo con carita: es el botón flotante del asistente */
-  var NUBE = '<span class="iaC" aria-hidden="true"><img src="/assets/logo-nube.png?v=3" alt="" width="70" height="70"><i class="iaO l"></i><i class="iaO r"></i><i class="iaCk l"></i><i class="iaCk r"></i><i class="iaSm"></i></span>';
+  var NUBE = '<span class="iaC" aria-hidden="true"><img src="/assets/nube-asistente.webp?v=1" alt="" width="70" height="70"><i class="iaCh"><b></b><b></b><b></b></i><i class="iaOj l"></i><i class="iaOj r"></i><i class="iaCk l"></i><i class="iaCk r"></i><i class="iaSm"></i></span>';
   var F = document.createElement('button'); F.type = 'button'; F.className = 'iaF'; F.hidden = true;
   var S = document.createElement('div'); S.className = 'iaS'; S.hidden = true;
   var P = document.createElement('div'); P.className = 'iaP'; P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); P.setAttribute('aria-labelledby', 'iaT');
@@ -162,12 +166,20 @@
   function ubicar() {
     pend = 0; var bg = document.getElementById('ryBig');
     if (bg && bg !== VIGILO && window.IntersectionObserver) { VIGILO = bg; new IntersectionObserver(function (es) { VISTO = es[0].isIntersecting; pedirUbicar() }, { rootMargin: '-40px 0px 0px 0px' }).observe(bg) }
-    var dentro = MQ.matches && bg && !bg.hidden && VISTO, antes = F.classList.contains('iaIn');
+    var dentro = MQ.matches && bg && !bg.hidden && VISTO;
     if (dentro) { if (F.parentNode !== bg) bg.appendChild(F); F.classList.add('iaIn'); bg.classList.add('iaTiene') }
     else { if (F.parentNode !== document.body) document.body.appendChild(F); F.classList.remove('iaIn'); if (bg) bg.classList.remove('iaTiene') }
-    if (antes !== !!dentro && !F.hidden) momento('iaLlega', 650);   // al anclarse o volver al cuadro, entra con un saltito
+    /* al bajar, en el celular queda anclada justo debajo de la barra fija de riesgo de arriba (#fx) */
+    var fx = document.getElementById('fx'), arriba = !dentro && MQ.matches && fx && !fx.hidden;
+    if (arriba) { F.classList.add('iaArr'); F.style.top = (fx.offsetTop + fx.offsetHeight + 8) + 'px'; F.style.right = Math.max(6, window.innerWidth - fx.offsetLeft - fx.offsetWidth) + 'px' }
+    else if (F.classList.contains('iaArr')) { F.classList.remove('iaArr'); F.style.top = ''; F.style.right = '' }
+    var modo = dentro ? 'c' : arriba ? 'a' : 'f';
+    if (modo !== MODO && !F.hidden) momento('iaLlega', 650); MODO = modo;   // al anclarse o volver al cuadro, entra con un saltito
   }
-  var VIGILO = null, VISTO = true;
+  var VIGILO = null, VISTO = true, MODO = '';
+  window.addEventListener('resize', pedirUbicar);
+  /* para que se note que es un botón: cada tanto salta y hace una onda, más seguido al principio */
+  var llamadas = 0; (function llamar() { setTimeout(function () { if (!F.hidden && !abierto && !document.hidden) momento('iaLlama', 2900); llamadas++; llamar() }, llamadas < 3 ? 6000 : 15000) })();
   function momento(c, ms) { F.classList.remove(c); void F.offsetWidth; F.classList.add(c); clearTimeout(F['_' + c]); F['_' + c] = setTimeout(function () { F.classList.remove(c) }, ms) }
 
   /* la nube está viva: mira hacia donde tocás o movés el mouse, se sorprende si tocás la pantalla,
