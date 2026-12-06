@@ -42,7 +42,7 @@
     + '[data-plan="premium"] .iaF .iaPm{display:none}[data-plan="premium"] .iaF .iaK{display:block}'
     + '.iaF .iaTip{position:absolute;right:74px;bottom:22px;white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--line);padding:7px 11px;border-radius:12px 12px 2px 12px;font-size:13px;font-weight:700;opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s;pointer-events:none}.iaF .iaTip.on{opacity:1;transform:none}'
     + '@keyframes iaFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes iaBl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}@keyframes iaHi{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}'
-    + '.ryB.iaTiene{padding-right:78px!important}.iaF.iaIn{position:absolute;right:10px;top:50%;bottom:auto;width:60px;height:60px;margin-top:-30px;z-index:2;transition:none}.iaF.iaIn .iaPm,.iaF.iaIn .iaK{bottom:0;font-size:8.5px;padding:0 5px}.iaF.iaIn .iaTip{display:none}'
+    + '.now.iaTiene{position:relative}.now.iaTiene .clk{visibility:hidden}.iaF.iaIn{position:absolute;right:auto;bottom:auto;width:66px;height:66px;margin:0;z-index:3;transition:left .8s cubic-bezier(.45,0,.3,1),top .8s cubic-bezier(.45,0,.3,1)}.iaF.iaViaja .iaC{animation:iaSalta .8s cubic-bezier(.3,0,.4,1)!important}.iaF.iaHop .iaC{animation:iaHop 1.1s ease-in-out}@keyframes iaSalta{0%{transform:scale(1.12,.84)}14%{transform:translateY(-12%) scale(.94,1.1)}50%{transform:translateY(-85%) rotate(-8deg)}86%{transform:translateY(-6%) scale(.96,1.06)}93%{transform:scale(1.14,.84)}100%{transform:none}}@keyframes iaHop{0%,36%,72%,100%{transform:none}8%,44%{transform:scale(1.1,.86)}20%{transform:translateY(-26%) scale(.95,1.08)}56%{transform:translateY(-16%) scale(.97,1.05)}30%,66%{transform:scale(1.08,.9)}}.iaF.iaIn .iaPm,.iaF.iaIn .iaK{bottom:0;font-size:8.5px;padding:0 5px}.iaF.iaIn .iaTip,.iaF.iaIn .iaCh{display:none}'
     + '.iaF .iaOj{translate:var(--ex,0) var(--ey,0);transition:translate .18s ease-out,height .15s}.iaF .iaC img{rotate:var(--tl,0deg);transition:rotate .35s ease-out}'
     + '.iaF.iaWow .iaOj{height:18%;top:39%}.iaF.iaWow .iaSm{height:7%;width:8%;left:45.5%;top:61%;border-radius:50%;border-top:3px solid #1b2433}'
     + '.iaF.iaApr .iaC{animation:none;transform:scale(.86,.8) translateY(6%);transition:transform .08s}.iaF.iaFeliz .iaC{animation:iaRebote .5s ease-out}.iaF.iaFeliz .iaOj{width:9%;height:9%;top:44%;border-radius:2px;background:none;border:0;border-left:3px solid #1b2433;border-top:3px solid #1b2433;transform:rotate(45deg);animation:none}.iaF.iaFeliz .iaOj::after{display:none}.iaF.iaFeliz .iaSm{height:12%}'
@@ -71,7 +71,7 @@
     + '.iaF.iaN1 .iaSm,.iaF.iaN2 .iaSm{height:2.5%;top:63%;border-radius:3px}.iaF.iaN3 .iaSm{height:6%;top:63%;border:3px solid #1b2433;border-bottom:0;border-radius:99px 99px 0 0}.iaF.iaN1 .iaCk,.iaF.iaN2 .iaCk,.iaF.iaN3 .iaCk{opacity:.35}'
     + '@keyframes iaGira{to{rotate:360deg}}@keyframes iaCae{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(170%);opacity:0}}@keyframes iaNieva{0%{transform:translate(0,0);opacity:0}20%{opacity:1}50%{transform:translate(60%,90%)}100%{transform:translate(-30%,220%);opacity:0}}'
     + '@keyframes iaSopla{0%{transform:translateX(-30%);opacity:0}20%{opacity:1}100%{transform:translateX(260%);opacity:0}}@keyframes iaDestello{0%,82%,100%{opacity:0}84%,90%{opacity:1}87%{opacity:.3}}@keyframes iaFlash{0%,82%,100%{filter:brightness(.62) saturate(.6) contrast(1.1)}85%,89%{filter:brightness(1.25) saturate(.8)}}'
-    + '@media (prefers-reduced-motion:reduce){.iaF .iaSol,.iaF .iaFx>i,.iaF.iaE-rayo .iaC img,.iaF .iaSo,.iaF.iaSaluda .iaMn,.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
+    + '@media (prefers-reduced-motion:reduce){.iaF .iaSol,.iaF .iaFx>i,.iaF.iaE-rayo .iaC img,.iaF .iaSo,.iaF.iaSaluda .iaMn,.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC,.iaF.iaViaja .iaC,.iaF.iaHop .iaC{animation:none!important}.iaF.iaIn{transition:none}.iaF .iaC img{rotate:none}}'
     + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(82vh,660px);display:flex;flex-direction:column;overflow:hidden;color:var(--text);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#bfe3ff 0,#e9f5ff 120px,#f7fbff 100%);box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:iaSube .35s cubic-bezier(.2,1.2,.4,1)}'
     + '[data-theme="dark"] .iaP,:root:not([data-theme="light"]) .iaP{background:linear-gradient(180deg,#2a4f7a 0,#16283f 130px,#101d2e 100%)}'
     + '.iaP::before,.iaP::after{content:"";position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(1px)}.iaP::before{width:140px;height:44px;top:96px;left:-40px;box-shadow:60px -14px 0 6px rgba(255,255,255,.35);animation:iaNubeFondo 26s linear infinite}.iaP::after{width:110px;height:34px;top:58%;right:-50px;box-shadow:-46px -10px 0 4px rgba(255,255,255,.25);animation:iaNubeFondo 34s linear infinite reverse;opacity:.6}'
@@ -221,20 +221,38 @@
   /* en celulares la nube va a la derecha, dentro del cuadro de riesgo de ahora (#ryBig), donde no tapa nada;
      si ese cuadro no está (sin datos) o en PC, queda flotante abajo a la derecha */
   var MQ = window.matchMedia ? window.matchMedia('(max-width:1099px)') : { matches: false }, pend = 0;
+  /* en el celular, Nimbus vive en el cuadro "Ahora", en el lugar del reloj grande (la hora sigue en el cuadro de abajo);
+     cada tanto salta a otro cuadro, se sienta en su borde, saluda y vuelve */
+  function rel(el, card) { var a = el.getBoundingClientRect(), b = card.getBoundingClientRect(); return { l: a.left - b.left, t: a.top - b.top, w: a.width, h: a.height } }
+  function casa() { var ck = q('bigClock'), card = CARD; if (!ck || !card) return; var h = ck.parentNode, r = rel(h, card);
+    F.style.left = Math.round(r.l + r.w - 62) + 'px'; F.style.top = Math.round(r.t + r.h / 2 - 32) + 'px' }
   function ubicar() {
-    pend = 0; var bg = document.getElementById('ryBig');
-    if (bg && bg !== VIGILO && window.IntersectionObserver) { VIGILO = bg; new IntersectionObserver(function (es) { VISTO = es[0].isIntersecting; pedirUbicar() }, { rootMargin: '-40px 0px 0px 0px' }).observe(bg) }
-    var dentro = MQ.matches && bg && !bg.hidden && VISTO;
-    if (dentro) { if (F.parentNode !== bg) bg.appendChild(F); F.classList.add('iaIn'); bg.classList.add('iaTiene') }
-    else { if (F.parentNode !== document.body) document.body.appendChild(F); F.classList.remove('iaIn'); if (bg) bg.classList.remove('iaTiene') }
+    pend = 0; var ck = q('bigClock'), card = ck && ck.closest('.now'), h = ck && ck.parentNode; CARD = card;
+    if (h && h !== VIGILO && window.IntersectionObserver) { VIGILO = h; new IntersectionObserver(function (es) { VISTO = es[0].isIntersecting; pedirUbicar() }, { rootMargin: '-30px 0px 0px 0px' }).observe(h) }
+    var dentro = MQ.matches && card && !card.hidden && card.offsetParent !== null && VISTO;
+    if (dentro) { if (F.parentNode !== card) card.appendChild(F); F.classList.add('iaIn'); card.classList.add('iaTiene'); F.style.right = ''; if (!VIAJE) casa() }
+    else { volver(true); if (F.parentNode !== document.body) document.body.appendChild(F); F.classList.remove('iaIn'); F.style.left = ''; if (card) card.classList.remove('iaTiene') }
     /* al bajar, en el celular queda anclada justo debajo de la barra fija de riesgo de arriba (#fx) */
     var fx = document.getElementById('fx'), arriba = !dentro && MQ.matches && fx && !fx.hidden;
     if (arriba) { F.classList.add('iaArr'); F.style.top = (fx.offsetTop + fx.offsetHeight + 8) + 'px'; F.style.right = Math.max(6, window.innerWidth - fx.offsetLeft - fx.offsetWidth) + 'px' }
     else if (F.classList.contains('iaArr')) { F.classList.remove('iaArr'); F.style.top = ''; F.style.right = '' }
+    else if (!dentro) F.style.top = '';
     var modo = dentro ? 'c' : arriba ? 'a' : 'f';
     if (modo !== MODO && !F.hidden) momento('iaLlega', 650); MODO = modo;   // al anclarse o volver al cuadro, entra con un saltito
   }
+  var CARD = null, VIAJE = 0, VT = [], visitas = 0, ULTV = Date.now();
+  function volver(ya) { VT.forEach(clearTimeout); VT = []; if (VIAJE && !ya) { momento('iaViaja', 820); casa() } VIAJE = 0 }
+  function visitar() {
+    if (!CARD || !F.classList.contains('iaIn') || VIAJE) return;
+    var ds = [q('ryBig'), q('wxHoy'), q('wxHoy') && q('wxHoy').nextElementSibling].filter(function (e) { return e && !e.hidden && e.offsetParent !== null });
+    if (!ds.length) return; var el = ds[visitas % ds.length], r = rel(el, CARD); visitas++; ULTV = Date.now(); VIAJE = 1;
+    momento('iaViaja', 820); F.style.left = Math.round(r.l + r.w - 74) + 'px'; F.style.top = Math.round(r.t - 34) + 'px';
+    VT.push(setTimeout(function () { if (NIVEL < 3) momento('iaSaluda', 2200); else momento('iaHop', 1100) }, 850));
+    VT.push(setTimeout(function () { momento('iaViaja', 820); casa() }, 3600));
+    VT.push(setTimeout(function () { VIAJE = 0; VT = [] }, 4450));
+  }
   var VIGILO = null, VISTO = true, MODO = '';
+  F.addEventListener('pointerdown', function () { if (VIAJE) volver() });
   window.addEventListener('resize', pedirUbicar);
   /* para que se note que es un botón: cada tanto salta y hace una onda, más seguido al principio */
   /* la nube se viste según el tiempo y la alerta de ahora del lugar elegido: sol, lluvia, granizo, rayos, viento o nieve,
@@ -259,7 +277,12 @@
   var ACT = Date.now(), ULT = 0, saludos = 0;
   ['pointerdown', 'keydown', 'scroll'].forEach(function (n) { window.addEventListener(n, function () { ACT = Date.now() }, { passive: true }) });
   setInterval(function () { if (F.hidden || abierto || document.hidden) return; var t = Date.now();
-    if (t - ACT > 4000 && t - ULT > (saludos < 3 || NIVEL >= 2 ? 7000 : 14000)) { ULT = t; saludos++; if (NIVEL < 3) momento('iaSaluda', 2600); if (saludos <= 3 || NIVEL >= 2) momento('iaLlama', 2900) } }, 1000);
+    if (VIAJE) return;
+    /* en su casa (cuadro Ahora): saltitos para mostrar que está, y cada tanto viaja a otro cuadro */
+    if (F.classList.contains('iaIn') && t - ACT > 3000 && t - ULTV > (visitas < 2 ? 11000 : 24000) && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) { visitar(); ULT = t; return }
+    if (t - ACT > 4000 && t - ULT > (saludos < 3 || NIVEL >= 2 ? 7000 : 14000)) { ULT = t; saludos++;
+      if (F.classList.contains('iaIn') && saludos % 2) { momento('iaHop', 1100); return }
+      if (NIVEL < 3) momento('iaSaluda', 2600); if (saludos <= 3 || NIVEL >= 2) momento('iaLlama', 2900) } }, 1000);
   function momento(c, ms) { F.classList.remove(c); void F.offsetWidth; F.classList.add(c); clearTimeout(F['_' + c]); F['_' + c] = setTimeout(function () { F.classList.remove(c) }, ms) }
 
   /* la nube está viva: mira hacia donde tocás o movés el mouse, se sorprende si tocás la pantalla,
