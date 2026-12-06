@@ -13,4 +13,7 @@
     <string name="rayos_km">⚡ %1$d rayos · %2$d km</string>
     <string name="llega">llega en ~%1$d min</string>
     <string name="act">Actualizado %1$s</string>
+    <string name="nimbus_preguntar">Preguntale a Nimbus</string>
+    <string name="nimbus_btn">💬 Preguntale a Nimbus</string>
+    <string name="nimbus_hablar">Hablale a Nimbus</string>
 </resources>

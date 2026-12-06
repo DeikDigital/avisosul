@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Aviso Sul</string>
+    <string name="nimbus_preguntar">Pergunte ao Nimbus</string>
+    <string name="nimbus_btn">💬 Pergunte ao Nimbus</string>
+    <string name="nimbus_hablar">Falar com o Nimbus</string>
 </resources>

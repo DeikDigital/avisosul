@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_fondo"
     android:orientation="vertical" android:padding="12dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/logo_nube" android:contentDescription="@null" />
+        <ImageView android:id="@+id/nimbus" android:layout_width="62dp" android:layout_height="62dp" android:src="@drawable/nimbus_nube_c" android:contentDescription="@string/nimbus_preguntar" />
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="8dp">
             <TextView android:id="@+id/ciudad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto2" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
@@ -25,5 +25,11 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
         <TextView android:id="@+id/rayos" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="@color/texto2" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/act" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto2" android:textSize="11sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/btnNimbus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:background="@drawable/boton_nimbus"
+            android:gravity="center" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="@string/nimbus_btn" android:textColor="#1B2433" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/btnVoz" android:layout_width="44dp" android:layout_height="match_parent" android:background="@drawable/boton_nimbus" android:layout_marginStart="6dp"
+            android:gravity="center" android:text="🎤" android:textSize="16sp" android:contentDescription="@string/nimbus_hablar" />
     </LinearLayout>
 </LinearLayout>
