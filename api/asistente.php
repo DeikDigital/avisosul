@@ -118,6 +118,20 @@ function as_preguntar($cfg, $pregunta, $slug, $lang, $pantalla, $hist) {
     return as_llamar($cfg['api_key'], as_sistema($lang, $marca), $msgs);
 }
 
+/* Cupo diario: hash del usuario (no se guarda el email), reservar antes de llamar y devolver si la IA falla. Lo usan la app y WhatsApp. */
+function as_usuario($em) { return substr(hash('sha256', 'as|' . $em), 0, 16); }
+function as_reservar($cfg, $u) {   // -> [error|null, quedan]
+    $tu = as_tope_usuario($cfg); $td = as_tope_dia($cfg);
+    return con_archivo('asistente_uso.json', function ($d) use ($u, $tu, $td) {
+        $h = as_hoy(); $x = $d['dias'][$h] ?? ['n' => 0, 'in' => 0, 'out' => 0, 'err' => 0, 'u' => []];
+        if ($x['n'] >= $td) return [$d, ['tope_dia', 0]];
+        $n = (int)($x['u'][$u] ?? 0); if ($n >= $tu) return [$d, ['tope', 0]];
+        $x['n']++; $x['u'][$u] = $n + 1; $d['dias'][$h] = $x; $d['dias'] = array_slice($d['dias'] ?? [], -62, null, true);
+        return [$d, [null, $tu - $n - 1]];
+    });
+}
+function as_devolver($u) { con_archivo('asistente_uso.json', function ($d) use ($u) { $h = as_hoy(); if (!empty($d['dias'][$h]['u'][$u])) { $d['dias'][$h]['u'][$u]--; $d['dias'][$h]['n']--; } return [$d, true]; }); }
+
 function as_limpiar($s, $max) { $s = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)$s); return mb_substr(trim($s), 0, $max); }
 
 if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'asistente.php') {
@@ -137,20 +151,14 @@ if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'asist
     foreach (array_slice(is_array($e['hist'] ?? null) ? $e['hist'] : [], -3) as $x) { $q = as_limpiar($x['q'] ?? '', 500); $a = as_limpiar($x['a'] ?? '', 1200); if ($q !== '' && $a !== '') $hist[] = ['q' => $q, 'a' => $a]; }
 
     // reserva el cupo antes de llamar (dos pedidos a la vez no pasan el tope); si la IA falla, se devuelve
-    $u = substr(hash('sha256', 'as|' . $em), 0, 16); $tu = as_tope_usuario($cfg); $td = as_tope_dia($cfg);
-    $r = con_archivo('asistente_uso.json', function ($d) use ($u, $tu, $td) {
-        $h = as_hoy(); $x = $d['dias'][$h] ?? ['n' => 0, 'in' => 0, 'out' => 0, 'err' => 0, 'u' => []];
-        if ($x['n'] >= $td) return [$d, ['tope_dia', 0]];
-        $n = (int)($x['u'][$u] ?? 0); if ($n >= $tu) return [$d, ['tope', 0]];
-        $x['n']++; $x['u'][$u] = $n + 1; $d['dias'][$h] = $x; $d['dias'] = array_slice($d['dias'] ?? [], -62, null, true);
-        return [$d, [null, $tu - $n - 1]];
-    });
+    $u = as_usuario($em);
+    $r = as_reservar($cfg, $u);
     if ($r[0]) salir(['ok' => false, 'error' => $r[0], 'quedan' => 0], 429);
 
     [$txt, $err, $uso] = as_preguntar($cfg, $preg, $slug, $lang, $pant, $hist);
     as_registrar($u, $uso, $err && $err !== 'refusal' ? $err : null);
     if ($txt === null) {
-        con_archivo('asistente_uso.json', function ($d) use ($u) { $h = as_hoy(); if (!empty($d['dias'][$h]['u'][$u])) { $d['dias'][$h]['u'][$u]--; $d['dias'][$h]['n']--; } return [$d, true]; });
+        as_devolver($u);
         salir(['ok' => false, 'error' => $err === 'refusal' ? 'fuera_tema' : 'ia', 'quedan' => $r[1] + 1]);
     }
     salir(['ok' => true, 'respuesta' => $txt, 'quedan' => $r[1]]);
