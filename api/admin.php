@@ -249,6 +249,10 @@ if ($acao === 'bienvenida' || $acao === 'bv_prueba') {   // secuencia de bienven
     foreach ([0, 1, 2] as $p) { [$as, $tx] = bv_mail($p, $pais, $em); $r[] = (bool)enviar_mail($em, $as, $tx, $pais === 'ar' ? 'Alerta Sur' : 'Aviso Sul'); }
     salir(['ok' => !in_array(false, $r, true), 'enviados' => $r]);
 }
+if ($acao === 'calendario') {   // países y temporadas (rotación para tener 1 o 2 campañas prendidas por día). Solo lectura.
+    require_once __DIR__ . '/anuncios_auto.php'; require_once __DIR__ . '/_calendario.php';
+    salir(['ok' => true] + calendario_paises());
+}
 if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sala/): todo en un solo pedido. Solo lectura, salvo sala_cmd (orden del panel táctil a la pantalla grande)
     if ($acao === 'sala_cmd') {
         $c = ['id' => time() . '-' . mt_rand(100, 999), 't' => time(), 'cmd' => preg_replace('/[^a-z_]/', '', (string)($e['cmd'] ?? '')), 'arg' => mb_substr((string)($e['arg'] ?? ''), 0, 140)];
@@ -354,7 +358,8 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $gasto = $g ?: null;
     } catch (Throwable $x) { $ads = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     usort($altas, fn($a, $b) => $b['t'] <=> $a['t']);
-    salir(['ok' => true, 'ahora' => $ahora, 'ciudades' => array_values($ciu), 'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
+    $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
+    salir(['ok' => true, 'ahora' => $ahora, 'calendario' => $cal, 'ciudades' => array_values($ciu),'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
         'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);

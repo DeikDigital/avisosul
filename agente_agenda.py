@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Agenda de tormentas: para cada uno de los próximos 10 días, qué ciudades tienen más chance de tormenta fuerte
-(Australia primero, después Argentina, Brasil y Estados Unidos), para tener campañas candidatas todos los días.
+(primero donde se puede cobrar: Argentina y Brasil; después Australia y Estados Unidos), para tener campañas candidatas todos los días.
 Fuente: ECMWF IFS (datos abiertos CC-BY-4.0), corrida de 00 o 12 UTC hasta 240 h, cada 6 h.
 Por ciudad y paso: energía para tormentas (MUCAPE), lluvia convectiva de las últimas 6 h y racha máxima.
 Corre en GitHub Actions dos veces por día. No crea ni activa campañas: solo arma la lista.
@@ -12,7 +12,9 @@ import agente_pronostico as ap
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 PASOS = list(range(0, 241, 6))
 MAX_CAMPANAS = 2                      # regla de Deik hasta los primeros USD 1.000 en Premium
-PRIORIDAD = {"au": 0, "ar": 1, "br": 1, "us": 2}
+# Primero los países donde hoy se puede cobrar (Brasil: Hotmart; Argentina: Mercado Pago). Australia y EE.UU. cobran
+# con Paddle, que todavía no está aprobado: cuando lo esté, poner AVISOSUL_AGENDA_PADDLE=1 en el workflow (o editar aquí).
+PRIORIDAD = {"au": 0, "ar": 1, "br": 1, "us": 2} if os.environ.get("AVISOSUL_AGENDA_PADDLE") == "1" else {"ar": 0, "br": 0, "au": 1, "us": 2}
 NOMBRE_PAIS = {"au": "Australia", "ar": "Argentina", "br": "Brasil", "us": "Estados Unidos"}
 CON_CAMPANA = {"curitiba", "saopaulo"}  # ciudades que ya tienen campaña armada en Meta (pausada)
 

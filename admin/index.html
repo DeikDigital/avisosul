@@ -19,6 +19,9 @@
   .est{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:4px;margin-left:6px}.est.si{background:var(--ok);color:#05351c}.est.no{background:#5a2a2a;color:#ffd0cc}
   .pz input,.pz select{width:auto;font-size:14px;padding:6px}.pz td{vertical-align:middle}.pz .n{width:90px}.pz .f{width:140px}.pz .t{width:170px}.pz .l{width:330px}.pz{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;border-top:1px solid var(--line)}
+  .cal td,.cal th{padding:4px 5px;border-top:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}.cal th{color:var(--mut);font-weight:700}.cal td:first-child{white-space:nowrap}
+  .mz{display:flex;gap:2px}.mz i{display:block;width:13px;height:13px;border-radius:2px;background:#0f1b2b}.mz i.t1{background:#6b5a2a}.mz i.t2{background:var(--amber)}.mz i.hoy{outline:2px solid #fff;outline-offset:1px}
+  .sem{font-weight:800;padding:2px 8px;border-radius:4px}.sem.ok{background:var(--ok);color:#05351c}.sem.falta{background:#5a2a2a;color:#ffd0cc}.sem.pasado{background:var(--amber);color:#2e2000}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -38,6 +41,14 @@
 
   <div id="panel" hidden>
     <p class="mut">Sesión: <b id="quien"></b> · <a href="#" id="salir" style="color:var(--amber)">salir</a></p>
+
+    <section class="card" id="secCal">
+      <h2>Países y temporadas <span class="est" id="eCal"></span></h2>
+      <p class="mut">Objetivo: siempre entre 1 y 2 campañas prendidas por día, todo el año, rotando países por temporada de tormentas. Se actualiza solo con el agente de anuncios.</p>
+      <p id="calHoy"></p>
+      <div style="overflow-x:auto"><table class="cal" id="tCal"></table></div>
+      <p class="mut">Cuadritos: enero a diciembre (ámbar = temporada fuerte, marrón = algo, borde blanco = este mes).</p>
+    </section>
 
     <section class="card" id="secPrecios">
       <h2>Precios y ofertas</h2>
@@ -239,7 +250,17 @@
   function fecha(t){var d=new Date(t*1000);return d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
   var ERR={no_admin:'Ese email no es administrador.',falta_hottok:'Falta el Hottok.',token_invalido:'Mercado Pago rechazó el token: revisá que sea el de producción.',formato_token:'El token tiene que empezar con APP_USR-.',falta_token:'Falta el Access Token.',url_mensal:'El enlace Mensal no es de Hotmart.',url_temporada:'El enlace de Temporada no es de Hotmart.',url_anual:'El enlace Anual no es de Hotmart.',pd_formato_key:'Esa no parece una API key de Paddle (empieza con pdl_).',pd_entorno:'La API key no es del entorno elegido (Sandbox o Live).',pd_producto:'El ID del producto empieza con pro_.',pd_cliente:'El token del lado del cliente empieza con test_ o live_.',pd_faltan:'Faltan la API key o el ID del producto.',pd_key_invalida:'Paddle rechazó la API key.',pd_producto_no:'Paddle no encontró ese producto en este entorno.'};
   function login(){$('login').hidden=false;$('panel').hidden=true}
-  function estado(){try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
+  function calVer(){api('/api/admin.php',{acao:'calendario',token:tok}).then(function(j){if(!j.ok)return;var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    var e=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    var st={ok:'en objetivo',falta:'sin campañas',pasado:'pasado del tope'};$('eCal').textContent=j.n+' de '+j.objetivo.min+'–'+j.objetivo.max+' · '+st[j.semaforo];$('eCal').className='est '+(j.semaforo==='ok'?'si':'no');
+    var pr=j.prendidas.map(function(x){return e(x.n)}).join(', ');var pp=j.propuestas.map(function(x){return e(x.n)}).join(', ');
+    var ls=j.paises.filter(function(x){return j.listos_hoy.indexOf(x.c)>=0}).map(function(x){return x.f+' '+e(x.n)}).join(', ');
+    $('calHoy').innerHTML='Prendidas ahora: <b>'+(pr||'ninguna')+'</b>'+(pp?' · Propuestas sin campaña: '+pp:'')+'<br>Pueden sumar campañas este mes (temporada fuerte y cobrando): <b>'+(ls||'ninguno')+'</b>'+(j.paddle_vivo?'':'<br><span class="mut">Australia y EE.UU. esperan a Paddle en vivo.</span>');
+    $('tCal').innerHTML='<tr><th>País</th><th>Temporada</th><th>Disparo</th><th>Cobro</th><th>Estado</th></tr>'+j.paises.map(function(x){
+      var mz='<div class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===j.mes?' hoy':'')+'" title="'+M[i]+'"></i>'}).join('')+'</div>';
+      var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
+      return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
+  function estado(){try{calVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;

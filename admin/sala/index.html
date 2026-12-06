@@ -170,6 +170,11 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
 #redC p{font-size:12px;color:var(--bruma);margin:4px 0 8px;line-height:1.35}
 .irL{mix-blend-mode:screen;filter:contrast(1.5) brightness(.85)}
 @media(max-width:1400px){.ven{width:310px;right:266px}.foco{max-width:420px}.capas{left:298px!important}}
+.tmp{margin-top:14px;font-size:13px;pointer-events:auto}.tmp h2{font-size:14px;font-weight:400;color:var(--bruma);margin:0 0 6px}
+.tmp .ob{margin:0 0 6px}.tmp .ob b{font-weight:600}.tmp .ob.ok b{color:#3ddc84}.tmp .ob.falta b{color:#ff8a7a}.tmp .ob.pasado b{color:var(--rayo)}
+.tmp .r{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:2px 0;white-space:nowrap}.tmp .r .nm{color:var(--bruma);overflow:hidden;text-overflow:ellipsis}.tmp .r.f .nm{color:var(--hielo)}
+.tmp .mz{display:flex;gap:1px}.tmp .mz i{display:block;width:6px;height:10px;border-radius:1px;background:rgba(255,255,255,.08)}.tmp .mz i.t1{background:rgba(255,178,56,.38)}.tmp .mz i.t2{background:var(--rayo)}.tmp .mz i.hoy{outline:1px solid #fff}
+.tmp .on{color:#3ddc84;font-weight:600}.tmp .pg{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:none}.tmp .pg.no{background:#6b7590}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
 <div id="map"></div>
@@ -186,6 +191,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
   <div class="hora"><b id="ck">00:00</b><small id="cd"></small></div>
   <div class="globo"><canvas id="glC"></canvas><div class="dt" id="glD"></div></div>
   <div class="est" id="est"></div><div class="est" id="ryE" style="margin-top:4px"></div><div class="est" id="ryLl" style="margin-top:4px"></div><div class="seg" id="seg"></div>
+  <div class="tmp" id="tmp"></div>
   <div class="feed"><h2>Lo último</h2><div id="log"></div></div>
 </div>
 <div class="foco" id="foco" hidden data-nom="Ciudad"></div>
@@ -215,7 +221,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
 
 <div class="puerta" id="gate" hidden><div><p>Para abrir la sala, entrá primero como administrador en <a href="/admin/">/admin/</a> y volvé a esta página.</p></div></div>
 <script src="leaflet.js"></script>
-<script src="mundo.js?v=1"></script>
+<script src="mundo.js?v=2"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
@@ -297,7 +303,7 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
     j.vecinos.forEach(function(x){ev.push(['v',x.t,(TIPO[x.tipo]||'⚠️')+' Vecino reporta '+esc(x.tipo)+(x.tx?': '+esc(x.tx):''),'z'+x.t+x.lat])});al.forEach(function(x){ev.push(['a',x.av[0]&&x.av[0].d||j.ahora,esc(x.n)+' con '+NIV[x.niv],'l'+x.s+x.niv])});
     ev.sort(function(a,b){return a[1]-b[1]});var primera=!vistos;if(primera)vistos={};
     ev.forEach(function(e){if(vistos[e[3]])return;vistos[e[3]]=1;log(e[0],e[1],e[2]);if(!primera){if(e[0]==='p'){bip(880,.5);cartel('Venta Premium','','msg',6000)}else if(e[0]==='r')bip(660);else if(e[0]==='a')bip(330,.6)}});
-    pintaSeg();capasPinta();if(window.SM)SM.pinta(j);if(foco)pintaFocoActual();else if(primera)general();
+    pintaSeg();tmpPinta(j.calendario);capasPinta();if(window.SM)SM.pinta(j);if(foco)pintaFocoActual();else if(primera)general();
     if(j.cmd&&j.cmd.id!==cmdId){var viejo=cmdId===null&&j.ahora-j.cmd.t>20;cmdId=j.cmd.id;if(!viejo)orden(j.cmd)}
   }
   function orden(c){clearInterval(ronda);ronda=null;
@@ -315,6 +321,13 @@ body.dockon .ven{top:60px}body.dockon .foco{top:64px}body.dockon .izq,body.docko
     else if(c.cmd==='ventana'&&/^w(Tv|Cam|Red)$/.test(c.arg))abre(c.arg,true);
     else if(c.cmd==='vidrio')vidrio(c.arg==='on'?true:c.arg==='off'?false:undefined);
     else if(c.cmd==='recargar')location.reload()}
+  /* temporadas por país (rotación para 1 o 2 campañas prendidas por día) */
+  function tmpPinta(c){var el=$('tmp');if(!el)return;if(!c||c.error||!c.paises){el.innerHTML='';return}var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    var st={ok:'en objetivo',falta:'sin campañas',pasado:'pasado del tope'};
+    var h='<h2>Temporadas · campañas prendidas</h2><p class="ob '+c.semaforo+'"><b>'+c.n+'</b> de '+c.objetivo.min+'–'+c.objetivo.max+' · '+st[c.semaforo]+(c.propuestas.length?' · '+c.propuestas.length+' propuesta'+(c.propuestas.length>1?'s':''):'')+'</p>';
+    h+=c.paises.map(function(x){var mz='<span class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===c.mes?' hoy':'')+'"></i>'}).join('')+'</span>';
+      return '<div class="r'+(x.temporada===2?' f':'')+'" title="'+esc(x.n+' · '+x.disp+' · '+x.pago+(x.falta?' · falta: '+x.falta:''))+'">'+(x.prendidas?'<span class="on">'+x.prendidas+'⚡</span>':'')+'<span class="nm">'+esc(x.n)+'</span>'+(window.SM?SM.flag(x.c,16):'')+mz+'<span class="pg'+(x.cobra?'':' no')+'" title="'+(x.cobra?'cobra':'todavía no cobra')+'"></span></div>'}).join('');
+    el.innerHTML=h}
   function trae(){if(!tok){$('gate').hidden=false;return}fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'sala',token:tok})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){$('gate').hidden=false;return}$('gate').hidden=true;pinta(j)}).catch(function(){})}
   var ryL=null,RY=null;
   function rayos(){fetch('/api/rayos.php').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;RY=j;if(ryL)map.removeLayer(ryL);var g=L.layerGroup();
