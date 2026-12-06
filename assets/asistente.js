@@ -6,23 +6,23 @@
   if (!window.fetch || location.protocol === 'file:') return;
   var A = window.__IA; if (!A) return;
   var T = {
-    es: { tip: '¿Te ayudo con el tiempo?', btn: 'Preguntale al tiempo', tit: 'Asistente del tiempo', ph: 'Escribí tu pregunta…', env: 'Enviar', cer: 'Cerrar',
-      hola: '¡Hola! Preguntame lo que quieras del tiempo en {c}: si llueve a la tarde, si conviene sacar el auto, si hay rayos cerca…',
-      sug: ['¿Llueve hoy a la tarde?', '¿Hay riesgo de granizo?', '¿Qué ropa llevo mañana?', '¿Cómo activo las alertas por WhatsApp?'],
+    es: { tip: 'Soy Nimbus, ¿te ayudo?', btn: 'Preguntale a Nimbus', tit: 'Nimbus', sub: 'Tu amigo del tiempo', hab: 'Hablando…', ups: '¡Ups!', gra: '¡Gracias! 💛', mej: 'Anotado, la próxima lo hago mejor', ph: 'Escribí tu pregunta…', env: 'Enviar', cer: 'Cerrar',
+      hola: '¡Hola! Soy Nimbus ☁️ Preguntame lo que quieras del tiempo en {c}: si llueve a la tarde, si conviene sacar el auto, si hay rayos cerca… o cómo usar la app.',
+      sug: ['🌧️ ¿Llueve hoy a la tarde?', '🧊 ¿Hay riesgo de granizo?', '🧥 ¿Qué ropa llevo mañana?', '💬 ¿Cómo activo las alertas por WhatsApp?'],
       pie: 'Responde una IA con los datos de la app. Puede equivocarse: los avisos oficiales mandan.', quedan: 'Te quedan {n} preguntas hoy.', queda1: 'Te queda 1 pregunta hoy.',
       pen: 'Pensando…', mic: 'Preguntar con la voz', esc: 'Escuchando… hablá ahora', voz: 'Leer las respuestas en voz alta', oir: 'Escuchar', calla: 'Parar', noesc: 'No te escuché. Probá de nuevo.', nomic: 'Para usar la voz, permití el micrófono en tu navegador.', err: { tope: 'Llegaste a las {t} preguntas de hoy. Mañana tenés de nuevo.', tope_dia: 'El asistente está con mucha demanda hoy. Probá más tarde.',
         premium: 'El asistente es parte de Premium. Si ya pagaste, entrá con el mismo email de la compra.', sesion: 'Entrá con tu cuenta para usar el asistente.',
         fuera_tema: 'Solo puedo ayudarte con el tiempo y la seguridad ante tormentas.', apagado: 'El asistente no está disponible en este momento.', red: 'Sin conexión. Probá de nuevo.', ia: 'No pude responder ahora. Probá de nuevo en un rato.' } },
-    pt: { tip: 'Posso ajudar com o tempo?', btn: 'Pergunte ao tempo', tit: 'Assistente do tempo', ph: 'Escreva sua pergunta…', env: 'Enviar', cer: 'Fechar',
-      hola: 'Olá! Pergunte o que quiser sobre o tempo em {c}: se chove à tarde, se dá para tirar o carro, se tem raios perto…',
-      sug: ['Vai chover hoje à tarde?', 'Tem risco de granizo?', 'Que roupa levo amanhã?', 'Como ativo os alertas pelo WhatsApp?'],
+    pt: { tip: 'Sou o Nimbus, posso ajudar?', btn: 'Pergunte ao Nimbus', tit: 'Nimbus', sub: 'Seu amigo do tempo', hab: 'Falando…', ups: 'Ops!', gra: 'Valeu! 💛', mej: 'Anotado, na próxima eu faço melhor', ph: 'Escreva sua pergunta…', env: 'Enviar', cer: 'Fechar',
+      hola: 'Olá! Eu sou o Nimbus ☁️ Pergunte o que quiser sobre o tempo em {c}: se chove à tarde, se dá para tirar o carro, se tem raios perto… ou como usar o app.',
+      sug: ['🌧️ Vai chover hoje à tarde?', '🧊 Tem risco de granizo?', '🧥 Que roupa levo amanhã?', '💬 Como ativo os alertas pelo WhatsApp?'],
       pie: 'Quem responde é uma IA com os dados do app. Pode errar: os avisos oficiais valem mais.', quedan: 'Você ainda tem {n} perguntas hoje.', queda1: 'Você ainda tem 1 pergunta hoje.',
       pen: 'Pensando…', mic: 'Perguntar com a voz', esc: 'Ouvindo… fale agora', voz: 'Ler as respostas em voz alta', oir: 'Ouvir', calla: 'Parar', noesc: 'Não entendi. Tente de novo.', nomic: 'Para usar a voz, permita o microfone no seu navegador.', err: { tope: 'Você chegou às {t} perguntas de hoje. Amanhã tem de novo.', tope_dia: 'O assistente está com muita procura hoje. Tente mais tarde.',
         premium: 'O assistente faz parte do Premium. Se já pagou, entre com o mesmo e-mail da compra.', sesion: 'Entre com a sua conta para usar o assistente.',
         fuera_tema: 'Só posso ajudar com o tempo e a segurança em tempestades.', apagado: 'O assistente não está disponível neste momento.', red: 'Sem conexão. Tente de novo.', ia: 'Não consegui responder agora. Tente de novo daqui a pouco.' } },
-    en: { tip: 'Need help with the weather?', btn: 'Ask the weather', tit: 'Weather assistant', ph: 'Type your question…', env: 'Send', cer: 'Close',
-      hola: 'Hi! Ask me anything about the weather in {c}: rain this afternoon, hail risk, lightning nearby…',
-      sug: ['Will it rain this afternoon?', 'Is there a hail risk?', 'Should I move the car under cover?', 'How do I turn on alerts?'],
+    en: { tip: 'I\'m Nimbus, need a hand?', btn: 'Ask Nimbus', tit: 'Nimbus', sub: 'Your weather buddy', hab: 'Talking…', ups: 'Oops!', gra: 'Thanks! 💛', mej: 'Noted, I\'ll do better next time', ph: 'Type your question…', env: 'Send', cer: 'Close',
+      hola: 'Hi! I\'m Nimbus ☁️ Ask me anything about the weather in {c}: rain this afternoon, hail risk, lightning nearby… or how to use the app.',
+      sug: ['🌧️ Will it rain this afternoon?', '🧊 Is there a hail risk?', '🚗 Should I move the car under cover?', '🔔 How do I turn on alerts?'],
       pie: 'Answers come from an AI using the app data. It can be wrong: official warnings come first.', quedan: '{n} questions left today.', queda1: '1 question left today.',
       pen: 'Thinking…', mic: 'Ask with your voice', esc: 'Listening… speak now', voz: 'Read answers aloud', oir: 'Listen', calla: 'Stop', noesc: 'I didn\'t catch that. Try again.', nomic: 'To use your voice, allow the microphone in your browser.', err: { tope: 'You reached today\'s {t} questions. More tomorrow.', tope_dia: 'The assistant is very busy today. Try again later.',
         premium: 'The assistant is part of Premium. If you already paid, sign in with the same email.', sesion: 'Sign in to use the assistant.',
@@ -72,23 +72,46 @@
     + '@keyframes iaGira{to{rotate:360deg}}@keyframes iaCae{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(170%);opacity:0}}@keyframes iaNieva{0%{transform:translate(0,0);opacity:0}20%{opacity:1}50%{transform:translate(60%,90%)}100%{transform:translate(-30%,220%);opacity:0}}'
     + '@keyframes iaSopla{0%{transform:translateX(-30%);opacity:0}20%{opacity:1}100%{transform:translateX(260%);opacity:0}}@keyframes iaDestello{0%,82%,100%{opacity:0}84%,90%{opacity:1}87%{opacity:.3}}@keyframes iaFlash{0%,82%,100%{filter:brightness(.62) saturate(.6) contrast(1.1)}85%,89%{filter:brightness(1.25) saturate(.8)}}'
     + '@media (prefers-reduced-motion:reduce){.iaF .iaSol,.iaF .iaFx>i,.iaF.iaE-rayo .iaC img,.iaF .iaSo,.iaF.iaSaluda .iaMn,.iaF .iaCh b,.iaF.iaLlama::before,.iaF.iaLlama .iaC,.iaF .iaC,.iaF .iaOj,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
-    + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
-    + '.iaP[hidden],.iaF[hidden],.iaS[hidden]{display:none}.iaS{position:fixed;inset:0;z-index:59;background:var(--scrim)}'
-    + '.iaH{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.iaH b{flex:1;font-size:16px}.iaH small{font-size:11px;color:var(--muted);font-weight:600}'
-    + '.iaH button{border:0;background:transparent;color:var(--text);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}'
-    + '.iaL{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}'
-    + '.iaM{max-width:86%;padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}'
-    + '.iaM.yo{align-self:flex-end;background:var(--amber);color:var(--amber-ink);border-bottom-right-radius:4px}'
-    + '.iaM.ia{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}.iaM.er{border-color:#c0392b}.iaM.pen{color:var(--muted);font-style:italic}'
-    + '.iaG{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.iaG button{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;border-radius:999px;padding:6px 11px;cursor:pointer}'
-    + '.iaB{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.iaB input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}'
-    + '.iaB button{border:0;border-radius:10px;padding:0 16px;font:inherit;font-weight:800;background:var(--amber);color:var(--amber-ink);cursor:pointer}.iaB button:disabled{opacity:.5}'
-    + '.iaB .iaMic{background:var(--card);color:var(--text);border:1px solid var(--line);padding:0 12px;display:flex;align-items:center}.iaB .iaMic svg{width:22px;height:22px}.iaB .iaMic.on{background:#c0392b;color:#fff;border-color:#c0392b;animation:iaPul 1.2s infinite}'
-    + '@keyframes iaPul{50%{opacity:.6}}.iaH .iaV{font-size:18px;padding:4px 6px}.iaH .iaV[aria-pressed=false]{opacity:.45}'
-    + '.iaO{display:inline-block;margin-left:6px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline}'
-    + '.iaN{font-size:11.5px;color:var(--muted);padding:0 14px 10px;line-height:1.35}'
+    + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(82vh,660px);display:flex;flex-direction:column;overflow:hidden;color:var(--text);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#bfe3ff 0,#e9f5ff 120px,#f7fbff 100%);box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:iaSube .35s cubic-bezier(.2,1.2,.4,1)}'
+    + '[data-theme="dark"] .iaP,:root:not([data-theme="light"]) .iaP{background:linear-gradient(180deg,#2a4f7a 0,#16283f 130px,#101d2e 100%)}'
+    + '.iaP::before,.iaP::after{content:"";position:absolute;z-index:0;pointer-events:none;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(1px)}.iaP::before{width:140px;height:44px;top:96px;left:-40px;box-shadow:60px -14px 0 6px rgba(255,255,255,.35);animation:iaNubeFondo 26s linear infinite}.iaP::after{width:110px;height:34px;top:58%;right:-50px;box-shadow:-46px -10px 0 4px rgba(255,255,255,.25);animation:iaNubeFondo 34s linear infinite reverse;opacity:.6}'
+    + '.iaP>*{position:relative;z-index:1}'
+    + '.iaP[hidden],.iaF[hidden],.iaS[hidden]{display:none}.iaS{position:fixed;inset:0;z-index:59;background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}'
+    + '.iaH{display:flex;align-items:center;gap:10px;padding:20px 12px 8px 14px}.iaHt{flex:1;display:grid;line-height:1.15}.iaHt b{font-size:20px;font-weight:800;letter-spacing:-.01em;color:#0f2742}.iaHt small{font-size:12.5px;font-weight:600;color:#3d6488;min-height:15px}'
+    + '[data-theme="dark"] .iaHt b,:root:not([data-theme="light"]) .iaHt b{color:#fff}[data-theme="dark"] .iaHt small,:root:not([data-theme="light"]) .iaHt small{color:#a9cdf0}'
+    + '.iaH button{border:0;background:rgba(255,255,255,.55);color:#0f2742;font-size:20px;line-height:1;cursor:pointer;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}'
+    + '[data-theme="dark"] .iaH button,:root:not([data-theme="light"]) .iaH button{background:rgba(255,255,255,.12);color:#fff}'
+    + '.iaP .iaF.iaNb{position:relative!important;inset:auto!important;width:72px!important;height:72px!important;margin:-4px 0 -8px -4px;flex:none;filter:drop-shadow(0 6px 8px rgba(0,30,70,.3));z-index:2;cursor:default}.iaNb .iaPm,.iaNb .iaK,.iaNb .iaTip{display:none!important}.iaNb .iaCh{opacity:0;transition:opacity .2s}'
+    + '.iaNb.iaPiensa .iaCh{opacity:1}.iaNb.iaPiensa .iaOj{translate:-1px -3px!important}.iaNb.iaPiensa .iaC{animation:iaDuda 1.6s ease-in-out infinite}'
+    + '.iaNb.iaMira .iaOj{translate:1px 3px!important}.iaNb.iaEscucha .iaOj{height:18%;top:39%}.iaNb.iaEscucha::before{animation:iaOnda 1.2s ease-out infinite}.iaNb.iaEscucha .iaSm{width:8%;left:45.5%;height:6%;border-radius:50%;border-top:3px solid #1b2433}'
+    + '.iaNb.iaHabla .iaSm{animation:iaBoca .28s ease-in-out infinite alternate;border-radius:40% 40% 99px 99px;border-top:3px solid #1b2433;background:#5b2330}'
+    + '.iaNb.iaTriste .iaSm{height:6%;top:63%;border:3px solid #1b2433;border-bottom:0;border-radius:99px 99px 0 0}.iaNb.iaTriste .iaOj{height:9%;top:44%}.iaNb.iaTriste .iaC{animation:iaNo .5s ease-in-out 2}'
+    + '.iaEmo{position:absolute;left:72%;top:26%;font-size:22px;pointer-events:none;animation:iaEmo 1.6s ease-out forwards;z-index:3}'
+    + '.iaL{flex:1;overflow-y:auto;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}'
+    + '.iaFila{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:92%;animation:iaPop .35s cubic-bezier(.2,1.4,.4,1)}.iaFila img{width:30px;height:30px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,30,70,.25))}'
+    + '.iaM{max-width:86%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 3px 10px rgba(0,30,70,.12)}'
+    + '.iaM.yo{align-self:flex-end;background:linear-gradient(135deg,#ffcf4a,#ff9f1c);color:#3a2300;border-bottom-right-radius:6px;animation:iaPop .3s cubic-bezier(.2,1.4,.4,1)}'
+    + '.iaFila .iaM{max-width:none;background:#fff;color:#14263b;border-bottom-left-radius:6px}.iaFila .iaM.er{background:#fff1ef;color:#7a1f14}'
+    + '[data-theme="dark"] .iaFila .iaM,:root:not([data-theme="light"]) .iaFila .iaM{background:#24405f;color:#eef5fc}'
+    + '.iaDots{display:inline-flex;gap:4px;padding:4px 2px}.iaDots i{width:8px;height:8px;border-radius:50%;background:#5aa0e6;animation:iaPun 1.1s infinite}.iaDots i:nth-child(2){animation-delay:.15s}.iaDots i:nth-child(3){animation-delay:.3s}'
+    + '.iaVt{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;color:#5c7a96;white-space:normal}.iaVt button{border:0;background:rgba(90,160,230,.12);border-radius:999px;padding:3px 8px;font-size:14px;cursor:pointer;transition:transform .15s}.iaVt button:hover{transform:scale(1.15)}.iaVt button.on{background:rgba(255,191,60,.35);transform:scale(1.15)}.iaVt[data-ok] button:not(.on){opacity:.35}'
+    + '.iaG{display:flex;gap:7px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none}.iaG::-webkit-scrollbar{display:none}'
+    + '.iaG button{flex:none;border:0;background:#fff;color:#14263b;font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:8px 13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,30,70,.14);animation:iaPop .4s cubic-bezier(.2,1.4,.4,1) backwards;transition:transform .15s}.iaG button:hover,.iaG button:focus-visible{transform:translateY(-2px) scale(1.03)}'
+    + '.iaG button:nth-child(2){animation-delay:.07s}.iaG button:nth-child(3){animation-delay:.14s}.iaG button:nth-child(4){animation-delay:.21s}'
+    + '[data-theme="dark"] .iaG button,:root:not([data-theme="light"]) .iaG button{background:#24405f;color:#eef5fc}'
+    + '.iaB{display:flex;gap:8px;padding:8px 12px 10px;align-items:center}.iaB input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 16px;border-radius:999px;border:2px solid transparent;background:#fff;color:#14263b;box-shadow:0 3px 12px rgba(0,30,70,.14);transition:border-color .2s}.iaB input:focus{outline:0;border-color:#5aa0e6}'
+    + '[data-theme="dark"] .iaB input,:root:not([data-theme="light"]) .iaB input{background:#24405f;color:#fff}'
+    + '.iaB button{border:0;border-radius:50%;width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;background:linear-gradient(135deg,#ffcf4a,#ff9f1c);color:#3a2300;cursor:pointer;box-shadow:0 4px 12px rgba(255,159,28,.4);transition:transform .15s}.iaB button:active{transform:scale(.9)}.iaB button:disabled{opacity:.5}.iaB button svg{width:22px;height:22px}.iaB .iaEt{display:none}'
+    + '.iaB .iaMic{background:#fff;color:#2b6fd6;box-shadow:0 3px 12px rgba(0,30,70,.14)}.iaB .iaMic svg{width:22px;height:22px}.iaB .iaMic.on{background:#e74c3c;color:#fff;animation:iaPul 1.2s infinite}'
+    + '[data-theme="dark"] .iaB .iaMic,:root:not([data-theme="light"]) .iaB .iaMic{background:#24405f;color:#9fd0ff}'
+    + '@keyframes iaPul{50%{box-shadow:0 0 0 8px rgba(231,76,60,.25)}}.iaH .iaV{font-size:17px}.iaH .iaV[aria-pressed=false]{opacity:.5}'
+    + '@keyframes iaSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes iaPop{from{transform:translateY(10px) scale(.85);opacity:0}to{transform:none;opacity:1}}@keyframes iaNubeFondo{from{transform:translateX(-60px)}to{transform:translateX(560px)}}'
+    + '@keyframes iaDuda{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-4%)}}@keyframes iaBoca{from{height:4%}to{height:11%}}@keyframes iaNo{0%,100%{transform:none}25%{transform:translateX(-6%)}75%{transform:translateX(6%)}}@keyframes iaEmo{0%{transform:translateY(0) scale(.4);opacity:0}20%{transform:translateY(-6px) scale(1.1);opacity:1}100%{transform:translate(34px,-14px) scale(1);opacity:0}}'
+    + '.iaO{display:inline-block;margin:4px 0 0;border:0;background:transparent;color:#2b6fd6;font-weight:600;font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline}'
+    + '.iaN{font-size:11px;color:#5c7a96;padding:0 16px 10px;line-height:1.35;text-align:center}'
     + '.cqmini:not([hidden])~.iaF{bottom:calc(146px + env(safe-area-inset-bottom))}'
-    + '@media (min-width:1100px){.cqmini{right:124px!important}.iaF,.cqmini:not([hidden])~.iaF{bottom:24px;right:24px;width:84px;height:84px}.iaF .iaTip{right:88px;bottom:30px}.iaP{right:24px;left:auto;bottom:24px;border-radius:14px;border-bottom:1px solid var(--line);width:420px}}';
+    + '.iaNb .iaCh{display:none!important}[data-theme="dark"] .iaP::before,[data-theme="dark"] .iaP::after,:root:not([data-theme="light"]) .iaP::before,:root:not([data-theme="light"]) .iaP::after{background:rgba(255,255,255,.07);box-shadow:none}[data-theme="dark"] .iaM .iaO,:root:not([data-theme="light"]) .iaM .iaO{color:#9cc9ff}'
+    + '@media (min-width:1100px){.cqmini{right:124px!important}.iaF,.cqmini:not([hidden])~.iaF{bottom:24px;right:24px;width:84px;height:84px}.iaF .iaTip{right:88px;bottom:30px}.iaP{right:24px;left:auto;bottom:24px;border-radius:22px;width:420px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H13l-4 3v-3z"/><path d="M10 12h.01M13.5 12h.01"/></svg>';
@@ -97,17 +120,31 @@
   var F = document.createElement('button'); F.type = 'button'; F.className = 'iaF'; F.hidden = true;
   var S = document.createElement('div'); S.className = 'iaS'; S.hidden = true;
   var P = document.createElement('div'); P.className = 'iaP'; P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); P.setAttribute('aria-labelledby', 'iaT');
-  P.innerHTML = '<div class="iaH"><img src="/assets/logo-nube-96.png?v=3" alt="" width="28" height="28" style="flex:none">' + '<b id="iaT"></b><small>IA</small><button type="button" class="iaV" id="iaV" aria-pressed="false">🔊</button><button type="button" id="iaX">×</button></div>'
+  P.innerHTML = '<div class="iaH"><span class="iaF iaNb" id="iaNb" aria-hidden="true"></span><div class="iaHt"><b id="iaT"></b><small id="iaSt"></small></div><button type="button" class="iaV" id="iaV" aria-pressed="false">🔊</button><button type="button" id="iaX">×</button></div>'
     + '<div class="iaL" id="iaL" aria-live="polite"></div><div class="iaG" id="iaG"></div>'
-    + '<form class="iaB" id="iaFm"><input id="iaQ" maxlength="500" autocomplete="off" enterkeyhint="send"><button type="button" class="iaMic" id="iaMic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="iaE" type="submit"></button></form><p class="iaN" id="iaN"></p>';
+    + '<form class="iaB" id="iaFm"><input id="iaQ" maxlength="500" autocomplete="off" enterkeyhint="send"><button type="button" class="iaMic" id="iaMic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="iaE" type="submit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z"/></svg><span class="iaEt"></span></button></form><p class="iaN" id="iaN"></p>';
   document.body.appendChild(F); document.body.appendChild(S); document.body.appendChild(P);
 
   function textos() {
-    var x = t(); ESTADO = ''; F.innerHTML = NUBE + '<span class="iaTip">' + x.tip + '</span><span class="iaK">IA</span><span class="iaPm">Premium</span>'; F.title = x.btn; F.setAttribute('aria-label', x.btn);
-    q('iaT').textContent = x.tit; q('iaMic').setAttribute('aria-label', x.mic); q('iaMic').title = x.mic; q('iaV').setAttribute('aria-label', x.voz); q('iaV').title = x.voz; q('iaV').setAttribute('aria-pressed', VOZ ? 'true' : 'false'); q('iaX').setAttribute('aria-label', x.cer); q('iaQ').placeholder = x.ph; q('iaE').textContent = x.env;
+    var x = t(); var nb = q('iaNb'); if (nb && !nb.firstChild) nb.innerHTML = NUBE.replace('<i class="iaCh"><b></b><b></b><b></b></i>', '<i class="iaCh"><b></b><b></b><b></b></i>'); ESTADO = ''; F.innerHTML = NUBE + '<span class="iaTip">' + x.tip + '</span><span class="iaK">IA</span><span class="iaPm">Premium</span>'; F.title = x.btn; F.setAttribute('aria-label', x.btn);
+    q('iaT').textContent = x.tit; q('iaMic').setAttribute('aria-label', x.mic); q('iaMic').title = x.mic; q('iaV').setAttribute('aria-label', x.voz); q('iaV').title = x.voz; q('iaV').setAttribute('aria-pressed', VOZ ? 'true' : 'false'); q('iaX').setAttribute('aria-label', x.cer); q('iaQ').placeholder = x.ph; q('iaE').setAttribute('aria-label', x.env); q('iaE').title = x.env; if (!ESTNB) q('iaSt').textContent = x.sub;
     if (!q('iaN').dataset.n) q('iaN').textContent = x.pie;
   }
-  function burbuja(txt, cls) { var d = document.createElement('div'); d.className = 'iaM ' + cls; d.textContent = txt; q('iaL').appendChild(d); q('iaL').scrollTop = q('iaL').scrollHeight; return d }
+  function burbuja(txt, cls) { var d = document.createElement('div'); d.className = 'iaM ' + cls; d.textContent = txt; var fila = d;
+    if (/^ia/.test(cls)) { fila = document.createElement('div'); fila.className = 'iaFila'; fila.innerHTML = '<img src="/assets/nube-asistente.webp?v=3" alt="" width="30" height="30">'; fila.appendChild(d) }
+    d.quitar = function () { fila.remove() }; q('iaL').appendChild(fila); q('iaL').scrollTop = q('iaL').scrollHeight; return d }
+  function escribiendo() { var d = burbuja('', 'ia pen'); d.innerHTML = '<span class="iaDots"><i></i><i></i><i></i></span>'; d.setAttribute('aria-label', t().pen); return d }
+  /* Nimbus en la ventana: escucha, piensa, contesta, habla y reacciona */
+  var NB = null, ESTNB = '';
+  function nimbus(est) { NB = NB || q('iaNb'); if (!NB) return; ['iaEscucha', 'iaPiensa', 'iaHabla', 'iaTriste', 'iaMira'].forEach(function (c) { NB.classList.remove(c) });
+    if (est) NB.classList.add(est); ESTNB = est || ''; var x = t(); q('iaSt').textContent = est === 'iaEscucha' ? x.esc : est === 'iaPiensa' ? x.pen : est === 'iaHabla' ? x.hab : x.sub }
+  function gesto(c, ms) { NB = NB || q('iaNb'); if (!NB) return; NB.classList.remove(c); void NB.offsetWidth; NB.classList.add(c); setTimeout(function () { NB.classList.remove(c) }, ms) }
+  function emoji(e) { NB = NB || q('iaNb'); if (!NB) return; var s = document.createElement('span'); s.className = 'iaEmo'; s.textContent = e; NB.appendChild(s); setTimeout(function () { s.remove() }, 1600) }
+  function emojiDe(txt) { var x = String(txt).toLowerCase(); return /granizo|hail/.test(x) ? '🧊' : /rayo|tormenta|raio|tempestade|lightning|thunder/.test(x) ? '⚡' : /viento|vento|wind|ráfaga|rajada/.test(x) ? '💨' : /lluvia|llueve|chuva|chove|rain/.test(x) ? '🌧️' : /sol|sunny|despejado|limpo/.test(x) ? '☀️' : /frío|frio|cold|helada|geada/.test(x) ? '🧣' : '✨' }
+  function votos(div, txt) { var v = document.createElement('span'); v.className = 'iaVt';
+    ['👍', '👎'].forEach(function (e, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', i ? 'No me sirvió' : 'Me sirvió');
+      b.onclick = function () { if (v.dataset.ok) return; v.dataset.ok = '1'; b.classList.add('on'); if (i) { gesto('iaTriste', 1600); emoji('🙏'); v.insertAdjacentText('beforeend', ' ' + t().mej) } else { gesto('iaFeliz', 700); emoji('💛'); v.insertAdjacentText('beforeend', ' ' + t().gra) } A.medir('ia_voto', { ok: i ? 0 : 1 }) };
+      v.appendChild(b) }); div.appendChild(v) }
   function sugerencias() { var g = q('iaG'); g.innerHTML = ''; if (HIST.length) return;
     t().sug.forEach(function (s) { var b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.onclick = function () { preguntar(s) }; g.appendChild(b) }) }
   function pie(n) { var x = t(); q('iaN').dataset.n = '1'; q('iaN').textContent = x.pie + (n == null ? '' : ' ' + (n === 1 ? x.queda1 : x.quedan.replace('{n}', n))) }
@@ -115,7 +152,7 @@
   function abrir() {
     if (!A.tok()) { A.cuenta(); return }
     if (!A.prem()) { A.bloqueo(); A.medir('ia_bloqueo'); return }
-    textos(); P.hidden = false; S.hidden = false; abierto = true;
+    textos(); P.hidden = false; S.hidden = false; abierto = true; nimbus(''); setTimeout(function () { gesto('iaSaluda', 2600) }, 250);
     if (!q('iaL').children.length) burbuja(t().hola.replace('{c}', A.nombre() || ''), 'ia');
     sugerencias(); setTimeout(function () { q('iaQ').focus() }, 50); A.medir('ia_abrir');
   }
@@ -124,19 +161,19 @@
   function preguntar(txt) {
     txt = String(txt || '').trim(); if (!txt || ocupado) return;
     ocupado = true; q('iaE').disabled = true; q('iaQ').value = ''; q('iaG').innerHTML = '';
-    burbuja(txt, 'yo'); var pen = burbuja(t().pen, 'ia pen');
+    burbuja(txt, 'yo'); var pen = escribiendo(); nimbus('iaPiensa');
     fetch('/api/asistente.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: A.tok(), pregunta: txt, c: A.ciudad(), lang: A.lang(), pantalla: A.pantalla(), hist: HIST.slice(-3) }) })
       .then(function (r) { return r.json() })
       .then(function (j) {
-        pen.remove();
-        if (j.ok) { botonOir(burbuja(j.respuesta, 'ia'), j.respuesta); if (VOZ || HABLADA) decir(j.respuesta); HABLADA = false; HIST.push({ q: txt, a: j.respuesta }); pie(j.quedan); A.medir('ia_pregunta'); return }
-        var m = t().err[j.error] || t().err.ia; burbuja(m.replace('{t}', TOPE), 'ia er');
+        pen.quitar(); nimbus('');
+        if (j.ok) { var bb = burbuja(j.respuesta, 'ia'); botonOir(bb, j.respuesta); votos(bb, j.respuesta); gesto('iaFeliz', 700); emoji(emojiDe(j.respuesta)); if (VOZ || HABLADA) decir(j.respuesta); HABLADA = false; HIST.push({ q: txt, a: j.respuesta }); pie(j.quedan); A.medir('ia_pregunta'); return }
+        var m = t().err[j.error] || t().err.ia; burbuja(m.replace('{t}', TOPE), 'ia er'); gesto('iaTriste', 1800);
         if (j.quedan != null) pie(j.quedan);
         if (j.error === 'premium') setTimeout(function () { cerrar(); A.bloqueo() }, 1800);
         if (j.error === 'sesion') setTimeout(function () { cerrar(); A.cuenta() }, 1500);
       })
-      .catch(function () { pen.remove(); burbuja(t().err.red, 'ia er') })
+      .catch(function () { pen.quitar(); nimbus(''); burbuja(t().err.red, 'ia er'); gesto('iaTriste', 1800) })
       .then(function () { ocupado = false; HABLADA = false; q('iaE').disabled = false });
   }
 
@@ -150,8 +187,8 @@
   function vozPara(l) { var vs = speechSynthesis.getVoices() || [], loc = LOC[l] || 'pt-BR', pre = loc.slice(0, 2);
     return vs.filter(function (v) { return v.lang && v.lang.replace('_', '-').toLowerCase() === loc.toLowerCase() })[0] || vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(pre) === 0 })[0] || null }
   function decir(t) { if (!TTS) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(limpio(t)), l = A.lang(), v = vozPara(l);
-    u.lang = LOC[l] || 'pt-BR'; if (v) u.voice = v; u.rate = 1.02; speechSynthesis.speak(u) } catch (e) {} }
-  function callar() { if (TTS) try { speechSynthesis.cancel() } catch (e) {} }
+    u.lang = LOC[l] || 'pt-BR'; if (v) u.voice = v; u.rate = 1.02; u.onstart = function () { nimbus('iaHabla') }; u.onend = u.onerror = function () { if (ESTNB === 'iaHabla') nimbus('') }; speechSynthesis.speak(u) } catch (e) {} }
+  function callar() { if (TTS) try { speechSynthesis.cancel() } catch (e) {} if (ESTNB === 'iaHabla') nimbus('') }
   if (TTS) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {} } catch (e) {}
   function botonOir(div, txt) { if (!TTS) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'iaO'; b.textContent = '🔊 ' + t().oir;
     b.onclick = function () { if (speechSynthesis.speaking) { callar(); b.textContent = '🔊 ' + t().oir } else { decir(txt); b.textContent = '■ ' + t().calla; var iv = setInterval(function () { if (!speechSynthesis.speaking) { b.textContent = '🔊 ' + t().oir; clearInterval(iv) } }, 400) } };
@@ -168,14 +205,16 @@
       r.lang = LOC[A.lang()] || 'pt-BR'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
       r.onresult = function (ev) { var s = ''; for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; dicho = s; q('iaQ').value = s };
       r.onerror = function (ev) { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') burbuja(t().nomic, 'ia er'); else if (ev.error !== 'aborted' && ev.error !== 'no-speech') burbuja(t().noesc, 'ia er') };
-      r.onend = function () { REC = null; m.classList.remove('on'); q('iaQ').placeholder = ph;
+      r.onend = function () { REC = null; m.classList.remove('on'); if (ESTNB === 'iaEscucha') nimbus(''); q('iaQ').placeholder = ph;
         if (dicho.trim()) { HABLADA = true; preguntar(dicho) } else if (abierto) q('iaQ').placeholder = t().noesc };
-      try { r.start(); m.classList.add('on'); q('iaQ').value = ''; q('iaQ').placeholder = t().esc; A.medir('ia_mic') } catch (e) { REC = null }
+      try { r.start(); m.classList.add('on'); nimbus('iaEscucha'); q('iaQ').value = ''; q('iaQ').placeholder = t().esc; A.medir('ia_mic') } catch (e) { REC = null }
     };
   }
 
   F.onclick = function (e) { e.stopPropagation(); momento('iaFeliz', 600); setTimeout(abrir, 180) }; F.addEventListener('keydown', function (e) { e.stopPropagation() }); S.onclick = cerrar; q('iaX').onclick = cerrar;
   q('iaFm').onsubmit = function (e) { e.preventDefault(); preguntar(q('iaQ').value) };
+  q('iaQ').addEventListener('input', function () { if (!ESTNB || ESTNB === 'iaMira') { nimbus(this.value ? 'iaMira' : ''); } });
+  q('iaQ').addEventListener('blur', function () { if (ESTNB === 'iaMira') nimbus('') });
   document.addEventListener('keydown', function (e) { if (abierto && e.key === 'Escape') cerrar() });
   try { new MutationObserver(function () { textos(); if (!HIST.length && abierto) { q('iaL').innerHTML = ''; burbuja(t().hola.replace('{c}', A.nombre() || ''), 'ia'); sugerencias() } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }) } catch (e) {}
 
@@ -211,6 +250,7 @@
     var clave = est + n; if (clave === ESTADO) return; ESTADO = clave; NIVEL = n;
     F.className = F.className.replace(/\biaE-\w+|\biaN\d/g, '').replace(/\s+/g, ' ').trim();
     if (est) F.classList.add('iaE-' + est); F.classList.add('iaN' + n);
+    var nb = q('iaNb'); if (nb) { nb.className = nb.className.replace(/\biaE-\w+|\biaN\d/g, '').replace(/\s+/g, ' ').trim(); if (est) nb.classList.add('iaE-' + est); nb.classList.add('iaN' + n); var fx2 = nb.querySelector('.iaFx'); if (fx2 && !fx2.children.length) fx2.innerHTML = '<i></i><i></i><i></i><i></i><i></i>' }
     var fx = F.querySelector('.iaFx'); if (fx && !fx.children.length) fx.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
   }
   setInterval(vestir, 3000); setTimeout(vestir, 800);
