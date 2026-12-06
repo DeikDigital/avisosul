@@ -313,6 +313,7 @@
   /* solo si el servidor tiene el asistente encendido; también pasa a ✓ la fila de la tabla Gratis/Premium */
   fetch('/api/asistente.php', { cache: 'no-store' }).then(function (r) { return r.json() }).then(function (j) {
     if (!j || !j.activo) return; TOPE = j.tope || 10; textos(); F.hidden = false; ubicar(); vestir();
+    if (location.hash === '#nimbus') { try { history.replaceState(null, '', location.pathname + location.search) } catch (e) {} setTimeout(function () { A.medir('ia_push'); abrir() }, 1200) }   // viene de la notificación de la novedad
     try { if (!sessionStorage.getItem('avisosul-iaTip')) { sessionStorage.setItem('avisosul-iaTip', '1'); setTimeout(function () { var e = F.querySelector('.iaTip'); if (!e || F.hidden) return; e.classList.add('on'); setTimeout(function () { e.classList.remove('on') }, 5000) }, 2500) } } catch (e) {}
     [].forEach.call(document.querySelectorAll('[role="row"].pr'), function (r) {
       if (!/IA|AI/.test(r.textContent)) return; r.classList.remove('pr'); [].forEach.call(r.querySelectorAll('em'), function (e) { e.remove() });
