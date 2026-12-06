@@ -184,10 +184,17 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!TTS) q('iaV').hidden = true;
   function limpio(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim() }
-  function vozPara(l) { var vs = speechSynthesis.getVoices() || [], loc = LOC[l] || 'pt-BR', pre = loc.slice(0, 2);
-    return vs.filter(function (v) { return v.lang && v.lang.replace('_', '-').toLowerCase() === loc.toLowerCase() })[0] || vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(pre) === 0 })[0] || null }
+  /* la voz habla el idioma de la respuesta con el acento del país del lugar conectado (si el celular tiene esa voz),
+     y entre las voces disponibles elige las de mejor calidad (neuronales / naturales) */
+  function locPara(l) { var p = String((A.pais && A.pais()) || '').toLowerCase(), m = { es: 'ar uy py cl bo pe co ec ve mx es us', pt: 'br pt', en: 'au us gb nz ca ie' }[l] || '';
+    return p && (' ' + m + ' ').indexOf(' ' + p + ' ') >= 0 ? l + '-' + p.toUpperCase() : (LOC[l] || 'pt-BR') }
+  function vozPara(l) { var vs = speechSynthesis.getVoices() || [], loc = locPara(l).toLowerCase(), pre = loc.slice(0, 2);
+    var cal = function (v) { var n = (v.name || '') + ' ' + (v.voiceURI || ''); return (/natural|neural|online|premium|enhanced|mejorad|aprimorad/i.test(n) ? 3 : 0) + (/google/i.test(n) ? 2 : 0) + (v.localService === false ? 1 : 0) };
+    var de = function (f) { return vs.filter(f).sort(function (x, y) { return cal(y) - cal(x) })[0] };
+    var ln = function (v) { return (v.lang || '').replace('_', '-').toLowerCase() };
+    return de(function (v) { return ln(v) === loc }) || (pre === 'es' && de(function (v) { return /^es-(ar|uy|419|us|mx)/.test(ln(v)) })) || de(function (v) { return ln(v).indexOf(pre) === 0 }) || null }
   function decir(t) { if (!TTS) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(limpio(t)), l = A.lang(), v = vozPara(l);
-    u.lang = LOC[l] || 'pt-BR'; if (v) u.voice = v; u.rate = 1.02; u.onstart = function () { nimbus('iaHabla') }; u.onend = u.onerror = function () { if (ESTNB === 'iaHabla') nimbus('') }; speechSynthesis.speak(u) } catch (e) {} }
+    u.lang = v ? v.lang : locPara(l); if (v) u.voice = v; u.rate = 1.03; u.pitch = 1.12;   /* un poquito más agudo: voz de nube simpática */ u.onstart = function () { nimbus('iaHabla') }; u.onend = u.onerror = function () { if (ESTNB === 'iaHabla') nimbus('') }; speechSynthesis.speak(u) } catch (e) {} }
   function callar() { if (TTS) try { speechSynthesis.cancel() } catch (e) {} if (ESTNB === 'iaHabla') nimbus('') }
   if (TTS) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {} } catch (e) {}
   function botonOir(div, txt) { if (!TTS) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'iaO'; b.textContent = '🔊 ' + t().oir;
