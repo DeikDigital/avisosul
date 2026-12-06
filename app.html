@@ -411,6 +411,7 @@
   .cqk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.cqk div{text-align:center;font-size:12px;padding:6px 4px;border-radius:6px;background:rgba(142,187,224,.10);border:1px solid transparent}
   .cqk svg{width:34px;height:34px;display:block;margin:0 auto 2px}.cqk em{display:block;font-style:normal;font-weight:800;font-size:11px}.cqk .n1{border-color:#FFD23F}.cqk .n2{border-color:#FF8A1F}.cqk .n3{border-color:#E8452C}
   .cqmini[hidden],.cqp[hidden]{display:none!important}
+  .cqmx{margin-left:4px;margin-right:-5px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.14);font-size:16px;line-height:1}
   .wxbt{cursor:pointer;position:relative;outline:2px solid var(--amber)!important;outline-offset:-2px}.wxbt:focus-visible{outline-width:3px!important}
   .hyb{display:inline-flex;align-items:center;gap:3px;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--amber);color:var(--amber-ink);font-size:12.5px;font-weight:800}
   @media (prefers-reduced-motion:no-preference){.hyb{animation:hyp 1.6s ease-in-out 1s 3}}@keyframes hyp{50%{transform:scale(1.07)}}
@@ -1240,7 +1241,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <div class="onbc gl hyc"><button type="button" class="pmx" id="tlX" aria-label="Fechar / Cerrar">×</button><div id="tlB"></div></div>
 </div>
 <aside class="cqp" id="cqP" hidden aria-live="polite"><button type="button" class="pmx" id="cqPX" aria-label="Fechar / Cerrar">×</button><div id="cqB"></div></aside>
-<button type="button" class="cqmini" id="cqM" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="cqMN"></span></button>
+<button type="button" class="cqmini" id="cqM" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="cqMN"></span><span class="cqmx" id="cqMX" role="button" aria-label="Cerrar / Fechar">×</span></button>
 <div class="onb" id="pmo" hidden role="dialog" aria-modal="true" aria-labelledby="pmoT">
   <div class="onbc gl pmoc">
     <button type="button" class="pmx" id="pmoX" aria-label="Fechar / Cerrar">×</button>
@@ -1832,9 +1833,10 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
             st.textContent=on?(j.estado==='ativo'?L2('Listo: si hay un aviso oficial para este lugar, te llega al WhatsApp.','Pronto: se houver um aviso oficial para este lugar, chega no seu WhatsApp.'):L2('Guardado. Se activa cuando confirmes tu WhatsApp.','Salvo. Ativa quando você confirmar seu WhatsApp.')):L2('Desactivado para este lugar.','Desativado para este lugar.')})
             .catch(function(){bt.disabled=false;st.textContent=L2('No se pudo guardar. Revisá la conexión.','Não foi possível salvar. Confira a conexão.')})})});
       document.getElementById('cqMN').textContent=lg.n}
-    document.getElementById('cqPX').addEventListener('click',function(){P.hidden=true;M.hidden=false});
+    document.getElementById('cqPX').addEventListener('click',function(){P.hidden=true;M.hidden=false;LS('cqMx','')});
+    document.getElementById('cqMX').addEventListener('click',function(e){e.stopPropagation();M.hidden=true;LS('cqMx','1')});
     M.addEventListener('click',function(){if(ult){consultar(ult)}});
-    if(ult){document.getElementById('cqMN').textContent=ult.n;M.hidden=false}});
+    if(ult&&LS('cqMx')!=='1'){document.getElementById('cqMN').textContent=ult.n;M.hidden=false}});
   /* ---- alertas por WhatsApp (Premium): inscripcion en /api/whatsapp.php; se activa mandando "ATIVAR <codigo>" a nuestro numero ---- */
   function waPintar(){var e=document.getElementById('waEst'),f=document.getElementById('waForm');if(!e)return;var tel=LS('waTel'),cod=LS('waCod'),num=LS('waNum'),est=LS('waEstado');
     if(!tel){e.hidden=true;f.hidden=false;return}f.hidden=true;e.hidden=false;
@@ -2910,6 +2912,6 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       if(PREC)t.unshift('Usa su ubicación exacta (GPS).');return t.join('\n').slice(0,3000)}};
 })();
 </script>
-<script src="/assets/asistente.js?v=2" defer></script>
+<script src="/assets/asistente.js?v=3" defer></script>
 </body>
 </html>
