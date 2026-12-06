@@ -1958,7 +1958,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     safe(function(){var hay=FEN.some(function(f){return (r[f[0]]||0)>0}),u=document.querySelector('.rkt .rgi use');if(u)u.setAttribute('href',hay?'#i-riesgo':'#i-ok')});
     e.innerHTML=FEN.map(function(f){var n=r[f[0]]||0;return'<div class="rki n'+n+'"><svg aria-hidden="true"><use href="#i-'+f[0]+'"/></svg>'+esc(l==='es'?f[2]:f[1])+'<em>'+NV[l][n]+'</em></div>'}).join('');
     /* riesgo de ahora: solo la hora actual y los avisos ya vigentes; se muestran unicamente los fenomenos con nivel */
-    var y=document.getElementById('rya');if(!y)return;var ra=riesgoDe(h.slice(0,1)),act=FEN.filter(function(f){return ra[f[0]]>0}).sort(function(a,b){return ra[b[0]]-ra[a[0]]});
+    var y=document.getElementById('rya');if(!y)return;var ra=riesgoDe(h.slice(0,1));window.__RA=ra;var act=FEN.filter(function(f){return ra[f[0]]>0}).sort(function(a,b){return ra[b[0]]-ra[a[0]]});
     var bg=document.getElementById('ryBig');if(!bg){var nw=document.querySelector('.now h2');if(nw){bg=document.createElement('div');bg.id='ryBig';nw.parentNode.insertBefore(bg,nw.nextSibling)}}
     if(bg){if(!h.length&&!act.length){bg.hidden=true}else{bg.hidden=false;var f0=act[0],n0=f0?ra[f0[0]]:0;bg.className='ryB rybt n'+n0;bg.setAttribute('role','button');bg.setAttribute('tabindex','0');bg.setAttribute('aria-haspopup','dialog');
       bg.innerHTML=(f0?'<span class="ic"><svg aria-hidden="true"><use href="#i-'+f0[0]+'"/></svg></span>':'<span class="ic"><svg aria-hidden="true"><use href="#i-ok"/></svg></span>')+
@@ -2908,13 +2908,14 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     try{new MutationObserver(function(){safe(aplicar)}).observe(root,{attributes:true,attributeFilter:['data-plan']})}catch(e){}
   })();
   /* ---- asistente del tiempo con IA (assets/asistente.js): lo que necesita de la app ---- */
-  window.__IA={tok:function(){return LS('cuenta')},prem:esPremium,bloqueo:bloqueo,ciudad:function(){return cid},nombre:function(){return C&&C.nombre},
+  window.__IA={tok:function(){return LS('cuenta')},
+    estado:function(){var ok=WX&&WX.ahora&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000);return {ra:window.__RA||{},code:ok?String(WX.ahora.code||''):'',temp:ok?WX.temp:null}},prem:esPremium,bloqueo:bloqueo,ciudad:function(){return cid},nombre:function(){return C&&C.nombre},
     lang:function(){return EN?'en':(root.getAttribute('data-lang')==='es'?'es':'pt')},toast:toast,medir:function(n,o){window.medir&&window.medir(n,null,o)},
     cuenta:function(){var c=document.getElementById('cta');if(c)c.hidden=false},
     pantalla:function(){var t=[];['#bigDate','#wx','#ryBig','#grHoy','#rya','#nowSt','#nowList','#hrs','#rk'].forEach(function(q){var e=document.querySelector(q);if(e&&!e.hidden&&e.offsetParent!==null){var x=(e.innerText||'').replace(/\s+/g,' ').trim();if(x)t.push(x.slice(0,600))}});
       if(PREC)t.unshift('Usa su ubicación exacta (GPS).');return t.join('\n').slice(0,3000)}};
 })();
 </script>
-<script src="/assets/asistente.js?v=5" defer></script>
+<script src="/assets/asistente.js?v=8" defer></script>
 </body>
 </html>
