@@ -804,7 +804,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     </div>
   </div>
   <!-- PENDIENTE: bloque de Google AdSense bajo la ubicación (solo se ve en el plan gratis) -->
-  <div class="wrap"><div class="ad ad-top" data-ad="0"><small class="pt">Espaço publicitário</small><small class="es">Espacio publicitario</small><span data-k="ad"></span><a class="adl" href="mailto:patrocinio@avisosul.com?subject=Anunciar%20no%20Aviso%20Sul"><span class="pt">Solicitar preço e condições por e-mail</span><span class="es">Solicitar precio y condiciones por mail</span></a></div></div>
+  <div class="wrap"><div class="ad ad-top" data-ad="0"><small class="pt">Espaço publicitário</small><small class="es">Espacio publicitario</small><span data-k="ad"></span></div></div>
 
   <div class="hero-in">
     <div class="wrap">
@@ -831,7 +831,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       <div class="of" id="nowOf"></div>
     </div>
       <!-- PENDIENTE: pegar aca el bloque de Google AdSense (solo se ve en el plan gratis) -->
-      <div class="ad" data-ad="1"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span><a class="adl" href="mailto:patrocinio@avisosul.com?subject=Anunciar%20no%20Aviso%20Sul"><span class="pt">Solicitar preço e condições por e-mail</span><span class="es">Solicitar precio y condiciones por mail</span></a></div>
+      <div class="ad" data-ad="1"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span></div>
 
       <h1 class="pt">Ficou sabendo do granizo <em>quando já estava caindo?</em></h1>
       <h1 class="es">¿Te enteraste del granizo <em>cuando ya estaba cayendo?</em></h1>
@@ -883,12 +883,6 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     <p class="lgp"><span class="pt">Alertas pelo WhatsApp e até 10 lugares são Premium.</span><span class="es">Alertas por WhatsApp y hasta 10 lugares son Premium.</span></p>
   </div>
 </section>
-<div class="wrap"><a class="spon" id="spon" href="mailto:patrocinio@avisosul.com?subject=Patroc%C3%ADnio%20Aviso%20Sul">
-  <!-- cuando haya patrocinador: poner aca su logo y su enlace -->
-  <small class="pt">Patrocinador</small><small class="es">Patrocinador</small>
-  <b class="pt">Este espaço pode ser da sua empresa</b><b class="es">Este espacio puede ser de tu empresa</b>
-  <span class="pt">Apareça para quem acompanha o tempo no Sul. Fale com a gente.</span><span class="es">Aparecé ante quienes siguen el tiempo en el Sur. Escribinos.</span>
-</a></div>
 <section id="vecinos">
   <div class="wrap">
     <h2 class="pt">Alerta dos vizinhos · 10 km <i class="gr">Grátis</i></h2>
@@ -1185,7 +1179,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <button type="button" class="btn btn-lin" id="insNo"><span class="pt">Fechar</span><span class="es">Cerrar</span></button>
 </div></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<div class="ad" data-ad="2"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span><a class="adl" href="mailto:patrocinio@avisosul.com?subject=Anunciar%20no%20Aviso%20Sul"><span class="pt">Solicitar preço e condições por e-mail</span><span class="es">Solicitar precio y condiciones por mail</span></a></div></div>
+<div class="ad" data-ad="2"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span></div></div>
 
 
 <div class="onb" id="tsg" hidden role="dialog" aria-modal="true" aria-labelledby="tsgT">
@@ -1419,11 +1413,11 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var can={},k;for(k in CANAL_GEN)can[k]=(CANALES[id]&&CANALES[id][k]!==undefined)?CANALES[id][k]:CANAL_GEN[k];
     TZ[id]=x[6]||P.tz;
     CIUDAD[id]={pais:x[2],lang:x[3],nombre:n,geo:[x[4],x[5]],canales:can,fontes:[P.orgL],oficial:P.oficial,tels:P.tels,
-      pt:{ad:'Espaço disponível para negócios de '+n,now:'Agora em '+n,tag:n+' e região',hist:h[0],lead:'O Aviso Sul reúne em um só canal os avisos oficiais de tempo severo para '+n+' e região.',
+      pt:{ad:'',now:'Agora em '+n,tag:n+' e região',hist:h[0],lead:'O Aviso Sul reúne em um só canal os avisos oficiais de tempo severo para '+n+' e região.',
         noof:'O Aviso Sul não é um órgão público e não substitui os avisos do '+P.org+' nem os alertas '+P.dcpt+'. Um aviso pode atrasar ou não chegar: não receber aviso não significa que não há risco.',
         cta:'Receba os avisos de '+n+' no celular',foot:'Aviso Sul · '+n+' · Serviço independente, sem vínculo com órgãos públicos.',foot2:'Fonte dos avisos: '+P.org+'.',
         ej:P.ejpt+'\n\nDeixou roupa no varal ou o carro na rua? Dá tempo de guardar.',ejpie:'Fonte: '+P.org+' (aviso oficial). Aviso Sul é independente e não oficial.'},
-      es:{ad:'Espacio disponible para comercios de '+n,now:'Ahora en '+n,tag:n+' y la región',hist:h[1],lead:'Aviso Sul reúne en un solo canal los avisos oficiales de tiempo severo para '+n+' y la región.',
+      es:{ad:'',now:'Ahora en '+n,tag:n+' y la región',hist:h[1],lead:'Aviso Sul reúne en un solo canal los avisos oficiales de tiempo severo para '+n+' y la región.',
         noof:'Aviso Sul no es un organismo público y no reemplaza los avisos del '+P.org+' ni las alertas '+P.dces+'. Un aviso puede demorarse o no llegar: no recibir un aviso no significa que no haya riesgo.',
         cta:'Recibí los avisos de '+n+' en tu celular',foot:'Aviso Sul · '+n+' · Servicio independiente, sin vínculo con organismos públicos.',foot2:'Fuente de los avisos: '+P.org+'.',
         ej:P.ejes+'\n\n¿Dejaste ropa tendida o el auto en la calle? Todavía hay tiempo de entrarlos.',ejpie:'Fuente: '+P.org+' (aviso oficial). Aviso Sul es independiente y no oficial.'}};
