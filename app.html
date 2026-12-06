@@ -2902,7 +2902,14 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     setInterval(function(){safe(aplicar)},60000);
     try{new MutationObserver(function(){safe(aplicar)}).observe(root,{attributes:true,attributeFilter:['data-plan']})}catch(e){}
   })();
+  /* ---- asistente del tiempo con IA (assets/asistente.js): lo que necesita de la app ---- */
+  window.__IA={tok:function(){return LS('cuenta')},prem:esPremium,bloqueo:bloqueo,ciudad:function(){return cid},nombre:function(){return C&&C.nombre},
+    lang:function(){return EN?'en':(root.getAttribute('data-lang')==='es'?'es':'pt')},toast:toast,medir:function(n,o){window.medir&&window.medir(n,null,o)},
+    cuenta:function(){var c=document.getElementById('cta');if(c)c.hidden=false},
+    pantalla:function(){var t=[];['#bigDate','#wx','#ryBig','#grHoy','#rya','#nowSt','#nowList','#hrs','#rk'].forEach(function(q){var e=document.querySelector(q);if(e&&!e.hidden&&e.offsetParent!==null){var x=(e.innerText||'').replace(/\s+/g,' ').trim();if(x)t.push(x.slice(0,600))}});
+      if(PREC)t.unshift('Usa su ubicación exacta (GPS).');return t.join('\n').slice(0,3000)}};
 })();
 </script>
+<script src="/assets/asistente.js?v=1" defer></script>
 </body>
 </html>

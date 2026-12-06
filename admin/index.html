@@ -139,6 +139,22 @@
       <button id="gSm">Guardar y mandarme un mail de prueba</button> <p id="smSt" class="mut"></p>
     </section>
     <section class="card">
+      <h2>Asistente del tiempo con IA (Premium) <span class="est" id="eAs"></span></h2>
+      <p class="mut">Los usuarios Premium le preguntan al tiempo en la app ("¿llueve a las 18?", "¿puedo fumigar mañana?") y responde Claude Haiku 5.5 con los datos de su ciudad. Cuesta menos de USD 0,001 por pregunta y se paga con el crédito de tu cuenta de Anthropic.</p>
+      <ol class="mut">
+        <li>Entrá a <a href="https://console.anthropic.com/" target="_blank" rel="noopener" style="color:var(--amber)">console.anthropic.com</a> (cuenta aparte de claude.ai) y cargá crédito en <b>Billing</b> (con USD 5 alcanza para meses). Recomendado: en <b>Limits</b> poné un tope de gasto mensual, por ejemplo USD 10.</li>
+        <li>En <b>API keys → Create key</b>, ponele de nombre "avisosul" y copiá la clave (empieza con <code>sk-ant-</code>). Solo se ve una vez.</li>
+        <li>Pegala acá abajo y guardá: la probamos con Anthropic antes de guardarla. No la pegues en ningún chat.</li>
+      </ol>
+      <label for="asKey">Clave de la API de Anthropic <span id="asKeyV" class="mut"></span></label><input id="asKey" type="password" autocomplete="off" placeholder="sk-ant-…  (vacío = conservar la guardada)">
+      <label><input type="checkbox" id="asAct" style="width:auto"> Asistente encendido en la app</label>
+      <label for="asTu">Preguntas por usuario por día</label><input id="asTu" type="number" min="1" max="100" value="10">
+      <label for="asTd">Tope total de preguntas por día (todos los usuarios juntos)</label><input id="asTd" type="number" min="1" max="20000" value="300">
+      <button id="gAs">Guardar asistente</button> <button id="asBr" type="button">Borrar la clave del servidor</button> <p id="asSt" class="mut"></p>
+      <label for="asPq">Probar una pregunta (Porto Alegre, no gasta tus preguntas)</label><input id="asPq" placeholder="¿Va a llover esta tarde?">
+      <button id="asPr" type="button">Preguntar</button> <p id="asRs" class="mut" style="white-space:pre-wrap"></p>
+    </section>
+    <section class="card">
       <h2>Notificaciones push</h2>
       <p class="mut">Los avisos oficiales llegan al celular aunque la app esté cerrada. Para probar: abrí la app en tu celular con tu cuenta (deikdigital@gmail.com), aceptá las notificaciones, cerrala y tocá el botón.</p>
       <button id="gPush">Enviarme una notificación de prueba</button> <p id="pushSt" class="mut"></p>
@@ -225,7 +241,7 @@
   function login(){$('login').hidden=false;$('panel').hidden=true}
   function estado(){try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
-    $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();
+    $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
     $('eHm').textContent=hOk?'configurado':'pendiente';$('eHm').className='est '+(hOk?'si':'no');
     $('eMp').textContent=mOk?'configurado':'pendiente';$('eMp').className='est '+(mOk?'si':'no');
@@ -291,6 +307,17 @@
   $('gRg').onclick=function(){$('rgSt').textContent='Guardando…';api('/api/admin.php',{acao:'regalar',token:tok,email:$('rgEm').value.trim(),dias:+$('rgDias').value,nota:$('rgNota').value.trim()}).then(function(j){$('rgSt').innerHTML=j.ok?'<span class="ok">Listo: '+j.email+(j.hasta?' tiene Premium hasta el '+new Date(j.hasta*1000).toLocaleDateString('es-AR'):' sin regalo')+'.</span>':'<span class="err">Revisá el email y los días.</span>';if(j.ok){$('rgEm').value='';rgLista()}})};
   $('gRev').onclick=function(){$('revSt').textContent='Generando…';api('/api/admin.php',{acao:'revisor',token:tok}).then(function(j){$('revSt').innerHTML=j.ok?'<span class="ok">Usuario: <code>'+j.email+'</code> · Código: <code>'+j.codigo+'</code></span><br>Instrucciones para Google: "Toque em Entrar, escreva o e-mail e toque em Receber código. Use o código fixo acima (não chega e-mail). A conta já é Premium."':'<span class="err">No se pudo generar.</span>'})};
   $('gSm').onclick=function(){$('smSt').textContent='Enviando…';api('/api/admin.php',{acao:'smtp',token:tok,pass:$('smPw').value}).then(function(j){$('smPw').value='';$('smSt').innerHTML=j.ok?'<span class="ok">Mail de prueba enviado a tu email. Fijate que llegue a la bandeja de entrada.</span>':'<span class="err">No se pudo enviar. Revisá la contraseña.</span>';estado()})};
+  function asVer(x){var ini=!x;api('/api/admin.php',Object.assign({acao:'asistente',token:tok},x||{})).then(function(j){
+    var E={formato_clave:'Esa no parece una clave de Anthropic (empieza con sk-ant-).',clave_invalida:'Anthropic no reconoce esa clave (vencida, borrada o mal copiada).'};
+    if(!j.ok){$('asSt').innerHTML='<span class="err">'+(E[j.error]||('No se guardó: '+(j.error||'error')))+'</span>';return}
+    $('asKey').value='';$('eAs').textContent=j.activo?'encendido':(j.clave?'apagado':'pendiente');$('eAs').className='est '+(j.activo?'si':'no');
+    $('asKeyV').textContent=j.clave?'(guardada '+j.clave+')':'(sin cargar)';$('asAct').checked=!!j.activo||!j.clave;$('asTu').value=j.tope_usuario;$('asTd').value=j.tope_dia;
+    var f=function(v){return 'USD '+String(v).replace('.',',')};
+    $('asSt').innerHTML=(j.msg?'<span class="ok">'+j.msg+'</span> ':'')+'Hoy: '+j.hoy.n+' preguntas de '+j.hoy.usuarios+' usuarios ('+f(j.hoy.usd)+'). Este mes: '+j.mes.n+' preguntas ('+f(j.mes.usd)+').'+(j.ultimo_error?' Último error: '+new Date(j.ultimo_error.t*1000).toLocaleString('es-AR')+' · '+j.ultimo_error.e:'')+(!ini&&!j.activo&&j.clave&&!j.msg?' El asistente queda apagado hasta que marques la casilla.':'');
+    if(j.respuesta)$('asRs').textContent=j.respuesta})}
+  $('gAs').onclick=function(){$('asSt').textContent='Guardando…';var x={activo:$('asAct').checked,tope_usuario:+$('asTu').value,tope_dia:+$('asTd').value};var k=$('asKey').value.trim();if(k)x.api_key=k;asVer(x)};
+  $('asBr').onclick=function(){if($('asBr').dataset.ok){asVer({borrar:1});delete $('asBr').dataset.ok;$('asBr').textContent='Borrar la clave del servidor'}else{$('asBr').dataset.ok=1;$('asBr').textContent='Tocá otra vez para borrar'}};
+  $('asPr').onclick=function(){var q=$('asPq').value.trim();if(!q)return;$('asRs').textContent='Pensando…';asVer({probar:q,c:'portoalegre',lang:'es'})};
   function maPintar(j){if(!j||!j.ok)return;$('eMa').textContent=j.prueba?'modo prueba':(j.token?'encendido':'pendiente');$('eMa').className='est '+(!j.prueba&&j.token?'si':'no');
     $('maTokV').textContent=j.token?'(guardado '+j.token+')':'(sin cargar)';$('maBr').value=j.adset_br||'';$('maAr').value=j.adset_ar||'';$('maHa').value=j.hasta||'';$('maRa').value=j.radio_km||40;$('maPr').checked=!!j.prueba;
     var P=j.plan||{};$('maPlan').innerHTML=['br','ar'].map(function(p){var x=P[p]||{};return '<p><b>'+(p==='br'?'Brasil':'Argentina')+':</b> '+(x.activo?'prendido en '+x.ciudades.map(function(c){return c.nombre+' ('+c.aviso+')'}).join(', '):'pausado')+' · '+(x.motivo||'')+'</p>'}).join('');
