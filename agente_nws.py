@@ -78,7 +78,9 @@ def nivel_de(p):
     e = ev.lower()
     if not any(k in e for k in DEL_TIEMPO) or "test" in e: return None
     if any(k in e for k in ROJO): return "rojo"
-    return NIVEL.get(p.get("severity") or "")
+    niv = NIVEL.get(p.get("severity") or "")
+    if niv == "rojo" and "watch" in e: return "naranja"   # una vigilancia (watch) nunca es roja: puede pasar, no está pasando
+    return niv
 
 
 def avisos(geo, ahora):
