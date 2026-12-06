@@ -6,10 +6,12 @@
    GET ?c=slug    -> lo mismo, pero solo los rayos a menos de 300 km de esa ciudad */
 require_once __DIR__ . '/_comun.php';
 const RAYOS_URL = 'https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/rayos.json';
-function rayos_datos() {
-    $f = dir_privado() . '/rayos.json';
+/* $zona '' = Argentina y Brasil (rayos.json); 'us' = EE.UU. y Canadá (rayos_us.json). Australia y Sudáfrica no tienen: GOES-19 no las ve. */
+function rayos_datos($zona = '') {
+    $nom = $zona === 'us' ? 'rayos_us.json' : 'rayos.json';
+    $f = dir_privado() . '/' . $nom;
     if (!file_exists($f) || filemtime($f) < time() - 60) {
-        $ch = curl_init(RAYOS_URL); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_USERAGENT => 'AvisoSul/1.0']);
+        $ch = curl_init(str_replace('rayos.json', $nom, RAYOS_URL)); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_USERAGENT => 'AvisoSul/1.0']);
         $r = curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; curl_close($ch);
         $j = $ok ? json_decode((string)$r, true) : null;
         if (is_array($j) && isset($j['rayos'])) { $viejo = file_exists($f) ? json_decode((string)file_get_contents($f), true) : null;
@@ -18,14 +20,25 @@ function rayos_datos() {
     }
     return file_exists($f) ? (json_decode((string)file_get_contents($f), true) ?: null) : null;
 }
+/* Las dos zonas juntas (para avisos push y hora de llegada): rayos y tormentas de Sudamérica más EE.UU. y Canadá. */
+function rayos_todos() {
+    $a = rayos_datos(); $b = rayos_datos('us');
+    if (!$a) return $b; if (!$b) return $a;
+    $a['rayos'] = array_merge($a['rayos'] ?? [], $b['rayos'] ?? []); $a['tormentas'] = array_merge($a['tormentas'] ?? [], $b['tormentas'] ?? []);
+    $a['ciudades'] = ($a['ciudades'] ?? []) + ($b['ciudades'] ?? []); $a['ultimo'] = min((int)($a['ultimo'] ?? 0), (int)($b['ultimo'] ?? 0)) ?: max((int)($a['ultimo'] ?? 0), (int)($b['ultimo'] ?? 0));
+    return $a;
+}
 if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'rayos.php') {
-    $j = rayos_datos(); header('Cache-Control: public, max-age=60');
+    $s = preg_replace('/[^a-z0-9]/', '', (string)($_GET['c'] ?? '')); $cc = null;
+    if ($s !== '') foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $s) $cc = $c;
+    $zona = $cc && in_array($cc['pais'], ['us', 'ca'], true) ? 'us' : (preg_replace('/[^a-z]/', '', (string)($_GET['z'] ?? '')) === 'us' ? 'us' : '');
+    if ($cc && in_array($cc['pais'], ['au', 'za'], true)) salir(['ok' => true, 'viejo' => false, 'sin_cobertura' => true, 'rayos' => [], 'total' => 0, 'ciudad' => null]);
+    $j = rayos_datos($zona); header('Cache-Control: public, max-age=60');
     if (!$j) salir(['ok' => false], 503);
     $viejo = time() - (int)($j['ultimo'] ?? 0) > 45 * 60;   // sin datos frescos: no mostrar rayos viejos como si fueran de ahora
     if ($viejo) { $j['rayos'] = []; $j['ciudades'] = (object)[]; $j['total'] = 0; }
-    $s = preg_replace('/[^a-z0-9]/', '', (string)($_GET['c'] ?? ''));
     if ($s !== '' && !$viejo) {
-        foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $s) {
+        foreach ($cc ? [$cc] : [] as $c) {
             $la = $c['lat']; $lo = $c['lon']; $k = cos(deg2rad($la));
             $j['rayos'] = array_values(array_filter($j['rayos'], fn($r) => hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $k) <= 300));
             $j['ciudad'] = $j['ciudades'][$s] ?? null;

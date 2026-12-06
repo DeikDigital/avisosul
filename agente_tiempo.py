@@ -131,7 +131,7 @@ def main():
         zl = ZoneInfo(tz)
         f = os.path.join("datos", slug + "_tiempo.json")
         # con 30 ciudades, cada una se actualiza cada ~30 min (no cada 10) para no pasar el limite diario de Open-Meteo
-        au = tz.startswith("Australia/")   # Australia: sin la tira de Open-Meteo; cada 30 min porque prende campañas por pronóstico
+        au = not tz.startswith(("America/Argentina", "America/Sao_Paulo"))   # fuera de AR/BR (Australia, EE.UU., Canadá, Sudáfrica): sin la tira de Open-Meteo, para no pasar su límite diario
         if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < 25 * 60:
             continue
         try:

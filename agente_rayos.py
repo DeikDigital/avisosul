@@ -14,7 +14,7 @@ VENTANA_MIN = 15          # rayos que se muestran
 VENTANA_MOV = 30          # rayos que se usan para ver hacia dónde se mueve cada tormenta
 CAJA = (-56.0, 6.0, -75.0, -34.0)       # toda Argentina y todo Brasil: lat mín, lat máx, lon mín, lon máx
 ZONA = (-41.0, -14.5, -72.0, -41.0)      # donde están las ciudades de la app: sus rayos y tormentas van primero en el archivo
-CAJA_US = (24.0, 50.0, -125.0, -66.0)   # Estados Unidos continental (el oeste queda en el borde de lo que ve GOES-19)
+CAJA_US = (24.0, 60.0, -135.0, -52.0)   # Estados Unidos continental y el sur de Canadá (el oeste queda en el borde de lo que ve GOES-19)
 RADIO_KM = 40
 MAX_PUNTOS = 5000
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -159,7 +159,7 @@ def granizo_vivo(t, env):
 
 def ciudades_us():
     m = json.load(open(os.path.join(RAIZ, "ciudades_mundo.json"), encoding="utf-8"))
-    return [c for c in m["ciudades"] if c.get("pais") == "us"]
+    return [c for c in m["ciudades"] if c.get("pais") in ("us", "ca")]
 
 def resumir(todos, ciudades_lista, ahora, ultimo, n_archivos, env, primero=lambda a, b: True):
     """Arma el resumen de una zona: rayos de los últimos 15 min, tormentas con su movimiento y el dato de cada ciudad."""

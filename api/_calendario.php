@@ -13,20 +13,22 @@ function calendario_paises($ahora = null) {
          'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Mercado Pago'],
         ['c' => 'br', 'n' => 'Brasil', 'f' => '🇧🇷', 'app' => 'Aviso Sul', 'disp' => 'rayos', 'est' => 'activo',
          'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Hotmart'],
-        ['c' => 'au', 'n' => 'Australia', 'f' => '🇦🇺', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'listo',
+        ['c' => 'au', 'n' => 'Australia', 'f' => '🇦🇺', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
          'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
-        ['c' => 'us', 'n' => 'Estados Unidos', 'f' => '🇺🇸', 'app' => 'Hail Ahead', 'disp' => 'rayos + NWS', 'est' => 'base lista',
-         'm' => [0, 0, 0, 1, 2, 2, 2, 1, 1, 1, 0, 0, 0], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo, probar NWS en el servidor, campañas (para marzo)'],
+        ['c' => 'us', 'n' => 'Estados Unidos', 'f' => '🇺🇸', 'app' => 'Hail Ahead', 'disp' => 'rayos + NWS', 'est' => 'abierto gratis',
+         'm' => [0, 0, 0, 1, 2, 2, 2, 1, 1, 1, 0, 0, 0], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas (para marzo)'],
+        ['c' => 'ca', 'n' => 'Canadá', 'f' => '🇨🇦', 'app' => 'Hail Ahead', 'disp' => 'rayos + Environment Canada', 'est' => 'abierto gratis',
+         'm' => [0, 0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas (para junio)'],
         ['c' => 'mx', 'n' => 'México', 'f' => '🇲🇽', 'app' => 'Aviso Sul (es)', 'disp' => 'rayos', 'est' => 'a futuro',
          'm' => [0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0], 'pago' => 'Mercado Pago o Paddle', 'falta' => 'ciudades, pago y campañas (para mayo)'],
         ['c' => 'eu', 'n' => 'Europa (IT, ES, FR, DE)', 'f' => '🇪🇺', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'a futuro',
          'm' => [0, 0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0], 'pago' => 'Paddle', 'falta' => 'idiomas, ciudades y campañas (para mayo)'],
-        ['c' => 'za', 'n' => 'Sudáfrica', 'f' => '🇿🇦', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'a futuro',
-         'm' => [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'ciudades y campañas (respaldo de verano)'],
+        ['c' => 'za', 'n' => 'Sudáfrica', 'f' => '🇿🇦', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
     ];
     // pagos: Paddle (Australia, EE.UU. y resto) depende de la aprobación de la cuenta en vivo
     $pd = leer('paddle.json'); $vivo = ($pd['entorno'] ?? 'sandbox') === 'live';
-    $pd_txt = $vivo ? 'Paddle en vivo' : 'Paddle en revisión (respuesta ~9/12)';
+    $pd_txt = $vivo ? 'Paddle en vivo' : 'Paddle en revisión (~9/12); mientras, Premium 7 días gratis';
     // campañas prendidas ahora (estado del agente de anuncios) y a qué grupo/país pertenecen
     $grupos = []; $mx = 2;
     if (function_exists('ma_cfg')) {
@@ -45,20 +47,32 @@ function calendario_paises($ahora = null) {
         $g = $grupos[$k] ?? ['n' => (string)$k, 'p' => '', 'campana' => strpos((string)$k, 'grupo:') !== 0];
         if ($g['campana']) $on[] = ['n' => $g['n'], 'p' => $g['p']]; else $prop[] = ['n' => $g['n'], 'p' => $g['p']];
     }
+    // en vivo por país: ciudades abiertas, con aviso oficial vigente y con tormenta en el pronóstico de las próximas 6 h
+    $raiz = dirname(__DIR__); $dd = is_dir("$raiz/vivo/datos") ? "$raiz/vivo/datos" : "$raiz/datos"; $viv = [];
+    foreach (json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: [] as $c) {
+        $v = &$viv[$c['pais']]; $v = ($v ?? []) + ['ciudades' => 0, 'aviso' => 0, 'torm' => 0, 'donde' => []]; $v['ciudades']++;
+        $a = json_decode((string)@file_get_contents("$dd/{$c['slug']}.json"), true) ?: [];
+        foreach ((array)($a['avisos'] ?? []) as $q) { $h = strtotime((string)($q['hasta'] ?? '')) ?: 0; $d = strtotime((string)($q['desde'] ?? '')) ?: 0;
+            if ($h > $ahora && $d <= $ahora) { $v['aviso']++; break; } }
+        $w = json_decode((string)@file_get_contents("$dd/{$c['slug']}_tiempo.json"), true) ?: [];
+        if (!empty($w['tormenta']) && $ahora - (strtotime((string)($w['actualizado'] ?? '')) ?: 0) < 5400) { $v['torm']++; if (count($v['donde']) < 3) $v['donde'][] = $c['nombre']; }
+        unset($v);
+    }
     $out = [];
     foreach ($P as $x) {
         $t = $x['m'][$mes]; $prox = 0;
         for ($k = 1; $k <= 12 && !$prox; $k++) if ($x['m'][(($mes - 1 + $k) % 12) + 1] === 2) $prox = (($mes - 1 + $k) % 12) + 1;
-        $pago = in_array($x['c'], ['au', 'us'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
+        $pago = in_array($x['c'], ['au', 'us', 'ca', 'za'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
         $cobra = in_array($x['c'], ['ar', 'br'], true) || ($vivo && in_array($x['c'], (array)($pd['paises'] ?? []), true));
         $out[] = ['c' => $x['c'], 'n' => $x['n'], 'f' => $x['f'], 'app' => $x['app'], 'disp' => $x['disp'], 'est' => $x['est'], 'falta' => $x['falta'] ?? '',
                   'temporada' => $t, 'meses' => array_slice($x['m'], 1), 'proxima' => $t === 2 ? $mes : $prox, 'pago' => $pago, 'cobra' => $cobra,
-                  'prendidas' => count(array_filter($on, fn($o) => in_array($x['c'], explode('+', $o['p']), true)))];
+                  'vivo' => $viv[$x['c']] ?? null, 'prendidas' => count(array_filter($on, fn($o) => in_array($x['c'], explode('+', $o['p']), true)))];
     }
     $n = count($on);
     $sem = $n === 0 ? 'falta' : ($n > $mx ? 'pasado' : 'ok');
     // países que hoy pueden sumar campañas: en temporada fuerte y cobrando
     $listos = array_values(array_map(fn($x) => $x['c'], array_filter($out, fn($x) => $x['temporada'] === 2 && $x['cobra'])));
     return ['mes' => $mes, 'objetivo' => ['min' => 1, 'max' => $mx], 'prendidas' => $on, 'propuestas' => $prop, 'n' => $n, 'semaforo' => $sem,
+            'tormenta_paises' => array_values(array_map(fn($x) => $x['c'], array_filter($out, fn($x) => !empty($x['vivo']['torm'])))),
             'listos_hoy' => $listos, 'paddle_vivo' => $vivo, 'paises' => $out];
 }

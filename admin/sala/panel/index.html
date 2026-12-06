@@ -168,7 +168,9 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
       <button class="t" data-c="pais" data-a="ar" data-v="ar"><b>Argentina</b><small id="vAr"></small></button>
       <button class="t" data-c="pais" data-a="br" data-v="br"><b>Brasil</b><small id="vBr"></small></button>
       <button class="t" data-c="pais" data-a="au" data-v="au"><b>Australia</b><small id="vAu"></small></button>
-      <button class="t" data-c="pais" data-a="us" data-v="us"><b>EE.UU.</b><small>en preparación</small></button>
+      <button class="t" data-c="pais" data-a="us" data-v="us"><b>EE.UU.</b><small id="vUs"></small></button>
+      <button class="t" data-c="pais" data-a="ca" data-v="ca"><b>Canadá</b><small id="vCa"></small></button>
+      <button class="t" data-c="pais" data-a="za" data-v="za"><b>Sudáfrica</b><small id="vZa"></small></button>
       <button class="t" data-c="ronda" data-v="ronda"><b>Ronda</b><small>recorre las alertas</small></button>
     </div>
     <h2 style="margin-top:14px">Capas del mapa</h2>
@@ -184,7 +186,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   </section>
   <section>
     <h2 id="cTit">Ciudades</h2>
-    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><button class="f" data-f="au">Australia</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
+    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><button class="f" data-f="au">Australia</button><button class="f" data-f="us">EE.UU.</button><button class="f" data-f="ca">Canadá</button><button class="f" data-f="za">Sudáfrica</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
     <div id="lista"></div>
   </section>
   <section id="ficha">
@@ -220,7 +222,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function pintaLista(){var q=$('busca').value.trim().toLowerCase(),l=C.slice();
     if(q)l=l.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0});
     else if(filtro==='aviso')l=l.filter(function(x){return x.niv>0});
-    else if(filtro==='ar'||filtro==='br'||filtro==='au')l=l.filter(function(x){return x.p===filtro});
+    else if(['ar','br','au','us','ca','za'].indexOf(filtro)>=0)l=l.filter(function(x){return x.p===filtro});
     l.sort(filtro==='cuentas'&&!q?function(a,b){return b.reg-a.reg||b.niv-a.niv}:function(a,b){return b.niv-a.niv||b.reg-a.reg||a.n.localeCompare(b.n)});
     if(filtro==='cuentas'&&!q)l=l.slice(0,24);
     $('lista').innerHTML=l.map(tecla).join('')||'<p class="vacio">'+(q?'Ninguna ciudad con ese nombre.':filtro==='aviso'?'Todo en calma: ninguna ciudad con aviso.':'Sin ciudades.')+'</p>';
@@ -271,7 +273,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
         var it=[['avisos BR',m(c.filter(function(x){return x.p==='br'}),'act'),25],['avisos AR',m(c.filter(function(x){return x.p==='ar'}),'act'),25],['pronóstico',m(c,'wact'),50]];
         $('hTt').innerHTML='Desde el 1/12/2026 · al '+hh(j.ahora)+'<br>'+it.map(function(x){var v=!x[1]||(j.ahora-x[1])/60>x[2];return '<span style="color:'+(v?'var(--n3)':'inherit')+'">'+x[0]+' '+hh(x[1])+'</span>'}).join(' · ')})();C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
       var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length,m=l.filter(function(x){return !x.niv&&x.prox}).length;return (n?n+' con aviso ahora':'en calma ahora')+(m?' · '+m+' por empezar':'')};
-      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);$('vAu').textContent=av(C.filter(function(x){return x.p==='au'}));
+      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);['au','us','ca','za'].forEach(function(p){var e=$('v'+p[0].toUpperCase()+p[1]);if(e)e.textContent=av(C.filter(function(x){return x.p===p}))});
       // la mesa refleja la última orden que recibió la sala, venga de donde venga
       var c=j.cmd;if(c&&c.id!==ultCmd){var primera=ultCmd===null;ultCmd=c.id;
         if(c.cmd==='foco'&&porS[c.arg]){if(sel!==c.arg){sel=c.arg;vista='';dias()}}
