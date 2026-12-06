@@ -8,21 +8,21 @@
   var T = {
     es: { tip: '¿Te ayudo con el tiempo?', btn: 'Preguntale al tiempo', tit: 'Asistente del tiempo', ph: 'Escribí tu pregunta…', env: 'Enviar', cer: 'Cerrar',
       hola: '¡Hola! Preguntame lo que quieras del tiempo en {c}: si llueve a la tarde, si conviene sacar el auto, si hay rayos cerca…',
-      sug: ['¿Llueve hoy a la tarde?', '¿Hay riesgo de granizo?', '¿Qué ropa llevo mañana?'],
+      sug: ['¿Llueve hoy a la tarde?', '¿Hay riesgo de granizo?', '¿Qué ropa llevo mañana?', '¿Cómo activo las alertas por WhatsApp?'],
       pie: 'Responde una IA con los datos de la app. Puede equivocarse: los avisos oficiales mandan.', quedan: 'Te quedan {n} preguntas hoy.', queda1: 'Te queda 1 pregunta hoy.',
       pen: 'Pensando…', mic: 'Preguntar con la voz', esc: 'Escuchando… hablá ahora', voz: 'Leer las respuestas en voz alta', oir: 'Escuchar', calla: 'Parar', noesc: 'No te escuché. Probá de nuevo.', nomic: 'Para usar la voz, permití el micrófono en tu navegador.', err: { tope: 'Llegaste a las {t} preguntas de hoy. Mañana tenés de nuevo.', tope_dia: 'El asistente está con mucha demanda hoy. Probá más tarde.',
         premium: 'El asistente es parte de Premium. Si ya pagaste, entrá con el mismo email de la compra.', sesion: 'Entrá con tu cuenta para usar el asistente.',
         fuera_tema: 'Solo puedo ayudarte con el tiempo y la seguridad ante tormentas.', apagado: 'El asistente no está disponible en este momento.', red: 'Sin conexión. Probá de nuevo.', ia: 'No pude responder ahora. Probá de nuevo en un rato.' } },
     pt: { tip: 'Posso ajudar com o tempo?', btn: 'Pergunte ao tempo', tit: 'Assistente do tempo', ph: 'Escreva sua pergunta…', env: 'Enviar', cer: 'Fechar',
       hola: 'Olá! Pergunte o que quiser sobre o tempo em {c}: se chove à tarde, se dá para tirar o carro, se tem raios perto…',
-      sug: ['Vai chover hoje à tarde?', 'Tem risco de granizo?', 'Que roupa levo amanhã?'],
+      sug: ['Vai chover hoje à tarde?', 'Tem risco de granizo?', 'Que roupa levo amanhã?', 'Como ativo os alertas pelo WhatsApp?'],
       pie: 'Quem responde é uma IA com os dados do app. Pode errar: os avisos oficiais valem mais.', quedan: 'Você ainda tem {n} perguntas hoje.', queda1: 'Você ainda tem 1 pergunta hoje.',
       pen: 'Pensando…', mic: 'Perguntar com a voz', esc: 'Ouvindo… fale agora', voz: 'Ler as respostas em voz alta', oir: 'Ouvir', calla: 'Parar', noesc: 'Não entendi. Tente de novo.', nomic: 'Para usar a voz, permita o microfone no seu navegador.', err: { tope: 'Você chegou às {t} perguntas de hoje. Amanhã tem de novo.', tope_dia: 'O assistente está com muita procura hoje. Tente mais tarde.',
         premium: 'O assistente faz parte do Premium. Se já pagou, entre com o mesmo e-mail da compra.', sesion: 'Entre com a sua conta para usar o assistente.',
         fuera_tema: 'Só posso ajudar com o tempo e a segurança em tempestades.', apagado: 'O assistente não está disponível neste momento.', red: 'Sem conexão. Tente de novo.', ia: 'Não consegui responder agora. Tente de novo daqui a pouco.' } },
     en: { tip: 'Need help with the weather?', btn: 'Ask the weather', tit: 'Weather assistant', ph: 'Type your question…', env: 'Send', cer: 'Close',
       hola: 'Hi! Ask me anything about the weather in {c}: rain this afternoon, hail risk, lightning nearby…',
-      sug: ['Will it rain this afternoon?', 'Is there a hail risk?', 'Should I move the car under cover?'],
+      sug: ['Will it rain this afternoon?', 'Is there a hail risk?', 'Should I move the car under cover?', 'How do I turn on alerts?'],
       pie: 'Answers come from an AI using the app data. It can be wrong: official warnings come first.', quedan: '{n} questions left today.', queda1: '1 question left today.',
       pen: 'Thinking…', mic: 'Ask with your voice', esc: 'Listening… speak now', voz: 'Read answers aloud', oir: 'Listen', calla: 'Stop', noesc: 'I didn\'t catch that. Try again.', nomic: 'To use your voice, allow the microphone in your browser.', err: { tope: 'You reached today\'s {t} questions. More tomorrow.', tope_dia: 'The assistant is very busy today. Try again later.',
         premium: 'The assistant is part of Premium. If you already paid, sign in with the same email.', sesion: 'Sign in to use the assistant.',
@@ -31,7 +31,7 @@
   function t() { return T[A.lang()] || T.pt }
   var TOPE = 10, HIST = [], abierto = false, ocupado = false, VOZ = false, HABLADA = false, REC = null, q = function (s) { return document.getElementById(s) };
 
-  var css = '.iaF{position:fixed;right:10px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:49;width:70px;height:70px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:bottom .25s}'
+  var css = '.iaF{position:fixed;right:10px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:49;width:66px;height:66px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:bottom .25s}'
     + '.iaF .iaC{position:absolute;inset:0;animation:iaFl 3.6s ease-in-out infinite}.iaF .iaC img{width:100%;height:100%;display:block}'
     + '.iaF .iaC>i{margin:0;padding:0;min-width:0;min-height:0;max-width:none;font-size:0;line-height:0;box-sizing:border-box}'
     + '.iaF .iaO{position:absolute;top:39%;width:9%;height:12%;background:#1b2433;border-radius:50%;animation:iaBl 4.6s infinite}.iaF .iaO::after{content:"";position:absolute;top:18%;left:22%;width:38%;height:32%;background:#fff;border-radius:50%}'
@@ -43,7 +43,12 @@
     + '.iaF .iaTip{position:absolute;right:74px;bottom:22px;white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--line);padding:7px 11px;border-radius:12px 12px 2px 12px;font-size:13px;font-weight:700;opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s;pointer-events:none}.iaF .iaTip.on{opacity:1;transform:none}'
     + '@keyframes iaFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes iaBl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}@keyframes iaHi{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}'
     + '.ryB.iaTiene{padding-right:78px!important}.iaF.iaIn{position:absolute;right:10px;top:50%;bottom:auto;width:60px;height:60px;margin-top:-30px;z-index:2;transition:none}.iaF.iaIn .iaPm,.iaF.iaIn .iaK{bottom:0;font-size:8.5px;padding:0 5px}.iaF.iaIn .iaTip{display:none}'
-    + '@media (prefers-reduced-motion:reduce){.iaF .iaC,.iaF .iaO{animation:none}}'
+    + '.iaF .iaO{translate:var(--ex,0) var(--ey,0);transition:translate .18s ease-out,height .15s}.iaF .iaC img{rotate:var(--tl,0deg);transition:rotate .35s ease-out}'
+    + '.iaF.iaWow .iaO{height:15%;top:37.5%}.iaF.iaWow .iaSm{height:4%;width:7%;left:69.5%;border-radius:50%;border-top:2.4px solid #1b2433}'
+    + '.iaF.iaApr .iaC{animation:none;transform:scale(.86,.8) translateY(6%);transition:transform .08s}.iaF.iaFeliz .iaC{animation:iaRebote .5s ease-out}.iaF.iaFeliz .iaO{height:5%;top:42%;border-radius:99px 99px 0 0;background:none;border:2.2px solid #1b2433;border-bottom:0}.iaF.iaFeliz .iaO::after{display:none}.iaF.iaFeliz .iaSm{height:10%}'
+    + '.iaF.iaLlega .iaC{animation:iaLlega .6s cubic-bezier(.3,1.5,.5,1)}'
+    + '@keyframes iaRebote{0%{transform:scale(.86,.8)}40%{transform:scale(1.12,1.08) translateY(-8%)}70%{transform:scale(.97,1.02)}100%{transform:none}}@keyframes iaLlega{0%{transform:translateY(-40%) scale(.4);opacity:0}100%{transform:none;opacity:1}}'
+    + '@media (prefers-reduced-motion:reduce){.iaF .iaC,.iaF .iaO,.iaF.iaFeliz .iaC,.iaF.iaLlega .iaC{animation:none}.iaF .iaC img{rotate:none}}'
     + '.iaP{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
     + '.iaP[hidden],.iaF[hidden],.iaS[hidden]{display:none}.iaS{position:fixed;inset:0;z-index:59;background:var(--scrim)}'
     + '.iaH{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.iaH b{flex:1;font-size:16px}.iaH small{font-size:11px;color:var(--muted);font-weight:600}'
@@ -59,7 +64,7 @@
     + '@keyframes iaPul{50%{opacity:.6}}.iaH .iaV{font-size:18px;padding:4px 6px}.iaH .iaV[aria-pressed=false]{opacity:.45}'
     + '.iaO{display:inline-block;margin-left:6px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline}'
     + '.iaN{font-size:11.5px;color:var(--muted);padding:0 14px 10px;line-height:1.35}'
-    + '.cqmini:not([hidden])~.iaF{bottom:calc(140px + env(safe-area-inset-bottom))}'
+    + '.cqmini:not([hidden])~.iaF{bottom:calc(146px + env(safe-area-inset-bottom))}'
     + '@media (min-width:1100px){.cqmini{right:124px!important}.iaF,.cqmini:not([hidden])~.iaF{bottom:24px;right:24px;width:84px;height:84px}.iaF .iaTip{right:88px;bottom:30px}.iaP{right:24px;left:auto;bottom:24px;border-radius:14px;border-bottom:1px solid var(--line);width:420px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -146,7 +151,7 @@
     };
   }
 
-  F.onclick = function (e) { e.stopPropagation(); abrir() }; F.addEventListener('keydown', function (e) { e.stopPropagation() }); S.onclick = cerrar; q('iaX').onclick = cerrar;
+  F.onclick = function (e) { e.stopPropagation(); momento('iaFeliz', 600); setTimeout(abrir, 180) }; F.addEventListener('keydown', function (e) { e.stopPropagation() }); S.onclick = cerrar; q('iaX').onclick = cerrar;
   q('iaFm').onsubmit = function (e) { e.preventDefault(); preguntar(q('iaQ').value) };
   document.addEventListener('keydown', function (e) { if (abierto && e.key === 'Escape') cerrar() });
   try { new MutationObserver(function () { textos(); if (!HIST.length && abierto) { q('iaL').innerHTML = ''; burbuja(t().hola.replace('{c}', A.nombre() || ''), 'ia'); sugerencias() } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }) } catch (e) {}
@@ -155,10 +160,30 @@
      si ese cuadro no está (sin datos) o en PC, queda flotante abajo a la derecha */
   var MQ = window.matchMedia ? window.matchMedia('(max-width:1099px)') : { matches: false }, pend = 0;
   function ubicar() {
-    pend = 0; var bg = document.getElementById('ryBig'), dentro = MQ.matches && bg && !bg.hidden;
+    pend = 0; var bg = document.getElementById('ryBig');
+    if (bg && bg !== VIGILO && window.IntersectionObserver) { VIGILO = bg; new IntersectionObserver(function (es) { VISTO = es[0].isIntersecting; pedirUbicar() }, { rootMargin: '-40px 0px 0px 0px' }).observe(bg) }
+    var dentro = MQ.matches && bg && !bg.hidden && VISTO, antes = F.classList.contains('iaIn');
     if (dentro) { if (F.parentNode !== bg) bg.appendChild(F); F.classList.add('iaIn'); bg.classList.add('iaTiene') }
     else { if (F.parentNode !== document.body) document.body.appendChild(F); F.classList.remove('iaIn'); if (bg) bg.classList.remove('iaTiene') }
+    if (antes !== !!dentro && !F.hidden) momento('iaLlega', 650);   // al anclarse o volver al cuadro, entra con un saltito
   }
+  var VIGILO = null, VISTO = true;
+  function momento(c, ms) { F.classList.remove(c); void F.offsetWidth; F.classList.add(c); clearTimeout(F['_' + c]); F['_' + c] = setTimeout(function () { F.classList.remove(c) }, ms) }
+
+  /* la nube está viva: mira hacia donde tocás o movés el mouse, se sorprende si tocás la pantalla,
+     se aplasta al tocarla y se inclina cuando bajás o subís la página */
+  var mirar = 0, mx = 0, my = 0;
+  function ojos() { mirar = 0; if (F.hidden) return; var r = F.getBoundingClientRect(), dx = mx - (r.left + r.width * .7), dy = my - (r.top + r.height * .45), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 1.8;
+    F.style.setProperty('--ex', (dx / d * k).toFixed(2) + 'px'); F.style.setProperty('--ey', (dy / d * k).toFixed(2) + 'px') }
+  function apuntar(e) { mx = e.clientX; my = e.clientY; if (!mirar) mirar = requestAnimationFrame(ojos) }
+  document.addEventListener('pointermove', apuntar, { passive: true });
+  document.addEventListener('pointerdown', function (e) { apuntar(e); if (!F.contains(e.target)) momento('iaWow', 450) }, { passive: true });
+  F.addEventListener('pointerdown', function () { F.classList.add('iaApr') });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { F.addEventListener(n, function (e) { if (!F.classList.contains('iaApr')) return; F.classList.remove('iaApr'); if (n === 'pointerup') momento('iaFeliz', 600) }) });
+  var yAnt = window.scrollY, quieto = 0;
+  window.addEventListener('scroll', function () { var y = window.scrollY, v = Math.max(-12, Math.min(12, (y - yAnt) * .6)); yAnt = y;
+    F.style.setProperty('--tl', (-v).toFixed(1) + 'deg'); F.style.setProperty('--ey', (v > 0 ? 1.6 : v < 0 ? -1.6 : 0) + 'px');
+    clearTimeout(quieto); quieto = setTimeout(function () { F.style.setProperty('--tl', '0deg'); F.style.setProperty('--ey', '0px') }, 160) }, { passive: true });
   function pedirUbicar() { if (!pend) pend = requestAnimationFrame(ubicar) }
   try { new MutationObserver(pedirUbicar).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }) } catch (e) {}
   if (MQ.addEventListener) MQ.addEventListener('change', pedirUbicar);
