@@ -8,8 +8,8 @@
 <meta name="description" content="Canal gratuito e independente que reúne os avisos oficiais de tempo severo da sua cidade, no Brasil e na Argentina. Em português e espanhol.">
 <meta name="theme-color" content="#142235">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon-192.png" type="image/png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&display=swap">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/icon-192.png?v=3" type="image/png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&display=swap">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aviso Sul">
 <!--
@@ -1186,7 +1186,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 <div class="onb" id="tsg" hidden role="dialog" aria-modal="true" aria-labelledby="tsgT">
   <div class="onbc gl" style="position:relative">
     <button type="button" id="tsgX" aria-label="Cerrar" style="position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:#e9eef3;font-size:26px;line-height:1;cursor:pointer">×</button>
-    <img src="/icon-192.png?v=2" alt="" width="80" height="80" style="display:block;margin:4px auto 10px;border-radius:10px">
+    <img src="/icon-192.png?v=3" alt="" width="80" height="80" style="display:block;margin:4px auto 10px;border-radius:10px">
     <h2 id="tsgT"><span class="es">¡Gracias por ser verificador!</span><span class="pt">Obrigado por ser verificador!</span></h2>
     <p style="margin:10px 0 6px;line-height:1.5"><span class="es">Sos parte del grupo que valida la aplicación de Darío Damián Sánchez Lois en la etapa de prueba que pide Google para publicarla.</span><span class="pt">Você faz parte do grupo que valida o aplicativo de Darío Damián Sánchez Lois na etapa de teste que o Google exige para publicá-lo.</span></p>
     <p style="margin:6px 0 14px;line-height:1.5"><span class="es">Por participar, desde ahora disfrutás del <b>abono anual Premium</b>, valuado en <b class="tsgV">$&nbsp;29.990</b>, sin costo<span class="tsgH"></span>.</span><span class="pt">Por participar, a partir de agora você tem a <b>assinatura anual Premium</b>, no valor de <b class="tsgV">$&nbsp;29.990</b>, sem custo<span class="tsgH"></span>.</span></p>
@@ -1195,7 +1195,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
 </div>
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbT">
   <div class="onbc gl">
-    <img src="/icon-192.png?v=2" alt="" width="96" height="96" style="display:block;margin:0 auto 10px;border-radius:10px">
+    <img src="/icon-192.png?v=3" alt="" width="96" height="96" style="display:block;margin:0 auto 10px;border-radius:10px">
     <h2 id="onbT"><span class="pt">Ative o Aviso Sul</span><span class="es">Activá Aviso Sul</span></h2>
     <ul>
       <li><b>🔔 <span class="pt">Notificações</span><span class="es">Notificaciones</span></b><span class="pt">Para avisar quando surgir um aviso oficial novo.</span><span class="es">Para avisarte cuando aparece un aviso oficial nuevo.</span></li>
@@ -1976,7 +1976,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function L2(es,pt){return root.getAttribute('data-lang')==='es'?es:pt}
   function st(id,t,ok){var e=document.getElementById(id+'S');if(e)e.textContent=t;var b=document.getElementById(id);if(b&&ok!==undefined)b.classList.toggle('ok',!!ok)}
   function notifOn(){return('Notification' in window)&&Notification.permission==='granted'&&LS('notif')==='on'}
-  function notificar(titulo,cuerpo){if(!notifOn())return;var o={body:cuerpo,icon:'/icon-192.png',badge:'/icon-192.png',tag:'avisosul-'+cid};
+  function notificar(titulo,cuerpo){if(!notifOn())return;var o={body:cuerpo,icon:'/icon-192.png?v=3',badge:'/icon-192.png?v=3',tag:'avisosul-'+cid};
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(titulo,o)}).catch(function(){try{new Notification(titulo,o)}catch(x){}});else try{new Notification(titulo,o)}catch(x){}}
   function vigilar(){if(!DATOS||!DATOS.avisos)return;var k='vistos-'+cid,ya=(LS(k)||'').split('|'),nu=[];
     DATOS.avisos.forEach(function(a){var id=(a.url||a.titulo_es||'')+'';if(ya.indexOf(id)<0){nu.push(a);ya.push(id)}});

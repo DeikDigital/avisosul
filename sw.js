@@ -1,7 +1,7 @@
 /* Aviso Sul: permite instalar la pagina y abrirla sin conexion.
    Subir el numero de VERSION en cada publicacion para que los celulares tomen la pagina nueva. */
-var VERSION='avisosul-20261206mueve';
-var BASE=['/','/app/','/app.html','/assets/site.css','/assets/site.js','/assets/refinado.css?v=5','/assets/refinado.js?v=3','/manifest.webmanifest','/icon-192.png','/icon-512.png','/assets/logo-nube-96.png','/assets/logo-nube.png','/assets/cielo.svg','/assets/ic/granizo.png?v=2','/assets/ic/chuva-raio.png','/assets/ic/vendaval.png','/assets/ic/tempestade.png','/assets/ic/alerta.png','/assets/ic/ok.png'];
+var VERSION='avisosul-20261206icono';
+var BASE=['/','/app/','/app.html','/assets/site.css','/assets/site.js','/assets/refinado.css?v=5','/assets/refinado.js?v=3','/manifest.webmanifest','/icon-192.png?v=3','/icon-512.png?v=3','/assets/logo-nube-96.png','/assets/logo-nube.png','/assets/cielo.svg','/assets/ic/granizo.png?v=2','/assets/ic/chuva-raio.png','/assets/ic/vendaval.png','/assets/ic/tempestade.png','/assets/ic/alerta.png','/assets/ic/ok.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(VERSION).then(function(c){return c.addAll(BASE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==VERSION}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 /* Primero la red, para mostrar siempre la version mas nueva; si no hay conexion, la copia guardada. */
@@ -12,7 +12,7 @@ self.addEventListener('fetch',function(e){
 
 /* notificaciones push: llegan aunque la app o la web estén cerradas */
 self.addEventListener('push',function(e){var d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
-  var o={body:d.body||'',icon:'/icon-192.png',badge:'/favicon-48.png',tag:d.tag||'aviso',renotify:true,vibrate:[200,100,200],data:{url:d.url||'/app/',premium:d.premium||null}};
+  var o={body:d.body||'',icon:'/icon-192.png?v=3',badge:'/favicon-48.png',tag:d.tag||'aviso',renotify:true,vibrate:[200,100,200],data:{url:d.url||'/app/',premium:d.premium||null}};
   if(d.premium)o.actions=[{action:'premium',title:d.accion||'Ver Premium'}];
   var t=d.title||'Aviso Sul';e.waitUntil(self.registration.showNotification(t,o).catch(function(){return self.registration.showNotification(t,{body:o.body,icon:o.icon,tag:o.tag,data:o.data})}))});
 self.addEventListener('notificationclick',function(e){e.notification.close();var dt=e.notification.data||{},u=(e.action==='premium'&&dt.premium)?dt.premium:(dt.url||'/app/');
