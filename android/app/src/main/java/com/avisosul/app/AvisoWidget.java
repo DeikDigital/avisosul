@@ -35,6 +35,36 @@ public class AvisoWidget extends AppWidgetProvider {
     static final String ACTUALIZAR = "com.avisosul.app.ACTUALIZAR";
     static final int[] NIVEL = {0xFF34D399, 0xFFFFD23F, 0xFFFF8A1F, 0xFFE8452C};
 
+    /* Nimbus, el asistente: se viste según el tiempo de ahora y pone cara seria/preocupada con riesgo alto (igual que en la app) */
+    static final String[] EST = {"nube", "sol", "lluvia", "granizo", "rayo", "viento", "nieve"};
+    static final int[][] NIMBUS = {
+        {R.drawable.nimbus_nube_c, R.drawable.nimbus_nube_p}, {R.drawable.nimbus_sol_c, R.drawable.nimbus_sol_p},
+        {R.drawable.nimbus_lluvia_c, R.drawable.nimbus_lluvia_p}, {R.drawable.nimbus_granizo_c, R.drawable.nimbus_granizo_p},
+        {R.drawable.nimbus_rayo_c, R.drawable.nimbus_rayo_p}, {R.drawable.nimbus_viento_c, R.drawable.nimbus_viento_p},
+        {R.drawable.nimbus_nieve_c, R.drawable.nimbus_nieve_p}};
+    static int nimbus(JSONObject j) {
+        if (j == null) return NIMBUS[0][0];
+        JSONObject ri = j.optJSONObject("riesgo");
+        int n = ri != null ? Math.max(0, Math.min(3, ri.optInt("n"))) : 0;
+        String f = ri != null && n > 0 ? ri.optString("f") : "";
+        String e = f.equals("granizo") ? "granizo" : f.equals("raios") ? "rayo" : f.equals("vendaval") ? "viento" : f.equals("chuva") ? "lluvia" : "";
+        String c = j.optString("code").toLowerCase(Locale.ROOT), ico = j.optString("ico");
+        if (e.isEmpty()) {
+            if (c.contains("thunder") || ico.contains("⛈")) e = "rayo";
+            else if (c.contains("snow") || c.contains("sleet") || ico.contains("❄")) e = "nieve";
+            else if (c.contains("rain") || c.contains("drizzle") || c.contains("shower") || ico.contains("🌧") || ico.contains("🌦")) e = "lluvia";
+            else if ((c.startsWith("clearsky") || c.startsWith("fair")) && !c.contains("night") || ico.contains("☀")) e = "sol";
+        }
+        if (e.isEmpty() && !j.isNull("temp") && j.has("temp") && j.optInt("temp") <= 0) e = "nieve";
+        int k = 0; for (int i = 0; i < EST.length; i++) if (EST[i].equals(e)) k = i;
+        return NIMBUS[k][n >= 2 ? 1 : 0];
+    }
+    static PendingIntent abrirChat(Context ctx, int id, String slug, boolean voz) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://avisosul.com/" + (slug.isEmpty() ? "app" : slug) + "/?src=twa" + (voz ? "#nimbus-voz" : "#nimbus")));
+        i.setClassName(ctx, "com.google.androidbrowserhelper.trusted.LauncherActivity");
+        return PendingIntent.getActivity(ctx, id * 10 + (voz ? 2 : 1), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static String ciudad(Context c, int id) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("c" + id, "");
     }
@@ -116,6 +146,12 @@ public class AvisoWidget extends AppWidgetProvider {
         Intent abrir = new Intent(Intent.ACTION_VIEW, Uri.parse("https://avisosul.com/" + (slug.isEmpty() ? "app" : slug) + "/?src=twa"));
         abrir.setClassName(ctx, "com.google.androidbrowserhelper.trusted.LauncherActivity");
         v.setOnClickPendingIntent(R.id.raiz, PendingIntent.getActivity(ctx, id, abrir, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        v.setImageViewResource(R.id.nimbus, nimbus(j));
+        v.setOnClickPendingIntent(R.id.nimbus, abrirChat(ctx, id, slug, false));    // tocar a Nimbus abre la app con su chat
+        if (layout == R.layout.widget_grande) {
+            v.setOnClickPendingIntent(R.id.btnNimbus, abrirChat(ctx, id, slug, false));
+            v.setOnClickPendingIntent(R.id.btnVoz, abrirChat(ctx, id, slug, true));
+        }
         if (j == null) {
             v.setTextViewText(R.id.temp, "—");
             v.setTextViewText(R.id.riesgo, ctx.getString(R.string.widget_cargando));

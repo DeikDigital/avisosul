@@ -3,7 +3,7 @@
    GET ?c=slug            -> la ciudad pedida
    GET ?lat=..&lon=..     -> la ciudad de la app más cercana (con su distancia)
    GET ?lista=1           -> todas las ciudades (para elegir en el widget)
-   Respuesta: {"ok","slug","nombre","lang","temp","ico","desc","max","min","riesgo":{"f","n","txt"},"granizo":0-3,
+   Respuesta: {"ok","slug","nombre","lang","temp","ico","code","desc","max","min","riesgo":{"f","n","txt"},"granizo":0-3,
                "aviso":{"titulo","nivel","hasta"}|null,"rayos":{"n10","km","llega_min"}|null,"t"} */
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/rayos.php';
@@ -31,7 +31,7 @@ $ahora = time();
 $fresco = fn($iso, $min) => ($x = strtotime($iso ?? '')) && $ahora - $x < $min * 60;
 $out = ['ok' => true, 'slug' => $slug, 'nombre' => $C['nombre'], 'pais' => $C['pais'], 'lang' => $es ? 'es' : 'pt', 'dist_km' => $dist, 't' => $ahora];
 if ($fresco($t['actualizado'] ?? '', 120)) {
-    $out['temp'] = $t['temp'] ?? null; $out['ico'] = $t['ahora']['ico'] ?? ''; $out['desc'] = $t['ahora'][$es ? 'es' : 'pt'] ?? '';
+    $out['temp'] = $t['temp'] ?? null; $out['ico'] = $t['ahora']['ico'] ?? ''; $out['code'] = $t['ahora']['code'] ?? ''; $out['desc'] = $t['ahora'][$es ? 'es' : 'pt'] ?? '';
     $hoy = (new DateTime('now', new DateTimeZone('America/Argentina/Cordoba')))->format('Y-m-d');
     foreach ($t['dias'] ?? [] as $d) if (($d['f'] ?? '') === $hoy) { $out['max'] = $d['mx'] ?? null; $out['min'] = $d['mn'] ?? null; }
 }
