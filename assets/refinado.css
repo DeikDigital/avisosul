@@ -108,6 +108,8 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
   .tools .tg{flex:1 1 auto!important;min-width:0;height:44px;font-size:14px}
   .tools .tg svg{width:16px;height:16px}
 }
+/* temperatura antes que el riesgo (Deik, 7/12): en celular el cuadro de ahora va justo debajo de la fecha */
+.now>#blk-wx{order:-1!important}
 @media (min-width:1100px){
   .hero .wrap,.tools .wrap,.hero-in>.wrap{max-width:1200px!important}
   .now.gl{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:32px;align-items:start}
@@ -121,6 +123,8 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
   .now.gl>#grHoy{grid-column:2;grid-row:2 / span 2;align-self:end;margin:0}
   .now.gl>#blk-hrs{grid-row:4 / span 4;margin-top:14px}
   .now.gl>#blk-av{grid-row:8}.now.gl>#nowOf{grid-row:9}.now.gl>#vzNow{grid-row:10}
+  /* temperatura antes que el riesgo (Deik, 7/12): ahora y próxima hora arriba, el riesgo debajo */
+  .now.gl>#blk-wx{grid-row:3}.now.gl>#ryBig{grid-row:4}.now.gl>#grHoy{grid-row:3;align-self:stretch}
   .rf7 h3{font-size:13px}.rf7 li{font-size:12.5px}.rf7 i{width:26px;height:26px}.rf7 b{font-size:16px}
 }
 /* modo claro: la tarjeta de riesgo sigue oscura (lluvia y relámpago), así que su texto va claro */
