@@ -46,6 +46,20 @@ function ma_cfg() {
                 'jacarezinho', 'uniaodavitoria', 'joinville', 'blumenau', 'lages', 'criciuma', 'passofundo', 'caxiasdosul', 'santamaria', 'santacruzdosul',
                 'uruguaiana', 'pelotas']],
         ]],
+        // Uruguay, Paraguay y Bolivia (7/12/2026, Alerta Sur con Premium gratis por tiempo limitado): mismos rayos de GOES-19 y la
+        // misma regla que 'rayos'. Van en una clave aparte para que meta_ads.json del servidor (que puede traer sus propios
+        // 'rayos.grupos') no se mezcle con estos por índice. Sin 'campana' = no existe en Meta todavía: solo anota la propuesta.
+        // Decisión de Deik (7/12): donde no hay alertas oficiales automáticas (Paraguay y Bolivia), 50 o más rayos a menos de
+        // 'km' en 10 min cuentan como alerta naranja ('min' del grupo). Uruguay usa las advertencias del INUMET (agente_inumet.py).
+        'rayos_extra' => ['grupos' => [
+            ['nombre' => 'UY Montevideo', 'campana' => '', 'ciudades' => ['montevideo', 'colonia', 'maldonado']],
+            ['nombre' => 'UY Norte y litoral', 'campana' => '', 'ciudades' => ['salto', 'paysandu', 'rivera', 'tacuarembo']],
+            ['nombre' => 'PY Asunción', 'campana' => '', 'min' => 50, 'ciudades' => ['asuncion', 'villarrica', 'coroneloviedo']],
+            ['nombre' => 'PY Este y sur', 'campana' => '', 'min' => 50, 'ciudades' => ['ciudaddeleste', 'encarnacion']],
+            ['nombre' => 'PY Norte', 'campana' => '', 'min' => 50, 'ciudades' => ['concepcionpy', 'pedrojuan']],
+            ['nombre' => 'BO Santa Cruz', 'campana' => '', 'min' => 50, 'ciudades' => ['santacruz', 'montero', 'trinidad']],
+            ['nombre' => 'BO Valles y altiplano', 'campana' => '', 'min' => 50, 'ciudades' => ['cochabamba', 'lapaz', 'elalto', 'sucre', 'tarija']],
+        ]],
         'max_prendidas' => 2,      // regla de Deik (4/12): como máximo 2 campañas prendidas a la vez, sumando rayos y pronóstico
         // Australia (Hail Ahead, decisión de Deik del 5/12): no hay rayos del satélite (GOES no la ve), así que se prende por
         // pronóstico: tormenta eléctrica en el pronóstico de MET Norway (datos/<ciudad>_tiempo.json, campo "tormenta")
@@ -179,12 +193,12 @@ function rayos_plan($cfg) {
     $ciu = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: []) as $c) $ciu[$c['slug']] = $c;
     $km = function ($a, $b, $c, $d) { $k = cos(deg2rad(($a + $c) / 2)); return hypot(($a - $c) * 111.2, ($b - $d) * 111.2 * $k); };
     $out = [];
-    foreach ($R['grupos'] as $g) {
+    foreach (array_merge($R['grupos'], (array)($cfg['rayos_extra']['grupos'] ?? [])) as $g) {
         $n10 = 0; $cerca = 1e9; $donde = '';
         if ($fresco) foreach ($g['ciudades'] as $sl) { if (!isset($ciu[$sl])) continue; $c = $ciu[$sl]; $n = 0;
             foreach ($ry['rayos'] ?? [] as $r) { $d = $km($c['lat'], $c['lon'], $r[0], $r[1]); if ($d < $cerca) $cerca = $d; if ($r[2] <= 10 && $d <= (float)$R['km']) $n++; }
             if ($n > $n10) { $n10 = $n; $donde = $c['nombre']; } }
-        $out[] = ['nombre' => $g['nombre'], 'campana' => $g['campana'], 'prender' => $n10 >= (int)$R['min'], 'rayos' => $n10, 'donde' => $donde,
+        $out[] = ['nombre' => $g['nombre'], 'campana' => $g['campana'], 'prender' => $n10 >= (int)($g['min'] ?? $R['min']), 'rayos' => $n10, 'donde' => $donde,
                   'cerca_km' => $cerca < 1e9 ? round($cerca) : null, 'calma' => $cerca > (float)$R['apagar_km'], 'dato_viejo' => !$fresco];
     }
     return $out;

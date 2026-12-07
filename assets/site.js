@@ -86,7 +86,7 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!loc
     var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();mapaIniciar()}},{rootMargin:'300px'});io.observe(m)});
 
   /* idioma segun el pais de la conexion, si nunca se eligio a mano */
-  if(WEB&&!LS('langM'))fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){return r.json()}).then(function(j){var p=String(j.country_code||'').toUpperCase(),l2=p==='BR'?'pt':(p==='AR'||p==='UY'||p==='PY')?'es':null;
+  if(WEB&&!LS('langM'))fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){return r.json()}).then(function(j){var p=String(j.country_code||'').toUpperCase(),l2=p==='BR'?'pt':(p==='AR'||p==='UY'||p==='PY'||p==='BO')?'es':null;
     if(l2&&l2!==lang){lang=l2;LS('lang',lang);aplicarIdioma()}}).catch(function(){});
   /* con qué cuenta paga: Brasil (Hotmart, R$) o Argentina (Mercado Pago, $). Turistas y doble nacionalidad eligen. */
   var pq=/[?&]pago=(ar|br)\b/.exec(location.search);if(pq){LS('pagoPais',pq[1]);LS('pagoM','1')}

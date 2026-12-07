@@ -10,8 +10,11 @@
     au:{n:'Australia',geo:'Australia',a3:'AUS',c:[-26,134],b:[[-43.7,113.2],[-10.6,153.7]]},
     us:{n:'Estados Unidos',geo:'United States',a3:'USA',c:[39,-97],b:[[24.5,-125],[49.4,-66.9]]},
     ca:{n:'Canadá',geo:'Canada',a3:'CAN',c:[52,-100],b:[[42,-130],[56,-60]]},
-    za:{n:'Sudáfrica',geo:'South Africa',a3:'ZAF',c:[-29,25],b:[[-34.8,16.5],[-22.1,32.9]]}};
-  var ORD=['ar','br','au','us','ca','za'];
+    za:{n:'Sudáfrica',geo:'South Africa',a3:'ZAF',c:[-29,25],b:[[-34.8,16.5],[-22.1,32.9]]},
+    uy:{n:'Uruguay',geo:'Uruguay',a3:'URY',c:[-32.8,-56],b:[[-35,-58.5],[-30,-53]]},
+    py:{n:'Paraguay',geo:'Paraguay',a3:'PRY',c:[-23.4,-58.4],b:[[-27.6,-62.7],[-19.3,-54.2]]},
+    bo:{n:'Bolivia',geo:'Bolivia',a3:'BOL',c:[-16.5,-64.7],b:[[-22.9,-69.7],[-9.7,-57.5]]}};
+  var ORD=['ar','br','uy','py','bo','au','us','ca','za'];
   var S=null,pais='todos',K=.74,MAPA=null,MUNDO=null,TZC={},US=[],hl=null,hlFoco=null,last=null,totV=0,usL=null;
   try{pais=localStorage.getItem('sala-pais')||'todos';var k0=parseFloat(localStorage.getItem('sala-escala'));if(k0>=.45&&k0<=1.3)K=k0}catch(e){}
   if(pais!=='todos'&&!P[pais])pais='todos';
@@ -24,6 +27,9 @@
     else if(p==='au')s+='<rect width="30" height="20" fill="#012169"/><svg width="15" height="10" viewBox="0 0 60 40"><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg><circle cx="7.5" cy="15" r="2" fill="#fff"/><g fill="#fff"><circle cx="22.5" cy="4" r="1"/><circle cx="26.2" cy="8.6" r="1"/><circle cx="22.5" cy="16.2" r="1.1"/><circle cx="19.2" cy="9.4" r="1"/><circle cx="24.4" cy="11.6" r=".6"/></g>';
     else if(p==='us'){s+='<rect width="30" height="20" fill="#fff"/>';for(var i=0;i<13;i+=2)s+='<rect y="'+(i*20/13).toFixed(2)+'" width="30" height="'+(20/13).toFixed(2)+'" fill="#b22234"/>';s+='<rect width="12" height="10.77" fill="#3c3b6e"/><g fill="#fff">';for(var y=0;y<4;y++)for(var x=0;x<5;x++)s+='<circle cx="'+(1.4+x*2.3)+'" cy="'+(1.5+y*2.6)+'" r=".55"/>';s+='</g>'}
     else if(p==='ca')s+='<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/><path d="M15 4.5l1.2 2.4 1.4-.6-.5 3.3 1.8-1.6.4 1.3 1.9-.4-.7 2 1 .6-3.3 2.2.3 1.2-3.1-.4V18h-.8v-3.5l-3.1.4.3-1.2-3.3-2.2 1-.6-.7-2 1.9.4.4-1.3 1.8 1.6-.5-3.3 1.4.6z" fill="#d52b1e"/>';
+    else if(p==='uy'){s+='<rect width="30" height="20" fill="#fff"/>';for(var u=1;u<9;u+=2)s+='<rect y="'+(u*20/9).toFixed(2)+'" width="30" height="'+(20/9).toFixed(2)+'" fill="#0038a8"/>';s+='<rect width="11" height="11.1" fill="#fff"/><circle cx="5.5" cy="5.5" r="2.6" fill="#fcd116"/>'}
+    else if(p==='py')s+='<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#d52b1e"/><rect y="13.33" width="30" height="6.67" fill="#0038a8"/><circle cx="15" cy="10" r="2" fill="none" stroke="#333" stroke-width=".5"/>';
+    else if(p==='bo')s+='<rect width="30" height="20" fill="#007934"/><rect width="30" height="13.33" fill="#f9e300"/><rect width="30" height="6.67" fill="#d52b1e"/>';
     else if(p==='mx')s+='<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#006847"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.2" fill="#8c5a2b"/>';
     else if(p==='eu'){s+='<rect width="30" height="20" fill="#003399"/>';for(var k=0;k<12;k++)s+='<circle cx="'+(15+6*Math.cos(k*Math.PI/6)).toFixed(2)+'" cy="'+(10+6*Math.sin(k*Math.PI/6)).toFixed(2)+'" r=".9" fill="#ffcc00"/>'}
     else if(p==='za')s+='<rect width="30" height="20" fill="#002395"/><rect width="30" height="10" fill="#de3831"/><path d="M0 0 13 10 0 20z" fill="#000"/><path d="M0 0l13 10L0 20" stroke="#ffb612" stroke-width="1.6" fill="none"/><path d="M0 -1 15 8.5H30v3H15L0 21" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M4 10h26" stroke="#007a4d" stroke-width="3.2"/>';

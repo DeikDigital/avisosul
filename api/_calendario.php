@@ -13,6 +13,16 @@ function calendario_paises($ahora = null) {
          'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Mercado Pago'],
         ['c' => 'br', 'n' => 'Brasil', 'f' => '🇧🇷', 'app' => 'Aviso Sul', 'disp' => 'rayos', 'est' => 'activo',
          'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Hotmart'],
+        ['c' => 'uy', 'n' => 'Uruguay', 'f' => '🇺🇾', 'app' => 'Alerta Sur', 'disp' => 'rayos', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 1, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
+        ['c' => 'py', 'n' => 'Paraguay', 'f' => '🇵🇾', 'app' => 'Alerta Sur', 'disp' => 'rayos', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 2, 1, 1, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
+        ['c' => 'bo', 'n' => 'Bolivia', 'f' => '🇧🇴', 'app' => 'Alerta Sur', 'disp' => 'rayos', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta (Santa Cruz)'],
+        ['c' => 'pe', 'n' => 'Perú norte y Ecuador', 'f' => '🇵🇪', 'app' => 'Alerta Sur', 'disp' => 'rayos (ampliar caja)', 'est' => 'a futuro',
+         'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1], 'pago' => 'Paddle', 'falta' => 'ciudades, caja de rayos y textos con tú (ola 2, El Niño)'],
+        ['c' => 'mz', 'n' => 'Mozambique y Angola', 'f' => '🇲🇿', 'app' => 'Aviso Sul (pt)', 'disp' => 'pronóstico', 'est' => 'a futuro',
+         'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'ciudades y campañas (ola 3)'],
         ['c' => 'au', 'n' => 'Australia', 'f' => '🇦🇺', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
          'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
         ['c' => 'us', 'n' => 'Estados Unidos', 'f' => '🇺🇸', 'app' => 'Hail Ahead', 'disp' => 'rayos + NWS', 'est' => 'abierto gratis',
@@ -28,15 +38,16 @@ function calendario_paises($ahora = null) {
     ];
     // pagos: Paddle (Australia, EE.UU. y resto) depende de la aprobación de la cuenta en vivo
     $pd = leer('paddle.json'); $vivo = ($pd['entorno'] ?? 'sandbox') === 'live';
-    $pd_txt = $vivo ? 'Paddle en vivo' : 'Paddle en revisión (~9/12); mientras, Premium 7 días gratis';
+    $pd_txt = $vivo ? 'Paddle en vivo' : 'Paddle en revisión (~9/12); mientras, Premium gratis por tiempo limitado';
     // campañas prendidas ahora (estado del agente de anuncios) y a qué grupo/país pertenecen
     $grupos = []; $mx = 2;
     if (function_exists('ma_cfg')) {
         $mc = ma_cfg(); $mx = (int)($mc['max_prendidas'] ?? 2);
         $pc = []; foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) $pc[$c['slug']] = $c['pais'];
-        foreach ((array)($mc['rayos']['grupos'] ?? []) as $g) {
+        foreach (array_merge((array)($mc['rayos']['grupos'] ?? []), (array)($mc['rayos_extra']['grupos'] ?? [])) as $g) {
             $ps = array_values(array_unique(array_filter(array_map(fn($s) => $pc[$s] ?? '', $g['ciudades']))));
-            $grupos[$g['campana']] = ['n' => $g['nombre'], 'p' => count($ps) === 1 ? $ps[0] : 'ar+br', 'campana' => true];
+            $k = $g['campana'] !== '' ? $g['campana'] : 'grupo:' . $g['nombre'];
+            $grupos[$k] = ['n' => $g['nombre'], 'p' => count($ps) === 1 ? $ps[0] : implode('+', $ps), 'campana' => $g['campana'] !== ''];
         }
         foreach ((array)($mc['pronostico']['grupos'] ?? []) as $g)
             $grupos[$g['campana'] !== '' ? $g['campana'] : 'grupo:' . $g['nombre']] = ['n' => $g['nombre'], 'p' => 'au', 'campana' => $g['campana'] !== ''];
@@ -62,8 +73,8 @@ function calendario_paises($ahora = null) {
     foreach ($P as $x) {
         $t = $x['m'][$mes]; $prox = 0;
         for ($k = 1; $k <= 12 && !$prox; $k++) if ($x['m'][(($mes - 1 + $k) % 12) + 1] === 2) $prox = (($mes - 1 + $k) % 12) + 1;
-        $pago = in_array($x['c'], ['au', 'us', 'ca', 'za'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
-        $cobra = in_array($x['c'], ['ar', 'br'], true) || ($vivo && in_array($x['c'], (array)($pd['paises'] ?? []), true));
+        $pago = in_array($x['c'], ['au', 'us', 'ca', 'za', 'uy', 'py', 'bo'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
+        $cobra = in_array($x['c'], ['ar', 'br'], true) || ($vivo && in_array(in_array($x['c'], ['uy', 'py', 'bo'], true) ? 'us' : $x['c'], (array)($pd['paises'] ?? []), true));   // UY, PY y BO pagan en dólares (cuenta 'us' de Paddle)
         $out[] = ['c' => $x['c'], 'n' => $x['n'], 'f' => $x['f'], 'app' => $x['app'], 'disp' => $x['disp'], 'est' => $x['est'], 'falta' => $x['falta'] ?? '',
                   'temporada' => $t, 'meses' => array_slice($x['m'], 1), 'proxima' => $t === 2 ? $mes : $prox, 'pago' => $pago, 'cobra' => $cobra,
                   'vivo' => $viv[$x['c']] ?? null, 'prendidas' => count(array_filter($on, fn($o) => in_array($x['c'], explode('+', $o['p']), true)))];
