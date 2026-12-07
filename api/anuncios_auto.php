@@ -52,12 +52,13 @@ function ma_cfg() {
         // Decisión de Deik (7/12): donde no hay alertas oficiales automáticas (Paraguay y Bolivia), 50 o más rayos a menos de
         // 'km' en 10 min cuentan como alerta naranja ('min' del grupo). Uruguay usa las advertencias del INUMET (agente_inumet.py).
         'rayos_extra' => ['grupos' => [
-            ['nombre' => 'UY Montevideo', 'campana' => '', 'ciudades' => ['montevideo', 'colonia', 'maldonado']],
+            // Montevideo no se prende por rayos ('min' imposible): se prende con alerta naranja o roja del INUMET (rutina horaria).
+            ['nombre' => 'UY Montevideo', 'campana' => '120250837968020513', 'min' => 100000, 'ciudades' => ['montevideo', 'colonia', 'maldonado']],
             ['nombre' => 'UY Norte y litoral', 'campana' => '', 'ciudades' => ['salto', 'paysandu', 'rivera', 'tacuarembo']],
-            ['nombre' => 'PY Asunción', 'campana' => '', 'min' => 50, 'ciudades' => ['asuncion', 'villarrica', 'coroneloviedo']],
+            ['nombre' => 'PY Asunción', 'campana' => '120250837968050513', 'min' => 50, 'ciudades' => ['asuncion', 'villarrica', 'coroneloviedo']],
             ['nombre' => 'PY Este y sur', 'campana' => '', 'min' => 50, 'ciudades' => ['ciudaddeleste', 'encarnacion']],
             ['nombre' => 'PY Norte', 'campana' => '', 'min' => 50, 'ciudades' => ['concepcionpy', 'pedrojuan']],
-            ['nombre' => 'BO Santa Cruz', 'campana' => '', 'min' => 50, 'ciudades' => ['santacruz', 'montero', 'trinidad']],
+            ['nombre' => 'BO Santa Cruz', 'campana' => '120250837968070513', 'min' => 50, 'ciudades' => ['santacruz', 'montero', 'trinidad']],
             ['nombre' => 'BO Valles y altiplano', 'campana' => '', 'min' => 50, 'ciudades' => ['cochabamba', 'lapaz', 'elalto', 'sucre', 'tarija']],
         ]],
         'max_prendidas' => 2,      // regla de Deik (4/12): como máximo 2 campañas prendidas a la vez, sumando rayos y pronóstico

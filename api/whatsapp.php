@@ -20,6 +20,11 @@ function tel_ok($t, $pais = '') {
         if (preg_match('/^(\d{2,4})15(\d{6,8})$/', $t, $m) && strlen($m[1] . $m[2]) === 10) $t = $m[1] . $m[2];   // quita el 15 del celular
         return strlen($t) === 10 ? '549' . $t : null;
     }
+    $cc = ['uy' => ['598', 8], 'py' => ['595', 9], 'bo' => ['591', 8]];   // Uruguay, Paraguay y Bolivia: codigo de pais + celular
+    foreach ($cc as $pp => [$c, $n]) {
+        if (strpos($t, $c) === 0 && strlen($t) === strlen($c) + $n) return $t;
+        if ($pais === $pp) return strlen($t) === $n ? $c . $t : null;
+    }
     if (strlen($t) === 10 || strlen($t) === 11) $t = '55' . $t;          // numero brasileno sin el 55
     return (strlen($t) >= 12 && strlen($t) <= 15) ? $t : null;
 }
@@ -31,6 +36,19 @@ function email_premium($tok) {
     if (!$em) return null;
     $p = json_decode(@file_get_contents(dir_privado() . '/premium.json') ?: '{}', true) ?: [];
     return (int)($p[$em]['hasta'] ?? 0) > time() ? $em : null;
+}
+/* Premium gratis por tiempo limitado (Uruguay, Paraguay y Bolivia, hasta que Paddle cobre): con cuenta verificada se
+   puede anotar, pero recibe solo alertas naranja y roja (decision de Deik, 7/12). Devuelve el email o null. */
+function email_cuenta($tok) {
+    $h = hash('sha256', (string)$tok);
+    $f = dir_privado() . '/cuentas.json'; $d = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
+    foreach ($d as $k => $c) if (isset($c['ses'][$h])) return $k;
+    return null;
+}
+function pais_promo($cidade) {
+    $l = json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [];
+    foreach ($l as $c) if (($c['slug'] ?? '') === $cidade) return in_array($c['pais'] ?? '', ['uy', 'py', 'bo'], true);
+    return false;
 }
 $cfg = config_wa();
 $numero = $cfg['numero_publico'] ?? null;                               // numero de Aviso Sul, solo digitos
@@ -50,19 +68,24 @@ $tel = tel_ok($e['tel'] ?? '', $e['pais'] ?? '');
 if (!$tel) salir(['ok' => false, 'error' => 'tel'], 400);
 
 if ($acao === 'inscrever') {
-    $email = email_premium($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'premium'], 403);
+    $cidade = preg_replace('/[^a-z]/', '', (string)($e['cidade'] ?? ''));
+    $email = email_premium($e['token'] ?? ''); $promo = false;
+    if (!$email && pais_promo($cidade)) {
+        $email = email_cuenta($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'cuenta'], 403);
+        $promo = true;
+    }
+    if (!$email) salir(['ok' => false, 'error' => 'premium'], 403);
     $lat = round((float)($e['lat'] ?? 0), 2); $lon = round((float)($e['lon'] ?? 0), 2);
     if ($lat < -56 || $lat > 6 || $lon < -75 || $lon > -30) salir(['ok' => false, 'error' => 'local'], 400);
-    $cidade = preg_replace('/[^a-z]/', '', (string)($e['cidade'] ?? ''));
     $lang = ($e['lang'] ?? 'pt') === 'es' ? 'es' : 'pt';
     $vis = visitante();
-    $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $lat, $lon, $cidade, $lang, $vis, $email) {
+    $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $lat, $lon, $cidade, $lang, $vis, $email, $promo) {
         $n = 0; foreach ($d as $x) if (($x['vis'] ?? '') === $vis && time() - ($x['criado'] ?? 0) < 86400) $n++;
         if ($n >= 3 && !isset($d[$tel])) return [$d, ['ok' => false, 'error' => 'limite']];
         $cod = isset($d[$tel]) ? $d[$tel]['codigo'] : (string)random_int(1000, 9999);
         $d[$tel] = ['codigo' => $cod, 'estado' => ($d[$tel]['estado'] ?? 'pendente'), 'lat' => $lat, 'lon' => $lon,
                     'cidade' => $cidade, 'lang' => $lang, 'criado' => $d[$tel]['criado'] ?? time(), 'vis' => $vis, 'email' => $email,
-                    'enviados' => $d[$tel]['enviados'] ?? []];
+                    'promo' => $promo, 'enviados' => $d[$tel]['enviados'] ?? []];
         return [$d, ['ok' => true, 'codigo' => $cod, 'estado' => $d[$tel]['estado']]];
     });
     if ($r['ok']) $r['numero'] = $numero;   // null mientras el servicio no este encendido
@@ -76,6 +99,7 @@ if ($acao === 'prefs') {   /* nivel minimo (1-3), fenomenos y silencio de noche,
            'noche' => !empty($e['noche']), 'desde' => max(0, min(23, (int)($e['desde'] ?? 23))), 'hasta' => max(0, min(23, (int)($e['hasta'] ?? 7))), 'rj' => !empty($e['rj'])];   // rj: Premium silencia también los extremos
     $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $cod, $pr) {
         if (!isset($d[$tel]) || !hash_equals($d[$tel]['codigo'], $cod)) return [$d, ['ok' => false, 'error' => 'tel']];
+        if (!empty($d[$tel]['promo'])) $pr['nivel'] = max(2, $pr['nivel']);   // Premium gratis: solo naranja y roja
         $d[$tel]['prefs'] = $pr; return [$d, ['ok' => true]];
     });
     salir($r, $r['ok'] ? 200 : 403);
