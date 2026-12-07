@@ -1368,5 +1368,203 @@
   "lat": -25.67,
   "lon": 27.24,
   "tz": "Africa/Johannesburg"
+ },
+ {
+  "slug": "montevideo",
+  "nombre": "Montevideo",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -34.9011,
+  "lon": -56.1645,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "salto",
+  "nombre": "Salto",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -31.3833,
+  "lon": -57.9667,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "paysandu",
+  "nombre": "Paysandú",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -32.3214,
+  "lon": -58.0756,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "maldonado",
+  "nombre": "Maldonado – Punta del Este",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -34.9,
+  "lon": -54.95,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "rivera",
+  "nombre": "Rivera",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -30.9053,
+  "lon": -55.5508,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "tacuarembo",
+  "nombre": "Tacuarembó",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -31.7169,
+  "lon": -55.9811,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "colonia",
+  "nombre": "Colonia del Sacramento",
+  "pais": "uy",
+  "lang": "es",
+  "lat": -34.4626,
+  "lon": -57.84,
+  "tz": "America/Montevideo"
+ },
+ {
+  "slug": "asuncion",
+  "nombre": "Asunción",
+  "pais": "py",
+  "lang": "es",
+  "lat": -25.2637,
+  "lon": -57.5759,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "ciudaddeleste",
+  "nombre": "Ciudad del Este",
+  "pais": "py",
+  "lang": "es",
+  "lat": -25.5097,
+  "lon": -54.6111,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "encarnacion",
+  "nombre": "Encarnación",
+  "pais": "py",
+  "lang": "es",
+  "lat": -27.3306,
+  "lon": -55.8667,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "coroneloviedo",
+  "nombre": "Coronel Oviedo",
+  "pais": "py",
+  "lang": "es",
+  "lat": -25.4167,
+  "lon": -56.45,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "concepcionpy",
+  "nombre": "Concepción (Paraguay)",
+  "pais": "py",
+  "lang": "es",
+  "lat": -23.4064,
+  "lon": -57.4344,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "pedrojuan",
+  "nombre": "Pedro Juan Caballero",
+  "pais": "py",
+  "lang": "es",
+  "lat": -22.5472,
+  "lon": -55.7333,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "villarrica",
+  "nombre": "Villarrica",
+  "pais": "py",
+  "lang": "es",
+  "lat": -25.75,
+  "lon": -56.4333,
+  "tz": "America/Asuncion"
+ },
+ {
+  "slug": "santacruz",
+  "nombre": "Santa Cruz de la Sierra",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -17.7833,
+  "lon": -63.1821,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "montero",
+  "nombre": "Montero",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -17.3381,
+  "lon": -63.2508,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "cochabamba",
+  "nombre": "Cochabamba",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -17.3895,
+  "lon": -66.1568,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "lapaz",
+  "nombre": "La Paz",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -16.4897,
+  "lon": -68.1193,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "elalto",
+  "nombre": "El Alto",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -16.5047,
+  "lon": -68.1633,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "tarija",
+  "nombre": "Tarija",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -21.5355,
+  "lon": -64.7296,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "sucre",
+  "nombre": "Sucre",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -19.0196,
+  "lon": -65.2619,
+  "tz": "America/La_Paz"
+ },
+ {
+  "slug": "trinidad",
+  "nombre": "Trinidad (Bolivia)",
+  "pais": "bo",
+  "lang": "es",
+  "lat": -14.8333,
+  "lon": -64.9,
+  "tz": "America/La_Paz"
  }
 ]

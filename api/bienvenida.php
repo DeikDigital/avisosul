@@ -30,7 +30,7 @@ function bv_pais($aj) {
     static $ciu = null;
     if ($ciu === null) { $ciu = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) ?: []) as $x) $ciu[$x['slug']] = $x['pais']; }
     $c = bv_valor($aj['c'] ?? ''); if ($c && isset($ciu[$c])) return $ciu[$c];
-    $l = bv_valor($aj['lang'] ?? ''); return $l === 'es' ? 'ar' : 'br';
+    $l = bv_valor($aj['lang'] ?? ''); return $l === 'es' ? 'ar' : ($l === 'en' ? 'en' : 'br');
 }
 function bv_premium($em) {
     $f = dir_privado() . '/premium.json'; if (!file_exists($f)) return false;
@@ -48,6 +48,38 @@ function bv_fecha($iso) { $p = explode('-', $iso); return count($p) === 3 ? ((in
 
 function bv_mail($paso, $pais, $em) {
     $baja = bv_link_baja($em);
+    if (in_array($pais, ['uy', 'py', 'bo'], true)) {   // Uruguay, Paraguay y Bolivia (7/12/2026): sin cobro todavía, Premium gratis por tiempo limitado
+        $org = ['uy' => 'INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI'][$pais]; $tel = ['uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)'][$pais];
+        $pie = "\n\n—\nAlerta Sur · avisosul.com\nTe escribimos porque creaste una cuenta. Si no querés recibir más estos mails: $baja";
+        if ($paso === 0) return ['Tu cuenta de Alerta Sur está lista: 3 pasos de 1 minuto',
+"Hola,
+
+Ya tenés tu cuenta en Alerta Sur. Para que las alertas te lleguen de verdad, hacé estas tres cosas hoy:
+
+1. Elegí tu ciudad. Te mostramos los rayos del satélite en vivo y el riesgo de tormenta y granizo de las próximas horas.
+2. Activá las notificaciones. Si no, el aviso queda en la app y no te enterás.
+3. Sumá otros lugares: la casa de tu familia, el campo, donde trabajás. Cada lugar tiene sus propias alertas.
+
+Entrá acá: https://avisosul.com/app" . $pie];
+        if ($paso === 1) return ['Cuando ves rayos cerca: qué hacer',
+"Hola,
+
+Alerta Sur te avisa cuando hay rayos a pocos kilómetros y hacia dónde se mueve la tormenta. Ese es el momento de guardar el auto, entrar lo que esté afuera y avisar a la familia.
+
+Para los avisos oficiales de tu país, mirá siempre a $org: en la app tenés el enlace. Si ves granizo o viento fuerte, reportalo en la app: les sirve a tus vecinos.
+
+En una emergencia llamá al $tel.
+
+https://avisosul.com/app" . $pie];
+        return ['Premium gratis por tiempo limitado',
+"Hola,
+
+Mientras abrimos Alerta Sur en tu país, Premium es gratis por tiempo limitado: alertas para todos tus lugares, Nimbus (el asistente que te explica el tiempo) y sin publicidad.
+
+Activalo desde la app, en Premium: https://avisosul.com/app
+
+Antes de que empiece el cobro te avisamos con 7 días de anticipación. Si preferís seguir con la versión gratis, no tenés que hacer nada." . $pie];
+    }
     if ($pais === 'ar') {
         $pie = "\n\n—\nAlerta Sur · avisosul.com\nTe escribimos porque creaste una cuenta. Si no querés recibir más estos mails: $baja";
         if ($paso === 0) return ['Tu cuenta de Alerta Sur está lista: 3 pasos de 1 minuto',
@@ -175,8 +207,9 @@ foreach ($cuentas as $em => $c) {
         if (in_array($paso, $hechos, true) || $ahora - $creado < $seg) continue;
         if ($paso === 2 && bv_premium($em)) { $hechos[] = 2; break; }   // ya es Premium: no le vendemos
         $pais = bv_pais($c['ajustes'] ?? []);
+        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo'], true)) break;   // Hail Ahead (inglés) todavía no tiene mails propios: no se le manda el de Brasil
         [$as, $tx] = bv_mail($paso, $pais, $em);
-        $ok = enviar_mail($em, $as, $tx, $pais === 'ar' ? 'Alerta Sur' : 'Aviso Sul');
+        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo'], true) ? 'Alerta Sur' : 'Aviso Sul');
         if ($ok) { $hechos[] = $paso; $env++; }
         break;   // un mail por cuenta por vuelta
     }
