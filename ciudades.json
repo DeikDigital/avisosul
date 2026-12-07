@@ -1376,7 +1376,8 @@
   "lang": "es",
   "lat": -34.9011,
   "lon": -56.1645,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Montevideo"
  },
  {
   "slug": "salto",
@@ -1385,7 +1386,8 @@
   "lang": "es",
   "lat": -31.3833,
   "lon": -57.9667,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Salto"
  },
  {
   "slug": "paysandu",
@@ -1394,7 +1396,8 @@
   "lang": "es",
   "lat": -32.3214,
   "lon": -58.0756,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Paysandú"
  },
  {
   "slug": "maldonado",
@@ -1403,7 +1406,8 @@
   "lang": "es",
   "lat": -34.9,
   "lon": -54.95,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Maldonado"
  },
  {
   "slug": "rivera",
@@ -1412,7 +1416,8 @@
   "lang": "es",
   "lat": -30.9053,
   "lon": -55.5508,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Rivera"
  },
  {
   "slug": "tacuarembo",
@@ -1421,7 +1426,8 @@
   "lang": "es",
   "lat": -31.7169,
   "lon": -55.9811,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Tacuarembó"
  },
  {
   "slug": "colonia",
@@ -1430,7 +1436,8 @@
   "lang": "es",
   "lat": -34.4626,
   "lon": -57.84,
-  "tz": "America/Montevideo"
+  "tz": "America/Montevideo",
+  "inumet": "Colonia"
  },
  {
   "slug": "asuncion",
