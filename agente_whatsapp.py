@@ -133,7 +133,7 @@ def main():
             return ciudad_av[slug]
         vigentes = {a["id"] for a in avisos}
         try:
-            CIUD = [c for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")) if c.get("pais") == "ar"]
+            CIUD = [c for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")) if c.get("pais") in ("ar", "uy")]
         except Exception:
             CIUD = []
         def ciudades_cerca(la, lo, km):
@@ -143,11 +143,14 @@ def main():
         for tel, x in ins.items():
             if x.get("estado") != "ativo":
                 continue
-            if int((prem.get(x.get("email") or "") or {}).get("hasta", 0)) < ahora_ts:   # solo Premium vigente (cada mensaje cuesta)
+            pago = int((prem.get(x.get("email") or "") or {}).get("hasta", 0)) >= ahora_ts
+            if not pago and not x.get("promo"):                          # solo Premium vigente (cada mensaje cuesta)
                 continue
-            pr = x.get("prefs") or {}
+            pr = dict(x.get("prefs") or {})
+            if not pago:                                                 # Premium gratis (UY/PY/BO): solo alertas naranja y roja
+                pr["nivel"] = max(2, int(pr.get("nivel", 2)))
             km = float(pr.get("km", 5))
-            ar = tel.startswith("54")
+            ar = tel.startswith(("54", "598"))                          # avisos por ciudad: SMN (Argentina) e INUMET (Uruguay)
             if (x.get("dia") or {}).get("f") != hoy:
                 x["dia"] = {"f": hoy, "n": 0, "lug": {}}
             dia = x["dia"]
