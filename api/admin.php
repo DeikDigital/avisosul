@@ -159,7 +159,8 @@ if ($acao === 'precios') {
     foreach (array_slice((array)($in['campanas'] ?? []), 0, 12) as $i => $x) {
         $f = fn($d) => preg_match('/^\d{4}-\d\d-\d\d$/', (string)$d) ? $d : null;
         $k = ['id' => preg_replace('/[^a-z0-9]/', '', strtolower((string)($x['id'] ?? ''))) ?: 'c' . $i, 'es' => mb_substr(trim((string)($x['es'] ?? '')), 0, 60), 'pt' => mb_substr(trim((string)($x['pt'] ?? '')), 0, 60),
-              'descuento' => (int)($x['descuento'] ?? 0), 'desde' => $f($x['desde'] ?? ''), 'hasta' => $f($x['hasta'] ?? ''), 'activa' => !empty($x['activa'])];
+              'descuento' => (int)($x['descuento'] ?? 0), 'desde' => $f($x['desde'] ?? ''), 'hasta' => $f($x['hasta'] ?? ''), 'activa' => !empty($x['activa']),
+              'pais' => in_array($x['pais'] ?? '', ['ar', 'br', 'us'], true) ? $x['pais'] : ''];   // '' = todos los países
         if ($k['es'] === '' || $k['pt'] === '' || !$k['desde'] || !$k['hasta'] || $k['desde'] > $k['hasta'] || !$num($k['descuento'], 1, $c['piso'])) salir(['ok' => false, 'error' => 'campana_' . ($i + 1)], 400);
         $c['campanas'][] = $k;
     }
