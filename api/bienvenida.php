@@ -37,12 +37,9 @@ function bv_premium($em) {
     $p = json_decode(file_get_contents($f), true) ?: []; return isset($p[$em]) && (int)($p[$em]['hasta'] ?? 0) > time();
 }
 /* Campaña de precio vigente hoy (para nombrarla en el mail de Premium sin inventar números). */
-function bv_campana($pais) {
-    $hoy = gmdate('Y-m-d');
-    foreach ((precios_cfg()['campanas'] ?? []) as $c)
-        if (!empty($c['activa']) && $hoy >= ($c['desde'] ?? '9') && $hoy <= ($c['hasta'] ?? '0'))
-            return ['nombre' => $pais === 'ar' ? $c['es'] : $c['pt'], 'desc' => (int)$c['descuento'], 'hasta' => $c['hasta']];
-    return null;
+function bv_campana($pais) {   // la de mayor descuento de ese país (o de todos)
+    $c = campana_vigente(precios_cfg(), $pais);
+    return $c ? ['nombre' => $pais === 'ar' ? $c['es'] : $c['pt'], 'desc' => (int)$c['descuento'], 'hasta' => $c['hasta']] : null;
 }
 function bv_fecha($iso) { $p = explode('-', $iso); return count($p) === 3 ? ((int)$p[2] . '/' . (int)$p[1]) : $iso; }
 

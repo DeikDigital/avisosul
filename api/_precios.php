@@ -70,10 +70,11 @@ function hay_temporal($slug, $cfg) {
     return count($quien) >= (int)($r['min_vecinos'] ?? 2);
 }
 /* La campaña de temporada vigente con mayor descuento (o null). */
-function campana_vigente($cfg) {
+function campana_vigente($cfg, $pais = '') {   // $pais: una campaña con 'pais' (ar/br/us) vale solo ahí; sin 'pais', en todos
     $hoy = hoy_ar(); $mej = null;
     foreach ($cfg['campanas'] as $c) {
         if (empty($c['activa']) || $hoy < ($c['desde'] ?? '0') || $hoy > ($c['hasta'] ?? '9')) continue;
+        if (!empty($c['pais']) && $c['pais'] !== $pais) continue;
         if (!$mej || (int)$c['descuento'] > (int)$mej['descuento']) $mej = $c;
     }
     return $mej;
@@ -91,14 +92,17 @@ function br_ofertas($cfg) {
 /* Precios para una ciudad (slug). Devuelve lo que se muestra y lo que se cobra, por país y plan. */
 function precios_para($slug = '') {
     $cfg = precios_cfg(); $piso = max(0, min(95, (int)$cfg['piso']));
-    $camp = campana_vigente($cfg); $rel = !empty($cfg['relampago']['activa']) && hay_temporal($slug, $cfg);
-    $d = $camp ? (int)$camp['descuento'] : 0; $motivo = $camp;
-    if ($rel && (int)$cfg['relampago']['descuento'] > $d) { $d = (int)$cfg['relampago']['descuento']; $motivo = ['id' => 'relampago', 'es' => 'Oferta relámpago por temporal en tu zona', 'pt' => 'Oferta relâmpago por temporal na sua região', 'hasta' => null]; }
-    $d = min($d, $piso);
-    $out = ['descuento' => $d, 'relampago' => $rel && $motivo && $motivo['id'] === 'relampago',
-            'campana' => $motivo ? ['id' => $motivo['id'], 'es' => $motivo['es'], 'pt' => $motivo['pt'], 'hasta' => $motivo['hasta'] ?? null] : null];
+    $rel = !empty($cfg['relampago']['activa']) && hay_temporal($slug, $cfg);
+    $desc = function ($pais) use ($cfg, $rel, $piso) {   // descuento y motivo de un país (campaña de ese país o de todos, o relámpago)
+        $camp = campana_vigente($cfg, $pais); $d = $camp ? (int)$camp['descuento'] : 0; $motivo = $camp;
+        if ($rel && (int)$cfg['relampago']['descuento'] > $d) { $d = (int)$cfg['relampago']['descuento']; $motivo = ['id' => 'relampago', 'es' => 'Oferta relámpago por temporal en tu zona', 'pt' => 'Oferta relâmpago por temporal na sua região', 'hasta' => null]; }
+        return [min($d, $piso), $motivo ? ['id' => $motivo['id'], 'es' => $motivo['es'], 'pt' => $motivo['pt'], 'hasta' => $motivo['hasta'] ?? null] : null];
+    };
+    [$d, $cm] = $desc('ar');
+    $out = ['descuento' => $d, 'relampago' => $cm && $cm['id'] === 'relampago', 'campana' => $cm, 'por_pais' => []];
     $ofs = br_ofertas($cfg); $brPaddle = paddle_activo('br'); $out['cobro'] = ['ar' => 'mercadopago', 'br' => $brPaddle ? 'paddle' : 'hotmart', 'us' => paddle_activo('us') ? 'paddle' : null];
-    foreach (['ar', 'br', 'us'] as $pais) foreach (PLANES_P as $p) {
+    foreach (['ar', 'br', 'us'] as $pais) { [$d, $cm] = $desc($pais); $out['por_pais'][$pais] = ['descuento' => $d, 'campana' => $cm, 'relampago' => $cm && $cm['id'] === 'relampago'];
+    foreach (PLANES_P as $p) {
         if (empty($cfg['maximos'][$pais])) continue;
         $max = (float)$cfg['maximos'][$pais][$p]; $min = redondear($pais, $max * (1 - $piso / 100));
         $pr = $d ? max($min, redondear($pais, $max * (1 - $d / 100))) : $max; $link = null;
@@ -110,7 +114,7 @@ function precios_para($slug = '') {
         $ds = $pr < $max ? (int)round((1 - $pr / $max) * 100) : 0;
         $out[$pais][$p] = ['max' => $max, 'precio' => $pr, 'desc' => $ds, 'fmax' => fmt_precio($pais, $max), 'fprecio' => fmt_precio($pais, $pr),
                            'fmes' => $p === 'anual' ? fmt_precio($pais, $pais === 'ar' ? floor($pr / 12) : floor($pr / 12 * 100) / 100) : null] + ($link ? ['link' => $link] : []);
-    }
+    } }
     return $out;
 }
 

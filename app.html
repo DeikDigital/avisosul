@@ -2224,9 +2224,9 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     document.querySelectorAll('.pmmes').forEach(function(e){var x=!EN&&P[e.dataset.pa]&&P[e.dataset.pa].anual;e.textContent=x&&x.fmes?'= '+x.fmes+(e.dataset.pa==='ar'||root.getAttribute('data-lang')==='es'?'/mes':'/mês'):''});
     var c=P.campana,dd=function(f){var m=/(\d{4})-(\d\d)-(\d\d)/.exec(f||'');return m?m[3]+'/'+m[2]:''},
       q=c&&c.hasta?Math.ceil((new Date(c.hasta+'T23:59:59-03:00').getTime()-Date.now())/864e5):99;
-    document.querySelectorAll('.promo').forEach(function(e){var pa=e.closest('.pru')?'us':e.closest('.pra')?'ar':'br',es=pa!=='br'||!!e.closest('.es'),d=P[pa]&&P[pa].mensal?P[pa].mensal.desc:0;
+    document.querySelectorAll('.promo').forEach(function(e){var pa=e.closest('.pru')?'us':e.closest('.pra')?'ar':'br',es=pa!=='br'||!!e.closest('.es'),d=P[pa]&&P[pa].mensal?P[pa].mensal.desc:0,pp=P.por_pais&&P.por_pais[pa],c=pp?pp.campana:P.campana,rl=pp?pp.relampago:P.relampago,q=c&&c.hasta?Math.ceil((new Date(c.hasta+'T23:59:59-03:00').getTime()-Date.now())/864e5):99;
       if(!c||!d){e.hidden=true;return}e.hidden=false;
-      e.textContent=(P.relampago?'⚡ ':'🔥 ')+(es?c.es:c.pt)+': '+d+(es?' % de descuento':'% de desconto')+(c.hasta?(es?' hasta el ':' até ')+dd(c.hasta)+'.':'.')+(q<=10?' '+(q<=1?(es?'¡Último día!':'Último dia!'):(es?'Quedan '+q+' días.':'Faltam '+q+' dias.')):'')})}
+      e.textContent=(rl?'⚡ ':'🔥 ')+(es?c.es:c.pt)+': '+d+(es?' % de descuento':'% de desconto')+(c.hasta?(es?' hasta el ':' até ')+dd(c.hasta)+'.':'.')+(q<=10?' '+(q<=1?(es?'¡Último día!':'Último dia!'):(es?'Quedan '+q+' días.':'Faltam '+q+' dias.')):'')})}
   safe(function(){if(!WEB)return;fetch('/api/precios.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(pintarPrecios).catch(function(){})});
   /* ---- Premium pagado con Hotmart (Brasil): la cuenta y el pago usan el mismo email ---- */
   function toast(t,ok,ms){var e=document.getElementById('toast');if(!e)return;e.textContent=t;e.className='toast'+(ok?' ok':'');e.hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(function(){e.hidden=true},ms)}
@@ -2425,7 +2425,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var a=document.getElementById('lgAqui');if(a)a.addEventListener('click',function(){var f=document.getElementById('lgForm');if(f)f.hidden=false;var g=document.getElementById('lgGps');if(g)g.click()});
     var w=document.getElementById('lgWa');if(w)w.addEventListener('click',function(){location.hash='#ajustes';setTimeout(function(){var x=document.getElementById('waBox');if(x){x.scrollIntoView({behavior:'smooth',block:'center'});var t=x.querySelector('input[type=tel]');if(t)t.focus()}},350)})});
   function pmEsc(){var e=document.getElementById('pmoEsc'),P=window.__PREC;if(!e)return;clearInterval(pmEsc.t);
-    if(!P||!P.relampago||!P.rel_hasta||!P.tras){e.hidden=true;return}var fin=new Date(P.rel_hasta).getTime(),es=root.getAttribute('data-lang')==='es';
+    if(!P||!(P.por_pais&&P.por_pais[PAGOP]?P.por_pais[PAGOP].relampago:P.relampago)||!P.rel_hasta||!P.tras){e.hidden=true;return}var fin=new Date(P.rel_hasta).getTime(),es=root.getAttribute('data-lang')==='es';
     function pinta(){var ms=fin-Date.now();if(ms<=0){e.hidden=true;clearInterval(pmEsc.t);return}var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
       var sp=document.querySelector('.pmp [aria-checked="true"]'),pl=(sp&&sp.dataset.p)||'mensal',per={mensal:es?'/mes':'/mês',anual:es?'/año':'/ano',temporada:''}[pl]||'',tr=(P.tras[PAGOP]||{})[pl],ya=((P[PAGOP]||{})[pl]||{}).fprecio;if(!tr||tr===ya){e.hidden=true;return}
       e.querySelector('b').textContent=(es?'Precio de tormenta: termina en ':'Preço de tempestade: termina em ')+(h?h+'h ':'')+m+'min';

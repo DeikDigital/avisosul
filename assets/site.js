@@ -101,13 +101,13 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!loc
   var PLANES=[];document.querySelectorAll('.plan').forEach(function(pl){var b=pl.querySelector('[data-plano]'),pr=pl.querySelector('.preco'),q=pl.querySelector('.q');if(!b||!pr)return;
     PLANES.push({k:b.dataset.plano,pr:pr,q:q,prBr:pr.innerHTML,qPt:q?q.innerHTML:'',qEs:q?q.getAttribute('data-es'):''})});
   /* precios desde el motor del servidor (/api/precios.php): campaña de temporada o relámpago si hay temporal en la ciudad */
-  var PREC=null,CORTO={lanzamiento:['Lançamento','Lanzamiento'],verano:['Verão','Verano'],nino:['El Niño','El Niño'],relampago:['⚡ Relâmpago','⚡ Relámpago']};
-  function promoFin(){if(!PREC||!PREC.ok)return;var P=PREC[PAGOP],c=PREC.campana,lb=c?(CORTO[c.id]||[c.pt,c.es]):null;
+  var PREC=null,CORTO={lanzamiento:['Lançamento','Lanzamiento'],verano:['Verão','Verano'],nino:['El Niño','El Niño'],nino_br:['El Niño','El Niño'],relampago:['⚡ Relâmpago','⚡ Relámpago']};
+  function promoFin(){if(!PREC||!PREC.ok)return;var P=PREC[PAGOP],pp=PREC.por_pais&&PREC.por_pais[PAGOP],c=pp?pp.campana:PREC.campana,rl=pp?pp.relampago:PREC.relampago,lb=c?(CORTO[c.id]||[c.pt,c.es]):null;
     PLANES.forEach(function(x){var v=P&&P[x.k];if(!v)return;var sm=x.k==='mensal'?['/mês','/mes']:x.k==='anual'?['/ano','/año']:null,
       pt=(v.desc&&lb?'<s class="preg">'+v.fmax+'</s><span class="p50" data-es="-'+v.desc+'% '+lb[1]+'">-'+v.desc+'% '+lb[0]+'</span><br>':'')+v.fprecio+(sm?'<small data-es=" '+sm[1]+'"> '+sm[0]+'</small>':'');x.pr.innerHTML=pt;
       if(x.q&&x.k==='anual'){var qp=PAGOP==='ar'?'Sai por '+v.fmes+' por mês. Pagamento único, não renova sozinho.':'Sai por '+v.fmes+' por mês.',qe=PAGOP==='ar'?'Sale '+v.fmes+' por mes. Pago único, no se renueva solo.':'Sale '+v.fmes+' por mes.';x.q.innerHTML=qp;x.q.dataset.pt=qp;x.q.setAttribute('data-es',qe)}});
     document.querySelectorAll('.promo-t').forEach(function(e){var d=P&&P.mensal?P.mensal.desc:0;if(!c||!d){e.hidden=true;return}e.hidden=false;
-      var f=c.hasta?c.hasta.split('-').reverse().join('/'):'',ic=PREC.relampago?'⚡ ':'🔥 ',pt=ic+'<b>'+c.pt+': '+d+'% de desconto'+(f?' até '+f:'')+'.</b>',es=ic+'<b>'+c.es+': '+d+' % de descuento'+(f?' hasta el '+f:'')+'.</b>';
+      var f=c.hasta?c.hasta.split('-').reverse().join('/'):'',ic=rl?'⚡ ':'🔥 ',pt=ic+'<b>'+c.pt+': '+d+'% de desconto'+(f?' até '+f:'')+'.</b>',es=ic+'<b>'+c.es+': '+d+' % de descuento'+(f?' hasta el '+f:'')+'.</b>';
       e.innerHTML=pt;e.dataset.pt=pt;e.setAttribute('data-es',es)})}
   if(/^\/planos/.test(location.pathname))setTimeout(function(){window.medir&&window.medir('premium_ver','ViewContent',{content_name:'Premium'})},1500);
   if(document.querySelector('.plan .preco'))fetch('/api/precios.php?c='+encodeURIComponent(LS('c')||'')).then(function(r){return r.json()}).then(function(j){PREC=j;pintarPago()}).catch(function(){});
