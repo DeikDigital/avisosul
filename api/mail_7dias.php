@@ -63,3 +63,9 @@ function m7_correr($enviar, $max) {
     }
     return ['ok' => true, 'enviados' => $ok, 'fallidos' => $fallo, 'pendientes' => count($dest) - $ok, 'enviados_antes' => $ya + $ok];
 }
+
+/* CLI (agentes.sh, cada 10 min): manda de a 4 para no pasar el límite por hora del correo; cuando no quedan, no hace nada. */
+if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
+    [$dest] = m7_destinos(); if (!$dest) { echo "mail_7dias: terminado\n"; exit; }
+    $r = m7_correr(true, 4); echo "mail_7dias: {$r['enviados']} ok, {$r['fallidos']} fallo, {$r['pendientes']} pendientes\n";
+}
