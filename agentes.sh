@@ -33,6 +33,7 @@ paso anuncios   90 3 php ../api/anuncios_auto.php
 paso historial  60 1 php ../api/historial.php
 paso bienvenida 120 1 php ../api/bienvenida.php
 paso mail7dias  90 1 php ../api/mail_7dias.php
+paso mailprem   90 1 php ../api/mail_premium.php
 paso disparo    60 1 php ../api/rayos_disparo.php
 paso estaciones 300 3 python3 ../agente_estaciones.py
 paso respaldo  120 1 php ../api/respaldo.php
