@@ -20,6 +20,26 @@ function sesion_admin($tok) {
 function leer($n) { $f = dir_privado() . '/' . $n; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
 function escribir($n, $d) { $f = dir_privado() . '/' . $n; file_put_contents($f, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); @chmod($f, 0600); }
 function cola($s) { $s = (string)$s; return $s === '' ? null : '…' . substr($s, -4); }
+/* Windy Webcams (API v3): webcams públicas cerca de un punto, ordenadas por distancia. null si Windy rechaza el pedido.
+   En el plan gratis las imágenes vencen a los 10 minutos: por eso la sala las pide de nuevo cada 8. */
+function windy_cams($clave, $lat, $lon, $km, $n) {
+    $u = 'https://api.windy.com/webcams/api/v3/webcams?nearby=' . round($lat, 4) . ',' . round($lon, 4) . ',' . (int)$km . '&limit=' . (int)$n . '&include=images,player,location,urls&lang=es';
+    $ch = curl_init($u); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_HTTPHEADER => ['X-WINDY-API-KEY: ' . $clave]]);
+    $r = curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; curl_close($ch);
+    $j = $ok ? json_decode((string)$r, true) : null; if (!is_array($j) || !isset($j['webcams'])) return null;
+    $o = [];
+    foreach ($j['webcams'] as $w) {
+        if (($w['status'] ?? 'active') !== 'active') continue;
+        $p = $w['player'] ?? []; $ver = (string)($p['live'] ?? '') ?: (string)($p['day'] ?? ''); if ($ver === '') continue;
+        $im = $w['images']['current'] ?? []; $lo = $w['location'] ?? [];
+        $la = (float)($lo['latitude'] ?? $lat); $ln = (float)($lo['longitude'] ?? $lon);
+        $d = 6371 * 2 * asin(sqrt(sin(deg2rad($la - $lat) / 2) ** 2 + cos(deg2rad($lat)) * cos(deg2rad($la)) * sin(deg2rad($ln - $lon) / 2) ** 2));
+        $o[] = ['id' => (string)($w['webcamId'] ?? ''), 't' => (string)($w['title'] ?? 'Webcam'), 'img' => (string)($im['preview'] ?? ($im['thumbnail'] ?? ($im['icon'] ?? ''))),
+                'ver' => $ver, 'vivo' => !empty($p['live']), 'url' => (string)($w['urls']['detail'] ?? ''), 'ciu' => (string)($lo['city'] ?? ''), 'km' => (int)round($d)];
+    }
+    usort($o, function ($a, $b) { return $a['km'] <=> $b['km']; });
+    return $o;
+}
 function oferta($url) { $q = []; parse_str((string)parse_url($url, PHP_URL_QUERY), $q); return preg_replace('/[^A-Za-z0-9]/', '', (string)($q['off'] ?? '')); }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') salir(['ok' => false], 405);
@@ -27,6 +47,31 @@ $e = entrada();
 $admin = sesion_admin($e['token'] ?? '');
 if (!$admin) salir(['ok' => false, 'error' => 'no_admin'], 403);
 $acao = $e['acao'] ?? '';
+
+if ($acao === 'windy') {   // clave de Windy Webcams (cámaras públicas cerca de cada ciudad en la sala). Nunca se devuelve la clave, solo si está cargada.
+    $w = leer('windy.json'); $nueva = trim((string)($e['clave'] ?? ''));
+    if (!empty($e['borrar'])) { escribir('windy.json', []); salir(['ok' => true, 'cargada' => false, 'msg' => 'Clave borrada del servidor.']); }
+    if ($nueva !== '') {
+        $r = windy_cams($nueva, -31.42, -64.5, 60, 10);   // prueba con Villa Carlos Paz
+        if ($r === null) salir(['ok' => false, 'error' => 'Windy no aceptó la clave. Revisá que esté bien copiada.', 'cargada' => !empty($w['clave'])]);
+        $w = ['clave' => $nueva, 'desde' => time()]; escribir('windy.json', $w);
+        salir(['ok' => true, 'cargada' => true, 'desde' => $w['desde'], 'msg' => 'Clave guardada. Prueba: ' . count($r) . ' cámaras a menos de 60 km de Villa Carlos Paz.']);
+    }
+    salir(['ok' => true, 'cargada' => !empty($w['clave']), 'desde' => $w['desde'] ?? null]);
+}
+
+if ($acao === 'sala_webcams') {   // webcams de Windy cerca de una ciudad (ventana Cámaras de la sala). Sin clave cargada devuelve lista vacía.
+    $w = leer('windy.json'); if (empty($w['clave'])) salir(['ok' => true, 'sin_clave' => true, 'cams' => []]);
+    $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? '')); $c = null;
+    foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $x) if ($x['slug'] === $s) $c = $x;
+    if (!$c) salir(['ok' => false], 404);
+    $dc = dir_privado() . '/sala_cache'; if (!is_dir($dc)) @mkdir($dc, 0750, true); $f = "$dc/windy_$s.json";
+    if (file_exists($f) && filemtime($f) > time() - 480) salir(['ok' => true, 'cams' => json_decode(file_get_contents($f), true) ?: []]);
+    $l = windy_cams($w['clave'], $c['lat'], $c['lon'], 80, 12);
+    if ($l === null) salir(['ok' => true, 'error' => 'windy', 'cams' => []]);
+    file_put_contents($f, json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    salir(['ok' => true, 'cams' => $l]);
+}
 
 if ($acao === 'rayos_gh') {   // permiso de GitHub para lanzar la tarea de rayos del satélite. Nunca se devuelve el permiso, solo si está cargado.
     require_once __DIR__ . '/rayos_disparo.php';
