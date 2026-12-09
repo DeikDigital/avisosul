@@ -60,17 +60,38 @@ if ($acao === 'windy') {   // clave de Windy Webcams (cámaras públicas cerca d
     salir(['ok' => true, 'cargada' => !empty($w['clave']), 'desde' => $w['desde'] ?? null]);
 }
 
+if ($acao === 'camaras_mano') {   // cámaras cargadas a mano por ciudad (cualquier servicio). Listar, agregar {slug,nombre,url} o borrar {borrar:id}.
+    $l = leer('camaras.json'); if (!isset($l['lista'])) $l = ['lista' => []];
+    if (!empty($e['borrar'])) { $l['lista'] = array_values(array_filter($l['lista'], function ($x) use ($e) { return $x['id'] !== (string)$e['borrar']; })); escribir('camaras.json', $l); }
+    $u = trim((string)($e['url'] ?? ''));
+    if ($u !== '') {
+        if (preg_match('/<iframe[^>]+src=["\']([^"\']+)["\']/i', $u, $m)) { $u = html_entity_decode($m[1]); $tipo = 'embed'; } else $tipo = null;
+        if (strpos($u, '//') === 0) $u = 'https:' . $u;
+        if (!preg_match('#^https?://#i', $u) || strlen($u) > 600) salir(['ok' => false, 'error' => 'El link tiene que empezar con https://']);
+        $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? '')); $ok = false;
+        foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $x) if ($x['slug'] === $s) $ok = true;
+        if (!$ok) salir(['ok' => false, 'error' => 'Elegí la ciudad.']);
+        $yt = preg_match('#(?:youtube\.com/(?:watch\?v=|live/|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})#', $u, $m) ? $m[1] : null;
+        if (!$tipo) $tipo = $yt ? 'yt' : (preg_match('#/embed|player|iframe|webcams\.windy\.com#i', $u) ? 'embed' : 'link');
+        $l['lista'][] = ['id' => bin2hex(random_bytes(4)), 's' => $s, 'n' => mb_substr(trim((string)($e['nombre'] ?? '')) ?: 'Cámara', 0, 80), 'url' => $u, 'yt' => $yt, 'tipo' => $tipo, 'desde' => time()];
+        escribir('camaras.json', $l);
+    }
+    salir(['ok' => true, 'lista' => $l['lista']]);
+}
+
 if ($acao === 'sala_webcams') {   // webcams de Windy cerca de una ciudad (ventana Cámaras de la sala). Sin clave cargada devuelve lista vacía.
-    $w = leer('windy.json'); if (empty($w['clave'])) salir(['ok' => true, 'sin_clave' => true, 'cams' => []]);
-    $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? '')); $c = null;
+    $s = preg_replace('/[^a-z0-9_-]/', '', (string)($e['slug'] ?? ''));
+    $mano = array_values(array_filter(leer('camaras.json')['lista'] ?? [], function ($x) use ($s) { return $x['s'] === $s; }));
+    $w = leer('windy.json'); if (empty($w['clave'])) salir(['ok' => true, 'sin_clave' => true, 'cams' => [], 'mano' => $mano]);
+    $c = null;
     foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $x) if ($x['slug'] === $s) $c = $x;
     if (!$c) salir(['ok' => false], 404);
     $dc = dir_privado() . '/sala_cache'; if (!is_dir($dc)) @mkdir($dc, 0750, true); $f = "$dc/windy_$s.json";
-    if (file_exists($f) && filemtime($f) > time() - 480) salir(['ok' => true, 'cams' => json_decode(file_get_contents($f), true) ?: []]);
+    if (file_exists($f) && filemtime($f) > time() - 480) salir(['ok' => true, 'cams' => json_decode(file_get_contents($f), true) ?: [], 'mano' => $mano]);
     $l = windy_cams($w['clave'], $c['lat'], $c['lon'], 80, 12);
-    if ($l === null) salir(['ok' => true, 'error' => 'windy', 'cams' => []]);
+    if ($l === null) salir(['ok' => true, 'error' => 'windy', 'cams' => [], 'mano' => $mano]);
     file_put_contents($f, json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    salir(['ok' => true, 'cams' => $l]);
+    salir(['ok' => true, 'cams' => $l, 'mano' => $mano]);
 }
 
 if ($acao === 'rayos_gh') {   // permiso de GitHub para lanzar la tarea de rayos del satélite. Nunca se devuelve el permiso, solo si está cargado.

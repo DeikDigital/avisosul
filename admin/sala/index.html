@@ -191,7 +191,7 @@ body.dockon .cmd{top:102px}
 .hr small{display:block;color:var(--bruma);font-size:11px;white-space:nowrap}.hr i{font-style:normal;font-size:17px;display:block;margin:2px 0}.hr b{font-size:14.5px;font-weight:600}
 .hr .pp{color:#8fc0ff}.hr .rf{color:#ff8a3c;font-weight:600}.hr small span{display:none}
 .foco{transition:top .25s,left .25s}
-.grid .wk{position:absolute;left:4px;top:4px;padding:1px 5px;border-radius:5px;background:rgba(11,21,36,.8);color:#ffe45c;font:600 9.5px/1.4 Bricolage,system-ui,sans-serif;font-style:normal}.grid .wk.yt{color:#ff8a7a}.cuadros nav{gap:16px}.cuadros nav a{white-space:nowrap}
+.grid .wk{position:absolute;left:4px;top:4px;padding:1px 5px;border-radius:5px;background:rgba(11,21,36,.8);color:#ffe45c;font:600 9.5px/1.4 Bricolage,system-ui,sans-serif;font-style:normal}.grid .wk.yt{color:#ff8a7a}.grid .wk.mn{color:#3ddc84}.cuadros nav{gap:16px}.cuadros nav a{white-space:nowrap}
 @media(max-width:1700px){.cmd .t{width:140px;padding:6px 8px}.cmd .t .k span b{font-size:15px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
@@ -515,9 +515,10 @@ body.dockon .cmd{top:102px}
       $('tvL').innerHTML=h||'<p>No hay noticieros transmitiendo en YouTube en este momento.</p>';
       if($('tvP').hidden&&$('camBig').hidden){var pr=$('tvL').querySelector('button[data-v]');if(pr){pr.classList.add('on');tvPon(pr.dataset.v)}}})}
   function pintaCam(){var s=vCiu,c=ciu(s);if(s==='us:prep'){enPrep();return}$('camCiu').textContent=c?c.n:'';if(!s){$('camG').innerHTML='';return}$('camG').innerHTML='<p>Buscando cámaras…</p>';
-    var wi=api({acao:'sala_webcams',slug:s}).then(function(j){return j&&j.cams||[]}).catch(function(){return []});
+    var MN=[],wi=api({acao:'sala_webcams',slug:s}).then(function(j){MN=j&&j.mano||[];return j&&j.cams||[]}).catch(function(){return []});
     Promise.all([vivos(s,'cam'),wi]).then(function(rr){if(vCiu!==s)return;var r=rr[0],w=rr[1].slice(0,9),l=r.it.slice(0,Math.max(3,12-w.length));
-      $('camG').innerHTML=w.length||l.length?w.map(function(x){return '<button data-w="'+esc(x.ver)+'" data-u="'+esc(x.url)+'" title="'+esc(x.t+(x.ciu?' · '+x.ciu:''))+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy">':'')+'<em class="wk">'+(x.vivo?'en vivo · ':'')+x.km+' km</em><span>'+esc(x.t)+'</span></button>'}).join('')+l.map(function(x){return '<button data-v="'+x.id+'" title="'+esc(x.t)+'"><img src="https://i.ytimg.com/vi/'+x.id+'/mqdefault_live.jpg" alt="" loading="lazy"><em class="wk yt">YouTube</em><span>'+esc(x.t)+'</span></button>'}).join(''):'<p>Sin cámaras públicas en vivo de '+esc(c.n)+(EST[s]?' ni de '+esc(EST[s]):'')+' ahora.</p>';
+      var mh=MN.map(function(x){var at=x.tipo==='yt'?'data-v="'+esc(x.yt)+'"':x.tipo==='embed'?'data-w="'+esc(x.url)+'" data-u="'+esc(x.url)+'"':'data-l="'+esc(x.url)+'"';return '<button '+at+' title="'+esc(x.n)+'">'+(x.yt?'<img src="https://i.ytimg.com/vi/'+esc(x.yt)+'/mqdefault_live.jpg" alt="" loading="lazy">':'')+'<em class="wk mn">'+(x.tipo==='link'?'abre aparte':'propia')+'</em><span>'+esc(x.n)+'</span></button>'}).join('');
+      $('camG').innerHTML=MN.length||w.length||l.length?mh+w.map(function(x){return '<button data-w="'+esc(x.ver)+'" data-u="'+esc(x.url)+'" title="'+esc(x.t+(x.ciu?' · '+x.ciu:''))+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy">':'')+'<em class="wk">'+(x.vivo?'en vivo · ':'')+x.km+' km</em><span>'+esc(x.t)+'</span></button>'}).join('')+l.map(function(x){return '<button data-v="'+x.id+'" title="'+esc(x.t)+'"><img src="https://i.ytimg.com/vi/'+x.id+'/mqdefault_live.jpg" alt="" loading="lazy"><em class="wk yt">YouTube</em><span>'+esc(x.t)+'</span></button>'}).join(''):'<p>Sin cámaras públicas en vivo de '+esc(c.n)+(EST[s]?' ni de '+esc(EST[s]):'')+' ahora.</p>';
       $('camA').innerHTML=(w.length?'Webcams públicas cerca de '+esc(c.n.split(' (')[0])+' (<a href="https://www.windy.com/-Webcams/webcams" target="_blank" rel="noopener">Windy</a>), con la distancia al centro. ':'')+(l.length?(r.donde!==c.n.split(' (')[0]?'De '+esc(r.donde)+': ':'')+'transmisiones de YouTube. ':'')+(w.length||l.length?'Tocá una para verla grande.':'')})}
   function camW(src,t,u){if(!$('tvP').hidden){$('tvP').hidden=true;$('tvP').innerHTML='';$('tvA').textContent='Video en pausa mientras mirás una cámara.'}camSel=src;
     $('camBigP').innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Webcam"></iframe>';$('camBigT').textContent=t||'Webcam';$('camBigY').href=u||'https://www.windy.com/-Webcams/webcams';$('camBig').hidden=false}
@@ -540,7 +541,7 @@ body.dockon .cmd{top:102px}
   $('tvTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){tvTab=b.dataset.t;pintaTv()}});
   $('tvL').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call($('tvL').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});if(b.dataset.v)tvPon(b.dataset.v);else if(b.dataset.n)nacPon(b.dataset.n);else if(b.dataset.l)locPon(vCiu,+b.dataset.l)});
   $('tvL').addEventListener('change',function(e){if(e.target.id==='tvIn')tvPon(e.target.value)});
-  $('camG').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.w)camW(b.dataset.w,b.title,b.dataset.u);else camVer(b.dataset.v,b.title)});
+  $('camG').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.l)window.open(b.dataset.l,'_blank','noopener');else if(b.dataset.w)camW(b.dataset.w,b.title,b.dataset.u);else camVer(b.dataset.v,b.title)});
   $('redTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){redTab=b.dataset.t;pintaRed()}});
   $('redC').addEventListener('click',function(e){var b=e.target.closest('.acc button');if(b){redAcc=b.dataset.h;pintaRed()}});
   setInterval(ventanas,2000);
