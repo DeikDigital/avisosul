@@ -214,6 +214,32 @@ if ($acao === 'wa_prueba') {   // manda UNA plantilla de prueba al numero que es
     $j = json_decode((string)$res, true) ?: [];
     salir(['ok' => $cod === 200, 'http' => $cod, 'id' => $j['messages'][0]['id'] ?? null, 'error' => $j['error']['message'] ?? null]);
 }
+if ($acao === 'wa_plantillas') {   // lista las plantillas de la cuenta de WhatsApp; con {crear:{name,category,language,body}} crea una
+    $w = leer('whatsapp.json'); if (empty($w['token'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
+    $waba = $w['waba_id'] ?? '2181588913236388'; $cr = $e['crear'] ?? null;
+    $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates' . ($cr ? '' : '?fields=name,status,category,language,rejected_reason&limit=50'));
+    $op = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json']];
+    if ($cr) {
+        $comp = [['type' => 'BODY', 'text' => mb_substr((string)($cr['body'] ?? ''), 0, 1024)]];
+        if (!empty($cr['ejemplo'])) $comp[0]['example'] = ['body_text' => [array_map('strval', (array)$cr['ejemplo'])]];
+        $op[CURLOPT_POST] = true; $op[CURLOPT_POSTFIELDS] = json_encode(['name' => preg_replace('/[^a-z0-9_]/', '', strtolower((string)($cr['name'] ?? ''))),
+            'category' => in_array($cr['category'] ?? '', ['MARKETING', 'UTILITY'], true) ? $cr['category'] : 'MARKETING', 'language' => (string)($cr['language'] ?? 'pt_BR'), 'components' => $comp]);
+    }
+    curl_setopt_array($ch, $op); $j = json_decode((string)curl_exec($ch), true) ?: []; curl_close($ch);
+    salir(['ok' => !isset($j['error']), 'r' => $j]);
+}
+if ($acao === 'wa_mandar') {   // manda UNA plantilla aprobada a un número: {tel, plantilla, idioma, params:[...]}
+    $w = leer('whatsapp.json'); if (empty($w['token']) || empty($w['phone_number_id'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
+    $to = preg_replace('/\D/', '', (string)($e['tel'] ?? '')); if (strlen($to) < 12 || strlen($to) > 15) salir(['ok' => false, 'error' => 'tel'], 400);
+    $tp = ['name' => preg_replace('/[^a-z0-9_]/', '', (string)($e['plantilla'] ?? '')), 'language' => ['code' => (string)($e['idioma'] ?? 'pt_BR')]];
+    $ps = array_map(function ($v) { return ['type' => 'text', 'text' => (string)$v]; }, (array)($e['params'] ?? []));
+    if ($ps) $tp['components'] = [['type' => 'body', 'parameters' => $ps]];
+    $ch = curl_init('https://graph.facebook.com/v21.0/' . $w['phone_number_id'] . '/messages');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode(['messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template', 'template' => $tp])]);
+    $res = curl_exec($ch); $cod = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); $j = json_decode((string)$res, true) ?: [];
+    salir(['ok' => $cod === 200, 'http' => $cod, 'id' => $j['messages'][0]['id'] ?? null, 'error' => $j['error']['message'] ?? null]);
+}
 if ($acao === 'wa_estado') {   // estados de entrega que mando Meta al webhook + salud del numero
     $w = leer('whatsapp.json'); $num = null;
     if (!empty($w['token']) && !empty($w['phone_number_id'])) {
