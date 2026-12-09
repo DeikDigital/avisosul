@@ -10,7 +10,7 @@
    Un campo secreto vacío conserva el valor guardado. */
 require __DIR__ . '/_comun.php';
 require __DIR__ . '/_precios.php';
-const ADMINS = ['deikdigital@gmail.com'];
+require_once __DIR__ . '/_admins.php';
 
 function sesion_admin($tok) {
     $h = hash('sha256', (string)$tok);
@@ -109,10 +109,45 @@ if ($acao === 'rayos_gh') {   // permiso de GitHub para lanzar la tarea de rayos
     salir(['ok' => true, 'cargado' => !empty($g['token']), 'desde' => $g['desde'] ?? null, 'msg' => $msg, 'ultimo_disparo' => leer('rayos_disparo.json') ?: null,
         'dato' => $ry ? ['ultimo' => $ry['ultimo'] ?? null, 'total' => $ry['total'] ?? null] : null]);
 }
+if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador, link) y cuántas abrieron el pago o pagaron. {dias:N}
+    $dias = max(1, min(180, (int)($e['dias'] ?? 30))); $desde = time() - $dias * 86400;
+    $prem = leer('premium.json'); $ini = [];
+    foreach (leer('pagos_inicio.json') as $x) if (($x['t'] ?? 0) >= $desde) $ini[$x['e'] ?? ''] = true;
+    $clave = function ($o) {
+        $x = $o['ult'] ?? ($o['pri'] ?? null); if (!$x) return 'sin dato (cuentas viejas)';
+        $s = $x['src'] ?? 'directo'; $c = $x['camp'] ?? ''; $p = trim((string)($x['pag'] ?? ''), '/');
+        return $s . ($c ? ' · ' . $c : ($s === 'meta' && $p ? ' · /' . $p : ''));
+    };
+    $g = []; $vistos = [];
+    $sumar = function ($em, $t, $o) use (&$g, &$vistos, $clave, $prem, $ini, $desde) {
+        if ($t < $desde || isset($vistos[$em])) return; $vistos[$em] = 1; $k = $clave($o);
+        $q = $g[$k] ?? ['origen' => $k, 'cuentas' => 0, 'pago_abierto' => 0, 'pagaron' => 0];
+        $q['cuentas']++; if (!empty($ini[$em])) $q['pago_abierto']++;
+        $p = $prem[$em] ?? null; if ($p && ($p['estado'] ?? '') === 'activa' && empty($p['regalo'])) $q['pagaron']++;
+        $g[$k] = $q;
+    };
+    foreach (leer('cuentas.json') as $em => $c) $sumar($em, (int)($c['creado'] ?? 0), $c['origen'] ?? null);
+    foreach (leer('cuentas_nv.json') as $c) $sumar(strtolower((string)($c['email'] ?? '')), (int)($c['t'] ?? 0), $c['origen'] ?? null);
+    usort($g, function ($a, $b) { return $b['cuentas'] <=> $a['cuentas']; });
+    salir(['ok' => true, 'dias' => $dias, 'lista' => array_values($g)]);
+}
+if ($acao === 'servidor') {   // estado de la tarea del servidor (cada 10 min) y copias de seguridad. {hacer:1} fuerza una copia ahora.
+    require_once __DIR__ . '/agentes_control.php'; require_once __DIR__ . '/respaldo.php';
+    $msg = ''; if (!empty($e['hacer'])) { [$ok, $m] = rs_hacer(); $msg = ($ok ? 'Copia hecha: ' : 'No se pudo: ') . $m; }
+    salir(['ok' => true, 'tareas' => ag_resumen(), 'respaldos' => rs_lista(), 'msg' => $msg, 'aviso' => leer('agentes_estado.json')['aviso'] ?? null]);
+}
+if ($acao === 'respaldo_bajar') {   // baja una copia (la última si no se pide otra) como .zip
+    require_once __DIR__ . '/respaldo.php';
+    $l = rs_lista(); $a = basename((string)($e['archivo'] ?? ($l[0]['archivo'] ?? '')));
+    $f = rs_dir() . '/' . $a;
+    if (!preg_match('/^respaldo-[0-9-]+\.zip$/', $a) || !is_file($f)) salir(['ok' => false, 'error' => 'no hay copia'], 404);
+    header('Content-Type: application/zip'); header('Content-Disposition: attachment; filename="avisosul-' . $a . '"'); header('Content-Length: ' . filesize($f));
+    readfile($f); exit;
+}
 if ($acao === 'pagos_pendientes') {   // quién abrió el pago y no lo terminó (últimos 30 días), para recuperarlo a mano. Solo administrador.
     $desde = time() - 30 * 86400; $prem = leer('premium.json'); $l = [];
     $pago = function ($em, $t) use ($prem) { $x = $prem[$em] ?? null; return $x && ($x['act'] ?? 0) >= $t && ($x['estado'] ?? '') === 'activa'; };
-    foreach (leer('pagos_inicio.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => $x['via'] ?: 'hotmart', 'plan' => $x['plan'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])];
+    foreach (leer('pagos_inicio.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => $x['via'] ?: 'hotmart', 'plan' => $x['plan'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])] + (isset($x['o']) ? ['origen' => trim(($x['o']['ult']['src'] ?? '') . ' ' . ($x['o']['ult']['camp'] ?? ($x['o']['ult']['pag'] ?? '')))] : []);
     foreach (leer('mp_refs.json') as $x) if (($x['t'] ?? 0) >= $desde) $l[] = ['t' => $x['t'], 'email' => $x['e'], 'via' => 'mercadopago', 'plan' => $x['p'], 'paso' => 'abrió el pago', 'pago' => $pago($x['e'], $x['t'])];
     $PASO = ['PURCHASE_OUT_OF_SHOPPING_CART' => 'dejó sus datos y no pagó', 'PURCHASE_BILLET_PRINTED' => 'generó Pix o boleto', 'PURCHASE_WAITING_PAYMENT' => 'generó Pix o boleto', 'PURCHASE_EXPIRED' => 'se le venció el Pix o boleto', 'PURCHASE_CANCELED' => 'pago rechazado o cancelado'];
     foreach (leer('hotmart_eventos.json') as $x) if (($x['t'] ?? 0) >= $desde && isset($PASO[$x['ev'] ?? ''])) {

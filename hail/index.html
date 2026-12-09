@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* origen de la visita (anuncio, buscador, link): primera y última vez con fuente; se manda al crear la cuenta y al abrir el pago */(function(){try{var q=new URLSearchParams(location.search),g=function(k){return(q.get(k)||'').slice(0,80)},r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(r===location.hostname)r='';var fb=q.has('fbclid'),gc=q.has('gclid'),src=g('utm_source')||(fb?'meta':gc?'google_ads':g('src'))||(r?r.replace(/^www\./,''):''),K='avisosul-origen',o={};try{o=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}var x={t:Math.floor(Date.now()/1e3),src:src||'directo',med:g('utm_medium'),camp:g('utm_campaign'),ad:g('utm_content'),pag:location.pathname.slice(0,40),fb:fb?1:0};if(!o.pri)o.pri=x;if(src||!o.ult)o.ult=x;localStorage.setItem(K,JSON.stringify(o));window.__ORIGEN=function(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}}catch(e){window.__ORIGEN=function(){return null}}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hail Ahead — storm and hail alerts</title>

@@ -82,6 +82,9 @@
       <label for="capiTc">Código de prueba (opcional)</label><input id="capiTc" autocomplete="off" placeholder="TEST12345">
       <button id="gCapi">Guardar y probar</button> <p id="capiSt" class="mut"></p>
       <pre id="capiLog" class="mut" style="white-space:pre-wrap;font-size:12px"></pre>
+      <h3 style="font-size:15px">De dónde vienen las cuentas <select id="orD" style="width:auto;font-size:13px"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></h3>
+      <p class="mut">Se guarda desde el 9/12/2026: si llegó por un anuncio de Meta, Google, otra página o directo, y a qué página entró (cada campaña lleva a su ciudad). Para separar anuncio por anuncio, sumá en Meta los parámetros de URL <code>utm_source=meta&amp;utm_campaign={{campaign.name}}&amp;utm_content={{ad.name}}</code>.</p>
+      <div style="overflow-x:auto"><table id="tOr"></table></div>
       <h3 style="font-size:15px">Embudo de los últimos 14 días (dispositivos por día · AR / BR)</h3><div style="overflow-x:auto"><table id="tEmb"></table></div>
     </section>
     <section class="card">
@@ -138,6 +141,13 @@
       </ol>
       <p><input type="password" id="ghPerm" placeholder="github_pat_…" autocomplete="off" style="max-width:420px"> <button id="gGh">Guardar y probar</button> <button id="ghLz" class="sec">Lanzar ahora</button> <button id="ghBr" class="sec">Borrar del servidor</button></p>
       <p class="mut" id="ghSt"></p>
+    </section>
+    <section class="card" id="secSv">
+      <h2>Tareas del servidor y copias de seguridad <span class="est" id="eSv"></span></h2>
+      <p class="mut">Cada 10 minutos el servidor lee los avisos oficiales, manda WhatsApp, push y mails, prende o apaga las campañas y lanza los rayos. Si un paso lleva mucho sin funcionar te llega un mail. Una vez por día se guarda una copia de las cuentas, Premium y pagos (quedan las últimas 14, fuera de la web). Bajá una de vez en cuando y guardala en otro lado (Drive, pendrive).</p>
+      <div style="overflow-x:auto"><table id="tSv"></table></div>
+      <h3 style="font-size:15px">Copias de seguridad</h3><div id="svRs" class="mut"></div>
+      <p><button id="svBj">Bajar la última copia</button> <button id="svHc" class="sec">Hacer una copia ahora</button></p><p id="svSt" class="mut"></p>
     </section>
     <section class="card">
       <h2>Mails de bienvenida</h2>
@@ -280,7 +290,7 @@
       var mz='<div class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===j.mes?' hoy':'')+'" title="'+M[i]+'"></i>'}).join('')+'</div>';
       var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
       return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+(v?v.ciudades+' ciudades<br>'+(v.aviso?'<span class="err">'+v.aviso+' con aviso</span><br>':'')+(v.torm?'<span class="ok">⚡ '+v.torm+' con tormenta en 6 h</span>'+(v.donde.length?'<br><span class="mut">'+e(v.donde.join(', '))+'</span>':''):'<span class="mut">sin tormentas en 6 h</span>'):'<span class="mut">sin abrir</span>')+'</td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
-  function estado(){try{calVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
+  function estado(){try{calVer()}catch(x){};try{svVer()}catch(x){};try{orVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
@@ -309,7 +319,7 @@
   function pagosPend(){api('/api/admin.php',{acao:'pagos_pendientes',token:tok}).then(function(j){if(!j.ok)return;var L=j.lista||[],sin=L.filter(function(x){return!x.pago}).length;
     $('ePp').textContent=sin?sin+' sin terminar':'ninguno';$('ePp').className='est '+(sin?'no':'si');
     function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-    $('tPp').innerHTML=L.length?'<tr><td>Cuándo</td><td>Por</td><td>Plan</td><td>Paso</td><td>Email</td><td></td></tr>'+L.map(function(x){return '<tr><td>'+fecha(x.t)+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.paso)+(x.nombre?' · '+esc(x.nombre):'')+(x.tel?' · '+esc(x.tel):'')+'</td><td>'+esc(x.email)+'</td><td>'+(x.pago?'✓ pagó':'—')+'</td></tr>'}).join(''):'<tr><td class="mut">Nadie abrió el pago en los últimos 30 días.</td></tr>'})}
+    $('tPp').innerHTML=L.length?'<tr><td>Cuándo</td><td>Por</td><td>Plan</td><td>Paso</td><td>Email</td><td></td></tr>'+L.map(function(x){return '<tr><td>'+fecha(x.t)+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.paso)+(x.nombre?' · '+esc(x.nombre):'')+(x.tel?' · '+esc(x.tel):'')+(x.origen?' · vino de '+esc(x.origen):'')+'</td><td>'+esc(x.email)+'</td><td>'+(x.pago?'✓ pagó':'—')+'</td></tr>'}).join(''):'<tr><td class="mut">Nadie abrió el pago en los últimos 30 días.</td></tr>'})}
   $('bPp').onclick=pagosPend;
   $('bCod').onclick=function(){var em=$('em').value.trim();if(!em)return;$('lSt').textContent='Enviando…';
     api('/api/cuenta.php',{acao:'codigo',email:em}).then(function(j){$('lSt').textContent=j.ok?'Listo: revisá tu correo (y la carpeta de spam).':'No se pudo enviar el código ('+(j.error||j._s)+').';if(j.ok)$('pCod').hidden=false})};
@@ -344,6 +354,15 @@
     $('ghSt').textContent=(j.msg?j.msg+' ':'')+(j.cargado?'Permiso cargado desde el '+h(j.desde)+'.':'Sin permiso cargado: los rayos no se actualizan solos.')+(j.ultimo_disparo?' Último lanzamiento: '+h(j.ultimo_disparo.t)+(j.ultimo_disparo.ok?' (bien).':' (falló, respuesta '+j.ultimo_disparo.codigo+').'):'')+(j.dato&&j.dato.ultimo?' Último dato de rayos: '+h(j.dato.ultimo)+'.':'')})}
   $('gGh').onclick=function(){var v=$('ghPerm').value.trim();if(!v){$('ghSt').textContent='Pegá el permiso primero.';return}$('ghSt').textContent='Probando…';ghVer({permiso:v,lanzar:1})};
   $('ghLz').onclick=function(){ghVer({lanzar:1})};$('ghBr').onclick=function(){if($('ghBr').dataset.ok){ghVer({borrar:1});delete $('ghBr').dataset.ok;$('ghBr').textContent='Borrar del servidor'}else{$('ghBr').dataset.ok=1;$('ghBr').textContent='Tocá otra vez para borrar'}};
+  function orVer(){api('/api/admin.php',{acao:'origenes',token:tok,dias:+$('orD').value}).then(function(j){if(!j.ok)return;var L=j.lista||[],es=function(v){return String(v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    $('tOr').innerHTML=L.length?'<tr><th>Origen</th><th>Cuentas</th><th>Abrieron el pago</th><th>Pagaron</th></tr>'+L.map(function(x){return '<tr><td>'+es(x.origen)+'</td><td>'+x.cuentas+'</td><td>'+x.pago_abierto+'</td><td>'+x.pagaron+'</td></tr>'}).join(''):'<tr><td class="mut">Sin cuentas nuevas en ese período.</td></tr>'})}
+  $('orD').onchange=orVer;
+  function svVer(x){api('/api/admin.php',Object.assign({acao:'servidor',token:tok},x||{})).then(function(j){if(!j.ok)return;var h=function(t){return t?new Date(t*1000).toLocaleString('es-AR',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'nunca'},T=j.tareas||{},P=T.pasos||[],mal=P.filter(function(p){return p.mal}).length,es=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    $('eSv').textContent=!P.length?'sin datos todavía':T.parada?'⚠ la tarea no corre desde '+h(T.ultima_vuelta):mal?'⚠ '+mal+' con problemas':'✓ todo bien';
+    $('tSv').innerHTML=P.length?'<tr><th>Paso</th><th>Última vez bien</th><th>Último código</th><th>Segundos</th><th>Fallas (3 días)</th></tr>'+P.map(function(p){return '<tr'+(p.mal?' style="color:#c0392b;font-weight:600"':'')+'><td>'+es(p.nombre)+'</td><td>'+h(p.ok)+'</td><td>'+(p.cod===0?'bien':p.cod===124?'se colgó':p.cod)+'</td><td>'+p.seg+'</td><td>'+p.fallas+' de '+p.vueltas+'</td></tr>'}).join(''):'';
+    var R=j.respaldos||[];$('svRs').textContent=R.length?R.length+' copias. La última: '+h(R[0].t)+' ('+Math.round(R[0].bytes/1024)+' KB).':'Todavía no hay copias.';if(j.msg)$('svSt').textContent=j.msg})}
+  $('svHc').onclick=function(){$('svSt').textContent='Haciendo la copia…';svVer({hacer:1})};
+  $('svBj').onclick=function(){$('svSt').textContent='Bajando…';fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'respaldo_bajar',token:tok})}).then(function(r){if(!r.ok)throw 0;var n=(r.headers.get('Content-Disposition')||'').match(/filename="([^"]+)"/);return r.blob().then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n?n[1]:'avisosul-respaldo.zip';document.body.appendChild(a);a.click();a.remove();$('svSt').textContent='Listo. Guardala fuera de la computadora también.'})}).catch(function(){$('svSt').textContent='No hay copia para bajar todavía.'})};
   function bvVer(x){api('/api/admin.php',Object.assign({acao:'bienvenida',token:tok},x||{})).then(function(j){if(!j.ok)return;$('bvAct').checked=!!j.activa;$('bvSt').textContent=(j.activa?'Prendida':'Apagada')+' · cuentas en la secuencia: '+j.stats.cuentas+' · mails enviados: '+j.stats.enviados+' · bajas: '+j.stats.bajas})}
 
   $('gBv').onclick=function(){bvVer({activa:$('bvAct').checked})};
