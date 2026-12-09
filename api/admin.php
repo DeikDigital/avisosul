@@ -555,6 +555,10 @@ if ($acao === 'regalar') {   // Premium de regalo (testers, socios): email + dí
     escribir('premium.json', $p);
     salir(['ok' => true, 'email' => $em, 'hasta' => $p[$em]['hasta'] ?? null]);
 }
+if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Brasil: {enviar:false} cuenta, {enviar:true,max} manda tanda
+    require_once __DIR__ . '/mail_7dias.php';
+    salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));
+}
 if ($acao === 'regalos') {
     $o = []; foreach (leer('premium.json') as $em => $x) if (($x['estado'] ?? '') === 'regalo' || ($x['estado'] ?? '') === 'revision') $o[] = ['email' => $em, 'hasta' => $x['hasta'] ?? 0, 'nota' => $x['regalo'] ?? ($x['estado'] ?? '')];
     salir(['ok' => true, 'lista' => $o]);
