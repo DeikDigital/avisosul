@@ -111,6 +111,17 @@
       <input id="waPrTel" placeholder="5493511234567"> <button id="waPr">Mandar prueba</button> <button id="waEs">Ver estado de entrega</button> <p id="waPrSt" class="mut"></p><pre id="waEsSt" class="mut" style="white-space:pre-wrap"></pre>
     </section>
     <section class="card">
+      <h2>Cámaras públicas (Windy Webcams)</h2>
+      <p class="mut">La ventana "Cámaras" de la sala suma las webcams públicas más cercanas a la ciudad abierta, además de las de YouTube. Necesita una clave gratuita de Windy. Se guarda en el servidor y nunca se vuelve a mostrar.</p>
+      <ol class="mut" style="margin:6px 0 10px 18px;line-height:1.6">
+        <li>Entrá a <a href="https://api.windy.com/keys" target="_blank" rel="noopener">api.windy.com/keys</a> e ingresá con tu cuenta de Windy (o creá una, es gratis).</li>
+        <li>Tocá <b>Create new API key</b>, en <b>API</b> elegí <b>Webcams API</b> y en el plan dejá <b>Free</b>.</li>
+        <li>Copiá la clave y pegala acá abajo.</li>
+      </ol>
+      <p><input type="password" id="wyClave" placeholder="clave de Windy Webcams" autocomplete="off" style="max-width:420px"> <button id="gWy">Guardar y probar</button> <button id="wyBr" class="sec">Borrar del servidor</button></p>
+      <p class="mut" id="wySt"></p>
+    </section>
+    <section class="card">
       <h2>Rayos del satélite (GitHub)</h2>
       <p class="mut">Los rayos los calcula una tarea de GitHub. Para que corra sola cada 10 minutos, el servidor necesita un permiso para lanzarla. Se guarda en el servidor, fuera del repositorio, y nunca se vuelve a mostrar.</p>
       <ol class="mut" style="margin:6px 0 10px 18px;line-height:1.6">
@@ -264,7 +275,7 @@
       var mz='<div class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===j.mes?' hoy':'')+'" title="'+M[i]+'"></i>'}).join('')+'</div>';
       var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
       return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+(v?v.ciudades+' ciudades<br>'+(v.aviso?'<span class="err">'+v.aviso+' con aviso</span><br>':'')+(v.torm?'<span class="ok">⚡ '+v.torm+' con tormenta en 6 h</span>'+(v.donde.length?'<br><span class="mut">'+e(v.donde.join(', '))+'</span>':''):'<span class="mut">sin tormentas en 6 h</span>'):'<span class="mut">sin abrir</span>')+'</td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
-  function estado(){try{calVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
+  function estado(){try{calVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
@@ -315,6 +326,9 @@
   $('gPush').onclick=function(){$('pushSt').textContent='Enviando…';api('/api/push.php',{acao:'prueba',token:tok}).then(function(j){
     $('pushSt').innerHTML=j.ok?(j.dispositivos?'<span class="ok">Enviada a '+j.enviadas+' de '+j.dispositivos+' dispositivos tuyos ('+(j.tipos||[]).join(', ')+').</span>':'<span class="err">Todavía no hay ningún dispositivo tuyo suscripto: abrí la app con tu cuenta y aceptá las notificaciones.</span>'):'<span class="err">No se pudo enviar.</span>'})};
   $('waEs').onclick=function(ev){$('waEsSt').textContent='Consultando…';api('/api/admin.php',{acao:'wa_estado',token:tok,suscribir:ev&&ev.shiftKey?1:0}).then(function(j){var n=j.numero||{},t='Número: '+(n.error?('error: '+n.error):[n.display_phone_number,n.verified_name,'estado '+n.status,'nombre '+n.name_status,'calidad '+n.quality_rating,'modo '+n.account_mode,n.messaging_limit_tier].join(' · '))+'\n'+'Apps conectadas a la cuenta de WhatsApp: '+(j.apps||'ninguna')+'\n';(j.estados||[]).forEach(function(e){t+=new Date(e.t*1000).toLocaleString()+' · …'+e.para+' · '+e.estado+(e.error?' · '+e.error:'')+'\n'});if(!(j.estados||[]).length)t+='Sin estados de entrega todavía.\n';(j.hits||[]).forEach(function(h){t+='Webhook '+new Date(h.t*1000).toLocaleString()+' · '+h.r+'\n'});if(!(j.hits||[]).length)t+='Meta todavía no llamó al webhook.';$('waEsSt').textContent=t})};
+  function wyVer(x){api('/api/admin.php',Object.assign({acao:'windy',token:tok},x||{})).then(function(j){$('wySt').textContent=(j.error?j.error+' ':'')+(j.msg?j.msg+' ':'')+(j.cargada?'Clave cargada'+(j.desde?' desde el '+new Date(j.desde*1000).toLocaleDateString('es-AR'):'')+'.':'Todavía no hay clave cargada.');if(j.ok)$('wyClave').value=''}).catch(function(){$('wySt').textContent='No se pudo consultar.'})}
+  $('gWy').onclick=function(){var v=$('wyClave').value.trim();if(!v){$('wySt').textContent='Pegá la clave primero.';return}$('wySt').textContent='Probando…';wyVer({clave:v})};
+  $('wyBr').onclick=function(){if($('wyBr').dataset.ok){wyVer({borrar:1});delete $('wyBr').dataset.ok;$('wyBr').textContent='Borrar del servidor'}else{$('wyBr').dataset.ok=1;$('wyBr').textContent='Tocá otra vez para borrar'}};
   function ghVer(x){api('/api/admin.php',Object.assign({acao:'rayos_gh',token:tok},x||{})).then(function(j){var h=function(t){return t?new Date(t*1000).toLocaleString('es-AR',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'nunca'};
     if(!j.ok){$('ghSt').textContent='No se guardó: '+(j.error||'error');return}$('ghPerm').value='';
     $('ghSt').textContent=(j.msg?j.msg+' ':'')+(j.cargado?'Permiso cargado desde el '+h(j.desde)+'.':'Sin permiso cargado: los rayos no se actualizan solos.')+(j.ultimo_disparo?' Último lanzamiento: '+h(j.ultimo_disparo.t)+(j.ultimo_disparo.ok?' (bien).':' (falló, respuesta '+j.ultimo_disparo.codigo+').'):'')+(j.dato&&j.dato.ultimo?' Último dato de rayos: '+h(j.dato.ultimo)+'.':'')})}
