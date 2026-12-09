@@ -23,10 +23,21 @@ function hm_links($c) { if (!checkout_br()) return null; $p = precios_para($c); 
 function mp_ok() { $f = dir_privado() . '/mercadopago.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; return !empty($c['access_token']); }
 function revisor() { $f = dir_privado() . '/revisor.json'; $r = file_exists($f) ? json_decode(file_get_contents($f), true) : null; return (!empty($r['email']) && !empty($r['codigo'])) ? $r : null; }
 function email_ok($e) { $e = strtolower(trim((string)$e)); return filter_var($e, FILTER_VALIDATE_EMAIL) && strlen($e) <= 120 ? $e : null; }
+/* Origen de la visita que manda la app (anuncio, buscador, link): primera y última vez. Solo texto corto, sin datos personales. */
+function origen_limpio($o) {
+    if (!is_array($o)) return null; $r = [];
+    foreach (['pri', 'ult'] as $k) {
+        $x = $o[$k] ?? null; if (!is_array($x)) continue; $y = ['t' => (int)($x['t'] ?? 0)];
+        foreach (['src', 'med', 'camp', 'ad', 'pag'] as $c) { $v = mb_substr(preg_replace('/[^\p{L}\p{N} ._\/|:+-]/u', '', (string)($x[$c] ?? '')), 0, 80); if ($v !== '') $y[$c] = $v; }
+        if (!empty($x['fb'])) $y['fb'] = 1;
+        $r[$k] = $y;
+    }
+    return $r ?: null;
+}
 function nueva_sesion($email) {
-    $tok = bin2hex(random_bytes(24));
-    con_archivo('cuentas.json', function ($d) use ($email, $tok) {
-        if (!isset($d[$email])) $d[$email] = ['creado' => time(), 'ajustes' => (object)[], 'ses' => []];
+    $tok = bin2hex(random_bytes(24)); $origen = $GLOBALS['ORIGEN'] ?? null;
+    con_archivo('cuentas.json', function ($d) use ($email, $tok, $origen) {
+        if (!isset($d[$email])) { $d[$email] = ['creado' => time(), 'ajustes' => (object)[], 'ses' => []]; if ($origen) $d[$email]['origen'] = $origen; }
         $d[$email]['ses'][hash('sha256', $tok)] = time();
         $d[$email]['ses'] = array_slice($d[$email]['ses'], -10, null, true);
         $d[$email]['visto'] = time();
@@ -54,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!$c) salir(['ok' => false, 'error' => 'sesion'], 401);
     salir(['ok' => true, 'email' => $c[0], 'ajustes' => $c[1]['ajustes'] ?? (object)[], 'premium' => premium_de($c[0])]);
 }
-$e = entrada(); $acao = $e['acao'] ?? '';
+$e = entrada(); $acao = $e['acao'] ?? ''; $ORIGEN = origen_limpio($e['origen'] ?? null);
 
 if ($acao === 'pago_inicio') {   // la sesión sin verificar que abre el pago queda habilitada para recibir el Premium de esa compra
     $em = nv_marca_pago($e['token'] ?? '');
@@ -64,8 +75,8 @@ if ($acao === 'pago_inicio') {   // la sesión sin verificar que abre el pago qu
     if ($quien) {
         $plan = preg_replace('/[^a-z]/', '', (string)($e['plan'] ?? '')); $pais = preg_replace('/[^a-z]/', '', (string)($e['pais'] ?? ''));
         $via = in_array($e['via'] ?? '', ['hotmart', 'paddle'], true) ? $e['via'] : '';
-        con_archivo('pagos_inicio.json', function ($l) use ($quien, $plan, $pais, $via) {
-            $l[] = ['t' => time(), 'e' => $quien, 'plan' => $plan, 'pais' => $pais, 'via' => $via]; return [array_slice($l, -1000), true];
+        con_archivo('pagos_inicio.json', function ($l) use ($quien, $plan, $pais, $via, $ORIGEN) {
+            $l[] = ['t' => time(), 'e' => $quien, 'plan' => $plan, 'pais' => $pais, 'via' => $via] + ($ORIGEN ? ['o' => $ORIGEN] : []); return [array_slice($l, -1000), true];
         });
     }
     salir(['ok' => true, 'nv' => (bool)$em]);
@@ -91,10 +102,10 @@ if ($acao === 'codigo') {
 if ($acao === 'email') {
     $em = email_ok($e['email'] ?? ''); if (!$em) salir(['ok' => false, 'error' => 'email'], 400);
     $vis = visitante(); $tok = bin2hex(random_bytes(24));
-    $ok = con_archivo('cuentas_nv.json', function ($d) use ($em, $tok, $vis) {
+    $ok = con_archivo('cuentas_nv.json', function ($d) use ($em, $tok, $vis, $ORIGEN) {
         $n = 0; foreach ($d as $x) if (($x['v'] ?? '') === $vis && $x['t'] > time() - 3600) $n++;
         if ($n >= 20) return [$d, false];
-        $d[hash('sha256', $tok)] = ['email' => $em, 't' => time(), 'v' => $vis, 'ajustes' => (object)[]];
+        $d[hash('sha256', $tok)] = ['email' => $em, 't' => time(), 'v' => $vis, 'ajustes' => (object)[]] + ($ORIGEN ? ['origen' => $ORIGEN] : []);
         return [$d, true];
     });
     if (!$ok) salir(['ok' => false, 'error' => 'limite'], 429);

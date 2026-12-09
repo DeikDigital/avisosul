@@ -26,17 +26,35 @@ function rd_probar($tok) {
     if ($c === 403 || $c === 404) return [false, 'El permiso no tiene acceso a este repositorio o le falta "Actions: lectura y escritura".'];
     return [false, 'GitHub respondió ' . $c . '.'];
 }
-/* Lanza la tarea. Devuelve [ok, código]. */
+/* Lanza la tarea de rayos con 2 pasadas (una ahora y otra a los 5 min): con la tarea del servidor cada 10 min quedan rayos cada 5.
+   Devuelve [ok, código]. */
 function rd_disparar($tok) {
-    [$c] = rd_pedir('POST', '/actions/workflows/' . RD_TAREA . '/dispatches', $tok, ['ref' => 'main']);
+    [$c] = rd_pedir('POST', '/actions/workflows/' . RD_TAREA . '/dispatches', $tok, ['ref' => 'main', 'inputs' => ['pasadas' => '2']]);
     $ok = $c === 204 || $c === 200;
-    rd_guardar('rayos_disparo.json', ['t' => time(), 'ok' => $ok, 'codigo' => $c]);
+    $prev = rd_leer('rayos_disparo.json');
+    rd_guardar('rayos_disparo.json', ['t' => time(), 'ok' => $ok, 'codigo' => $c, 'otras' => $prev['otras'] ?? []]);
     return [$ok, $c];
+}
+/* Las tareas programadas de GitHub casi nunca arrancan a horario (el pronóstico "cada hora" corría 2 veces por día):
+   el servidor también lanza el pronóstico cada hora y la agenda cada 12 h. Devuelve texto para el registro. */
+const RD_OTRAS = ['pronostico.yml' => 3300, 'agenda.yml' => 41400];   // segundos mínimos entre lanzamientos (55 min y 11,5 h)
+function rd_otras($tok) {
+    $est = rd_leer('rayos_disparo.json'); $o = $est['otras'] ?? []; $txt = [];
+    foreach (RD_OTRAS as $wf => $cada) {
+        if (time() - (int)($o[$wf]['t'] ?? 0) < $cada) continue;
+        [$c] = rd_pedir('POST', '/actions/workflows/' . $wf . '/dispatches', $tok, ['ref' => 'main']);
+        $o[$wf] = ['t' => time(), 'ok' => $c === 204 || $c === 200, 'codigo' => $c];
+        $txt[] = $wf . ' ' . ($o[$wf]['ok'] ? 'lanzada' : "NO lanzada ($c)");
+    }
+    $est = rd_leer('rayos_disparo.json'); $est['otras'] = $o; rd_guardar('rayos_disparo.json', $est);
+    return implode(', ', $txt);
 }
 
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     $tok = (string)(rd_leer('github.json')['token'] ?? '');
     if ($tok === '') { echo "rayos: sin permiso de GitHub cargado en /admin/\n"; exit; }
     [$ok, $c] = rd_disparar($tok);
-    echo 'rayos: tarea de GitHub ' . ($ok ? 'lanzada' : "NO lanzada (respuesta $c)") . "\n";
+    $otras = rd_otras($tok);
+    echo 'rayos: tarea de GitHub ' . ($ok ? 'lanzada' : "NO lanzada (respuesta $c)") . ($otras ? "; $otras" : '') . "\n";
+    if (!$ok) exit(1);
 }

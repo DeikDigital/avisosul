@@ -19,6 +19,8 @@ if (isset($_GET['sitemap'])) {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach (['/', '/planos/', '/instalar/', '/granizo/'] as $u) echo "<url><loc>https://avisosul.com$u</loc><changefreq>daily</changefreq></url>\n";
     foreach ($CIU as $c) echo '<url><loc>https://avisosul.com/granizo/' . h($c['slug']) . "/</loc><lastmod>$hoy</lastmod><changefreq>hourly</changefreq></url>\n";
+    // la app de cada ciudad de Sudamérica (las de EE.UU., Canadá, Australia y Sudáfrica son de Hail Ahead)
+    foreach (json_decode(@file_get_contents("$R/ciudades.json") ?: '[]', true) ?: [] as $c) if (in_array($c['pais'] ?? '', ['ar', 'br', 'uy', 'py', 'bo'], true)) echo '<url><loc>https://avisosul.com/' . h($c['slug']) . "/</loc><changefreq>hourly</changefreq></url>\n";
     echo '</urlset>'; exit;
 }
 

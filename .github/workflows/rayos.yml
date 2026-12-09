@@ -1,6 +1,8 @@
 name: Aviso Sul - rayos del satelite GOES-19
 on:
   workflow_dispatch:
+    inputs:
+      pasadas: {description: "cuantas pasadas (cada 5 min)", default: "1"}
   schedule:
     - cron: "*/5 * * * *"
 permissions:
@@ -11,7 +13,7 @@ concurrency:
 jobs:
   rayos:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -20,15 +22,21 @@ jobs:
           cache: pip
           cache-dependency-path: .github/workflows/rayos.txt
       - run: pip install -q -r .github/workflows/rayos.txt
-      - name: Bajar y resumir los rayos de los ultimos 15 minutos
-        run: python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json
-      - name: Publicar en la rama "rayos" (rayos.json y rayos_us.json, sin historial)
+      - name: Bajar, resumir y publicar en la rama "rayos" (el servidor la lanza cada 10 min con 2 pasadas = rayos cada 5 min)
         run: |
-          cd /tmp && rm -rf pub && mkdir pub && cd pub
-          git init -q -b rayos
-          cp /tmp/rayos.json .
-          [ -f /tmp/rayos_us.json ] && cp /tmp/rayos_us.json .
-          git config user.name "avisosul-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add rayos*.json && git commit -q -m "rayos"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos
+          N="${{ github.event.inputs.pasadas || '1' }}"; case "$N" in 1|2|3) ;; *) N=1 ;; esac
+          git config --global user.name "avisosul-bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          for i in $(seq 1 "$N"); do
+            [ "$i" -gt 1 ] && sleep 285
+            T0=$(date +%s)
+            rm -f /tmp/rayos.json /tmp/rayos_us.json
+            if ! python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json; then echo "pasada $i fallo"; [ "$i" -eq 1 ] && [ "$N" -eq 1 ] && exit 1; continue; fi
+            cd /tmp && rm -rf pub && mkdir pub && cd pub
+            git init -q -b rayos
+            cp /tmp/rayos.json .
+            [ -f /tmp/rayos_us.json ] && cp /tmp/rayos_us.json .
+            git add rayos*.json && git commit -q -m "rayos"
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos
+            cd "$GITHUB_WORKSPACE"; echo "pasada $i lista en $(( $(date +%s) - T0 )) s"
+          done

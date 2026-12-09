@@ -1,4 +1,9 @@
 RewriteEngine On
+# una sola dirección para Google: www.avisosul.com y www.hailahead.com van a la versión sin www
+RewriteCond %{HTTP_HOST} ^www\.(avisosul\.com|hailahead\.com)$ [NC]
+# los avisos de pago (webhooks) no se redirigen: un POST redirigido se pierde
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 DirectoryIndex index.html
 # Hail Ahead (hailahead.com, dominio alias): por ahora la portada en inglés "próximamente"
 RewriteCond %{HTTP_HOST} ^(www\.)?hailahead\.com$ [NC]

@@ -31,7 +31,7 @@ function limpiar($d) {
 function coord($v, $min, $max, $dec = 3) { return is_numeric($v) && $v >= $min && $v <= $max ? round((float)$v, $dec) : null; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $lat = coord($_GET['lat'] ?? null, -60, 15); $lon = coord($_GET['lon'] ?? null, -90, -30);
+    $lat = coord($_GET['lat'] ?? null, -90, 90); $lon = coord($_GET['lon'] ?? null, -180, 180);
     $r = in_array((int)($_GET['r'] ?? 10), [10, 30, 100, 300]) ? (int)$_GET['r'] : 10;
     if ($lat === null || $lon === null) salir(['ok' => false, 'error' => 'coordenadas'], 400);
     $yo = visitante();
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($in['acao'] ?? '') === 'novo') {
         $tipo = in_array($in['tipo'] ?? '', TIPOS) ? $in['tipo'] : null;
         $tam = $tipo === 'granizo' && in_array($in['tam'] ?? '', TAMS) ? $in['tam'] : null;
-        $lat = coord($in['lat'] ?? null, -60, 15); $lon = coord($in['lon'] ?? null, -90, -30);
+        $lat = coord($in['lat'] ?? null, -90, 90); $lon = coord($in['lon'] ?? null, -180, 180);
         $tx = trim(mb_substr(strip_tags((string)($in['texto'] ?? '')), 0, 280));
         if (!$tipo || $lat === null || $lon === null || ($tipo === 'granizo' && !$tam) || ($tipo === 'outro' && $tx === '')) salir(['ok' => false, 'error' => 'datos'], 400);
         /* foto o video opcional: se valida el tipo real del archivo, no el que dice el navegador */
