@@ -108,11 +108,13 @@ function mp_destinos() {
         $em = strtolower((string)($x['email'] ?? '')); if ($em === '') continue; $aj = (array)($x['ajustes'] ?? []);
         if (!isset($todas[$em]) || (empty($todas[$em]['c']) && !empty($aj['c']))) $todas[$em] = $aj;
     }
-    $bv = json_decode(@file_get_contents("$dir/bienvenida.json") ?: '{}', true) ?: []; $ya = mp_estado()['enviados'] ?? []; $out = [];
+    $bv = json_decode(@file_get_contents("$dir/bienvenida.json") ?: '{}', true) ?: []; $est = mp_estado(); $ya = $est['enviados'] ?? []; $out = [];
+    $pausa = []; foreach (($est['pausa'] ?? []) as $pa => $hasta) if ((int)$hasta > time()) $pausa[$pa] = 1;   // países en espera hasta una fecha (p. ej. Brasil, que recibió otro mail hace poco)
     foreach ($todas as $em => $aj) {
         if (!filter_var($em, FILTER_VALIDATE_EMAIL) || preg_match('/@(exemplo|example)\.|@avisosul\.com$/', $em)) continue;
         if (bv_premium($em) || !empty($bv['cuentas'][$em]['baja']) || !empty($ya[$em]['ok'])) continue;
-        $out[$em] = bv_pais($aj);
+        $pa = bv_pais($aj); if (isset($pausa[$pa])) continue;
+        $out[$em] = $pa;
     }
     ksort($out);
     return $out;

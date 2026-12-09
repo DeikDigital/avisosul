@@ -685,6 +685,7 @@ if ($acao === 'regalar') {   // Premium de regalo (testers, socios): email + dí
 if ($acao === 'mail_premium') {   // mail "lo nuevo de Premium" a registrados: {} cuenta por idioma; {vista:'br'|'ar'|'py'|'en'} texto; {activar:true|false} prende o apaga el envío por la tarea programada
     require_once __DIR__ . '/mail_premium.php';
     if (isset($e['activar'])) con_archivo('mail_premium.json', function ($d) use ($e) { $d['activa'] = !empty($e['activar']); return [$d, true]; });
+    if (isset($e['pausa'])) con_archivo('mail_premium.json', function ($d) use ($e) { $d['pausa'] = []; foreach ((array)$e['pausa'] as $pa => $hasta) if (preg_match('/^[a-z]{2}$/', (string)$pa) && strtotime((string)$hasta)) $d['pausa'][$pa] = strtotime((string)$hasta); return [$d, true]; });   // {pausa:{br:'2026-12-12T12:00:00-03:00'}}
     if (!empty($e['vista'])) { [$as, $tx] = mp_texto('ejemplo@correo.com', (string)$e['vista']); salir(['ok' => true, 'asunto' => $as, 'texto' => $tx]); }
     salir(mp_correr(false, 0));
 }
