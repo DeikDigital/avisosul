@@ -135,6 +135,15 @@ function precios_para($slug = '', $of = '') {
         $out[$pais][$p] = ['max' => $max, 'precio' => $pr, 'desc' => $ds, 'fmax' => fmt_precio($pais, $max), 'fprecio' => fmt_precio($pais, $pr),
                            'fmes' => $p === 'anual' ? fmt_precio($pais, $pais === 'ar' ? floor($pr / 12) : floor($pr / 12 * 100) / 100) : null] + ($link ? ['link' => $link] : []);
     } }
+    // dólares por Hotmart (mientras Paddle no cobra): Hotmart cobra precios fijos, así que la app muestra esos (sin relámpago ni campañas)
+    $hmc = json_decode(@file_get_contents(dir_privado() . '/hotmart.json') ?: '{}', true) ?: [];
+    if (!paddle_activo('us') && count($hmc['checkout_usd'] ?? []) === 3) {
+        $fx = ($hmc['precios_usd'] ?? []) + ['mensal' => 3.49, 'temporada' => 9.99, 'anual' => 19.99];
+        foreach (PLANES_P as $p) if (isset($out['us'][$p])) { $u = $out['us'][$p]; $pr = (float)$fx[$p];
+            $out['us'][$p] = ['precio' => $pr, 'desc' => $pr < $u['max'] ? (int)round((1 - $pr / $u['max']) * 100) : 0, 'fprecio' => fmt_precio('us', $pr), 'fmes' => $p === 'anual' ? fmt_precio('us', floor($pr / 12 * 100) / 100) : null] + $u; }
+        $out['por_pais']['us']['relampago'] = false;
+        if (($out['por_pais']['us']['campana']['id'] ?? '') === 'relampago') $out['por_pais']['us']['campana'] = null;
+    }
     $o = $of ? oferta_vigente($of) : null; $a = $out['ar']['anual'] ?? null;
     if ($o && $a && $o['precio'] < $a['precio']) {   // oferta del mail: solo el anual de Argentina
         $pr = $o['precio']; $out['ar']['anual'] = ['precio' => $pr, 'desc' => (int)round((1 - $pr / $a['max']) * 100), 'fprecio' => fmt_precio('ar', $pr), 'fmes' => fmt_precio('ar', floor($pr / 12))] + $a;
