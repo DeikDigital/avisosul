@@ -19,7 +19,7 @@ function precios_base() {
                       'br' => ['mensal' => 49.90, 'temporada' => 149.90, 'anual' => 299.90],
                       'us' => ['mensal' => 6.99, 'temporada' => 19.99, 'anual' => 39.99]],
         'piso' => 70,
-        'relampago' => ['activa' => true, 'descuento' => 70, 'mensal_max' => 50, 'radio_km' => 50, 'horas' => 6, 'min_vecinos' => 2],
+        'relampago' => ['activa' => true, 'descuento' => 70, 'mensal_max' => 50, 'fijo' => ['ar' => ['anual' => 13990]], 'radio_km' => 50, 'horas' => 6, 'min_vecinos' => 2],
         'campanas' => [
             ['id' => 'lanzamiento', 'es' => 'Oferta de lanzamiento', 'pt' => 'Oferta de lançamento', 'descuento' => 50, 'desde' => '2026-11-20', 'hasta' => '2026-12-25', 'activa' => true],
             ['id' => 'verano', 'es' => 'Oferta de verano', 'pt' => 'Oferta de verão', 'descuento' => 40, 'desde' => '2026-12-26', 'hasta' => '2027-02-28', 'activa' => true],
@@ -32,7 +32,8 @@ function precios_cfg() {
     $f = dir_privado() . '/precios.json';
     $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     $b = precios_base(); $r = array_replace($b, $c);
-    $r['maximos'] = array_replace($b['maximos'], $c['maximos'] ?? []);   // un precios.json viejo sin dólares sigue teniendo los de lista
+    $r['maximos'] = array_replace($b['maximos'], $c['maximos'] ?? []);
+    $r['relampago'] = array_replace($b['relampago'], $c['relampago'] ?? []);   // claves nuevas (mensal_max, fijo) aunque precios.json no las tenga   // un precios.json viejo sin dólares sigue teniendo los de lista
     return $r;
 }
 function cfg_paddle() { $f = dir_privado() . '/paddle.json'; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
@@ -113,6 +114,9 @@ function precios_para($slug = '') {
             if ($d && !empty($o['link'])) { $pr = (float)($o['precio'] ?? $pr); $link = $o['link']; }
             else { $o = $ofs[(string)$piso][$p] ?? null; $pr = (float)($o['precio'] ?? $min); $link = $o['link'] ?? null; }
         }
+        // relámpago: precio fijo por país y plan (prueba AR 9/12: anual a $ 13.990, por debajo del piso; se revisa el 16/12)
+        $fj = $cfg['relampago']['fijo'][$pais][$p] ?? null;
+        if ($fj && $cm && $cm['id'] === 'relampago' && (float)$fj < $pr) $pr = (float)$fj;
         $ds = $pr < $max ? (int)round((1 - $pr / $max) * 100) : 0;
         $out[$pais][$p] = ['max' => $max, 'precio' => $pr, 'desc' => $ds, 'fmax' => fmt_precio($pais, $max), 'fprecio' => fmt_precio($pais, $pr),
                            'fmes' => $p === 'anual' ? fmt_precio($pais, $pais === 'ar' ? floor($pr / 12) : floor($pr / 12 * 100) / 100) : null] + ($link ? ['link' => $link] : []);

@@ -689,13 +689,20 @@ if ($acao === 'mp_cuotas') {   // cuántas cuotas sin interés ofrece Mercado Pa
 }
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
-    $p = precios_para(''); $a = $p['ar']['anual'] ?? []; $m = $p['ar']['mensal'] ?? []; $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0);
-    $texto = function ($em) use ($a, $m, $cu) {
+    $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
+    $ctas = json_decode(@file_get_contents("$dir/cuentas.json") ?: '{}', true) ?: []; $nvs = [];
+    foreach ((json_decode(@file_get_contents("$dir/cuentas_nv.json") ?: '{}', true) ?: []) as $x) if (!empty($x['email'])) $nvs[strtolower($x['email'])] = $x;
+    $texto = function ($em) use ($cu, $ctas, $nvs) {   // precio de hoy en la ciudad de la cuenta: con temporal ahí, el del relámpago
+        $aj = (array)(($ctas[$em] ?? $nvs[$em] ?? [])['ajustes'] ?? []); $slug = is_string($aj['c'] ?? null) ? trim($aj['c'], "\" \t\n") : '';
+        $p = precios_para($slug); $a = $p['ar']['anual'] ?? []; $m = $p['ar']['mensal'] ?? []; $rel = !empty($p['por_pais']['ar']['relampago']);
         $c = $cu > 1 ? " o en $cu cuotas sin interés de $ " . number_format(ceil(($a['precio'] ?? 0) / $cu), 0, ',', '.') : '';
-        return ['Tu Premium de Alerta Sur quedó a un paso', "Hola,\nAyer empezaste a pasarte a Premium en Alerta Sur y el pago quedó sin terminar.\n\nSi querés retomarlo, el plan anual sigue a " . ($a['fprecio'] ?? '') . $c . ": un año entero de alertas por WhatsApp, Nimbus, rayos cerca tuyo y hasta 10 lugares.\nSi preferís ir mes a mes, el mensual está a " . ($m['fprecio'] ?? '') . ".\n\nRetomar el pago: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=recupero#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
+        return ['Tu Premium de Alerta Sur quedó a un paso', "Hola,\nAyer empezaste a pasarte a Premium en Alerta Sur y el pago quedó sin terminar.\n\nSi querés retomarlo, el plan anual está a " . ($a['fprecio'] ?? '') . $c . ($rel ? " (oferta por el temporal en tu zona, vale mientras dure el aviso)" : '') . ": un año entero de alertas por WhatsApp, Nimbus, rayos cerca tuyo y hasta 10 lugares.\nSi preferís ir mes a mes, el mensual está a " . ($m['fprecio'] ?? '') . ".\n\nRetomar el pago: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=recupero#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
     };
     $ems = array_values(array_filter(array_map(fn($x) => strtolower(trim((string)$x)), (array)($e['emails'] ?? [])), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL)));
-    if (empty($e['enviar'])) { [$as, $tx] = $texto('ejemplo@correo.com'); salir(['ok' => true, 'asunto' => $as, 'texto' => $tx, 'n' => count($ems)]); }
+    if (empty($e['enviar'])) {   // vista: el texto de cada destino (sin mostrar el email entero)
+        $vs = array_map(fn($em) => ['quien' => substr($em, 0, 3) . '…', 'texto' => $texto($em)[1]], $ems ?: ['ejemplo@correo.com']);
+        salir(['ok' => true, 'asunto' => 'Tu Premium de Alerta Sur quedó a un paso', 'textos' => $vs, 'n' => count($ems)]);
+    }
     $reg = leer('mail_recuperar.json'); $out = [];
     foreach (array_slice($ems, 0, 20) as $em) {
         if (!empty($reg[$em]['ok']) || bv_premium($em)) { $out[] = 'ya'; continue; }
