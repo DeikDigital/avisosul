@@ -686,6 +686,21 @@ if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Bra
     require_once __DIR__ . '/mail_7dias.php';
     salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));
 }
+if ($acao === 'hotmart_py') {   // enlaces de Hotmart en dólares para Paraguay: {links:{mensal,temporada,anual}} (pay.hotmart.com/…?off=…); vacío = quitar
+    $hm = leer('hotmart.json'); $ln = (array)($e['links'] ?? []); $out = [];
+    foreach (['mensal', 'temporada', 'anual'] as $p) {
+        $u = trim((string)($ln[$p] ?? ''));
+        if ($u === '') continue;
+        if (!preg_match('#^https://pay\.hotmart\.com/[A-Za-z0-9]+\?off=([a-z0-9]+)$#', $u, $m)) salir(['ok' => false, 'error' => 'link_' . $p], 400);
+        $out[$p] = $u; $base = null;
+        foreach (($hm['planes'] ?? []) as $x) if (($x['plan'] ?? '') === $p) { $base = $x; break; }
+        if (!$base) $base = ['plan' => $p] + ($p === 'temporada' ? ['hasta' => '03-31'] : ['dias' => $p === 'anual' ? 365 : 31]);
+        $hm['planes'][$m[1]] = $base;   // el webhook reconoce la oferta
+    }
+    if (count($out) === 3) $hm['checkout_py'] = $out; elseif (!$out) unset($hm['checkout_py']); else salir(['ok' => false, 'error' => 'faltan_planes'], 400);
+    escribir('hotmart.json', $hm);
+    salir(['ok' => true, 'checkout_py' => $hm['checkout_py'] ?? null]);
+}
 if ($acao === 'ventas_nuevas') {   // compras pagadas que todavía no se avisaron a Deik, con ciudad y origen de la cuenta; {marcar:true} las da por avisadas
     $dir = dir_privado(); $av = leer('ventas_avisadas.json'); $nuevas = [];
     $cu = json_decode(@file_get_contents("$dir/cuentas.json") ?: '{}', true) ?: []; $nv = [];
