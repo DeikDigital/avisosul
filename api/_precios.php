@@ -19,7 +19,7 @@ function precios_base() {
                       'br' => ['mensal' => 49.90, 'temporada' => 149.90, 'anual' => 299.90],
                       'us' => ['mensal' => 6.99, 'temporada' => 19.99, 'anual' => 39.99]],
         'piso' => 70,
-        'relampago' => ['activa' => true, 'descuento' => 70, 'radio_km' => 50, 'horas' => 6, 'min_vecinos' => 2],
+        'relampago' => ['activa' => true, 'descuento' => 70, 'mensal_max' => 50, 'radio_km' => 50, 'horas' => 6, 'min_vecinos' => 2],
         'campanas' => [
             ['id' => 'lanzamiento', 'es' => 'Oferta de lanzamiento', 'pt' => 'Oferta de lançamento', 'descuento' => 50, 'desde' => '2026-11-20', 'hasta' => '2026-12-25', 'activa' => true],
             ['id' => 'verano', 'es' => 'Oferta de verano', 'pt' => 'Oferta de verão', 'descuento' => 40, 'desde' => '2026-12-26', 'hasta' => '2027-02-28', 'activa' => true],
@@ -96,14 +96,16 @@ function precios_para($slug = '') {
     $desc = function ($pais) use ($cfg, $rel, $piso) {   // descuento y motivo de un país (campaña de ese país o de todos, o relámpago)
         $camp = campana_vigente($cfg, $pais); $d = $camp ? (int)$camp['descuento'] : 0; $motivo = $camp;
         if ($rel && (int)$cfg['relampago']['descuento'] > $d) { $d = (int)$cfg['relampago']['descuento']; $motivo = ['id' => 'relampago', 'es' => 'Oferta relámpago por temporal en tu zona', 'pt' => 'Oferta relâmpago por temporal na sua região', 'hasta' => null]; }
-        return [min($d, $piso), $motivo ? ['id' => $motivo['id'], 'es' => $motivo['es'], 'pt' => $motivo['pt'], 'hasta' => $motivo['hasta'] ?? null] : null];
+        return [min($d, $piso), $motivo ? ['id' => $motivo['id'], 'es' => $motivo['es'], 'pt' => $motivo['pt'], 'hasta' => $motivo['hasta'] ?? null] : null, min($camp ? (int)$camp['descuento'] : 0, $piso)];
     };
     [$d, $cm] = $desc('ar');
     $out = ['descuento' => $d, 'relampago' => $cm && $cm['id'] === 'relampago', 'campana' => $cm, 'por_pais' => []];
     $ofs = br_ofertas($cfg); $brPaddle = paddle_activo('br'); $out['cobro'] = ['ar' => 'mercadopago', 'br' => $brPaddle ? 'paddle' : 'hotmart', 'us' => paddle_activo('us') ? 'paddle' : null];
-    foreach (['ar', 'br', 'us'] as $pais) { [$d, $cm] = $desc($pais); $out['por_pais'][$pais] = ['descuento' => $d, 'campana' => $cm, 'relampago' => $cm && $cm['id'] === 'relampago'];
+    foreach (['ar', 'br', 'us'] as $pais) { [$d0, $cm, $dCamp] = $desc($pais); $d = $d0; $out['por_pais'][$pais] = ['descuento' => $d, 'campana' => $cm, 'relampago' => $cm && $cm['id'] === 'relampago'];
     foreach (PLANES_P as $p) {
         if (empty($cfg['maximos'][$pais])) continue;
+        // relámpago: el anual (y la temporada) llevan el descuento entero; el mensual, como mucho 'mensal_max' (o el de la campaña si es mayor)
+        $d = ($p === 'mensal' && $cm && $cm['id'] === 'relampago') ? max($dCamp, min($d0, (int)($cfg['relampago']['mensal_max'] ?? 50))) : $d0;
         $max = (float)$cfg['maximos'][$pais][$p]; $min = redondear($pais, $max * (1 - $piso / 100));
         $pr = $d ? max($min, redondear($pais, $max * (1 - $d / 100))) : $max; $link = null;
         if ($pais === 'br' && !$brPaddle) {   // Hotmart: solo precios con oferta cargada; si falta, el mínimo
