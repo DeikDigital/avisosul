@@ -116,7 +116,7 @@ function mo_numeros() {
 }
 function mo_parrafo($em) {
     $n = mo_numeros(); if (!$n) return null;
-    return ["Oferta especial para vos, hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['max']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes por todo el año. Después vuelve a {$n['luego']}.", mo_link($em)];
+    return ["Oferta especial para vos, hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes por todo el año.", mo_link($em)];
 }
 function mo_texto($em) {
     $n = mo_numeros(); $baja = bv_link_baja($em); $link = mo_link($em);
@@ -124,7 +124,7 @@ function mo_texto($em) {
 "Hola,
 Hace poco creaste tu cuenta en Alerta Sur. Para que pases el verano cubierto, te guardamos una oferta especial:
 
-Premium anual a {$n['precio']} en vez de {$n['max']}" . ($n['cuotas'] ? ", o {$n['cuotas']}" : '') . ". Son {$n['mes']} por mes.
+Premium anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? ", o {$n['cuotas']}" : '') . ". Son {$n['mes']} por mes.
 
 • Alertas por WhatsApp para hasta 10 lugares, aunque no abras la app.
 • Nimbus, tu asistente del tiempo, que te responde sobre tu lugar.
@@ -132,7 +132,6 @@ Premium anual a {$n['precio']} en vez de {$n['max']}" . ($n['cuotas'] ? ", o {$n
 • Sin publicidad.
 
 La oferta vale hasta el {$n['hasta']} y solo con este link: $link
-Después el anual vuelve a {$n['luego']}.
 
 Equipo Alerta Sur
 
