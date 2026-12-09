@@ -687,6 +687,21 @@ if ($acao === 'mp_cuotas') {   // cuántas cuotas sin interés ofrece Mercado Pa
     $c = leer('mercadopago.json'); $c['cuotas_sin_interes'] = $n; escribir('mercadopago.json', $c);
     salir(['ok' => true, 'cuotas' => $n]);
 }
+if ($acao === 'oferta_mail') {   // oferta del anual AR por mail: {config:{activa,precio,hasta:'2026-12-12T23:59:59-03:00',dia:'2026-12-09'}} la guarda; sin config, muestra cuántos y los textos
+    require_once __DIR__ . '/mail_premium.php';
+    if (isset($e['config'])) {
+        $c = oferta_cfg(); $n = (array)$e['config'];
+        if (isset($n['activa'])) $c['activa'] = (bool)$n['activa'];
+        if (isset($n['precio'])) $c['precio'] = max(1000, (float)$n['precio']);
+        if (isset($n['hasta'])) $c['hasta'] = (int)strtotime((string)$n['hasta']);
+        if (isset($n['dia'])) $c['dia'] = preg_replace('/[^0-9-]/', '', (string)$n['dia']);
+        escribir('oferta_mail.json', $c); oferta_codigo('x@x.com');   // crea la clave si falta
+        $c = oferta_cfg(); unset($c['clave']); salir(['ok' => true, 'oferta' => $c]);
+    }
+    $c = oferta_cfg(); unset($c['clave']); $ar = array_keys(array_filter(mp_destinos(), fn($pa) => $pa === 'ar'));
+    salir(['ok' => true, 'oferta' => $c, 'activa' => (bool)mo_activa(), 'corto' => count(mo_destinos()), 'novedades_ar' => count($ar),
+           'texto_corto' => mo_activa() ? mo_texto('ejemplo@correo.com') : null, 'texto_novedades' => mo_activa() ? mp_texto('ejemplo@correo.com', 'ar') : null]);
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();

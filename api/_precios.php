@@ -91,7 +91,21 @@ function br_ofertas($cfg) {
 }
 
 /* Precios para una ciudad (slug). Devuelve lo que se muestra y lo que se cobra, por país y plan. */
-function precios_para($slug = '') {
+/* Oferta por mail (Deik, 9/12/2026): el anual de Argentina a un precio especial para quien tenga el código de su mail,
+   aunque no haya temporal. datos_privados/oferta_mail.json: {activa, precio, hasta (ts), clave}. El código es una firma
+   del email; el link del mail lleva ?of=<email>.<firma> y el checkout lo vuelve a validar. */
+function oferta_cfg() { $f = dir_privado() . '/oferta_mail.json'; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
+function oferta_codigo($em) {
+    $c = oferta_cfg();
+    if (empty($c['clave'])) { $c['clave'] = bin2hex(random_bytes(16)); file_put_contents(dir_privado() . '/oferta_mail.json', json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX); }
+    return rtrim(strtr(base64_encode($em), '+/', '-_'), '=') . '.' . substr(hash_hmac('sha256', strtolower($em), $c['clave']), 0, 16);
+}
+function oferta_vigente($of) {   // precio del anual AR para ese código, o null
+    $c = oferta_cfg(); if (empty($c['activa']) || empty($c['clave']) || (int)($c['hasta'] ?? 0) < time() || !is_string($of) || !strpos($of, '.')) return null;
+    [$b, $f] = explode('.', $of, 2); $em = strtolower((string)base64_decode(strtr($b, '-_', '+/')));
+    return hash_equals(substr(hash_hmac('sha256', $em, $c['clave']), 0, 16), $f) ? ['precio' => (float)$c['precio'], 'hasta' => (int)$c['hasta']] : null;
+}
+function precios_para($slug = '', $of = '') {
     $cfg = precios_cfg(); $piso = max(0, min(95, (int)$cfg['piso']));
     $rel = !empty($cfg['relampago']['activa']) && hay_temporal($slug, $cfg);
     $desc = function ($pais) use ($cfg, $rel, $piso) {   // descuento y motivo de un país (campaña de ese país o de todos, o relámpago)
@@ -121,6 +135,12 @@ function precios_para($slug = '') {
         $out[$pais][$p] = ['max' => $max, 'precio' => $pr, 'desc' => $ds, 'fmax' => fmt_precio($pais, $max), 'fprecio' => fmt_precio($pais, $pr),
                            'fmes' => $p === 'anual' ? fmt_precio($pais, $pais === 'ar' ? floor($pr / 12) : floor($pr / 12 * 100) / 100) : null] + ($link ? ['link' => $link] : []);
     } }
+    $o = $of ? oferta_vigente($of) : null; $a = $out['ar']['anual'] ?? null;
+    if ($o && $a && $o['precio'] < $a['precio']) {   // oferta del mail: solo el anual de Argentina
+        $pr = $o['precio']; $out['ar']['anual'] = ['precio' => $pr, 'desc' => (int)round((1 - $pr / $a['max']) * 100), 'fprecio' => fmt_precio('ar', $pr), 'fmes' => fmt_precio('ar', floor($pr / 12))] + $a;
+        $out['por_pais']['ar']['campana'] = ['id' => 'oferta_mail', 'es' => 'Oferta especial para vos', 'pt' => 'Oferta especial para você', 'hasta' => date('Y-m-d', $o['hasta'])];
+        $out['oferta_mail'] = ['hasta' => $o['hasta']];
+    }
     return $out;
 }
 

@@ -2233,7 +2233,9 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     document.querySelectorAll('.promo').forEach(function(e){var pa=e.closest('.pru')?'us':e.closest('.pra')?'ar':'br',es=pa!=='br'||!!e.closest('.es'),d=P[pa]&&P[pa].anual?P[pa].anual.desc:(P[pa]&&P[pa].mensal?P[pa].mensal.desc:0),pp=P.por_pais&&P.por_pais[pa],c=pp?pp.campana:P.campana,rl=pp?pp.relampago:P.relampago,q=c&&c.hasta?Math.ceil((new Date(c.hasta+'T23:59:59-03:00').getTime()-Date.now())/864e5):99;
       if(!c||!d){e.hidden=true;return}e.hidden=false;
       e.textContent=(rl?'⚡ ':'🔥 ')+(es?c.es:c.pt)+': '+d+(es?' % de descuento':'% de desconto')+(c.hasta?(es?' hasta el ':' até ')+dd(c.hasta)+'.':'.')+(q<=10?' '+(q<=1?(es?'¡Último día!':'Último dia!'):(es?'Quedan '+q+' días.':'Faltam '+q+' dias.')):'')})}
-  safe(function(){if(!WEB)return;fetch('/api/precios.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(pintarPrecios).catch(function(){})});
+  /* oferta del mail (?of=…): se guarda en el dispositivo y viaja al pedir precios y al pagar; el servidor la valida */
+  function OFC(){try{var m=/[?&]of=([\w.-]+)/.exec(location.search);if(m)LS('of',m[1]);return LS('of')||''}catch(e){return ''}}
+  safe(function(){if(!WEB)return;fetch('/api/precios.php?c='+encodeURIComponent(cid)+(OFC()?'&of='+encodeURIComponent(OFC()):'')).then(function(r){return r.json()}).then(pintarPrecios).catch(function(){})});
   /* ---- Premium pagado con Hotmart (Brasil): la cuenta y el pago usan el mismo email ---- */
   function toast(t,ok,ms){var e=document.getElementById('toast');if(!e)return;e.textContent=t;e.className='toast'+(ok?' ok':'');e.hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(function(){e.hidden=true},ms)}
   /* agradecimiento a los verificadores de la prueba cerrada de Google Play (Premium de regalo con nota "tester"): se muestra una sola vez */
@@ -2279,7 +2281,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     LS('pagoPlan',plan);LS('pagoCodVisto','');window.medir&&window.medir('pago_inicio','InitiateCheckout',(function(){var x=window.__PREC&&window.__PREC[PAGOP]&&window.__PREC[PAGOP][plan];return x?{value:x.precio,currency:PAGOP==='ar'?'ARS':PAGOP==='us'?'USD':'BRL',content_name:plan}:{content_name:plan}})());
     var em=LS('cuentaEmail')||'';LS('pagoEspera',String(Date.now()));
     if(ar||pd){toast(ar?L2('Abriendo Mercado Pago…','Abrindo o Mercado Pago…'):PAGOP==='br'&&window.__PRB&&plan==='anual'?L2('Abriendo el pago seguro: los primeros '+window.__PRB+' días son gratis y podés cancelar antes sin pagar nada.','Abrindo o pagamento seguro: os primeiros '+window.__PRB+' dias são grátis e você pode cancelar antes sem pagar nada.'):L2('Abriendo el pago seguro…','Abrindo o pagamento seguro…'),false,5000);
-      fetch(ar?'/api/mercadopago.php':'/api/paddle.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'checkout',token:LS('cuenta'),plan:plan,ciudad:cid,pais:PAGOP})}).then(function(r){return r.json()}).then(function(j){
+      fetch(ar?'/api/mercadopago.php':'/api/paddle.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'checkout',token:LS('cuenta'),plan:plan,ciudad:cid,pais:PAGOP,of:OFC()})}).then(function(r){return r.json()}).then(function(j){
         if(j.ok&&j.url){location.href=j.url;return}
         if(j.error==='sesion'){LS('cuenta','');LS('pagoPend',plan);document.getElementById('cta').hidden=false;toast(L2('Volvé a entrar con tu cuenta para pagar.','Entre de novo com sua conta para pagar.'),false,6000);return}
         toast(L2('No se pudo abrir el pago. Probá de nuevo en un rato.','Não foi possível abrir o pagamento. Tente de novo daqui a pouco.'),false,6000)}).catch(function(){toast(L2('Sin conexión.','Sem conexão.'),false,5000)});return}

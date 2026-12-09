@@ -133,7 +133,7 @@ if (empty($cfg['access_token'])) salir(['ok' => false, 'error' => 'sin_config'],
 $plan = (string)($e['plan'] ?? ''); if (!isset($PLANES[$plan])) salir(['ok' => false, 'error' => 'plan'], 400);
 $email = cuenta_email($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'sesion'], 401);
 nv_marca_pago($e['token'] ?? '');
-$monto = (float)precios_para((string)($e['ciudad'] ?? ''))['ar'][$plan]['precio'];   // motor de precios: campaña o relámpago por ciudad, nunca bajo el mínimo
+$monto = (float)precios_para((string)($e['ciudad'] ?? ''), (string)($e['of'] ?? ''))['ar'][$plan]['precio'];   // motor de precios: campaña o relámpago por ciudad, nunca bajo el mínimo
 $titulo = 'Alerta Sur Premium — ' . $PLANES[$plan]['nombre'];
 $ref = ref_nueva($email, $plan);
 $OK = 'https://avisosul.com/app/?pago=ok'; $MAL = 'https://avisosul.com/app/#premium';

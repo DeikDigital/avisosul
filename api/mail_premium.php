@@ -76,6 +76,7 @@ You get this email because you created an account. To stop receiving them: $baja
     }
     $marca = 'Alerta Sur'; $link = "https://avisosul.com/app/?$utm#premium";
     $of = $o ? ($o['prueba'] ? "Probá el plan anual {$o['prueba']} días gratis. Después queda en {$o['precio']} por año ({$o['mes']} por mes, {$o['desc']} % off). Si cancelás antes del día " . ($o['prueba'] + 1) . ", no pagás nada." : "Plan anual: {$o['precio']} ({$o['mes']} por mes, {$o['desc']} % off).") : "Por tiempo limitado Premium es gratis: activalo desde la app.";
+    if ($pais === 'ar' && ($ofp = mo_parrafo($em))) { $of = $ofp[0]; $link = $ofp[1]; }
     return ["Lo nuevo de Premium en $marca",
 "Hola,
 En diciembre Premium de $marca sumó novedades para que te adelantes al temporal:
@@ -96,6 +97,72 @@ Equipo $marca
 —
 $marca · avisosul.com
 Recibís este mail porque creaste una cuenta. Para no recibir más: $baja"];
+}
+
+/* ---- Oferta del mail para Argentina (Deik, 9/12/2026): anual a precio especial con link personal (?of=) ----
+   Config en oferta_mail.json (ver _precios.php): {activa, precio, hasta, dia}. Las cuentas de Argentina que todavía no
+   recibieron "Lo nuevo de Premium" la reciben dentro de ese mail; las creadas el 'dia' que ya lo recibieron, en un mail corto
+   aparte (mo_*), una sola vez (registro en mail_oferta.json). */
+function mo_activa() { $c = oferta_cfg(); return !empty($c['activa']) && (int)($c['hasta'] ?? 0) > time() ? $c : null; }
+function mo_link($em) { return 'https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=oferta_ar&of=' . rawurlencode(oferta_codigo($em)) . '#premium'; }
+function mo_numeros() {
+    $c = mo_activa(); if (!$c) return null;
+    $pr = (float)$c['precio']; $max = (float)(precios_cfg()['maximos']['ar']['anual'] ?? 0); $hoy = precios_para('')['ar']['anual'] ?? [];
+    $cu = (int)((json_decode(@file_get_contents(dir_privado() . '/mercadopago.json') ?: '{}', true) ?: [])['cuotas_sin_interes'] ?? 0);
+    $dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    $h = new DateTime('@' . (int)$c['hasta']); $h->setTimezone(new DateTimeZone('America/Argentina/Cordoba'));
+    return ['precio' => fmt_precio('ar', $pr), 'max' => fmt_precio('ar', $max), 'mes' => fmt_precio('ar', floor($pr / 12)), 'luego' => $hoy['fprecio'] ?? '',
+            'cuotas' => $cu > 1 ? "$cu cuotas sin interés de " . fmt_precio('ar', ceil($pr / $cu)) : '', 'hasta' => $dias[(int)$h->format('w')] . ' ' . $h->format('j/n')];
+}
+function mo_parrafo($em) {
+    $n = mo_numeros(); if (!$n) return null;
+    return ["Oferta especial para vos, hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['max']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes por todo el año. Después vuelve a {$n['luego']}.", mo_link($em)];
+}
+function mo_texto($em) {
+    $n = mo_numeros(); $baja = bv_link_baja($em); $link = mo_link($em);
+    return ["Premium anual a {$n['precio']}, solo hasta el {$n['hasta']}",
+"Hola,
+Hace poco creaste tu cuenta en Alerta Sur. Para que pases el verano cubierto, te guardamos una oferta especial:
+
+Premium anual a {$n['precio']} en vez de {$n['max']}" . ($n['cuotas'] ? ", o {$n['cuotas']}" : '') . ". Son {$n['mes']} por mes.
+
+• Alertas por WhatsApp para hasta 10 lugares, aunque no abras la app.
+• Nimbus, tu asistente del tiempo, que te responde sobre tu lugar.
+• Rayos cerca tuyo y aviso la noche anterior cuando viene tormenta.
+• Sin publicidad.
+
+La oferta vale hasta el {$n['hasta']} y solo con este link: $link
+Después el anual vuelve a {$n['luego']}.
+
+Equipo Alerta Sur
+
+—
+Alerta Sur · avisosul.com
+Recibís este mail porque creaste una cuenta. Para no recibir más: $baja"];
+}
+function mo_destinos() {   // Argentina, cuenta creada el 'dia' de la oferta, ya recibió "Lo nuevo de Premium" y todavía no la oferta
+    $c = mo_activa(); if (!$c || empty($c['dia'])) return [];
+    $dir = dir_privado(); $tz = new DateTimeZone('America/Argentina/Cordoba'); $cand = [];
+    $dia = function ($t) use ($tz) { $d = new DateTime('@' . (int)$t); $d->setTimezone($tz); return $d->format('Y-m-d'); };
+    foreach ((json_decode(@file_get_contents("$dir/cuentas.json") ?: '{}', true) ?: []) as $em => $x) if ($dia($x['creado'] ?? 0) === $c['dia']) $cand[strtolower($em)] = (array)($x['ajustes'] ?? []);
+    foreach ((json_decode(@file_get_contents("$dir/cuentas_nv.json") ?: '{}', true) ?: []) as $x) { $em = strtolower((string)($x['email'] ?? '')); if ($em && !isset($cand[$em]) && $dia($x['t'] ?? 0) === $c['dia']) $cand[$em] = (array)($x['ajustes'] ?? []); }
+    $bv = json_decode(@file_get_contents("$dir/bienvenida.json") ?: '{}', true) ?: []; $mp = mp_estado()['enviados'] ?? [];
+    $ya = json_decode(@file_get_contents("$dir/mail_oferta.json") ?: '{}', true) ?: []; $out = [];
+    foreach ($cand as $em => $aj) {
+        if (!filter_var($em, FILTER_VALIDATE_EMAIL) || bv_pais($aj) !== 'ar' || empty($mp[$em]['ok'])) continue;
+        if (bv_premium($em) || !empty($bv['cuentas'][$em]['baja']) || !empty($ya[$em]['ok'])) continue;
+        $out[] = $em;
+    }
+    sort($out); return $out;
+}
+function mo_correr($max) {
+    $ok = 0; $fallo = 0;
+    foreach (array_slice(mo_destinos(), 0, max(1, min(40, (int)$max))) as $em) {
+        [$as, $tx] = mo_texto($em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur');
+        con_archivo('mail_oferta.json', function ($d) use ($em, $r) { $d[$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
+        $r ? $ok++ : $fallo++; if ($fallo >= 3 && !$ok) break;
+    }
+    return ['enviados' => $ok, 'fallidos' => $fallo];
 }
 
 function mp_estado() { return json_decode(@file_get_contents(dir_privado() . '/mail_premium.json') ?: '{}', true) ?: []; }
@@ -140,6 +207,7 @@ function mp_correr($enviar, $max) {
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     if (($argv[1] ?? '') === 'vista') { foreach (['br', 'ar', 'py', 'en'] as $pa) { [$as, $tx] = mp_texto('ejemplo@correo.com', $pa); echo "===== $pa: $as\n$tx\n\n"; } exit; }
     if (empty(mp_estado()['activa'])) { echo "mail_premium: apagado\n"; exit; }
+    if (mo_destinos()) { $r = mo_correr(4); echo "mail_oferta: {$r['enviados']} ok, {$r['fallidos']} fallo\n"; exit; }   // primero la oferta corta (los registrados del día, los más calientes)
     if (!mp_destinos()) { echo "mail_premium: terminado\n"; exit; }
     $r = mp_correr(true, 4); echo "mail_premium: {$r['enviados']} ok, {$r['fallidos']} fallo, {$r['pendientes']} pendientes\n";
 }
