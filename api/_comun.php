@@ -43,23 +43,44 @@ function salir($arr, $codigo = 200) { http_response_code($codigo); echo json_enc
 
 /* Envío de mails por el buzón contato@avisosul.com (SMTP de Hostinger con usuario y contraseña, firmado por el dominio:
    no cae en spam). La contraseña la carga Deik en /admin/ (datos_privados/smtp.json). Sin ella, usa mail() del servidor. */
-function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul') {
-    $f = dir_privado() . '/smtp.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
-    $de = 'contato@avisosul.com'; $sub = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
-    $nom = '=?UTF-8?B?' . base64_encode($nombre) . '?=';
-    if (empty($c['pass'])) return @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
-    $s = @stream_socket_client('ssl://smtp.hostinger.com:465', $en, $es, 15);
-    if (!$s) return @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
+/* Manda por SMTP con SSL (puerto 465). Devuelve true si el servidor aceptó el mail. */
+function smtp_mandar($host, $usuario, $clave, $de, $para, $msg) {
+    $s = @stream_socket_client("ssl://$host:465", $en, $es, 15); if (!$s) return false;
     stream_set_timeout($s, 15);
     $lee = function () use ($s) { $r = ''; while (($l = fgets($s, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
     $cmd = function ($x, $ok) use ($s, $lee) { fwrite($s, $x . "\r\n"); $r = $lee(); return strpos($r, (string)$ok) === 0; };
-    $id = bin2hex(random_bytes(8)) . '@avisosul.com';
-    $msg = "From: $nom <$de>\r\nTo: <$para>\r\nSubject: $sub\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto));
-    $ok = strpos($lee(), '220') === 0 && $cmd('EHLO avisosul.com', 250) && $cmd('AUTH LOGIN', 334) && $cmd(base64_encode($de), 334)
-        && $cmd(base64_encode($c['pass']), 235) && $cmd("MAIL FROM:<$de>", 250) && $cmd("RCPT TO:<$para>", 250) && $cmd('DATA', 354)
+    $ok = strpos($lee(), '220') === 0 && $cmd('EHLO avisosul.com', 250) && $cmd('AUTH LOGIN', 334) && $cmd(base64_encode($usuario), 334)
+        && $cmd(base64_encode($clave), 235) && $cmd("MAIL FROM:<$de>", 250) && $cmd("RCPT TO:<$para>", 250) && $cmd('DATA', 354)
         && $cmd($msg . "\r\n.", 250);
     @fwrite($s, "QUIT\r\n"); fclose($s);
-    return $ok ?: @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
+    return $ok;
+}
+/* Brevo (datos_privados/brevo.json {usuario, clave}): plan gratis de 300 mails por día. Se cuentan los del día (hora UTC)
+   y al llegar a BREVO_TOPE sigue por Hostinger. Devuelve true si este mail puede ir por Brevo (y lo cuenta). */
+const BREVO_TOPE = 290;
+function brevo_cupo() {
+    return con_archivo('brevo_uso.json', function ($d) {
+        $hoy = gmdate('Y-m-d'); if (($d['dia'] ?? '') !== $hoy) $d = ['dia' => $hoy, 'n' => 0, 'fallos' => 0];
+        if ($d['n'] >= BREVO_TOPE) return [$d, false];
+        $d['n']++; return [$d, true];
+    });
+}
+function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul') {
+    $f = dir_privado() . '/smtp.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
+    $fb = dir_privado() . '/brevo.json'; $b = file_exists($fb) ? (json_decode(file_get_contents($fb), true) ?: []) : [];
+    $de = 'contato@avisosul.com'; $sub = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
+    $nom = '=?UTF-8?B?' . base64_encode($nombre) . '?=';
+    $id = bin2hex(random_bytes(8)) . '@avisosul.com';
+    $msg = "From: $nom <$de>\r\nTo: <$para>\r\nSubject: $sub\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto));
+    // 1) Brevo, si está cargado y queda cupo del día
+    if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa']) && brevo_cupo()) {
+        if (smtp_mandar('smtp-relay.brevo.com', $b['usuario'], $b['clave'], $de, $para, $msg)) return true;
+        con_archivo('brevo_uso.json', function ($d) { $d['fallos'] = (int)($d['fallos'] ?? 0) + 1; $d['n'] = max(0, (int)($d['n'] ?? 1) - 1); return [$d, true]; });
+    }
+    // 2) el buzón de Hostinger (corta después de unos 100 por hora)
+    if (!empty($c['pass']) && smtp_mandar('smtp.hostinger.com', $de, $c['pass'], $de, $para, $msg)) return true;
+    // 3) mail() del servidor
+    return @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
 }
 
 /* Premium sin código en el mismo celular que inició el pago.

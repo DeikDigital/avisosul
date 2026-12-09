@@ -176,6 +176,11 @@
       <p class="mut">Para que el código no caiga en spam, sale por el buzón contato@avisosul.com. Escribí acá la contraseña de ese buzón (la de Hostinger → Correos). Se guarda en el servidor y no se vuelve a mostrar. El botón también te manda un mail de prueba.</p>
       <label for="smPw">Contraseña del buzón contato@avisosul.com</label><input id="smPw" type="password" autocomplete="off" placeholder="vacío = conservar la guardada">
       <button id="gSm">Guardar y mandarme un mail de prueba</button> <p id="smSt" class="mut"></p>
+      <h3 style="font-size:15px">Brevo (más cupo: 300 mails por día gratis) <span class="est" id="eBr"></span></h3>
+      <p class="mut">El buzón de Hostinger corta después de unos 100 mails por hora. Con Brevo cargado, los mails salen primero por Brevo (hasta 290 por día) y, si se acaba el cupo o Brevo falla, siguen por Hostinger. En Brevo: <b>Transactional → Email → Settings → SMTP &amp; API → SMTP</b>, copiá el <b>Login</b> y generá una <b>SMTP key</b>. Antes, el dominio avisosul.com tiene que estar verificado en Brevo (Senders, domains → Domains).</p>
+      <label for="brU">Login SMTP de Brevo</label><input id="brU" autocomplete="off" placeholder="xxxxxx@smtp-brevo.com">
+      <label for="brK">SMTP key <span class="mut" id="brKV"></span></label><input id="brK" type="password" autocomplete="off" placeholder="xsmtpsib-…  (vacío = conservar la guardada)">
+      <p><button id="gBr">Guardar y mandarme una prueba</button> <button id="brP" class="sec">Pausar</button> <button id="brB" class="sec">Borrar del servidor</button></p><p id="brSt" class="mut"></p>
     </section>
     <section class="card">
       <h2>Asistente del tiempo con IA (Premium) <span class="est" id="eAs"></span></h2>
@@ -290,7 +295,7 @@
       var mz='<div class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===j.mes?' hoy':'')+'" title="'+M[i]+'"></i>'}).join('')+'</div>';
       var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
       return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+(v?v.ciudades+' ciudades<br>'+(v.aviso?'<span class="err">'+v.aviso+' con aviso</span><br>':'')+(v.torm?'<span class="ok">⚡ '+v.torm+' con tormenta en 6 h</span>'+(v.donde.length?'<br><span class="mut">'+e(v.donde.join(', '))+'</span>':''):'<span class="mut">sin tormentas en 6 h</span>'):'<span class="mut">sin abrir</span>')+'</td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
-  function estado(){try{calVer()}catch(x){};try{svVer()}catch(x){};try{orVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
+  function estado(){try{calVer()}catch(x){};try{svVer()}catch(x){};try{orVer()}catch(x){};try{brVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
@@ -375,6 +380,12 @@
   $('gRg').onclick=function(){$('rgSt').textContent='Guardando…';api('/api/admin.php',{acao:'regalar',token:tok,email:$('rgEm').value.trim(),dias:+$('rgDias').value,nota:$('rgNota').value.trim()}).then(function(j){$('rgSt').innerHTML=j.ok?'<span class="ok">Listo: '+j.email+(j.hasta?' tiene Premium hasta el '+new Date(j.hasta*1000).toLocaleDateString('es-AR'):' sin regalo')+'.</span>':'<span class="err">Revisá el email y los días.</span>';if(j.ok){$('rgEm').value='';rgLista()}})};
   $('gRev').onclick=function(){$('revSt').textContent='Generando…';api('/api/admin.php',{acao:'revisor',token:tok}).then(function(j){$('revSt').innerHTML=j.ok?'<span class="ok">Usuario: <code>'+j.email+'</code> · Código: <code>'+j.codigo+'</code></span><br>Instrucciones para Google: "Toque em Entrar, escreva o e-mail e toque em Receber código. Use o código fixo acima (não chega e-mail). A conta já é Premium."':'<span class="err">No se pudo generar.</span>'})};
   $('gSm').onclick=function(){$('smSt').textContent='Enviando…';api('/api/admin.php',{acao:'smtp',token:tok,pass:$('smPw').value}).then(function(j){$('smPw').value='';$('smSt').innerHTML=j.ok?'<span class="ok">Mail de prueba enviado a tu email. Fijate que llegue a la bandeja de entrada.</span>':'<span class="err">No se pudo enviar. Revisá la contraseña.</span>';estado()})};
+  function brVer(x){api('/api/admin.php',Object.assign({acao:'brevo',token:tok},x||{})).then(function(j){if(!j.ok){$('brSt').innerHTML='<span class="err">'+(j.error||'No se guardó.')+'</span>';return}$('brK').value='';if(j.usuario&&!$('brU').value)$('brU').value=j.usuario;
+    $('eBr').textContent=!j.cargado?'sin cargar':j.pausa?'en pausa':'activo';$('eBr').className='est '+(j.cargado&&!j.pausa?'si':'no');$('brKV').textContent=j.cargado?'(cargada)':'';$('brP').textContent=j.pausa?'Reanudar':'Pausar';$('brP').dataset.p=j.pausa?'1':'';
+    $('brSt').textContent=(j.msg?j.msg+' ':'')+(j.cargado?'Hoy: '+j.hoy+' de '+j.tope+' por Brevo'+(j.fallos_hoy?' · '+j.fallos_hoy+' fallaron y salieron por Hostinger':'')+'.':'')})}
+  $('gBr').onclick=function(){$('brSt').textContent='Probando…';brVer({usuario:$('brU').value.trim(),clave:$('brK').value.trim()})};
+  $('brP').onclick=function(){brVer({pausa:!$('brP').dataset.p})};
+  $('brB').onclick=function(){if($('brB').dataset.ok){brVer({borrar:1});delete $('brB').dataset.ok;$('brB').textContent='Borrar del servidor'}else{$('brB').dataset.ok=1;$('brB').textContent='Tocá otra vez para borrar'}};
   function asVer(x){var ini=!x;api('/api/admin.php',Object.assign({acao:'asistente',token:tok},x||{})).then(function(j){
     var E={formato_clave:'Esa no parece una clave de Anthropic (empieza con sk-ant-).',clave_invalida:'Anthropic no reconoce esa clave (vencida, borrada o mal copiada).'};
     if(!j.ok){$('asSt').innerHTML='<span class="err">'+(E[j.error]||('No se guardó: '+(j.error||'error')))+'</span>';return}

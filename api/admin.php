@@ -600,6 +600,24 @@ if ($acao === 'smtp') {   // contraseña del buzón contato@avisosul.com (la esc
     $ok = enviar_mail($admin, 'Prueba de envío · Aviso Sul', "Si ves este mail en la bandeja de entrada (no en spam), el envío por contato@avisosul.com funciona.\n\nhttps://avisosul.com");
     salir(['ok' => $ok]);
 }
+if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, clave} guarda y prueba; {pausa:bool}; {borrar:1}. La clave nunca se devuelve.
+    $b = leer('brevo.json'); $msg = '';
+    if (!empty($e['borrar'])) { $b = []; escribir('brevo.json', $b); $msg = 'Brevo borrado: los mails vuelven a salir por Hostinger.'; }
+    if (isset($e['pausa'])) { $b['pausa'] = (bool)$e['pausa']; escribir('brevo.json', $b); }
+    $u = trim((string)($e['usuario'] ?? '')); $k = trim((string)($e['clave'] ?? ''));
+    if ($u !== '' || $k !== '') {
+        if ($u === '' || strlen($u) > 200 || strlen($k) > 300) salir(['ok' => false, 'error' => 'Falta el usuario (login SMTP) de Brevo.']);
+        if ($k === '') $k = (string)($b['clave'] ?? ''); if ($k === '') salir(['ok' => false, 'error' => 'Falta la clave SMTP de Brevo.']);
+        $id = bin2hex(random_bytes(8)) . '@avisosul.com';
+        $m = "From: Aviso Sul <contato@avisosul.com>\r\nTo: <$admin>\r\nSubject: Prueba de Brevo - Aviso Sul\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nSi ves este mail en la bandeja de entrada, los mails de Aviso Sul ya pueden salir por Brevo.\r\n";
+        if (!smtp_mandar('smtp-relay.brevo.com', $u, $k, 'contato@avisosul.com', $admin, $m)) salir(['ok' => false, 'error' => 'Brevo no aceptó el usuario y la clave, o el remitente contato@avisosul.com todavía no está verificado en Brevo.']);
+        $b = ['usuario' => $u, 'clave' => $k, 'desde' => time(), 'pausa' => false]; escribir('brevo.json', $b);
+        $msg = 'Guardado. Te mandé un mail de prueba por Brevo.';
+    }
+    $uso = leer('brevo_uso.json');
+    salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
+        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => BREVO_TOPE]);
+}
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
     require_once __DIR__ . '/asistente.php';
     $c = as_cfg(); $msg = '';
