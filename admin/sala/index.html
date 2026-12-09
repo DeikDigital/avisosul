@@ -278,7 +278,10 @@ body.dockon .cmd{top:102px}
   function caja(e){if(!e||e.hidden||e.classList.contains('minim')||!e.children.length)return null;var b=e.getBoundingClientRect();return b.width&&b.height?b:null}
   function acomodaCmd(){var e=$('cmd');if(!e||!e.children.length)return;var k=window.SM?SM.k():1,iz=caja($('pIzq')),dr=caja($('pDer')),x0=(iz?iz.right:0)+12,x1=(dr?dr.left:innerWidth)-12;
     ['wTv','wCam','wRed'].forEach(function(i){var b=caja($(i));if(b&&b.top<200)x1=Math.min(x1,b.left-12)});
-    var w=Math.max(200,x1-x0);e.style.maxWidth=w/k+'px';var ancho=e.getBoundingClientRect().width;e.style.left=(x0+Math.max(0,(w-ancho)/2))/k+'px'}
+    var w=Math.max(200,x1-x0),sp=$('selp');
+    if(sp&&sp.children.length){sp.style.transform='none';sp.style.flexWrap='wrap';sp.style.justifyContent='center';sp.style.maxWidth=w/k+'px';var as=sp.getBoundingClientRect().width;sp.style.left=(x0+Math.max(0,(w-as)/2))/k+'px';
+      var sb=sp.getBoundingClientRect();e.style.top=(sb.bottom+8)/k+'px'}
+    e.style.maxWidth=w/k+'px';var ancho=e.getBoundingClientRect().width;e.style.left=(x0+Math.max(0,(w-ancho)/2))/k+'px'}
   function acomoda(){acomodaCmd();var f=$('foco');if(!f||f.hidden)return;var k=window.SM?SM.k():1,iz=caja($('pIzq')),bn=caja($('bnd')),cm=caja($('cmd')),dr=caja($('pDer'));
     var x=Math.max(iz?iz.right:0,bn?bn.right:0)+14,y=14,lim=(dr?dr.left:innerWidth)-14;
     ['wTv','wCam','wRed'].forEach(function(i){var b=caja($(i));if(b&&b.top<innerHeight*.6)lim=Math.min(lim,b.left-14)});
