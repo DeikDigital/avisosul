@@ -47,7 +47,7 @@ public class AvisoWidget extends AppWidgetProvider {
         JSONObject ri = j.optJSONObject("riesgo");
         int n = ri != null ? Math.max(0, Math.min(3, ri.optInt("n"))) : 0;
         String f = ri != null && n > 0 ? ri.optString("f") : "";
-        String e = f.equals("granizo") ? "granizo" : f.equals("raios") ? "rayo" : f.equals("vendaval") ? "viento" : f.equals("chuva") ? "lluvia" : "";
+        String e = f.equals("granizo") ? "granizo" : f.equals("tormenta") ? "rayo" : f.equals("viento") ? "viento" : f.equals("lluvia") ? "lluvia" : "";   // valores de riesgo.f de api/widget.php
         String c = j.optString("code").toLowerCase(Locale.ROOT), ico = j.optString("ico");
         if (e.isEmpty()) {
             if (c.contains("thunder") || ico.contains("⛈")) e = "rayo";
