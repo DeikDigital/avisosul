@@ -54,6 +54,7 @@ function m7_correr($enviar, $max) {
     if (!$enviar) { [$as, $tx] = m7_texto('ejemplo@correo.com'); return ['ok' => true, 'pendientes' => count($dest), 'enviados_antes' => $ya, 'asunto' => $as, 'texto' => $tx]; }
     $max = max(1, min(40, (int)$max)); $ok = 0; $fallo = 0;
     foreach (array_slice($dest, 0, $max) as $em) {
+        $ya2 = json_decode(@file_get_contents(dir_privado() . '/mail_7dias.json') ?: '{}', true) ?: []; if (isset($ya2[$em])) continue;   // otra tanda ya lo mandó
         [$as, $tx] = m7_texto($em);
         $r = (bool)enviar_mail($em, $as, $tx, 'Aviso Sul');
         con_archivo('mail_7dias.json', function ($d) use ($em, $r) { $d[$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
