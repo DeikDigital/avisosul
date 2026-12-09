@@ -36,15 +36,26 @@ function as_sesion($tok) {
 }
 
 /* Datos del servidor para la ciudad (los mismos que ve la app), resumidos en texto. */
-function as_contexto($slug, $lang) {
+function as_contexto($slug, $lang, $ub = null) {
     $ciu = null;
     foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $slug) $ciu = $c;
     $L = [];
     if ($ciu) $L[] = 'Ciudad elegida en la app: ' . $ciu['nombre'] . ' (' . strtoupper($ciu['pais'] ?? '') . ').';
+    /* "Mi ubicación precisa" (Premium): la app manda el punto GPS (redondeado a ~1 km) y el tiempo de ese punto que ya muestra */
+    if ($ub) {
+        $dk = $ciu ? round(hypot(($ub['lat'] - $ciu['lat']) * 111, ($ub['lon'] - $ciu['lon']) * 111 * cos(deg2rad($ub['lat'])))) : null;
+        $L[] = 'La persona tiene activada "mi ubicación precisa" (GPS): está en lat ' . $ub['lat'] . ', lon ' . $ub['lon'] . ($dk !== null ? ', a unos ' . $dk . ' km del centro de ' . $ciu['nombre'] : '') . '. Respondé sobre ese punto: el tiempo y los rayos de abajo son de su ubicación; los avisos oficiales son los de la zona de la ciudad.';
+        $w = $ub['wx'] ?? null;
+        if ($w) {
+            $L[] = 'Condiciones en su ubicación (Open-Meteo): ' . ($w['temp'] ?? '?') . '°C, ' . ($w['desc'] ?? '') . ', viento ' . ($w['viento'] ?? '?') . ' km/h, humedad ' . ($w['hum'] ?? '?') . '%.';
+            if (!empty($w['prox'])) $L[] = 'Próxima hora en su ubicación: ' . $w['prox'] . '.';
+            if (!empty($w['horas'])) $L[] = 'Próximas horas en su ubicación (hora: temp, prob. de lluvia, ráfaga): ' . $w['horas'] . '.';
+        }
+    }
     $t = json_decode(@file_get_contents(as_raiz() . "/{$slug}_tiempo.json") ?: 'null', true);
     if ($t && strtotime($t['actualizado'] ?? '') > time() - 6 * 3600) {
         $k = $lang === 'pt' ? 'pt' : 'es';
-        $L[] = 'Condiciones (' . ($t['fuente'] ?? '') . ', actualizado ' . ($t['actualizado'] ?? '') . '): ' . ($t['temp'] ?? '?') . '°C, ' . ($t['ahora'][$k] ?? '') . ', viento ' . ($t['viento_kmh'] ?? '?') . ' km/h, humedad ' . ($t['humedad'] ?? '?') . '%.';
+        $L[] = ($ub ? 'Condiciones en la ciudad (' : 'Condiciones (') . ($t['fuente'] ?? '') . ', actualizado ' . ($t['actualizado'] ?? '') . '): ' . ($t['temp'] ?? '?') . '°C, ' . ($t['ahora'][$k] ?? '') . ', viento ' . ($t['viento_kmh'] ?? '?') . ' km/h, humedad ' . ($t['humedad'] ?? '?') . '%.';
         if (!empty($t['prox'])) $L[] = 'Próxima hora: ' . ($t['prox'][$k] ?? '') . ', ' . ($t['prox']['temp'] ?? '?') . '°C, lluvia ' . ($t['prox']['mm'] ?? 0) . ' mm.';
         if (!empty($t['horas'])) $L[] = 'Próximas horas (hora: temp, prob. de lluvia, ráfaga): ' . implode('; ', array_map(fn($h) => ($h['h'] ?? '') . ' ' . ($h['temp'] ?? '') . '° ' . ($h['prob'] ?? '-') . '% ' . ($h['racha'] ?? '-') . 'km/h', array_slice($t['horas'], 0, 12))) . '.';
         if (!empty($t['dias'])) $L[] = 'Próximos días (fecha: máx/mín, tipo, lluvia): ' . implode('; ', array_map(fn($x) => ($x['f'] ?? '') . ' ' . ($x['mx'] ?? '') . '/' . ($x['mn'] ?? '') . '° ' . ($x['k'] ?? '') . ' ' . ($x['mm'] ?? 0) . 'mm', array_slice($t['dias'], 0, 7))) . '.';
@@ -58,6 +69,15 @@ function as_contexto($slug, $lang) {
     $ry = rayos_datos();
     if ($ry && time() - (int)($ry['ultimo'] ?? 0) <= 45 * 60) {
         $x = $ry['ciudades'][$slug] ?? null;
+        if ($ub) {   // rayos de los últimos 15 min alrededor de su punto exacto
+            $k = cos(deg2rad($ub['lat'])); $n10 = 0; $n25 = 0; $min = null;
+            foreach ($ry['rayos'] ?? [] as $r) { if (($r[2] ?? 99) > 15) continue; $d = hypot(($r[0] - $ub['lat']) * 111, ($r[1] - $ub['lon']) * 111 * $k);
+                if ($d <= 10) $n10++; if ($d <= 25) $n25++; if ($min === null || $d < $min) $min = $d; }
+            $L[] = 'Rayos del satélite alrededor de su ubicación (últimos 15 min): ' . $n10 . ' a menos de 10 km, ' . $n25 . ' a menos de 25 km' . ($min !== null && $min <= 100 ? ', el más cercano a ' . round($min) . ' km' : '') . '.';
+            $ll = ll_estimar($ub['lat'], $ub['lon'], $ry['tormentas'] ?? []);
+            if ($ll) $L[] = !empty($ll['ya']) ? 'Hay una tormenta encima de su ubicación ahora (a ' . $ll['km'] . ' km).' : 'Estimación (no certeza): una tormenta podría llegar a su ubicación en unos ' . $ll['min'] . ' min (está a ' . $ll['km'] . ' km, va hacia el ' . ($ll['hacia'] ?? '?') . ' a ' . ($ll['vel'] ?? '?') . ' km/h).';
+            $x = null; $ciu = null;   // no repetir los de la ciudad
+        } else
         $L[] = $x ? 'Rayos del satélite GOES-19: ' . ($x['n15'] ?? 0) . ' en los últimos 15 min cerca de la ciudad' . (isset($x['km']) ? ', el más cercano a ' . $x['km'] . ' km' : '') . '.' : 'Rayos del satélite GOES-19: ninguno cerca de la ciudad en los últimos 15 min.';
         if ($ciu) { $ll = ll_estimar((float)$ciu['lat'], (float)$ciu['lon'], $ry['tormentas'] ?? []);
             if ($ll) $L[] = !empty($ll['ya']) ? 'Hay una tormenta encima de la ciudad ahora (a ' . $ll['km'] . ' km).' : 'Estimación (no certeza): una tormenta podría llegar en unos ' . $ll['min'] . ' min (está a ' . $ll['km'] . ' km, va hacia el ' . ($ll['hacia'] ?? '?') . ' a ' . ($ll['vel'] ?? '?') . ' km/h).'; }
@@ -71,6 +91,7 @@ function as_sistema($lang, $marca) {
         . "Reglas:\n"
         . "- Usá solo los datos de la sección DATOS y lo que la persona te cuente. Si un dato no está, decí que no lo tenés; nunca inventes cifras, horarios ni avisos.\n"
         . "- Los avisos oficiales (INMET, SMN, Defensa Civil, BoM) mandan siempre. $marca no es un organismo oficial: si hay riesgo, recomendá seguir a la fuente oficial y, en una emergencia, llamar a los teléfonos de emergencia del país (Brasil: 199 Defesa Civil, 193 Bombeiros; Argentina: 911, 100 bomberos, 103 Defensa Civil; Australia: 000, SES 132 500).\n"
+        . "- Si DATOS dice que la persona tiene activada \"mi ubicación precisa\", respondé sobre ese punto (su casa, su campo) con los datos de su ubicación; nunca digas que no sabés dónde está ni pidas la ciudad. No repitas las coordenadas salvo que te las pidan.\n"
         . "- Los pronósticos y la hora de llegada de una tormenta son estimaciones: decilo cuando los uses.\n"
         . "- Respuestas cortas: 2 a 5 frases (máximo unas 90 palabras), sin títulos ni tablas. Podés usar un emoji al principio.\n"
         . "- Si te preguntan algo que no tiene que ver con el tiempo, el clima, la seguridad ante tormentas o el uso de la app, decí amablemente que solo ayudás con el tiempo y con la app.\n"
@@ -122,10 +143,10 @@ function as_registrar($u, $uso, $err = null) {
 }
 
 /* Pregunta completa: arma el contexto, llama y devuelve [respuesta|null, error|null]. */
-function as_preguntar($cfg, $pregunta, $slug, $lang, $pantalla, $hist) {
+function as_preguntar($cfg, $pregunta, $slug, $lang, $pantalla, $hist, $ub = null) {
     $marca = $lang === 'en' ? 'Hail Ahead' : ($lang === 'es' ? 'Alerta Sur' : 'Aviso Sul');
     $ahora = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i');
-    $datos = "DATOS (hora de Brasilia: $ahora)\n" . as_contexto($slug, $lang);
+    $datos = "DATOS (hora de Brasilia: $ahora)\n" . as_contexto($slug, $lang, $ub);
     if ($pantalla !== '') $datos .= "\nLo que la app le muestra a la persona ahora (puede incluir su ubicación exacta):\n" . $pantalla;
     $msgs = [];
     foreach ($hist as $x) { $msgs[] = ['role' => 'user', 'content' => $x['q']]; $msgs[] = ['role' => 'assistant', 'content' => $x['a']]; }
@@ -164,13 +185,21 @@ if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'asist
     $pant = as_limpiar($e['pantalla'] ?? '', 3000);
     $hist = [];
     foreach (array_slice(is_array($e['hist'] ?? null) ? $e['hist'] : [], -3) as $x) { $q = as_limpiar($x['q'] ?? '', 500); $a = as_limpiar($x['a'] ?? '', 1200); if ($q !== '' && $a !== '') $hist[] = ['q' => $q, 'a' => $a]; }
+    /* ubicación precisa (Premium): punto redondeado a ~1 km y el tiempo de ese punto que muestra la app */
+    $ub = null; $uu = $e['ubic'] ?? null;
+    if (is_array($uu) && is_numeric($uu['lat'] ?? null) && is_numeric($uu['lon'] ?? null) && abs((float)$uu['lat']) <= 90 && abs((float)$uu['lon']) <= 180) {
+        $ub = ['lat' => round((float)$uu['lat'], 2), 'lon' => round((float)$uu['lon'], 2)];
+        if (is_array($uu['wx'] ?? null)) { $w = [];
+            foreach (['temp' => 8, 'desc' => 80, 'viento' => 8, 'hum' => 8, 'prox' => 160, 'horas' => 700] as $k => $n) { $v = as_limpiar((string)($uu['wx'][$k] ?? ''), $n); if ($v !== '') $w[$k] = $v; }
+            if ($w) $ub['wx'] = $w; }
+    }
 
     // reserva el cupo antes de llamar (dos pedidos a la vez no pasan el tope); si la IA falla, se devuelve
     $u = as_usuario($em);
     $r = as_reservar($cfg, $u);
     if ($r[0]) salir(['ok' => false, 'error' => $r[0], 'quedan' => 0], 429);
 
-    [$txt, $err, $uso] = as_preguntar($cfg, $preg, $slug, $lang, $pant, $hist);
+    [$txt, $err, $uso] = as_preguntar($cfg, $preg, $slug, $lang, $pant, $hist, $ub);
     as_registrar($u, $uso, $err && $err !== 'refusal' ? $err : null);
     if ($txt === null) {
         as_devolver($u);

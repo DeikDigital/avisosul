@@ -2945,9 +2945,13 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     lang:function(){return EN?'en':(root.getAttribute('data-lang')==='es'?'es':'pt')},toast:toast,medir:function(n,o){window.medir&&window.medir(n,null,o)},
     cuenta:function(){var c=document.getElementById('cta');if(c)c.hidden=false},
     pantalla:function(){var t=[];['#bigDate','#wx','#ryBig','#grHoy','#rya','#nowSt','#nowList','#hrs','#rk'].forEach(function(q){var e=document.querySelector(q);if(e&&!e.hidden&&e.offsetParent!==null){var x=(e.innerText||'').replace(/\s+/g,' ').trim();if(x)t.push(x.slice(0,600))}});
-      if(PREC)t.unshift('Usa su ubicación exacta (GPS).');return t.join('\n').slice(0,3000)}};
+      if(PREC)t.unshift('Usa su ubicación exacta (GPS).');return t.join('\n').slice(0,3000)},
+    prec:function(){if(!PREC)return null;var o={lat:+PREC[0].toFixed(2),lon:+PREC[1].toFixed(2)},k=root.getAttribute('data-lang')==='es'?'es':'pt';
+      if(WX&&WX.fuente==='Open-Meteo'&&Date.now()-new Date(WX.actualizado).getTime()<90*60000){o.wx={temp:String(WX.temp),desc:(WX.ahora&&WX.ahora[k])||'',viento:String(WX.viento_kmh),hum:String(WX.humedad),
+        prox:WX.prox?(WX.prox[k]||'')+', '+WX.prox.temp+'°C, '+(WX.prox.mm||0)+' mm':'',horas:(WX.horas||[]).map(function(h){return h.h+' '+h.temp+'° '+h.prob+'% '+h.racha+'km/h'}).join('; ')}}
+      return o}};
 })();
 </script>
-<script src="/assets/asistente.js?v=13" defer></script>
+<script src="/assets/asistente.js?v=14" defer></script>
 </body>
 </html>

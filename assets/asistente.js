@@ -163,7 +163,7 @@
     ocupado = true; q('iaE').disabled = true; q('iaQ').value = ''; q('iaG').innerHTML = '';
     burbuja(txt, 'yo'); var pen = escribiendo(); nimbus('iaPiensa');
     fetch('/api/asistente.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: A.tok(), pregunta: txt, c: A.ciudad(), lang: A.lang(), pantalla: A.pantalla(), hist: HIST.slice(-3) }) })
+      body: JSON.stringify({ token: A.tok(), pregunta: txt, c: A.ciudad(), lang: A.lang(), pantalla: A.pantalla(), hist: HIST.slice(-3), ubic: A.prec ? A.prec() : null }) })
       .then(function (r) { return r.json() })
       .then(function (j) {
         pen.quitar(); nimbus('');
