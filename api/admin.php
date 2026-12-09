@@ -686,6 +686,22 @@ if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Bra
     require_once __DIR__ . '/mail_7dias.php';
     salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));
 }
+if ($acao === 'ventas_nuevas') {   // compras pagadas que todavía no se avisaron a Deik, con ciudad y origen de la cuenta; {marcar:true} las da por avisadas
+    $dir = dir_privado(); $av = leer('ventas_avisadas.json'); $nuevas = [];
+    $cu = json_decode(@file_get_contents("$dir/cuentas.json") ?: '{}', true) ?: []; $nv = [];
+    foreach ((json_decode(@file_get_contents("$dir/cuentas_nv.json") ?: '{}', true) ?: []) as $x) if (!empty($x['email'])) $nv[strtolower($x['email'])] = $x;
+    $ciu = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) ?: []) as $c) $ciu[$c['slug']] = $c;
+    foreach (leer('premium.json') as $em => $x) {
+        if (in_array($x['estado'] ?? '', ['regalo', 'revision'], true) || empty($x['tx'])) continue;
+        $clave = $em . '|' . end($x['tx']); if (isset($av[$clave])) continue;
+        $c = $cu[$em] ?? $nv[$em] ?? []; $aj = (array)($c['ajustes'] ?? []); $slug = is_string($aj['c'] ?? null) ? trim($aj['c'], "\" \t\n") : '';
+        $nuevas[] = ['clave' => $clave, 'email' => $em, 'plan' => $x['plan'] ?? '', 'fuente' => $x['fuente'] ?? 'hotmart', 'estado' => $x['estado'] ?? '', 'prueba' => $x['prueba'] ?? null,
+            'hasta' => $x['hasta'] ?? 0, 'ciudad' => $slug, 'ciudad_nombre' => $ciu[$slug]['nombre'] ?? ($ciu[$slug]['n'] ?? ''), 'pais' => $ciu[$slug]['pais'] ?? '',
+            'creado' => $c['creado'] ?? ($c['t'] ?? null), 'origen' => $c['origen'] ?? null];
+    }
+    if (!empty($e['marcar'])) { foreach ($nuevas as $n) $av[$n['clave']] = time(); escribir('ventas_avisadas.json', $av); }
+    salir(['ok' => true, 'nuevas' => $nuevas]);
+}
 if ($acao === 'regalos') {
     $o = []; foreach (leer('premium.json') as $em => $x) if (($x['estado'] ?? '') === 'regalo' || ($x['estado'] ?? '') === 'revision') $o[] = ['email' => $em, 'hasta' => $x['hasta'] ?? 0, 'nota' => $x['regalo'] ?? ($x['estado'] ?? '')];
     salir(['ok' => true, 'lista' => $o]);
