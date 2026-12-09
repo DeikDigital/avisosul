@@ -682,6 +682,28 @@ if ($acao === 'regalar') {   // Premium de regalo (testers, socios): email + dí
     escribir('premium.json', $p);
     salir(['ok' => true, 'email' => $em, 'hasta' => $p[$em]['hasta'] ?? null]);
 }
+if ($acao === 'mp_cuotas') {   // cuántas cuotas sin interés ofrece Mercado Pago (las activa Deik en su cuenta); 0 = no mostrar
+    $n = (int)($e['cuotas'] ?? 0); if ($n < 0 || $n > 12) salir(['ok' => false, 'error' => 'cuotas'], 400);
+    $c = leer('mercadopago.json'); $c['cuotas_sin_interes'] = $n; escribir('mercadopago.json', $c);
+    salir(['ok' => true, 'cuotas' => $n]);
+}
+if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
+    require_once __DIR__ . '/mail_premium.php';
+    $p = precios_para(''); $a = $p['ar']['anual'] ?? []; $m = $p['ar']['mensal'] ?? []; $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0);
+    $texto = function ($em) use ($a, $m, $cu) {
+        $c = $cu > 1 ? " o en $cu cuotas sin interés de $ " . number_format(ceil(($a['precio'] ?? 0) / $cu), 0, ',', '.') : '';
+        return ['Tu Premium de Alerta Sur quedó a un paso', "Hola,\nAyer empezaste a pasarte a Premium en Alerta Sur y el pago quedó sin terminar.\n\nSi querés retomarlo, el plan anual sigue a " . ($a['fprecio'] ?? '') . $c . ": un año entero de alertas por WhatsApp, Nimbus, rayos cerca tuyo y hasta 10 lugares.\nSi preferís ir mes a mes, el mensual está a " . ($m['fprecio'] ?? '') . ".\n\nRetomar el pago: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=recupero#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
+    };
+    $ems = array_values(array_filter(array_map(fn($x) => strtolower(trim((string)$x)), (array)($e['emails'] ?? [])), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL)));
+    if (empty($e['enviar'])) { [$as, $tx] = $texto('ejemplo@correo.com'); salir(['ok' => true, 'asunto' => $as, 'texto' => $tx, 'n' => count($ems)]); }
+    $reg = leer('mail_recuperar.json'); $out = [];
+    foreach (array_slice($ems, 0, 20) as $em) {
+        if (!empty($reg[$em]['ok']) || bv_premium($em)) { $out[] = 'ya'; continue; }
+        [$as, $tx] = $texto($em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur'); $reg[$em] = ['t' => time(), 'ok' => $r]; $out[] = $r ? 'ok' : 'fallo';
+    }
+    escribir('mail_recuperar.json', $reg);
+    salir(['ok' => true, 'resultado' => $out]);
+}
 if ($acao === 'mail_premium') {   // mail "lo nuevo de Premium" a registrados: {} cuenta por idioma; {vista:'br'|'ar'|'py'|'en'} texto; {activar:true|false} prende o apaga el envío por la tarea programada
     require_once __DIR__ . '/mail_premium.php';
     if (isset($e['activar'])) con_archivo('mail_premium.json', function ($d) use ($e) { $d['activa'] = !empty($e['activar']); return [$d, true]; });
