@@ -237,7 +237,7 @@ body.dockon .cmd{top:102px}
 (function(){
   var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
   var LANZ=new Date('2026-12-01T06:00:00-03:00').getTime(),FIN=new Date('2026-12-14T00:00:00-03:00').getTime(),TZ='America/Argentina/Cordoba';
-  var D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null,mira=null,radar=null,rdT=null,rdInfo='',CI={},cuadro='pron',avisado={};
+  var D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null,demoT=null,mira=null,radar=null,rdT=null,rdInfo='',CI={},cuadro='pron',avisado={};
   var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','#ffc94a','#ff8a3c','#ff4d5e'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'},PAIS={ar:'Argentina',br:'Brasil',au:'Australia',us:'Estados Unidos',ca:'Canadá',za:'Sudáfrica'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var hm=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ})};
@@ -325,7 +325,7 @@ body.dockon .cmd{top:102px}
     else if(c.cmd==='sonido'){sonido=c.arg!=='off';bip(660);cartel(sonido?'Sonido activado':'Sonido apagado','','msg',2500)}
     else if(c.cmd==='cuadro'){cuadro=c.arg;pintaFocoActual()}
     else if(c.cmd==='mensaje')cartel(c.arg,'','msg',12000);
-    else if(c.cmd==='simulacro'){demo=c.arg||'cordoba';bip(220,1);cartel('Alerta roja','Simulacro en '+demo,'',6000);pinta(D);enfocar(demo);setTimeout(function(){demo=null;trae()},45000)}
+    else if(c.cmd==='simulacro'){demo=c.arg||'cordoba';var dc=(D.ciudades||[]).filter(function(x){return x.s===demo})[0];bip(220,1);cartel('Alerta roja','Simulacro en '+(dc?dc.n:demo),'',6000);pinta(D);enfocar(demo);clearTimeout(demoT);demoT=setTimeout(function(){demo=null;trae()},45000)}
     else if(c.cmd==='capa')capa(c.arg.split(':')[0],c.arg.split(':')[1]==='on'?true:c.arg.split(':')[1]==='off'?false:undefined);
     else if(c.cmd==='tv')tvPon(c.arg);
     else if(c.cmd==='min')minTodo(c.arg==='todo');
