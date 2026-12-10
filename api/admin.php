@@ -116,7 +116,8 @@ if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador
     $clave = function ($o) {
         $x = $o['ult'] ?? ($o['pri'] ?? null); if (!$x) return 'sin dato (cuentas viejas)';
         $s = $x['src'] ?? 'directo'; $c = $x['camp'] ?? ''; $p = trim((string)($x['pag'] ?? ''), '/');
-        return $s . ($c ? ' · ' . $c : ($s === 'meta' && $p ? ' · /' . $p : ''));
+        // la página de entrada (/rosario, /londrina…) separa las ciudades aunque los anuncios compartan el mismo utm_campaign
+        return $s . ($c ? ' · ' . $c : '') . ($p && $p !== 'app' && $p !== 'app.html' ? ' · /' . $p : '');
     };
     $g = []; $vistos = [];
     $sumar = function ($em, $t, $o) use (&$g, &$vistos, $clave, $prem, $ini, $desde) {
@@ -134,7 +135,7 @@ if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador
 if ($acao === 'servidor') {   // estado de la tarea del servidor (cada 10 min) y copias de seguridad. {hacer:1} fuerza una copia ahora.
     require_once __DIR__ . '/agentes_control.php'; require_once __DIR__ . '/respaldo.php';
     $msg = ''; if (!empty($e['hacer'])) { [$ok, $m] = rs_hacer(); $msg = ($ok ? 'Copia hecha: ' : 'No se pudo: ') . $m; }
-    salir(['ok' => true, 'tareas' => ag_resumen(), 'respaldos' => rs_lista(), 'msg' => $msg, 'aviso' => leer('agentes_estado.json')['aviso'] ?? null]);
+    salir(['ok' => true, 'tareas' => ag_resumen(), 'respaldos' => rs_lista(), 'msg' => $msg, 'aviso' => leer('agentes_estado.json')['aviso'] ?? null, 'correo' => mail_cupo()]);
 }
 if ($acao === 'respaldo_bajar') {   // baja una copia (la última si no se pide otra) como .zip
     require_once __DIR__ . '/respaldo.php';
@@ -488,11 +489,16 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $gasto = $g ?: null;
     } catch (Throwable $x) { $ads = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     usort($altas, fn($a, $b) => $b['t'] <=> $a['t']);
+    // pasos de la tarea del servidor que están fallando (correo trabado, avisos, etc.): la sala los muestra en rojo
+    $sist = []; try { require_once __DIR__ . '/agentes_control.php'; $ag = ag_resumen();
+        if (!empty($ag['parada'])) $sist[] = 'La tarea del servidor no corre hace más de 30 min';
+        foreach ($ag['pasos'] as $q) if (!empty($q['mal'])) $sist[] = $q['nombre'] . ' sin funcionar desde ' . ($q['ok'] ? date('H:i', $q['ok'] - 3 * 3600) : 'hace rato');
+    } catch (Throwable $x) { }
     $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     salir(['ok' => true, 'ahora' => $ahora, 'calendario' => $cal, 'ciudades' => array_values($ciu),'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
-        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);
+        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null, 'sistema' => $sist]);
 }
 if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una búsqueda (canales locales y cámaras de la ciudad). Solo lectura, guardado 20 min.
     $canal = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($e['canal'] ?? ''));
@@ -600,6 +606,24 @@ if ($acao === 'smtp') {   // contraseña del buzón contato@avisosul.com (la esc
     $ok = enviar_mail($admin, 'Prueba de envío · Aviso Sul', "Si ves este mail en la bandeja de entrada (no en spam), el envío por contato@avisosul.com funciona.\n\nhttps://avisosul.com");
     salir(['ok' => $ok]);
 }
+if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, clave} guarda y prueba; {pausa:bool}; {borrar:1}. La clave nunca se devuelve.
+    $b = leer('brevo.json'); $msg = '';
+    if (!empty($e['borrar'])) { $b = []; escribir('brevo.json', $b); $msg = 'Brevo borrado: los mails vuelven a salir por Hostinger.'; }
+    if (isset($e['pausa'])) { $b['pausa'] = (bool)$e['pausa']; escribir('brevo.json', $b); }
+    $u = trim((string)($e['usuario'] ?? '')); $k = trim((string)($e['clave'] ?? ''));
+    if ($u !== '' || $k !== '') {
+        if ($u === '' || strlen($u) > 200 || strlen($k) > 300) salir(['ok' => false, 'error' => 'Falta el usuario (login SMTP) de Brevo.']);
+        if ($k === '') $k = (string)($b['clave'] ?? ''); if ($k === '') salir(['ok' => false, 'error' => 'Falta la clave SMTP de Brevo.']);
+        $id = bin2hex(random_bytes(8)) . '@avisosul.com';
+        $m = "From: Aviso Sul <contato@avisosul.com>\r\nTo: <$admin>\r\nSubject: Prueba de Brevo - Aviso Sul\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nSi ves este mail en la bandeja de entrada, los mails de Aviso Sul ya pueden salir por Brevo.\r\n";
+        if (!smtp_mandar('smtp-relay.brevo.com', $u, $k, 'contato@avisosul.com', $admin, $m)) salir(['ok' => false, 'error' => 'Brevo no aceptó el usuario y la clave, o el remitente contato@avisosul.com todavía no está verificado en Brevo.']);
+        $b = ['usuario' => $u, 'clave' => $k, 'desde' => time(), 'pausa' => false]; escribir('brevo.json', $b);
+        $msg = 'Guardado. Te mandé un mail de prueba por Brevo.';
+    }
+    $uso = leer('brevo_uso.json');
+    salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
+        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => BREVO_TOPE]);
+}
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
     require_once __DIR__ . '/asistente.php';
     $c = as_cfg(); $msg = '';
@@ -686,6 +710,11 @@ if ($acao === 'mp_cuotas') {   // cuántas cuotas sin interés ofrece Mercado Pa
     $n = (int)($e['cuotas'] ?? 0); if ($n < 0 || $n > 12) salir(['ok' => false, 'error' => 'cuotas'], 400);
     $c = leer('mercadopago.json'); $c['cuotas_sin_interes'] = $n; escribir('mercadopago.json', $c);
     salir(['ok' => true, 'cuotas' => $n]);
+}
+if ($acao === 'mp_prueba') {   // días gratis del anual en Argentina (suscripción con tarjeta de Mercado Pago); 0 = apagado, el anual vuelve a ser pago único
+    $n = (int)($e['dias'] ?? -1);
+    if ($n >= 0) { if ($n > 30) salir(['ok' => false, 'error' => 'dias'], 400); $c = leer('mercadopago.json'); $c['prueba_dias'] = $n; escribir('mercadopago.json', $c); }
+    salir(['ok' => true, 'dias' => (int)(leer('mercadopago.json')['prueba_dias'] ?? 0)]);
 }
 if ($acao === 'oferta_mail') {   // oferta del anual AR por mail: {config:{activa,precio,hasta:'2026-12-12T23:59:59-03:00',dia:'2026-12-09'}} la guarda; sin config, muestra cuántos y los textos
     require_once __DIR__ . '/mail_premium.php';

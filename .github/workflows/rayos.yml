@@ -31,7 +31,11 @@ jobs:
             [ "$i" -gt 1 ] && sleep 285
             T0=$(date +%s)
             rm -f /tmp/rayos.json /tmp/rayos_us.json /tmp/lluvia.png /tmp/lluvia.json
-            if ! python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json; then echo "pasada $i fallo"; [ "$i" -eq 1 ] && [ "$N" -eq 1 ] && exit 1; continue; fi
+            # si el satelite o la red fallan, se reintenta una vez a los 30 s antes de dar la pasada por perdida
+            if ! python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json; then
+              echo "pasada $i fallo, reintento en 30 s"; sleep 30
+              if ! python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json; then echo "pasada $i fallo dos veces"; [ "$i" -eq "$N" ] && [ "$N" -eq 1 ] && exit 1; continue; fi
+            fi
             (cd /tmp && python3 "$GITHUB_WORKSPACE/agente_lluvia.py" /tmp/lluvia.png /tmp/lluvia.json) || echo "lluvia por satelite fallo (los rayos siguen)"
             cd /tmp && rm -rf pub && mkdir pub && cd pub
             git init -q -b rayos
@@ -39,6 +43,11 @@ jobs:
             [ -f /tmp/rayos_us.json ] && cp /tmp/rayos_us.json .
             [ -f /tmp/lluvia.png ] && [ -f /tmp/lluvia.json ] && cp /tmp/lluvia.png /tmp/lluvia.json .
             git add rayos*.json; git add lluvia.png lluvia.json 2>/dev/null || true && git commit -q -m "rayos"
-            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos
+            # GitHub a veces rechaza el push un instante (pasó el 9/12 22:07 UTC en plena tormenta): hasta 4 intentos
+            ok=0; for k in 1 2 3 4; do
+              if git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos; then ok=1; break; fi
+              echo "push fallo (intento $k), reintento en $((k*10)) s"; sleep $((k*10))
+            done
+            [ "$ok" -eq 1 ] || echo "::warning::rayos de la pasada $i sin publicar"
             cd "$GITHUB_WORKSPACE"; echo "pasada $i lista en $(( $(date +%s) - T0 )) s"
           done

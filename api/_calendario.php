@@ -39,6 +39,9 @@ function calendario_paises($ahora = null) {
     // pagos: Paddle (Australia, EE.UU. y resto) depende de la aprobación de la cuenta en vivo
     $pd = leer('paddle.json'); $vivo = ($pd['entorno'] ?? 'sandbox') === 'live';
     $pd_txt = $vivo ? 'Paddle en vivo' : 'Paddle en revisión (~9/12); mientras, Premium gratis por tiempo limitado';
+    // desde el 10/12 esos países cobran por Hotmart en dólares mientras Paddle no esté en vivo (checkout_usd en hotmart.json)
+    $hm = leer('hotmart.json'); $usd = count((array)($hm['checkout_usd'] ?? [])) === 3;
+    if (!$vivo && $usd) $pd_txt = 'Hotmart en dólares (US$ 3,49 / 9,99 / 19,99 con 7 días gratis en el anual)';
     // campañas prendidas ahora (estado del agente de anuncios) y a qué grupo/país pertenecen
     $grupos = []; $mx = 2;
     if (function_exists('ma_cfg')) {
@@ -74,7 +77,8 @@ function calendario_paises($ahora = null) {
         $t = $x['m'][$mes]; $prox = 0;
         for ($k = 1; $k <= 12 && !$prox; $k++) if ($x['m'][(($mes - 1 + $k) % 12) + 1] === 2) $prox = (($mes - 1 + $k) % 12) + 1;
         $pago = in_array($x['c'], ['au', 'us', 'ca', 'za', 'uy', 'py', 'bo'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
-        $cobra = in_array($x['c'], ['ar', 'br'], true) || ($vivo && in_array(in_array($x['c'], ['uy', 'py', 'bo'], true) ? 'us' : $x['c'], (array)($pd['paises'] ?? []), true));   // UY, PY y BO pagan en dólares (cuenta 'us' de Paddle)
+        $cobra = in_array($x['c'], ['ar', 'br'], true) || ($usd && in_array($x['c'], ['au', 'us', 'ca', 'za', 'uy', 'py', 'bo'], true)) || ($vivo && in_array(in_array($x['c'], ['uy', 'py', 'bo'], true) ? 'us' : $x['c'], (array)($pd['paises'] ?? []), true));   // UY, PY y BO pagan en dólares (cuenta 'us' de Paddle)
+        if ($cobra && $x['est'] === 'abierto gratis') { $x['est'] = 'activo'; $x['falta'] = str_replace(['Paddle en vivo y campañas', 'Paddle en vivo y '], ['campañas', ''], $x['falta'] ?? ''); }
         $out[] = ['c' => $x['c'], 'n' => $x['n'], 'f' => $x['f'], 'app' => $x['app'], 'disp' => $x['disp'], 'est' => $x['est'], 'falta' => $x['falta'] ?? '',
                   'temporada' => $t, 'meses' => array_slice($x['m'], 1), 'proxima' => $t === 2 ? $mes : $prox, 'pago' => $pago, 'cobra' => $cobra,
                   'vivo' => $viv[$x['c']] ?? null, 'prendidas' => count(array_filter($on, fn($o) => in_array($x['c'], explode('+', $o['p']), true)))];

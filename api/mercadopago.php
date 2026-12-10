@@ -68,6 +68,35 @@ function aplicar($email, $plan, $st, $refExt) {
     });
 }
 
+/* ---------- anual con prueba gratis (suscripción de Mercado Pago con tarjeta) ----------
+   Con "prueba_dias" > 0 en mercadopago.json, el plan anual se cobra como suscripción anual (preapproval) con N días gratis:
+   la persona carga la tarjeta, recibe Premium por los días de prueba y Mercado Pago cobra solo al terminar la prueba, y
+   después cada año, salvo que cancele. El cobro de cada año (authorized_payment) suma 366 días; si cancela, no se suma más. */
+function mp_prueba_dias($cfg) { return max(0, min(30, (int)($cfg['prueba_dias'] ?? 0))); }
+function aplicar_prueba($email, $refExt, $dias) {
+    $tx = 'mt' . substr(hash('sha256', $refExt), 0, 20);
+    return con_archivo('premium.json', function ($p) use ($email, $dias, $tx) {
+        $x = $p[$email] ?? ['hasta' => 0, 'tx' => []]; $ahora = time();
+        if (in_array($tx, $x['tx'] ?? [], true)) return [$p, 'ya contado'];
+        $x['hasta'] = max($x['hasta'] ?? 0, $ahora + ($dias + 1) * 86400);
+        $x['plan'] = 'anual'; $x['estado'] = 'activa'; $x['fuente'] = 'mercadopago'; $x['prueba'] = $ahora;
+        $x['tx'] = array_slice(array_merge($x['tx'] ?? [], [$tx]), -40); $x['act'] = $ahora;
+        $p[$email] = $x; return [$p, 'prueba'];
+    });
+}
+/* Estado de una suscripción: si está autorizada da la prueba; anota el evento como los demás cobros. */
+function mp_suscripcion($pre, $cfg) {
+    $refExt = (string)($pre['external_reference'] ?? ''); [$email, $plan] = ref_leer($refExt); $email = strtolower((string)$email);
+    $st = strtolower((string)($pre['status'] ?? ''));
+    $dias = (int)($pre['auto_recurring']['free_trial']['frequency'] ?? 0) ?: mp_prueba_dias($cfg);
+    con_archivo('mp_eventos.json', function ($l) use ($pre, $email, $st) {
+        $l[] = ['t' => time(), 'pago' => 'sus:' . ($pre['id'] ?? ''), 'email' => $email, 'plan' => 'anual', 'estado' => 'suscripcion/' . $st, 'monto' => 0];
+        return [array_slice($l, -300), true];
+    });
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return 'sin referencia';
+    return $st === 'authorized' ? aplicar_prueba($email, $refExt, $dias) : $st;
+}
+
 /* ---------- webhook ---------- */
 if (isset($_GET['hook'])) {
     if (empty($cfg['access_token'])) salir(['ok' => false], 503);
@@ -94,6 +123,28 @@ if (isset($_GET['hook'])) {
         if ($code === 404) salir(['ok' => true, 'nota' => 'no existe']);
         if ($code !== 200 || !$pago) salir(['ok' => false, 'error' => 'consulta'], 502);
         $st = (string)($pago['status'] ?? ''); $refExt = (string)($pago['external_reference'] ?? ''); $monto = $pago['transaction_amount'] ?? null; $cobro = 'pago:' . $id;
+    } elseif (in_array($tipo, ['subscription_preapproval', 'preapproval'], true) && preg_match('/^[A-Za-z0-9_-]{4,64}$/', $id)) {
+        [$code, $pre] = mp_api('GET', '/preapproval/' . rawurlencode($id), $cfg);
+        if ($code === 404) salir(['ok' => true, 'nota' => 'no existe']);
+        if ($code !== 200 || !$pre) salir(['ok' => false, 'error' => 'consulta'], 502);
+        salir(['ok' => true, 'estado' => mp_suscripcion($pre, $cfg)]);
+    } elseif (in_array($tipo, ['subscription_authorized_payment', 'authorized_payment'], true) && preg_match('/^\d+$/', $id)) {
+        // cobro de la suscripción (al terminar la prueba y después cada año): suma 366 días al Premium
+        [$code, $ap] = mp_api('GET', '/authorized_payments/' . $id, $cfg);
+        if ($code === 404) salir(['ok' => true, 'nota' => 'no existe']);
+        if ($code !== 200 || !$ap) salir(['ok' => false, 'error' => 'consulta'], 502);
+        $preId = (string)($ap['preapproval_id'] ?? ''); $refExt = (string)($ap['external_reference'] ?? '');
+        if ($refExt === '' && $preId !== '') { [$c2, $pre] = mp_api('GET', '/preapproval/' . rawurlencode($preId), $cfg); $refExt = (string)($pre['external_reference'] ?? ''); }
+        $ps = strtolower((string)($ap['payment']['status'] ?? ($ap['status'] ?? '')));
+        $st = $ps === 'approved' || $ps === 'processed' ? 'approved' : (in_array($ps, ['refunded', 'charged_back'], true) ? $ps : $ps);
+        $monto = $ap['transaction_amount'] ?? null; $cobro = 'cuota:' . $id; $refExt = $refExt . '#' . $id;   // una marca por cada cobro anual
+        [$email, $plan] = ref_leer(explode('#', $refExt)[0]); $email = strtolower((string)$email); $plan = 'anual';
+        con_archivo('mp_eventos.json', function ($l) use ($cobro, $email, $plan, $st, $monto) {
+            $l[] = ['t' => time(), 'pago' => $cobro, 'email' => $email, 'plan' => $plan, 'estado' => $st, 'monto' => $monto];
+            return [array_slice($l, -300), true];
+        });
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) salir(['ok' => true, 'nota' => 'sin referencia']);
+        salir(['ok' => true, 'estado' => aplicar($email, 'anual', $st, $refExt)]);
     } else {
         salir(['ok' => true, 'nota' => 'ignorado']);
     }
@@ -119,6 +170,10 @@ if (($e['acao'] ?? '') === 'verificar') {   // respaldo del webhook: la app preg
     });
     $out = [];
     foreach ($refs as $ref => $pl) {
+        if (strpos((string)$pl, 'anual') === 0 && mp_prueba_dias($cfg)) {   // anual con prueba: es una suscripción
+            [$c3, $bs] = mp_api('GET', '/preapproval/search?external_reference=' . rawurlencode($ref), $cfg);
+            foreach (($c3 === 200 ? ($bs['results'] ?? []) : []) as $pre) if (strtolower((string)($pre['status'] ?? '')) === 'authorized') { $out[] = mp_suscripcion($pre, $cfg); continue 2; }
+        }
         [$code, $b] = mp_api('GET', '/v1/payments/search?sort=date_created&criteria=desc&external_reference=' . rawurlencode($ref), $cfg);
         if ($code !== 200) continue;
         foreach (($b['results'] ?? []) as $pg) {
@@ -138,6 +193,21 @@ $titulo = 'Alerta Sur Premium — ' . $PLANES[$plan]['nombre'];
 $ref = ref_nueva($email, $plan);
 $OK = 'https://avisosul.com/app/?pago=ok'; $MAL = 'https://avisosul.com/app/#premium';
 $url = null; $det = null;
+
+if ($plan === 'anual' && mp_prueba_dias($cfg) && empty($e['directo'])) {
+    $dias = mp_prueba_dias($cfg);
+    $sus = [
+        'reason' => 'Alerta Sur Premium — Anual (' . $dias . ' días gratis)', 'external_reference' => $ref, 'payer_email' => $email,
+        'back_url' => $OK, 'status' => 'pending',
+        'auto_recurring' => ['frequency' => 12, 'frequency_type' => 'months', 'transaction_amount' => round($monto, 2), 'currency_id' => 'ARS',
+                             'free_trial' => ['frequency' => $dias, 'frequency_type' => 'days']],
+        'notification_url' => 'https://avisosul.com/api/mercadopago.php?hook=1',
+    ];
+    [$code, $r] = mp_api('POST', '/preapproval', $cfg, $sus);
+    if ($code < 300 && !empty($r['init_point'])) salir(['ok' => true, 'url' => $r['init_point'], 'prueba' => $dias]);
+    $det = $r['message'] ?? ('preapproval ' . $code);   // si Mercado Pago no acepta la suscripción, sigue con el pago único de siempre
+    con_archivo('mp_eventos.json', function ($l) use ($email, $det) { $l[] = ['t' => time(), 'pago' => 'sus:error', 'email' => $email, 'plan' => 'anual', 'estado' => 'suscripcion/error ' . mb_substr((string)$det, 0, 120), 'monto' => 0]; return [array_slice($l, -300), true]; });
+}
 
 if (($cfg['api'] ?? 'orders') !== 'preferences') {
     $m = number_format($monto, 2, '.', '');

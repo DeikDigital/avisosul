@@ -54,6 +54,7 @@ function m7_correr($enviar, $max) {
     if (!$enviar) { [$as, $tx] = m7_texto('ejemplo@correo.com'); return ['ok' => true, 'pendientes' => count($dest), 'enviados_antes' => $ya, 'asunto' => $as, 'texto' => $tx]; }
     $max = max(1, min(40, (int)$max)); $ok = 0; $fallo = 0;
     foreach (array_slice($dest, 0, $max) as $em) {
+        if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
         $ya2 = json_decode(@file_get_contents(dir_privado() . '/mail_7dias.json') ?: '{}', true) ?: []; if (!empty($ya2[$em]['ok'])) continue;   // otra tanda ya lo mandó
         [$as, $tx] = m7_texto($em);
         $r = (bool)enviar_mail($em, $as, $tx, 'Aviso Sul');
@@ -67,5 +68,7 @@ function m7_correr($enviar, $max) {
 /* CLI (agentes.sh, cada 10 min): manda de a 4 para no pasar el límite por hora del correo; cuando no quedan, no hace nada. */
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     [$dest] = m7_destinos(); if (!$dest) { echo "mail_7dias: terminado\n"; exit; }
+    if (!mail_masivo_ok()) { $q = mail_cupo(); echo "mail_7dias: esperando cupo del buzón ({$q['usados']} de {$q['limite']} en 24 h; reserva {$q['reserva']} para códigos y bienvenida)\n"; exit; }
     $r = m7_correr(true, 4); echo "mail_7dias: {$r['enviados']} ok, {$r['fallidos']} fallo, {$r['pendientes']} pendientes\n";
+    if (!$r['enviados'] && $r['fallidos'] && $r['pendientes'] > 0) exit(3);   // correo trabado: el control de la tarea lo marca en rojo
 }
