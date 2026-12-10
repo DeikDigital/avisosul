@@ -117,7 +117,9 @@ if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador
         $x = $o['ult'] ?? ($o['pri'] ?? null); if (!$x) return 'sin dato (cuentas viejas)';
         $s = $x['src'] ?? 'directo'; $c = $x['camp'] ?? ''; $p = trim((string)($x['pag'] ?? ''), '/');
         // la página de entrada (/rosario, /londrina…) separa las ciudades aunque los anuncios compartan el mismo utm_campaign
-        return $s . ($c ? ' · ' . $c : '') . ($p && $p !== 'app' && $p !== 'app.html' ? ' · /' . $p : '');
+        // utm_content = nombre del anuncio (url_tags de Meta: utm_content={{ad.name}})
+        $a = trim((string)($x['ad'] ?? ''));
+        return $s . ($c ? ' · ' . $c : '') . ($a ? ' · ' . $a : '') . ($p && $p !== 'app' && $p !== 'app.html' ? ' · /' . $p : '');
     };
     $g = []; $vistos = [];
     $sumar = function ($em, $t, $o) use (&$g, &$vistos, $clave, $prem, $ini, $desde) {
