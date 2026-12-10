@@ -693,6 +693,11 @@ if ($acao === 'mp_cuotas') {   // cuántas cuotas sin interés ofrece Mercado Pa
     $c = leer('mercadopago.json'); $c['cuotas_sin_interes'] = $n; escribir('mercadopago.json', $c);
     salir(['ok' => true, 'cuotas' => $n]);
 }
+if ($acao === 'mp_prueba') {   // días gratis del anual en Argentina (suscripción con tarjeta de Mercado Pago); 0 = apagado, el anual vuelve a ser pago único
+    $n = (int)($e['dias'] ?? -1);
+    if ($n >= 0) { if ($n > 30) salir(['ok' => false, 'error' => 'dias'], 400); $c = leer('mercadopago.json'); $c['prueba_dias'] = $n; escribir('mercadopago.json', $c); }
+    salir(['ok' => true, 'dias' => (int)(leer('mercadopago.json')['prueba_dias'] ?? 0)]);
+}
 if ($acao === 'oferta_mail') {   // oferta del anual AR por mail: {config:{activa,precio,hasta:'2026-12-12T23:59:59-03:00',dia:'2026-12-09'}} la guarda; sin config, muestra cuántos y los textos
     require_once __DIR__ . '/mail_premium.php';
     if (isset($e['config'])) {

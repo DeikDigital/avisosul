@@ -236,6 +236,9 @@
       <label for="mAt">Access Token de producción <span id="mAtV" class="mut"></span></label><input id="mAt" autocomplete="off" placeholder="APP_USR-…  (vacío = conservar el guardado)">
       <label for="mWs">Clave secreta de Webhooks (opcional) <span id="mWsV" class="mut"></span></label><input id="mWs" autocomplete="off" placeholder="vacío = conservar la guardada">
       <button id="gMp">Verificar y guardar Mercado Pago</button> <p id="mSt" class="mut"></p>
+      <h2 style="margin-top:16px;font-size:15px">Anual con días gratis (suscripción con tarjeta)</h2>
+      <p class="mut">Con más de 0 días, el plan anual de Argentina se paga como suscripción de Mercado Pago: la persona carga la tarjeta, tiene Premium esos días gratis y Mercado Pago cobra al terminar la prueba, y después cada año, salvo que cancele. En 0 el anual vuelve a ser pago único. En Mercado Pago Developers → Webhooks tienen que estar marcados "Planes y suscripciones".</p>
+      <label>Días gratis <input id="mpPrD" type="number" min="0" max="30" step="1" style="width:70px"></label> <button id="gMpPr">Guardar</button> <span id="mpPrSt" class="mut"></span>
       <h2 style="margin-top:16px;font-size:15px">Últimos pagos de Mercado Pago</h2><table id="tMp"></table>
     </section>
 
@@ -329,6 +332,8 @@
   $('gHm').onclick=function(){var ex={};document.querySelectorAll('#sinPlan select').forEach(function(s){if(s.value)ex[s.dataset.o]=s.value});$('hSt').textContent='Guardando…';
     api('/api/admin.php',{acao:'hotmart',token:tok,hottok:$('hHot').value.trim(),checkout:{mensal:$('hM').value.trim(),temporada:$('hT').value.trim(),anual:$('hA').value.trim()},prueba_dias:+$('hPr').value||0,extra:ex}).then(function(j){
       $('hSt').innerHTML=j.ok?'<span class="ok">Guardado. Códigos reconocidos: '+Object.keys(j.planes||{}).join(', ')+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('hHot').value='';estado()}})};
+  function mpPr(x){api('/api/admin.php',Object.assign({acao:'mp_prueba',token:tok},x||{})).then(function(j){if(!j.ok){$('mpPrSt').textContent='No se pudo guardar.';return}$('mpPrD').value=j.dias;$('mpPrSt').textContent=j.dias?'Prendido: el anual arranca con '+j.dias+' días gratis.':'Apagado: el anual es pago único.'})}
+  $('gMpPr').onclick=function(){mpPr({dias:+$('mpPrD').value||0})};setTimeout(function(){if(tok)mpPr()},1500);
   $('gMp').onclick=function(){$('mSt').textContent='Verificando con Mercado Pago…';
     api('/api/admin.php',{acao:'mp',token:tok,access_token:$('mAt').value.trim(),webhook_secret:$('mWs').value.trim()}).then(function(j){
       $('mSt').innerHTML=j.ok?'<span class="ok">Guardado. Cuenta: '+(j.cuenta||'')+'</span>':'<span class="err">'+(ERR[j.error]||'No se pudo guardar.')+'</span>';if(j.ok){$('mAt').value='';$('mWs').value='';estado()}})};
