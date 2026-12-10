@@ -65,13 +65,19 @@ function brevo_cupo() {
         $d['n']++; return [$d, true];
     });
 }
-function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul') {
+function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul', $html = null) {
     $f = dir_privado() . '/smtp.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     $fb = dir_privado() . '/brevo.json'; $b = file_exists($fb) ? (json_decode(file_get_contents($fb), true) ?: []) : [];
     $de = 'contato@avisosul.com'; $sub = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
     $nom = '=?UTF-8?B?' . base64_encode($nombre) . '?=';
     $id = bin2hex(random_bytes(8)) . '@avisosul.com';
     $msg = "From: $nom <$de>\r\nTo: <$para>\r\nSubject: $sub\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto));
+    if ($html !== null) {   // texto + HTML (el HTML lleva el contador de aperturas): multipart/alternative
+        $bd = 'as' . bin2hex(random_bytes(8));
+        $msg = "From: $nom <$de>\r\nTo: <$para>\r\nSubject: $sub\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$bd\"\r\n\r\n"
+            . "--$bd\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto))
+            . "--$bd\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$bd--\r\n";
+    }
     // 1) Brevo, si está cargado y queda cupo del día
     if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa']) && brevo_cupo()) {
         if (smtp_mandar('smtp-relay.brevo.com', $b['usuario'], $b['clave'], $de, $para, $msg)) return true;
@@ -131,3 +137,40 @@ function nv_premium($tok, $n) {
     return ['hasta' => (int)$x['hasta'], 'plan' => $x['plan'] ?? 'premium', 'estado' => $x['estado'] ?? '', 'pendiente' => $x['pendiente'] ?? null];
 }
 
+/* ---- Seguimiento de mails masivos (Deik, 10/12/2026): aperturas (imagen invisible) y clics (el link pasa por /api/m.php).
+   Cada destinatario lleva un código corto (firma del email), no el email. Registro en datos_privados/mail_stats.json:
+   {campaña: {o: {código: [primera, veces]}, c: {código: [primera, veces]}}}. Ojo: Apple Mail precarga las imágenes,
+   así que las aperturas cuentan de más; los clics son el dato firme. */
+function ms_clave() { $f = dir_privado() . '/mail_stats_clave.txt'; if (!file_exists($f)) file_put_contents($f, bin2hex(random_bytes(16))); return trim(file_get_contents($f)); }
+function ms_cod($em) { return substr(hash_hmac('sha256', strtolower(trim($em)), ms_clave()), 0, 12); }
+function ms_firma($camp, $k, $u) { return substr(hash_hmac('sha256', "$camp|$k|$u", ms_clave()), 0, 10); }
+/* Suma un envío con seguimiento a la campaña (para calcular tasas). */
+function ms_enviado($camp) { con_archivo('mail_stats.json', function ($d) use ($camp) { $d[$camp]['e'] = ($d[$camp]['e'] ?? 0) + 1; return [$d, true]; }); }
+/* Resumen por campaña: enviados con seguimiento, aperturas y clics únicos y totales. */
+function ms_resumen() {
+    $d = json_decode(@file_get_contents(dir_privado() . '/mail_stats.json') ?: '{}', true) ?: []; $out = [];
+    foreach ($d as $camp => $x) {
+        $e = (int)($x['e'] ?? 0); $o = count($x['o'] ?? []); $c = count($x['c'] ?? []);
+        $out[$camp] = ['enviados' => $e, 'abrieron' => $o, 'clic' => $c,
+            'aperturas_total' => array_sum(array_map(fn($v) => $v[1], $x['o'] ?? [])), 'clics_total' => array_sum(array_map(fn($v) => $v[1], $x['c'] ?? [])),
+            'tasa_apertura' => $e ? round(100 * $o / $e, 1) : null, 'tasa_clic' => $e ? round(100 * $c / $e, 1) : null];
+    }
+    return $out;
+}
+/* Devuelve [texto, html] con los links de avisosul.com / hailahead.com rastreados (salvo la baja) y la imagen de apertura. */
+function ms_preparar($texto, $camp, $em) {
+    $camp = preg_replace('/[^a-z0-9_]/', '', strtolower($camp)); $k = ms_cod($em); $B = 'https://avisosul.com/api/m.php';
+    $rastro = function ($u) use ($camp, $k, $B) {
+        if (strpos($u, 'bienvenida.php?baja=') !== false) return $u;
+        $b = rtrim(strtr(base64_encode($u), '+/', '-_'), '=');
+        return "$B?c=$camp&k=$k&u=$b&s=" . ms_firma($camp, $k, $u);
+    };
+    $re = '#https://(?:www\.)?(?:avisosul|hailahead)\.com/[^\s<>"]*#';
+    $tx = preg_replace_callback($re, fn($m) => $rastro($m[0]), $texto);
+    $h = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+    $h = preg_replace_callback('#https://(?:www\.)?(?:avisosul|hailahead)\.com/[^\s<>"]*#', function ($m) use ($rastro) {
+        $u = html_entity_decode($m[0], ENT_QUOTES, 'UTF-8'); return '<a href="' . htmlspecialchars($rastro($u), ENT_QUOTES) . '">' . $m[0] . '</a>'; }, $h);
+    $html = '<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1b2430">'
+          . nl2br($h) . '<img src="' . "$B?o=$camp&amp;k=$k" . '" width="1" height="1" alt="" style="display:block;border:0"></body></html>';
+    return [$tx, $html];
+}

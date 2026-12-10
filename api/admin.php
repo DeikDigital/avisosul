@@ -810,6 +810,9 @@ if ($acao === 'mail_premium') {   // mail "lo nuevo de Premium" a registrados: {
     if (!empty($e['vista'])) { [$as, $tx] = mp_texto('ejemplo@correo.com', (string)$e['vista']); salir(['ok' => true, 'asunto' => $as, 'texto' => $tx]); }
     salir(mp_correr(false, 0));
 }
+if ($acao === 'mail_stats') {   // aperturas y clics de los mails masivos con seguimiento (desde el 10/12/2026), por campaña
+    salir(['ok' => true, 'campanas' => ms_resumen(), 'nota' => 'Las aperturas cuentan de más (Apple Mail precarga las imágenes) o de menos (Gmail a veces las bloquea); los clics son el dato firme.']);
+}
 if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Brasil: {enviar:false} cuenta, {enviar:true,max} manda tanda
     require_once __DIR__ . '/mail_7dias.php';
     salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));

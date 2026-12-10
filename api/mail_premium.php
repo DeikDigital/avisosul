@@ -158,7 +158,7 @@ function mo_correr($max) {
     $ok = 0; $fallo = 0;
     foreach (array_slice(mo_destinos(), 0, max(1, min(40, (int)$max))) as $em) {
         if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
-        [$as, $tx] = mo_texto($em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur');
+        [$as, $tx] = mo_texto($em); [$tx, $ht] = ms_preparar($tx, 'oferta_ar', $em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur', $ht); if ($r) ms_enviado('oferta_ar');
         con_archivo('mail_oferta.json', function ($d) use ($em, $r) { $d[$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
         $r ? $ok++ : $fallo++; if ($fallo >= 3 && !$ok) break;
     }
@@ -196,7 +196,9 @@ function mp_correr($enviar, $max) {
         if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
         if (!empty(mp_estado()['enviados'][$em]['ok'])) continue;
         [$as, $tx] = mp_texto($em, $pa);
-        $r = (bool)enviar_mail($em, $as, $tx, $pa === 'br' ? 'Aviso Sul' : ($pa === 'en' ? 'Hail Ahead' : 'Alerta Sur'));
+        [$tx, $ht] = ms_preparar($tx, 'premium_' . preg_replace('/[^a-z]/', '', $pa), $em);
+        $r = (bool)enviar_mail($em, $as, $tx, $pa === 'br' ? 'Aviso Sul' : ($pa === 'en' ? 'Hail Ahead' : 'Alerta Sur'), $ht);
+        if ($r) ms_enviado('premium_' . preg_replace('/[^a-z]/', '', $pa));
         con_archivo('mail_premium.json', function ($d) use ($em, $r) { $d['enviados'][$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
         $r ? $ok++ : $fallo++;
         if ($fallo >= 3 && !$ok) break;
