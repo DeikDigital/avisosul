@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Aviso Sul · Vista en vivo (prototipo)</title>
+<link rel="stylesheet" href="/admin/sala/leaflet.css">
+<style>
+/* Prototipo: vista en vivo para el usuario, armada con las piezas de la sala de control (mapa, rayos GOES-19, lluvia satelital)
+   y de la app (ciudad, hora a hora, avisos, Nimbus). No está enlazada desde la app: se abre solo con la URL. */
+@font-face{font-family:Bricolage;src:url(/admin/sala/bricolage.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+:root{--cielo:#101a2e;--cielo2:#14183a;--panel:rgba(16,24,44,.72);--hair:rgba(233,241,248,.10);--hielo:#eef1fb;--bruma:#a3abd6;--mut:#8f9cc0;
+  --rayo:#ffe45c;--ok:#6fe3c1;--n1:#ffc94a;--n2:#ff8a3c;--n3:#ff4d5e;--acc:#ffb321;--r:18px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{color:var(--hielo);font:400 15px/1.35 Bricolage,system-ui,sans-serif;background:linear-gradient(160deg,var(--cielo),#1b1540);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.num{font-stretch:82%;letter-spacing:-.02em}
+#map{background:transparent}.leaflet-container{background:transparent;font:inherit}
+.leaflet-control-attribution{background:rgba(10,16,30,.55)!important;color:#7f8bb0!important;font-size:10px}.leaflet-control-attribution a{color:#9aa6cc}
+
+/* ---------- celular: todo en una columna ---------- */
+.app{max-width:520px;margin:0 auto;padding:12px 14px 110px;display:flex;flex-direction:column}
+.lado{display:contents}.mapa{order:1}.tit,.horas,.nota{order:2}
+.stll{filter:blur(3px) saturate(.85)}
+.globo.fuera{display:none}
+.top{display:flex;align-items:center;gap:10px}
+.top img{width:30px;height:30px}
+.ciudad{flex:1;display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--hair);background:rgba(233,241,248,.04);font-weight:650;font-size:18px;text-align:left}
+.ciudad small{font-weight:400;color:var(--mut);font-size:13px;margin-left:auto}
+.ciudad::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-3px);margin-left:4px}
+.lista{display:none;margin-top:8px;padding:6px;border-radius:14px;border:1px solid var(--hair);background:#141f38;max-height:260px;overflow:auto}
+.lista.on{display:block}
+.lista button{display:flex;width:100%;justify-content:space-between;padding:10px 12px;border-radius:10px;font-size:15px}
+.lista button:hover,.lista button.sel{background:rgba(233,241,248,.07)}
+.lista button i{font-style:normal;width:10px;height:10px;border-radius:50%;align-self:center;background:var(--ok)}
+.lista button i.n1{background:var(--n1)}.lista button i.n2{background:var(--n2)}.lista button i.n3{background:var(--n3)}
+
+.ahora{display:flex;align-items:center;gap:14px;margin:16px 2px 12px}
+.ahora .ico{font-size:44px;line-height:1}
+.ahora .t{font-size:56px;font-weight:700;line-height:.9}
+.ahora .d{color:var(--bruma);font-size:14px}.ahora .d b{display:block;color:var(--hielo);font-size:17px;font-weight:600;margin-bottom:2px}
+
+.riesgo{position:relative;display:flex;gap:14px;align-items:center;padding:16px;border-radius:var(--r);background:rgba(111,227,193,.08);border:1px solid rgba(111,227,193,.35);overflow:hidden}
+.riesgo .sem{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(111,227,193,.16)}
+.riesgo .nv{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ok);font-weight:700}
+.riesgo h2{margin:2px 0 2px;font-size:21px;line-height:1.15;font-weight:700}
+.riesgo p{margin:0;color:var(--bruma);font-size:13.5px}
+.riesgo.n1{background:rgba(255,201,74,.09);border-color:rgba(255,201,74,.45)}.riesgo.n1 .sem{background:rgba(255,201,74,.18)}.riesgo.n1 .nv{color:var(--n1)}
+.riesgo.n2{background:rgba(255,138,60,.11);border-color:rgba(255,138,60,.55)}.riesgo.n2 .sem{background:rgba(255,138,60,.2)}.riesgo.n2 .nv{color:var(--n2)}
+.riesgo.n3{background:rgba(255,77,94,.12);border-color:rgba(255,77,94,.6)}.riesgo.n3 .sem{background:rgba(255,77,94,.22)}.riesgo.n3 .nv{color:var(--n3)}
+.riesgo.n3::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--n3);animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{opacity:.15}}
+
+.mapa{position:relative;margin-top:12px;height:min(56vh,440px);border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:#0d1628}
+.mapa #map{position:absolute;inset:0}
+.capas{position:absolute;z-index:500;left:10px;bottom:10px;display:flex;gap:6px}
+.capas button{height:34px;padding:0 12px;border-radius:999px;background:rgba(12,18,34,.78);border:1px solid var(--hair);font-size:13px;font-weight:600;color:var(--mut);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.capas button.on{color:var(--hielo);border-color:rgba(255,228,92,.55);box-shadow:0 0 0 1px rgba(255,228,92,.2) inset}
+.capas button span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#4f86ff}.capas button.ry span{background:var(--rayo)}
+.ubic{position:absolute;z-index:500;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(12,18,34,.78);border:1px solid var(--hair);font-size:16px}
+.fresco{position:absolute;z-index:500;left:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(12,18,34,.78);font-size:11.5px;color:var(--bruma);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fresco i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;animation:late 2s infinite}
+
+.horas{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.horas::-webkit-scrollbar{display:none}
+.horas div{flex:1 0 58px;text-align:center;padding:10px 4px;border-radius:14px;background:rgba(233,241,248,.04);border:1px solid var(--hair)}
+.horas small{display:block;color:var(--mut);font-size:12px}.horas em{display:block;font-style:normal;font-size:21px;margin:3px 0}
+.horas b{font-size:17px}.horas span{display:block;font-size:11.5px;color:#7fb2ff;margin-top:2px}.horas span.al{color:var(--n1)}
+.tit{margin:18px 2px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.nota{margin:14px 2px 0;font-size:11.5px;color:#76809f}
+
+/* Nimbus: la nube del logo, flota y habla según el riesgo */
+.nimbus{position:fixed;z-index:900;right:14px;bottom:16px;display:flex;align-items:flex-end;gap:8px;max-width:calc(100% - 28px)}
+.globo{max-width:250px;padding:11px 13px;border-radius:16px 16px 4px 16px;background:#f4f6fc;color:#18203a;font-size:13.5px;line-height:1.3;box-shadow:0 10px 30px rgba(0,0,0,.35);transform-origin:100% 100%;animation:entra .35s ease-out}
+.globo b{color:#0d1530}.globo button{display:block;margin-top:7px;font-weight:700;font-size:13px;color:#b5590a}
+@keyframes entra{from{opacity:0;transform:scale(.85)}}
+.nube{flex:0 0 auto;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#2b3a66,#151d38);border:1px solid rgba(233,241,248,.18);box-shadow:0 8px 26px rgba(0,0,0,.4);animation:flota 3.2s ease-in-out infinite}
+.nube img{width:54px;height:54px}
+@keyframes flota{50%{transform:translateY(-6px)}}
+.nimbus.alerta .nube{box-shadow:0 0 0 3px rgba(255,138,60,.55),0 8px 26px rgba(0,0,0,.4);animation:flota 3.2s ease-in-out infinite,tiembla .5s 3}
+@keyframes tiembla{25%{margin-left:-3px}75%{margin-left:3px}}
+
+/* marcadores del mapa */
+.yo{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #4f86ff;box-shadow:0 0 0 6px rgba(79,134,255,.25)}
+.yo::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(79,134,255,.6);animation:onda 2s ease-out infinite}
+@keyframes onda{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.leaflet-popup-content-wrapper{background:#141f38;color:var(--hielo);border-radius:12px}.leaflet-popup-tip{background:#141f38}
+.leaflet-popup-content{margin:10px 12px;font-size:13px}.leaflet-popup-content b{color:var(--rayo)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mut)}
+
+/* ---------- escritorio: el mapa ocupa todo, el resumen va en un panel al costado (como la sala) ---------- */
+@media (min-width:900px){
+  body{overflow:hidden}
+  .app{max-width:none;margin:0;padding:0;height:100vh;display:block}
+  .mapa{position:fixed;inset:0;margin:0;height:auto;border:0;border-radius:0}
+  .lado{display:block;position:fixed;z-index:600;top:18px;left:18px;bottom:18px;width:380px;padding:18px;border-radius:22px;background:var(--panel);border:1px solid var(--hair);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:auto;scrollbar-width:thin}
+  .capas{left:416px;bottom:24px}.fresco{left:416px;top:24px}.ubic{right:24px;bottom:120px}
+  .horas{flex-wrap:wrap}.horas div{flex:1 0 calc(33% - 8px)}
+  .nimbus{right:24px;bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="lado">
+    <div class="top">
+      <img src="/assets/logo-nube-96.png" alt="Aviso Sul">
+      <button class="ciudad" id="ciudadBtn" aria-expanded="false"><span id="ciudadN">…</span><small id="hora"></small></button>
+    </div>
+    <div class="lista" id="lista"></div>
+
+    <div class="ahora">
+      <div class="ico" id="wxIco">⛅</div>
+      <div class="t num" id="wxT">–°</div>
+      <div class="d"><b id="wxTxt">…</b><span id="wxSub"></span></div>
+    </div>
+
+    <div class="riesgo" id="riesgo">
+      <div class="sem" id="rSem">✓</div>
+      <div><div class="nv" id="rNv">Tranquilo</div><h2 id="rTit">Sin tormentas cerca</h2><p id="rSub"></p></div>
+    </div>
+
+    <p class="tit">Próximas horas</p>
+    <div class="horas" id="horas"></div>
+    <p class="nota">Rayos: satélite GOES-19 (NOAA). Lluvia: radar en Brasil y estimación por satélite en el resto. Pronóstico: MET Norway. La llegada de una tormenta es una estimación, no una certeza.</p>
+  </div>
+
+  <div class="mapa">
+    <div id="map"></div>
+    <div class="fresco" id="fresco"><i></i>En vivo</div>
+    <div class="capas">
+      <button class="on" data-c="lluvia"><span></span>Lluvia</button>
+      <button class="on ry" data-c="rayos"><span></span>Rayos</button>
+    </div>
+    <button class="ubic" id="ubic" title="Volver a mi ciudad">◎</button>
+  </div>
+</div>
+
+<div class="nimbus" id="nimbus">
+  <div class="globo" id="globo"></div>
+  <button class="nube" id="nube" aria-label="Nimbus"><img src="/assets/nube-asistente.webp?v=3" alt=""></button>
+</div>
+
+<script src="/admin/sala/leaflet.js"></script>
+<script>
+(function(){
+  var RAMA='https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/';
+  var $=function(i){return document.getElementById(i)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var hm=function(t){var d=new Date(t*1000);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
+  var qs=new URLSearchParams(location.search);
+  var CIU=[],C=null,RY=null,LL=null,TI=null,AV=[],CAP={lluvia:true,rayos:true};
+  var escritorio=matchMedia('(min-width:900px)').matches;
+
+  /* ---- mapa con el mismo estilo de la sala ---- */
+  var map=L.map('map',{zoomControl:false,zoomSnap:.25,attributionControl:true,renderer:L.canvas()}).setView([-25.5,-54.6],8);
+  [['lluvia',410],['ryP',430]].forEach(function(p){var e=map.createPane(p[0]);e.style.zIndex=p[1];e.style.pointerEvents='none'});
+  var RYR=L.canvas({pane:'ryP'});
+  map.attributionControl.setPrefix('').addAttribution('Mapa: Natural Earth');
+  fetch('/admin/sala/mapa.json').then(function(r){return r.json()}).then(function(g){L.geoJSON(g,{interactive:false,style:function(f){
+    if(f.properties.k==='p')return{color:'#2f4462',weight:1.1,fill:true,fillColor:'#15253b',fillOpacity:1};
+    return{color:'#263a55',weight:.6,opacity:.5,fill:false}}}).addTo(map).bringToBack()});
+  var capaLl=null,capaRy=null,capaYo=null;
+  function sitio(){if(!C)return;var off=escritorio?[-200,0]:[0,0];map.setView([C.lat,C.lon],escritorio?7:6.75,{animate:false});if(escritorio)map.panBy(off,{animate:false})}
+
+  /* ---- distancia y llegada: mismo criterio que api/llegada.php ---- */
+  function km(a1,o1,a2,o2){var p=Math.PI/180;return 6371*Math.hypot((o2-o1)*p*Math.cos((a1+a2)/2*p),(a2-a1)*p)}
+  var DIRS={N:0,NE:45,E:90,SE:135,S:180,SO:225,O:270,NO:315};
+  function llegada(lat,lon,ts){var mejor=null;(ts||[]).forEach(function(t){var d0=km(lat,lon,t.lat,t.lon),rad=+t.radio||10;if(d0>250)return;
+      if(d0<=Math.max(15,rad)&&(t.n10||0)>=5){if(!mejor||!mejor.ya)mejor={min:0,km:Math.round(d0),ya:true,vel:t.vel,hacia:t.hacia,gr:t.gr};return}
+      if(mejor&&mejor.ya)return;if(!t.vel||rad>60)return;var p=Math.cos(lat*Math.PI/180),vx,vy;
+      if(t.dlat!=null){vx=t.dlon*111*p;vy=t.dlat*111}else{var a=(DIRS[t.hacia]||0)*Math.PI/180;vx=t.vel*Math.sin(a);vy=t.vel*Math.cos(a)}
+      var v2=vx*vx+vy*vy;if(v2<=0)return;var rx=(lon-t.lon)*111*p,ry=(lat-t.lat)*111,tc=(rx*vx+ry*vy)/v2;if(tc<=0||tc>2)return;
+      if(Math.hypot(rx-vx*tc,ry-vy*tc)>25+rad*.5)return;var b=Math.max(0,tc-rad/t.vel),x={min:Math.round(b*60/5)*5,km:Math.round(d0),vel:t.vel,hacia:t.hacia,gr:t.gr};
+      if(!mejor||x.min<mejor.min)mejor=x});return mejor}
+  var HACIA={N:'el norte',NE:'el noreste',E:'el este',SE:'el sureste',S:'el sur',SO:'el suroeste',O:'el oeste',NO:'el noroeste'};
+
+  /* ---- riesgo: un solo número de 0 a 3 con avisos oficiales + rayos + tormenta en camino ---- */
+  function avisosVigentes(){var n=Date.now();return(AV||[]).filter(function(a){return(!a.desde||Date.parse(a.desde)<=n)&&(!a.hasta||Date.parse(a.hasta)>=n)})}
+  function riesgo(){var r={n:0,ico:'✓',nv:'Tranquilo',tit:'Sin tormentas cerca',sub:'No hay rayos a menos de 40 km ni avisos oficiales.',nimbus:''};
+    var cr=RY&&RY.ciudades&&RY.ciudades[C.slug],av=avisosVigentes(),o={amarillo:1,naranja:2,rojo:3},na=0,aa=null;
+    av.forEach(function(a){if((o[a.nivel]||0)>na){na=o[a.nivel];aa=a}});
+    if(LL&&LL.ya){r={n:3,ico:'⚡',nv:'Ahora',tit:'Tormenta encima de '+C.nombre,sub:(cr?cr.n10+' rayos en 10 min, el más cerca a '+cr.km+' km. ':'')+'Quedate bajo techo.'}}
+    else if(cr&&cr.km<=20){r={n:3,ico:'⚡',nv:'Peligro',tit:'Rayos a '+cr.km+' km',sub:cr.n10+' rayos en los últimos 10 min. Evitá estar al aire libre.'}}
+    else if(LL){r={n:2,ico:'⛈️',nv:'Atención',tit:'Tormenta en camino',sub:'Podría llegar en ~'+LL.min+' min. Está a '+LL.km+' km'+(LL.hacia?' y va hacia '+HACIA[LL.hacia]:'')+(LL.vel?' a '+LL.vel+' km/h':'')+'.'}}
+    else if(cr){r={n:1,ico:'🌩️',nv:'Ojo',tit:'Rayos a '+cr.km+' km',sub:cr.n15+' rayos cerca en 15 min. Por ahora no viene hacia acá.'}}
+    if(na>r.n){r.n=na;r.nv='Aviso '+aa.nivel;r.ico=na===3?'⚠️':'⚠️'}
+    if(aa)r.sub+=' Aviso oficial: '+(aa.titulo_es||aa.titulo_pt)+'.';
+    r.nimbus=r.n>=3?'<b>¡Ojo!</b> '+r.tit.toLowerCase().replace(/^./,function(c){return c.toUpperCase()})+'. Guardá el auto y alejate de ventanas y árboles.':
+      r.n===2?'Se viene una tormenta, faltan <b>~'+(LL?LL.min:'?')+' min</b>. ¿Querés que te avise por WhatsApp cuando esté a 10 km?':
+      r.n===1?'Hay rayos cerca pero por ahora van para otro lado. Yo te sigo mirando el cielo ☁️':
+      '¡Todo tranqui en '+esc(C.nombre)+'! Si algo cambia, te aviso.';
+    return r}
+
+  function pinta(){if(!C)return;var r=riesgo(),e=$('riesgo');e.className='riesgo'+(r.n?' n'+r.n:'');$('rSem').textContent=r.ico;$('rNv').textContent=r.nv;$('rTit').textContent=r.tit;$('rSub').textContent=r.sub;
+    $('nimbus').classList.toggle('alerta',r.n>=2);$('globo').innerHTML=r.nimbus+(r.n>=2?'<button>Preguntale a Nimbus ›</button>':'');
+    var g=$('globo');g.classList.remove('fuera');g.style.animation='none';g.offsetHeight;g.style.animation='';clearTimeout(gT);if(r.n<3)gT=setTimeout(function(){g.classList.add('fuera')},9000);pintaLista()}
+  var gT=0;
+
+  /* ---- tiempo de la ciudad (los mismos datos que usa la app) ---- */
+  function tiempo(){fetch('/datos/'+C.slug+'_tiempo.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){TI=j;if(!j)return;
+      $('wxT').textContent=Math.round(j.temp)+'°';$('wxIco').textContent=(j.ahora&&j.ahora.ico)||'⛅';$('wxTxt').textContent=(j.ahora&&(j.ahora.es||j.ahora.pt))||'';
+      $('wxSub').textContent='Viento '+j.viento_kmh+' km/h · humedad '+j.humedad+'%';
+      $('horas').innerHTML=(j.horas||[]).slice(0,6).map(function(h){return '<div><small>'+esc(h.h)+'</small><em>'+esc(h.ico)+'</em><b class="num">'+Math.round(h.temp)+'°</b><span class="'+(h.prob>=60?'al':'')+'">'+h.prob+'% 💧</span></div>'}).join('')}).catch(function(){});
+    fetch('/datos/'+C.slug+'.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){AV=j&&j.avisos||[];pinta()}).catch(function(){})}
+
+  /* ---- rayos y tormentas (GOES-19) ---- */
+  function rayos(){fetch('/api/rayos.php').then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch(RAMA+'rayos.json?t='+Date.now()).then(function(r){return r.json()})}).then(function(j){if(!j)return;RY=j;
+      if(capaRy)map.removeLayer(capaRy);var g=L.layerGroup();
+      (j.rayos||[]).slice(0,3000).reverse().forEach(function(r){var nv=r[2]<=5;L.circleMarker([r[0],r[1]],{renderer:RYR,pane:'ryP',radius:nv?3.2:2,stroke:false,fillColor:nv?'#ffe45c':'#b9a45a',fillOpacity:nv?.95:.45,interactive:false}).addTo(g)});
+      (j.tormentas||[]).forEach(function(t){var c=L.circle([t.lat,t.lon],{radius:Math.max(8,t.radio)*1000,color:'#ffe45c',weight:1.2,opacity:.7,fillColor:'#ffe45c',fillOpacity:.04});
+        c.bindPopup('<b>Tormenta</b><br>'+t.n10+' rayos en 10 min'+(t.vel?'<br>Va hacia '+HACIA[t.hacia]+' a '+t.vel+' km/h':'<br>Casi quieta')+'<br>Está a '+Math.round(km(C.lat,C.lon,t.lat,t.lon))+' km de '+esc(C.nombre));c.addTo(g);
+        if(t.vel){var k=t.vel/111*.6,d={N:[1,0],NE:[.7,.7],E:[0,1],SE:[-.7,.7],S:[-1,0],SO:[-.7,-.7],O:[0,-1],NO:[.7,-.7]}[t.hacia]||[0,0];
+          L.polyline([[t.lat,t.lon],[t.lat+d[0]*k,t.lon+d[1]*k/Math.cos(t.lat*Math.PI/180)]],{renderer:RYR,pane:'ryP',color:'#ff8a3c',weight:2.5,opacity:.95,interactive:false}).addTo(g)}});
+      capaRy=g;if(CAP.rayos)g.addTo(map);LL=llegada(C.lat,C.lon,j.tormentas);
+      var min=Math.max(0,Math.round((Date.now()/1000-j.ultimo)/60));$('fresco').innerHTML='<i></i>Rayos de hace '+(min<1?'menos de 1':min)+' min';pinta()}).catch(function(){})}
+
+  /* ---- lluvia: estimación por satélite (todos los países) ---- */
+  function lluvia(){fetch(RAMA+'lluvia.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.b)return;
+      if(capaLl)map.removeLayer(capaLl);capaLl=L.imageOverlay(RAMA+'lluvia.png?t='+j.t,j.b,{pane:'lluvia',opacity:.6,className:'stll',attribution:'Lluvia y rayos: NOAA GOES-19'});if(CAP.lluvia)capaLl.addTo(map)}).catch(function(){})}
+
+  function yo(){if(capaYo)map.removeLayer(capaYo);capaYo=L.layerGroup([L.circle([C.lat,C.lon],{radius:40000,color:'#4f86ff',weight:1,dashArray:'4 6',fill:false,interactive:false}),
+      L.marker([C.lat,C.lon],{icon:L.divIcon({className:'',html:'<div class="yo"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false})]).addTo(map)}
+
+  /* ---- ciudades: lista corta, primero las que tienen rayos más cerca ---- */
+  function pintaLista(){var ry=RY&&RY.ciudades||{};var ls=CIU.slice().sort(function(a,b){var x=ry[a.slug]?ry[a.slug].km:999,y=ry[b.slug]?ry[b.slug].km:999;return x-y||a.nombre.localeCompare(b.nombre)}).slice(0,12);
+    $('lista').innerHTML=ls.map(function(c){var r=ry[c.slug],n=r?(r.km<=20?3:r.km<=30?2:1):0;return '<button data-s="'+c.slug+'" class="'+(c===C?'sel':'')+'">'+esc(c.nombre)+'<i class="'+(n?'n'+n:'')+'"></i></button>'}).join('')}
+  $('ciudadBtn').onclick=function(){var l=$('lista');l.classList.toggle('on');this.setAttribute('aria-expanded',l.classList.contains('on'))};
+  $('lista').onclick=function(e){var b=e.target.closest('button');if(!b)return;elegir(b.getAttribute('data-s'));$('lista').classList.remove('on')};
+  function elegir(s){C=CIU.filter(function(c){return c.slug===s})[0]||CIU[0];$('ciudadN').textContent=C.nombre;try{localStorage.setItem('vista-ciudad',C.slug)}catch(e){}
+    AV=[];yo();if(RY)LL=llegada(C.lat,C.lon,RY.tormentas);sitio();tiempo();pinta()}
+
+  document.querySelectorAll('.capas button').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-c');CAP[k]=!CAP[k];b.classList.toggle('on',CAP[k]);var l=k==='lluvia'?capaLl:capaRy;if(l){CAP[k]?l.addTo(map):map.removeLayer(l)}}});
+  $('ubic').onclick=sitio;
+  var frases=[],fi=0;
+  $('nube').onclick=function(){var r=riesgo();frases=[r.nimbus,'Tocá una tormenta del mapa y te cuento para dónde va.','Los puntitos amarillos son rayos de los últimos 15 minutos.','Lo azul es la lluvia que ve el satélite ahora.'];var g=$('globo');if(g.classList.contains('fuera')){fi=0;g.classList.remove('fuera')}else fi=(fi+1)%frases.length;g.innerHTML=frases[fi];clearTimeout(gT);gT=setTimeout(function(){g.classList.add('fuera')},9000);g.style.animation='none';g.offsetHeight;g.style.animation=''};
+
+  function reloj(){var d=new Date();$('hora').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}setInterval(reloj,15000);reloj();
+
+  fetch('/ciudades.json').then(function(r){return r.json()}).then(function(l){CIU=l.filter(function(c){return !c.solo_sala&&(c.pais==='ar'||c.pais==='br'||c.pais==='uy'||c.pais==='py')});
+    var s=qs.get('c');try{s=s||localStorage.getItem('vista-ciudad')}catch(e){}elegir(s||'foz');rayos();lluvia()});
+  setInterval(function(){rayos();lluvia()},3*60*1000);
+})();
+</script>
+</body>
+</html>
