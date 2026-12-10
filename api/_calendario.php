@@ -19,6 +19,10 @@ function calendario_paises($ahora = null) {
          'm' => [0, 2, 2, 2, 1, 1, 0, 0, 0, 1, 2, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
         ['c' => 'bo', 'n' => 'Bolivia', 'f' => '🇧🇴', 'app' => 'Alerta Sur', 'disp' => 'rayos', 'est' => 'abierto gratis',
          'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta (Santa Cruz)'],
+        // Chile (10/12/2026): Deik lo pidió solo para el control y monitoreo de la sala. Sin campañas ni venta por ahora.
+        // Temporada: sistemas frontales con lluvia y viento de mayo a agosto; tormentas del invierno altiplánico en el norte en enero y febrero.
+        ['c' => 'cl', 'n' => 'Chile', 'f' => '🇨🇱', 'app' => 'solo sala', 'disp' => 'rayos', 'est' => 'solo monitoreo',
+         'm' => [0, 1, 1, 0, 0, 1, 2, 2, 1, 0, 0, 0, 0], 'pago' => '—', 'falta' => 'solo monitoreo en la sala; sin campañas ni avisos oficiales automáticos'],
         ['c' => 'pe', 'n' => 'Perú norte y Ecuador', 'f' => '🇵🇪', 'app' => 'Alerta Sur', 'disp' => 'rayos (ampliar caja)', 'est' => 'a futuro',
          'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1], 'pago' => 'Paddle', 'falta' => 'ciudades, caja de rayos y textos con tú (ola 2, El Niño)'],
         ['c' => 'mz', 'n' => 'Mozambique y Angola', 'f' => '🇲🇿', 'app' => 'Aviso Sul (pt)', 'disp' => 'pronóstico', 'est' => 'a futuro',

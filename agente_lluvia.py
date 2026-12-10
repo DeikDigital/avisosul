@@ -14,10 +14,12 @@ import sys, re, json, math, time, datetime, urllib.request
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
 CAJA = (-56.0, 13.0, -82.0, -34.0)   # lat mín, lat máx, lon mín, lon máx
 ANCHO = 960                          # píxeles de la imagen (0,05° por píxel)
-T_MAX = 235.0                        # K: nubes más tibias que esto no se pintan
+T_MAX = 241.0                        # K: nubes más tibias que esto no se pintan (241 K ≈ 0,5 mm/h)
 
 # mm/h desde donde arranca cada color (parecido a la escala de los radares)
-ESCALA = [(2, (90, 170, 255, 150)), (4, (40, 120, 255, 185)), (6, (40, 200, 90, 205)), (12, (255, 225, 60, 220)),
+# 0,5 y 1 mm/h (10/12/2026): lluvia débil, para que se vean también las lluvias de AR y UY, que suelen venir de nubes
+# menos frías que las tormentas de Brasil; antes arrancaba en 2 mm/h y casi solo se veían las tormentas fuertes.
+ESCALA = [(0.5, (170, 210, 255, 105)), (1, (120, 185, 255, 135)), (2, (90, 170, 255, 165)), (4, (40, 120, 255, 185)), (6, (40, 200, 90, 205)), (12, (255, 225, 60, 220)),
           (25, (255, 140, 40, 230)), (50, (240, 50, 50, 240)), (80, (200, 60, 220, 245))]
 
 
@@ -102,7 +104,7 @@ def main(png, js):
     t0 = inicio(clave)
     with open(js, "w") as f:
         json.dump({"t": t0, "b": [[s, w], [n, e]], "fuente": "GOES-19 canal 13 (NOAA), Auto-Estimator",
-                   "px_lluvia": int((r >= 2).sum())}, f)
+                   "px_lluvia": int((r >= 2).sum()), "px_debil": int(((r >= 0.5) & (r < 2)).sum())}, f)
     print("lluvia", datetime.datetime.fromtimestamp(t0, datetime.timezone.utc).strftime("%H:%M"), "UTC,",
           int((r >= 2).sum()), "píxeles con lluvia de", r.size)
     return 0
