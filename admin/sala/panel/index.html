@@ -40,7 +40,7 @@ h2{font-size:13px;font-weight:400;color:var(--bruma);margin:0 0 10px}
 .t.on b{color:var(--rayo)}
 
 /* columna 1: qué mira la pantalla */
-.pila{display:grid;gap:9px}
+.pila{display:grid;gap:9px}#vista{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#vista .t{min-width:0;overflow:hidden;padding:8px 6px 8px 14px}#vista .t b{font-size:13.5px;letter-spacing:-.01em}#vista .t[data-c=general],#vista .t[data-c=ronda]{grid-column:1/-1}
 .pila .t{min-height:54px}
 .llave{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px}
 .llave span{font-size:15px}
@@ -176,6 +176,10 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
       <button class="t" data-c="general" data-v="general"><b>Vista general</b><small>todos los países</small></button>
       <button class="t" data-c="pais" data-a="ar" data-v="ar"><b>Argentina</b><small id="vAr"></small></button>
       <button class="t" data-c="pais" data-a="br" data-v="br"><b>Brasil</b><small id="vBr"></small></button>
+      <button class="t" data-c="pais" data-a="uy" data-v="uy"><b>Uruguay</b><small id="vUy"></small></button>
+      <button class="t" data-c="pais" data-a="py" data-v="py"><b>Paraguay</b><small id="vPy"></small></button>
+      <button class="t" data-c="pais" data-a="bo" data-v="bo"><b>Bolivia</b><small id="vBo"></small></button>
+      <button class="t" data-c="pais" data-a="cl" data-v="cl"><b>Chile</b><small id="vCl"></small></button>
       <button class="t" data-c="pais" data-a="au" data-v="au"><b>Australia</b><small id="vAu"></small></button>
       <button class="t" data-c="pais" data-a="us" data-v="us"><b>EE.UU.</b><small id="vUs"></small></button>
       <button class="t" data-c="pais" data-a="ca" data-v="ca"><b>Canadá</b><small id="vCa"></small></button>
@@ -303,7 +307,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
         var it=[['avisos BR',m(c.filter(function(x){return x.p==='br'}),'act'),25],['avisos AR',m(c.filter(function(x){return x.p==='ar'}),'act'),25],['pronóstico',m(c,'wact'),50]];
         $('hTt').innerHTML='Desde el 1/12/2026 · al '+hh(j.ahora)+'<br>'+it.map(function(x){var v=!x[1]||(j.ahora-x[1])/60>x[2];return '<span style="color:'+(v?'var(--n3)':'inherit')+'">'+x[0]+' '+hh(x[1])+'</span>'}).join(' · ')})();C=j.ciudades;porS={};C.forEach(function(x){porS[x.s]=x});seg=j.seguimiento||[];
       var ar=C.filter(function(x){return x.p==='ar'}),br=C.filter(function(x){return x.p==='br'}),av=function(l){var n=l.filter(function(x){return x.niv>0}).length,m=l.filter(function(x){return !x.niv&&x.prox}).length;return (n?n+' con aviso ahora':'en calma ahora')+(m?' · '+m+' por empezar':'')};
-      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);['au','us','ca','za'].forEach(function(p){var e=$('v'+p[0].toUpperCase()+p[1]);if(e)e.textContent=av(C.filter(function(x){return x.p===p}))});
+      $('vAr').textContent=av(ar);$('vBr').textContent=av(br);['uy','py','bo','cl','au','us','ca','za'].forEach(function(p){var e=$('v'+p[0].toUpperCase()+p[1]);if(e)e.textContent=av(C.filter(function(x){return x.p===p}))});
       // la mesa refleja la última orden que recibió la sala, venga de donde venga
       var c=j.cmd;if(c&&c.id!==ultCmd){var primera=ultCmd===null;ultCmd=c.id;
         if(c.cmd==='foco'&&porS[c.arg]){if(sel!==c.arg){sel=c.arg;vista='';dias()}}
