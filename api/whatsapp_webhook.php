@@ -49,6 +49,10 @@ foreach (($j['entry'] ?? []) as $en) foreach (($en['changes'] ?? []) as $ch) for
     // Meta reintenta si tardamos: un mismo mensaje se procesa una sola vez
     $mid = (string)($m['id'] ?? '');
     if ($mid !== '' && con_archivo('whatsapp_ids.json', function ($d) use ($mid) { if (in_array($mid, $d, true)) return [$d, true]; $d[] = $mid; return [array_slice($d, -300), false]; })) continue;
+    // botones del aviso (plantilla: type button; mensaje interactivo: button_reply): seguimiento de la tormenta
+    $pl = (string)($m['button']['payload'] ?? ($m['interactive']['button_reply']['id'] ?? ''));
+    if ($de && $pl !== '') { require_once __DIR__ . '/wa_seguir.php'; if (ws_boton($cfg, $de, $pl)) continue; }
+    if ($de && $txt !== '' && preg_match('/^\s*(APAGAR|DESLIGAR|BASTA)\b/', $txt)) { require_once __DIR__ . '/wa_seguir.php'; if (ws_texto_entrante($cfg, $de, $txt)) continue; }
     if ($de && $txt === '' && ($m['type'] ?? '') !== 'text') { $IA[] = ['de' => $de, 'q' => null]; continue; }   // audio, foto, ubicación…
     if (!$de || $txt === '') continue;
     $res = con_archivo('whatsapp_inscritos.json', function ($d) use ($de, $txt) {
@@ -68,7 +72,8 @@ foreach (($j['entry'] ?? []) as $en) foreach (($en['changes'] ?? []) as $ch) for
     if (strpos($res, 'ia:') === 0) { $IA[] = ['de' => $de, 'k' => substr($res, 3), 'q' => mb_substr($orig, 0, 500)]; continue; }
     $es = substr($res, -2) === 'es';
     if (strpos($res, 'ativo') === 0) responder($cfg, $de, $es ? "✅ Listo. Vas a recibir aquí los avisos oficiales para tu zona. Para dejar de recibirlos, escribí PARAR." : "✅ Pronto! Você vai receber aqui os avisos oficiais da sua região. Para parar, escreva PARAR.");
-    elseif ($res === 'parou') responder($cfg, $de, "Feito: você não vai mais receber avisos do Aviso Sul. / Listo: no vas a recibir más avisos.");
+    elseif ($res === 'parou') { require_once __DIR__ . '/wa_seguir.php'; ws_cortar_todo($de); }
+    if ($res === 'parou') responder($cfg, $de, "Feito: você não vai mais receber avisos do Aviso Sul. / Listo: no vas a recibir más avisos.");
     elseif ($res === 'codigo') responder($cfg, $de, "Código não encontrado. Abra o Aviso Sul, toque em Ajustes > WhatsApp e tente de novo.");
 }
 if (!$IA) salir(['ok' => true]);

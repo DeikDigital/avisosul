@@ -177,7 +177,8 @@ if ($acao === 'estado') {
         'smtp' => !empty(leer('smtp.json')['pass']),
         'whatsapp' => (function () { $w = leer('whatsapp.json'); if (empty($w['verify_token'])) { $w['verify_token'] = bin2hex(random_bytes(12)); escribir('whatsapp.json', $w); }
             return ['activo' => !empty($w['activo']), 'phone_number_id' => $w['phone_number_id'] ?? '', 'numero_publico' => $w['numero_publico'] ?? '', 'plantilla' => $w['plantilla'] ?? 'aviso_clima',
-                    'token' => cola($w['token'] ?? ''), 'app_secret' => cola($w['app_secret'] ?? ''), 'verify_token' => $w['verify_token']]; })(),
+                    'token' => cola($w['token'] ?? ''), 'app_secret' => cola($w['app_secret'] ?? ''), 'verify_token' => $w['verify_token'],
+                    'plantilla_botones' => $w['plantilla_botones'] ?? 'aviso_clima_botones', 'botones_para' => implode(', ', (array)($w['botones_para'] ?? [])), 'botones_todos' => !empty($w['botones_todos'])]; })(),
         'pixel' => (leer('meta.json')['pixel'] ?? ''), 'capi' => ['token' => cola(leer('meta.json')['capi_token'] ?? '') ?: (!empty(leer('meta_ads.json')['token']) ? 'el de anuncios' : ''), 'log' => array_slice(leer('capi_log.json'), -6)], 'embudo' => array_slice(leer('embudo.json'), -14, null, true),
         'ofertas_sin_plan' => array_values(array_unique(array_map('trim', $sin))),
         'eventos_hotmart' => array_map(fn($x) => ['t' => $x['t'], 'ev' => $x['ev'], 'off' => $x['off'], 'prod' => $x['prod'], 'email' => $x['email'] ? substr($x['email'], 0, 3) . '…' : ''], $ev),
@@ -297,6 +298,10 @@ if ($acao === 'whatsapp') {   // datos de WhatsApp Business (Cloud API). Token y
         else $w['error_api'] = $j['error']['message'] ?? 'sin_numero';
     }
     $w['activo'] = !empty($e['activo']) && !empty($w['token']) && !empty($w['phone_number_id']);
+    // aviso con botones de seguimiento: nombre de la plantilla y números que lo reciben (prueba); botones_todos = a todos
+    $v = preg_replace('/\s+/', '', (string)($e['plantilla_botones'] ?? '')); if ($v !== '') { if (!preg_match('/^[a-z0-9_]{1,60}$/', $v)) salir(['ok' => false, 'error' => 'plantilla'], 400); $w['plantilla_botones'] = $v; }
+    if (array_key_exists('botones_para', $e)) $w['botones_para'] = array_values(array_filter(array_map(fn($t) => preg_replace('/\D/', '', $t), preg_split('/[,;\n]+/', (string)$e['botones_para'])), fn($t) => strlen($t) >= 10 && strlen($t) <= 15));
+    if (array_key_exists('botones_todos', $e)) $w['botones_todos'] = !empty($e['botones_todos']);
     escribir('whatsapp.json', $w);
     salir(['ok' => true, 'activo' => $w['activo'], 'phone_number_id' => $w['phone_number_id'] ?? '', 'numero_publico' => $w['numero_publico'] ?? '', 'error_api' => $w['error_api'] ?? null]);
 }
@@ -317,6 +322,47 @@ if ($acao === 'wa_prueba') {   // manda UNA plantilla de prueba al numero que es
     $res = curl_exec($ch); $cod = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     $j = json_decode((string)$res, true) ?: [];
     salir(['ok' => $cod === 200, 'http' => $cod, 'id' => $j['messages'][0]['id'] ?? null, 'error' => $j['error']['message'] ?? null]);
+}
+if ($acao === 'wa_crear_botones') {   // crea en Meta la plantilla del aviso con 3 botones de seguimiento, en español y portugués
+    $w = leer('whatsapp.json'); if (empty($w['token'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
+    $waba = $w['waba_id'] ?? '2181588913236388'; $nom = $w['plantilla_botones'] ?? 'aviso_clima_botones'; $out = [];
+    $txt = ['es' => ["⚠️ {{1}}\nVigente hasta {{2}}.\nMás info: {{3}}\n\n¿Querés que la sigamos de cerca? Tocá una opción.", ['Avisame a 5 km', 'Contame cada 20 min', 'Apagar este aviso'], ['Alerta naranja por tormentas fuertes', '10/12 21:00', 'https://avisosul.com/cordoba/']],
+            'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMais info: {{3}}\n\nQuer que a gente acompanhe de perto? Toque em uma opção.", ['Me avise a 5 km', 'Conte a cada 20 min', 'Desligar este aviso'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']]];
+    foreach ($txt as $lg => [$body, $bs, $ej]) {
+        $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['name' => $nom, 'category' => 'UTILITY', 'language' => $lg, 'components' => [
+                ['type' => 'BODY', 'text' => $body, 'example' => ['body_text' => [$ej]]],
+                ['type' => 'BUTTONS', 'buttons' => array_map(fn($b) => ['type' => 'QUICK_REPLY', 'text' => $b], $bs)]]], JSON_UNESCAPED_UNICODE)]);
+        $j = json_decode((string)curl_exec($ch), true) ?: []; curl_close($ch);
+        $out[$lg] = isset($j['error']) ? ['ok' => false, 'error' => $j['error']['error_user_msg'] ?? ($j['error']['message'] ?? 'error')] : ['ok' => true, 'estado' => $j['status'] ?? '', 'categoria' => $j['category'] ?? ''];
+    }
+    salir(['ok' => true, 'nombre' => $nom, 'r' => $out]);
+}
+if ($acao === 'wa_prueba_botones') {   // aviso de prueba CON botones a un número, para probar el seguimiento de punta a punta
+    require_once __DIR__ . '/wa_seguir.php';
+    $w = leer('whatsapp.json'); if (empty($w['token']) || empty($w['phone_number_id'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
+    $to = preg_replace('/\D/', '', (string)($e['tel'] ?? '')); if (strlen($to) < 12 || strlen($to) > 15) salir(['ok' => false, 'error' => 'tel'], 400);
+    $s = preg_replace('/[^a-z0-9]/', '', (string)($e['ciudad'] ?? '')) ?: (strpos($to, '55') === 0 ? 'portoalegre' : 'cordoba'); $cc = null;
+    foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $s) $cc = $c;
+    if (!$cc) salir(['ok' => false, 'error' => 'ciudad'], 400);
+    $es = strpos($to, '55') !== 0; $hasta = time() + 3 * 3600;
+    $tit = $es ? 'PRUEBA: tormentas fuertes en ' . $cc['nombre'] : 'TESTE: tempestade forte em ' . $cc['nombre'];
+    $h = (new DateTime('@' . $hasta))->setTimezone(new DateTimeZone('America/Argentina/Buenos_Aires'))->format('d/m H:i');
+    $id = ws_registrar($to, $cc['lat'], $cc['lon'], $cc['nombre'], $tit, $hasta, $es ? 'es' : 'pt');
+    [$cod, $j] = ws_graph($w, ['to' => $to, 'type' => 'template', 'template' => ['name' => $w['plantilla_botones'] ?? 'aviso_clima_botones', 'language' => ['code' => $es ? 'es' : 'pt_BR'],
+        'components' => array_merge([['type' => 'body', 'parameters' => array_map(fn($p) => ['type' => 'text', 'text' => $p], [$tit, $h, 'https://avisosul.com/' . $s . '/'])]], ws_comp_botones($id))]]);
+    $via = 'plantilla';
+    if ($cod !== 200) {   // plantilla sin aprobar: si la persona le escribió al número en las últimas 24 h, sale como mensaje con botones
+        $err1 = $j['error']['message'] ?? ('HTTP ' . $cod);
+        [$cod, $j] = ws_mandar_botones($w, $to, '⚠️ ' . $tit . "\n" . ($es ? 'Vigente hasta ' : 'Válido até ') . $h . "\n" . ($es ? '¿Querés que la sigamos de cerca?' : 'Quer que a gente acompanhe de perto?'), $id, $es, ['S5', 'S20', 'OFF']);
+        $via = 'mensaje'; if ($cod !== 200) salir(['ok' => false, 'error' => 'Plantilla: ' . $err1 . ' · Mensaje: ' . ($j['error']['message'] ?? ('HTTP ' . $cod))]);
+    }
+    salir(['ok' => true, 'via' => $via, 'id' => $j['messages'][0]['id'] ?? null, 'ciudad' => $cc['nombre']]);
+}
+if ($acao === 'wa_seguimientos') {   // seguimientos activos (para ver en /admin que el botón quedó registrado)
+    $d = json_decode(@file_get_contents(dir_privado() . '/whatsapp_seguimientos.json') ?: '{}', true) ?: [];
+    salir(['ok' => true, 'lista' => array_values(array_map(fn($t, $x) => ['tel' => '…' . substr($t, -4), 'modo' => $x['modo'], 'lugar' => $x['lugar'], 'n' => $x['n'], 'hasta' => $x['hasta']], array_keys($d), $d))]);
 }
 if ($acao === 'wa_plantillas') {   // lista las plantillas de la cuenta de WhatsApp; con {crear:{name,category,language,body}} crea una
     $w = leer('whatsapp.json'); if (empty($w['token'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
