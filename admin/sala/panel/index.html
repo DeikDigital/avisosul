@@ -63,9 +63,10 @@ h2{font-size:13px;font-weight:400;color:var(--bruma);margin:0 0 10px}
 #fSub{color:var(--bruma);margin:0 0 4px}
 #fAv{margin:0 0 12px;font-size:14px}
 #fAv i{font-style:normal;font-weight:600}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#05061a8c;border-radius:9px;padding:3px;gap:3px;box-shadow:inset 0 2px 4px #0008;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));background:#05061a8c;border-radius:9px;padding:3px;gap:3px;box-shadow:inset 0 2px 4px #0008;margin-bottom:14px}
 .seg button{padding:9px 2px;border-radius:7px;text-align:center;font-size:13.5px;font-stretch:85%;color:var(--bruma)}
 .seg button.on{background:linear-gradient(180deg,#ffffff33,#ffffff14);color:var(--hielo);font-weight:600;box-shadow:inset 0 1px 0 #ffffff1f,0 2px 4px #0006}
+#dias[hidden],#qCon[hidden],#qTit[hidden]{display:none}
 #dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 #dias .t{min-width:0}
 #dias .t{min-height:108px;padding:8px 3px 13px 3px;align-items:center;text-align:center;justify-content:space-between}
@@ -73,6 +74,14 @@ h2{font-size:13px;font-weight:400;color:var(--bruma);margin:0 0 10px}
 #dias .t b{font-size:13px;font-weight:500}
 #dias .t i{font-style:normal;font-size:21px}
 #dias .t small{font-size:12px;white-space:normal;line-height:1.15}
+/* contenido de las pestañas Hora a hora, Noticias, Anteriores y Reportes */
+#qCon .hrs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--borde) transparent}
+#qCon .hr{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:9px;background:#ffffff0d;box-shadow:inset 0 1px 0 #ffffff1a;font-size:12px;color:var(--bruma)}
+#qCon .hr b{font-size:15px;color:var(--hielo)}#qCon .hr i{font-style:normal;font-size:19px}
+#qCon .hr.ll{box-shadow:inset 0 -3px 0 #5fb4ff}#qCon .hr.tt{box-shadow:inset 0 -3px 0 var(--n2)}#qCon .hr .rf{color:var(--n2);font-weight:600}
+#qCon .nt{margin:0 0 10px;font-size:14px;line-height:1.3}#qCon .nt span{display:block;color:var(--bruma);font-size:12px;margin-top:2px}
+#qCon .rp{display:flex;gap:10px;margin:0 0 10px;font-size:14px;line-height:1.3}#qCon .rp img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}#qCon .rp span{display:block;color:var(--bruma);font-size:12px;margin-top:2px}
+#qCon .pie{color:var(--bruma);font-size:12px;margin:8px 0 0}
 #lista .t b{padding-right:20px}
 #fVac{color:var(--bruma);margin:auto 0;text-align:center;line-height:1.5}
 
@@ -138,7 +147,7 @@ main{grid-template-columns:210px minmax(0,1fr) minmax(300px,32%)}
 .capm button.on{color:var(--rayo);box-shadow:inset 0 0 0 1.5px var(--rayo)}
 #tvSel{width:100%;margin-top:8px;height:34px;background:#0b1524;color:var(--hielo);border:1px solid var(--hair);border-radius:8px;padding:0 8px;font:inherit;font-size:13px}
 main>section:first-child{overflow-y:auto;scrollbar-width:none}.pila{gap:6px}.pila .t{min-height:44px}.llave{margin-top:12px;padding-top:0}main>section:first-child h2{margin-bottom:6px}
-@media (max-width:900px){.hist{flex-wrap:wrap;gap:10px}.hist div{flex:1 1 40%;border-left:0}}
+@media (max-width:900px){.hist{flex-wrap:wrap;gap:10px}.hist div{flex:1 1 40%;border-left:0}main{grid-template-columns:1fr}main>section{overflow:visible}#dias{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ===== Vidrio líquido (igual que el widget): luces que se mueven despacio atrás y vidrio transparente que las ondula ===== */
 body{background:#081221}
@@ -195,8 +204,9 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
     <div id="fCon" hidden>
       <p id="fNom"></p><p id="fSub"></p><p id="fAv"></p>
       <div class="seg" id="cuadros"><button data-q="pron" class="on">Pronóstico</button><button data-q="hora">Hora a hora</button><button data-q="not">Noticias</button><button data-q="hist">Anteriores</button><button data-q="rep">Reportes</button></div>
-      <h2>Seguir un día: la sala avisa 6 horas antes</h2>
+      <h2 id="qTit">Seguir un día: la sala avisa 6 horas antes</h2>
       <div id="dias"></div>
+      <div id="qCon" hidden></div>
     </div>
   </section>
 </main>
@@ -210,7 +220,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','var(--n1)','var(--n2)','var(--n3)'];
-  var C=[],porS={},seg=[],sel=null,vista='general',filtro='aviso',cuadro='pron',ultCmd=null;
+  var C=[],porS={},seg=[],sel=null,vista='general',filtro='aviso',cuadro='pron',ultCmd=null,CJ={},HR={};
   function api(b){b.token=tok;return fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function dice(t,k){var s=$('st');s.textContent=t;s.className=k||''}
   function toque(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
@@ -231,8 +241,24 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
     $('fNom').textContent=x.n;
     $('fSub').textContent=({ar:'Argentina',br:'Brasil',au:'Australia',us:'EE.UU.'}[x.p]||x.p)+(x.temp!=null?' · '+Math.round(x.temp)+'°':'')+(x.viento!=null?' · viento '+Math.round(x.viento)+' km/h':'')+' · '+x.reg+(x.reg===1?' cuenta':' cuentas')+(x.reg24?' ('+x.reg24+' de hoy)':'')+(x.prem?' · '+x.prem+' Premium':'');
     $('fAv').innerHTML=x.av&&x.av.length?x.av.slice(0,3).map(function(a){var n={amarillo:1,amarelo:1,naranja:2,laranja:2,rojo:3,vermelho:3}[String(a.n).toLowerCase()]||x.niv||1;return '<i style="color:'+COL[n]+'">'+esc(a.t)+'</i>'+(a.h?' hasta '+new Date(a.h*1000).toLocaleString('es-AR',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'')}).join('<br>'):'<span style="color:var(--calma)">Sin avisos vigentes.</span>';
-    [].forEach.call($('cuadros').children,function(b){b.classList.toggle('on',b.dataset.q===cuadro)})}
-  function dias(){var s=sel;if(!s)return;$('dias').innerHTML='';api({acao:'sala_ciudad',slug:s}).then(function(j){if(!j.ok||s!==sel)return;
+    [].forEach.call($('cuadros').children,function(b){b.classList.toggle('on',b.dataset.q===cuadro)});pintaCuadro()}
+  // La mesa muestra también el contenido de la pestaña elegida (antes solo mandaba la orden a la sala y abajo quedaban siempre los días)
+  var TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'};
+  function fdia(f){return new Date(f+'T12:00:00-03:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})}
+  function traeHoras(s){var v=HR[s];if(v===null||(v&&Date.now()-v._t<600000)||HR['_p'+s])return;HR['_p'+s]=1;
+    fetch('/vivo/datos/'+s+'_tiempo.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){var l=j&&j.horas||null;if(l)l._t=Date.now();HR[s]=l}).catch(function(){HR[s]=null}).then(function(){delete HR['_p'+s];pintaCuadro()})}
+  function pintaCuadro(){var s=sel,pron=cuadro==='pron',q=$('qCon');$('qTit').hidden=!pron;$('dias').hidden=!pron;q.hidden=pron;if(pron||!s)return;
+    var i=CJ[s],h,k;
+    if(cuadro==='hora'){var hh=HR[s];traeHoras(s);
+      k='hora'+s+(hh?hh._t:String(hh));
+      h=hh===undefined?'<p class="vacio">Cargando…</p>':hh&&hh.length?'<div class="hrs">'+hh.slice(0,24).map(function(x){return '<div class="hr'+(x.ico==='⛈️'?' tt':x.prob>=60?' ll':'')+'"><small>'+esc(x.h)+'</small><i>'+esc(x.ico)+'</i><b>'+esc(x.temp)+'°</b><small>'+esc(x.prob)+'%</small><small class="'+(x.racha>=60?'rf':'')+'">'+esc(x.racha)+' km/h</small></div>'}).join('')+'</div><p class="pie">Hora local de la ciudad: temperatura, probabilidad de lluvia y ráfagas. Open-Meteo, cada hora.</p>':'<p class="vacio">Todavía no hay pronóstico hora a hora para esta ciudad.</p>'}
+    else if(!i){k='carga'+s;h='<p class="vacio">Cargando…</p>'}
+    else{k=cuadro+s+i._t;
+      if(cuadro==='not')h=i.noticias&&i.noticias.length?i.noticias.slice(0,6).map(function(n){return '<p class="nt">'+esc(n.tit)+'<span>'+esc(n.medio)+', '+new Date(n.t*1000).toLocaleDateString('es-AR',{day:'numeric',month:'short'})+'</span></p>'}).join(''):'<p class="vacio">Sin noticias de temporal en los últimos 14 días.</p>';
+      else if(cuadro==='hist')h=i.historial&&i.historial.length?i.historial.slice(0,8).map(function(x){return '<p class="nt">'+(x.av||[]).map(function(a){return esc(a.t)}).join(' y ')+'<span>'+fdia(x.f)+' de '+new Date(x.f+'T12:00:00-03:00').toLocaleDateString('es-AR',{month:'long'})+'</span></p>'}).join(''):'<p class="vacio">Todavía no hay avisos anteriores guardados para esta ciudad.</p>';
+      else h=i.vecinos&&i.vecinos.length?i.vecinos.slice(0,6).map(function(v){return '<div class="rp">'+(v.media&&!v.media.video?'<img src="/api/media.php?id='+encodeURIComponent(v.media.id)+'" alt="">':'')+'<div>'+(TIPO[v.tipo]||'⚠️')+' '+esc(v.tipo)+(v.tx?': '+esc(v.tx):'')+(v.media&&v.media.video?' (con video)':'')+'<span>'+new Date(v.t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+', a '+esc(v.km)+' km del centro, '+esc(v.conf)+' confirmaciones</span></div></div>'}).join(''):'<p class="vacio">Sin reportes de vecinos en las últimas 72 horas.</p>'}
+    if(q.dataset.k!==k){q.dataset.k=k;q.innerHTML=h}}
+  function dias(){var s=sel;if(!s)return;$('dias').innerHTML='';api({acao:'sala_ciudad',slug:s}).then(function(j){if(!j.ok)return;j._t=Date.now();CJ[s]=j;if(s!==sel)return;pintaCuadro();
     $('dias').innerHTML=j.dias.slice(0,7).map(function(d){var on=seg.some(function(x){return x.s===s&&x.f===d.f}),f=new Date(d.f+'T12:00:00-03:00');
       return '<button class="t n'+(d.riesgo>=2?3:d.riesgo||0)+(on?' on':'')+'" data-d="'+d.f+'" data-t="'+(d.t||0)+'" data-x="'+(d.tormenta?'tormenta':'lluvia fuerte')+'" aria-pressed="'+on+'"><b>'+f.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')+' '+f.getDate()+'</b><i>'+d.ico+'</i><small>'+(on?'siguiendo':Math.round(d.max)+'°<br>'+Math.round(d.mm)+' mm')+'</small></button>'}).join('')}).catch(function(){})}
   function enfoca(s,avisa){sel=s;cuadro='pron';vista='';pintaVista();pintaLista();pintaFicha();dias();if(avisa)manda('foco',s,porS[s]?porS[s].n:s)}
