@@ -407,9 +407,9 @@ body.dockon .cmd{top:102px}
       setTimeout(function(){if(CAP.lluvia){llOn=false;lluvia()}},600000)}).catch(function(){})}
   function nubes(){irFr.forEach(function(l){map.removeLayer(l)});irFr=[];clearInterval(irT);irOn=CAP.nubes;if(!CAP.nubes){capaNota();return}
     var t0=Math.floor((Date.now()-40*60000)/600000)*600000,ts=[];for(var i=6;i>=0;i--)ts.push(new Date(t0-i*1200000));
-    irFr=ts.map(function(d,i){var iso=d.toISOString().slice(0,17)+'00Z';var l=L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/'+iso+'/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',{pane:'nubes',opacity:i===ts.length-1?.5:0,maxNativeZoom:6,maxZoom:12,zIndex:2,className:'irL',attribution:i?'':'Nubes: NASA GIBS / GOES-19'}).addTo(map);l._t=d.getTime()/1000;return l});
+    irFr=ts.map(function(d,i){var iso=d.toISOString().slice(0,17)+'00Z';var l=L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/'+iso+'/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',{pane:'nubes',opacity:i===ts.length-1?.15:0,maxNativeZoom:6,maxZoom:12,zIndex:2,className:'irL',attribution:i?'':'Nubes: NASA GIBS / GOES-19'}).addTo(map);l._t=d.getTime()/1000;return l});
     irI=irFr.length-1;var q=0;window.__irRango=hm(irFr[0]._t)+'–'+hm(irFr[irFr.length-1]._t);capaNota();
-    irT=setInterval(function(){if(!irFr.length)return;if(irI===irFr.length-1&&q<3){q++;return}q=0;irFr[irI].setOpacity(0);irI=(irI+1)%irFr.length;irFr[irI].setOpacity(.5)},800)}
+    irT=setInterval(function(){if(!irFr.length)return;if(irI===irFr.length-1&&q<3){q++;return}q=0;irFr[irI].setOpacity(0);irI=(irI+1)%irFr.length;irFr[irI].setOpacity(.15)},800)}
   function vColor(k){return k>=70?'#ff4b3c':k>=50?'#ff8a3c':k>=30?'#ffd23c':'#9fb2c8'}
   function viento(){if(vtL){map.removeLayer(vtL);vtL=null}if(!CAP.viento||!D)return;
     var dibuja=function(){if(!CAP.viento)return;if(vtL)map.removeLayer(vtL);vtL=L.layerGroup();
