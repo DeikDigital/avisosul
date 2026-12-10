@@ -1,1 +1,3 @@
 netCDF4
+numpy
+Pillow
