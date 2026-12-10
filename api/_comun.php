@@ -52,14 +52,37 @@ function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul') {
     if (!$s) return @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
     stream_set_timeout($s, 15);
     $lee = function () use ($s) { $r = ''; while (($l = fgets($s, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
-    $cmd = function ($x, $ok) use ($s, $lee) { fwrite($s, $x . "\r\n"); $r = $lee(); return strpos($r, (string)$ok) === 0; };
+    $ult = '';
+    $cmd = function ($x, $ok) use ($s, $lee, &$ult) { fwrite($s, $x . "\r\n"); $r = $lee(); if (strpos($r, (string)$ok) !== 0) $ult = (string)$ok . ' esperado, vino: ' . trim(mb_substr($r, 0, 200)); return strpos($r, (string)$ok) === 0; };
     $id = bin2hex(random_bytes(8)) . '@avisosul.com';
     $msg = "From: $nom <$de>\r\nTo: <$para>\r\nSubject: $sub\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto));
     $ok = strpos($lee(), '220') === 0 && $cmd('EHLO avisosul.com', 250) && $cmd('AUTH LOGIN', 334) && $cmd(base64_encode($de), 334)
         && $cmd(base64_encode($c['pass']), 235) && $cmd("MAIL FROM:<$de>", 250) && $cmd("RCPT TO:<$para>", 250) && $cmd('DATA', 354)
         && $cmd($msg . "\r\n.", 250);
     @fwrite($s, "QUIT\r\n"); fclose($s);
+    mail_anotar($ok, $ult);
     return $ok ?: @mail($para, $sub, $texto, "From: $nom <$de>\r\nContent-Type: text/plain; charset=UTF-8");
+}
+
+/* Cupo diario del buzón. El plan de prueba de Hostinger Mail deja 100 envíos por buzón en 24 h corridas (Business Starter: 1.000,
+   Premium: 3.000). Los mails masivos (prueba 7 días, Premium, ofertas) frenan antes del límite y dejan una reserva para lo que no
+   puede esperar: códigos para entrar, bienvenida y avisos al administrador. El límite se cambia en smtp.json ('limite_dia'). */
+function mail_cupo() {
+    $f = dir_privado() . '/smtp.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
+    $lim = max(10, (int)($c['limite_dia'] ?? 100)); $res = max(5, (int)round($lim * 0.25));
+    $l = json_decode((string)@file_get_contents(dir_privado() . '/smtp_envios.json'), true) ?: [];
+    $usados = count(array_filter((array)($l['t'] ?? []), function ($t) { return $t > time() - 86400; }));
+    return ['usados' => $usados, 'limite' => $lim, 'reserva' => $res, 'masivo' => max(0, $lim - $res - $usados),
+            'ult_error' => $l['error'] ?? null];
+}
+function mail_masivo_ok() { return mail_cupo()['masivo'] > 0; }
+function mail_anotar($ok, $err) {
+    con_archivo('smtp_envios.json', function ($l) use ($ok, $err) {
+        $l = is_array($l) ? $l : [];
+        $t = array_values(array_filter((array)($l['t'] ?? []), function ($x) { return $x > time() - 86400; }));
+        if ($ok) $t[] = time(); else $l['error'] = ['t' => time(), 'txt' => $err];
+        $l['t'] = $t; return [$l, true];
+    });
 }
 
 /* Premium sin código en el mismo celular que inició el pago.

@@ -135,7 +135,7 @@ if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador
 if ($acao === 'servidor') {   // estado de la tarea del servidor (cada 10 min) y copias de seguridad. {hacer:1} fuerza una copia ahora.
     require_once __DIR__ . '/agentes_control.php'; require_once __DIR__ . '/respaldo.php';
     $msg = ''; if (!empty($e['hacer'])) { [$ok, $m] = rs_hacer(); $msg = ($ok ? 'Copia hecha: ' : 'No se pudo: ') . $m; }
-    salir(['ok' => true, 'tareas' => ag_resumen(), 'respaldos' => rs_lista(), 'msg' => $msg, 'aviso' => leer('agentes_estado.json')['aviso'] ?? null]);
+    salir(['ok' => true, 'tareas' => ag_resumen(), 'respaldos' => rs_lista(), 'msg' => $msg, 'aviso' => leer('agentes_estado.json')['aviso'] ?? null, 'correo' => mail_cupo()]);
 }
 if ($acao === 'respaldo_bajar') {   // baja una copia (la última si no se pide otra) como .zip
     require_once __DIR__ . '/respaldo.php';

@@ -157,6 +157,7 @@ function mo_destinos() {   // Argentina, cuenta creada el 'dia' de la oferta, ya
 function mo_correr($max) {
     $ok = 0; $fallo = 0;
     foreach (array_slice(mo_destinos(), 0, max(1, min(40, (int)$max))) as $em) {
+        if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
         [$as, $tx] = mo_texto($em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur');
         con_archivo('mail_oferta.json', function ($d) use ($em, $r) { $d[$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
         $r ? $ok++ : $fallo++; if ($fallo >= 3 && !$ok) break;
@@ -192,6 +193,7 @@ function mp_correr($enviar, $max) {
     if (!$enviar) return ['ok' => true, 'activa' => !empty(mp_estado()['activa']), 'pendientes' => count($dest), 'por_idioma' => $por, 'enviados_antes' => count(array_filter(mp_estado()['enviados'] ?? [], function ($x) { return !empty($x['ok']); }))];
     $ok = 0; $fallo = 0;
     foreach (array_slice($dest, 0, max(1, min(40, (int)$max)), true) as $em => $pa) {
+        if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
         if (!empty(mp_estado()['enviados'][$em]['ok'])) continue;
         [$as, $tx] = mp_texto($em, $pa);
         $r = (bool)enviar_mail($em, $as, $tx, $pa === 'br' ? 'Aviso Sul' : ($pa === 'en' ? 'Hail Ahead' : 'Alerta Sur'));
@@ -206,6 +208,7 @@ function mp_correr($enviar, $max) {
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     if (($argv[1] ?? '') === 'vista') { foreach (['br', 'ar', 'py', 'en'] as $pa) { [$as, $tx] = mp_texto('ejemplo@correo.com', $pa); echo "===== $pa: $as\n$tx\n\n"; } exit; }
     if (empty(mp_estado()['activa'])) { echo "mail_premium: apagado\n"; exit; }
+    if (!mail_masivo_ok()) { $q = mail_cupo(); echo "mail_premium: esperando cupo del buzón ({$q['usados']} de {$q['limite']} en 24 h; reserva {$q['reserva']} para códigos y bienvenida)\n"; exit; }
     if (mo_destinos()) { $r = mo_correr(4); echo "mail_oferta: {$r['enviados']} ok, {$r['fallidos']} fallo\n"; exit(!$r['enviados'] && $r['fallidos'] ? 3 : 0); }   // primero la oferta corta (los registrados del día, los más calientes)
     if (!mp_destinos()) { echo "mail_premium: terminado\n"; exit; }
     $r = mp_correr(true, 4); echo "mail_premium: {$r['enviados']} ok, {$r['fallidos']} fallo, {$r['pendientes']} pendientes\n";
