@@ -1573,5 +1573,85 @@
   "lat": -14.8333,
   "lon": -64.9,
   "tz": "America/La_Paz"
+ },
+ {
+  "slug": "santiago",
+  "nombre": "Santiago",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -33.4489,
+  "lon": -70.6693,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "valparaiso",
+  "nombre": "Valparaíso – Viña del Mar",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -33.0472,
+  "lon": -71.6127,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "concepcioncl",
+  "nombre": "Concepción (Chile)",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -36.827,
+  "lon": -73.0503,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "laserena",
+  "nombre": "La Serena – Coquimbo",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -29.9027,
+  "lon": -71.2519,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "antofagasta",
+  "nombre": "Antofagasta",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -23.6509,
+  "lon": -70.3975,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "temuco",
+  "nombre": "Temuco",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -38.7359,
+  "lon": -72.5904,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "rancagua",
+  "nombre": "Rancagua",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -34.1708,
+  "lon": -70.7444,
+  "tz": "America/Santiago",
+  "solo_sala": true
+ },
+ {
+  "slug": "calama",
+  "nombre": "Calama",
+  "pais": "cl",
+  "lang": "es",
+  "lat": -22.4544,
+  "lon": -68.9294,
+  "tz": "America/Santiago",
+  "solo_sala": true
  }
 ]

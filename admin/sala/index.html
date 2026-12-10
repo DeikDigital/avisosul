@@ -240,13 +240,13 @@ body.dockon .cmd{top:102px}
 
 <div class="puerta" id="gate" hidden><div><p>Para abrir la sala, entrá primero como administrador en <a href="/admin/">/admin/</a> y volvé a esta página.</p></div></div>
 <script src="leaflet.js"></script>
-<script src="mundo.js?v=3"></script>
+<script src="mundo.js?v=4"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
   var LANZ=new Date('2026-12-01T06:00:00-03:00').getTime(),FIN=new Date('2026-12-14T00:00:00-03:00').getTime(),TZ='America/Argentina/Cordoba';
   var D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null,demoT=null,mira=null,radar=null,rdT=null,rdInfo='',CI={},cuadro='pron',avisado={};
-  var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','#ffc94a','#ff8a3c','#ff4d5e'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'},PAIS={ar:'Argentina',br:'Brasil',au:'Australia',us:'Estados Unidos',ca:'Canadá',za:'Sudáfrica'};
+  var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','#ffc94a','#ff8a3c','#ff4d5e'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'},PAIS={ar:'Argentina',br:'Brasil',uy:'Uruguay',py:'Paraguay',bo:'Bolivia',cl:'Chile',au:'Australia',us:'Estados Unidos',ca:'Canadá',za:'Sudáfrica'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var hm=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ})};
   var ars=function(x){return '$ '+Math.round(+x||0).toLocaleString('es-AR')},p2=function(n){return (n<10?'0':'')+n};
@@ -263,7 +263,7 @@ body.dockon .cmd{top:102px}
     return {color:'#263a55',weight:.6,opacity:.45,fill:false}}}).addTo(map)});
   function general(){foco=null;$('foco').hidden=true;document.body.classList.remove('enfoco');quitaFoco();if(window.SM&&SM.general())return;var c=D&&D.ciudades||[];if(c.length)map.flyToBounds(c.map(function(x){return [x.lat,x.lon]}),Object.assign({duration:1.3},PAD))}
   function quitaFoco(){if(mira){map.removeLayer(mira);mira=null}if(radar){map.removeLayer(radar);radar=null}clearInterval(rdT);Object.keys(mk).forEach(function(s){var e=mk[s].getElement();e&&e.classList.remove('tenue')});if(window.SM)SM.sinFoco()}
-  function ponRadar(){if(CAP.lluvia){rdInfo='Radar de lluvia en todo el mapa (RainViewer)';pintaFocoActual();return}fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var fr=(j.radar&&j.radar.past||[]).slice(-6);if(!fr.length||!foco)return;var i=fr.length-1;
+  function ponRadar(){if(CAP.lluvia){rdInfo='Lluvia en el mapa: radar en Brasil, satélite en el resto';pintaFocoActual();return}fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var fr=(j.radar&&j.radar.past||[]).slice(-6);if(!fr.length||!foco)return;var i=fr.length-1;
       var url=function(f){return j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'};
       radar=L.tileLayer(url(fr[i]),{pane:'lluvia',opacity:.75,maxNativeZoom:7,maxZoom:12,attribution:'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);rdInfo='Radar de las '+hm(fr[i].time)+' (RainViewer)';pintaFocoActual();
       clearInterval(rdT);rdT=setInterval(function(){if(!radar)return;i=(i+1)%fr.length;radar.setUrl(url(fr[i]));rdInfo='Radar de las '+hm(fr[i].time)+' (RainViewer)';var e=document.querySelector('.foco .rd');if(e)e.textContent=rdInfo},1400)}).catch(function(){rdInfo='Radar no disponible ahora';pintaFocoActual()})}
@@ -332,7 +332,7 @@ body.dockon .cmd{top:102px}
     $('kH').textContent=t.hoy;$('kT').textContent=t.cuentas;$('kP').textContent=t.premium;
     var cv=$('sp'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2,mx=Math.max.apply(null,j.horas.concat([1]));x.clearRect(0,0,W,H);
     x.beginPath();j.horas.forEach(function(v,i){var px=i/47*W,py=H-4-v/mx*(H-10);i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle='#eef1fb';x.lineWidth=3;x.lineJoin='round';x.stroke();x.lineTo(W,H);x.lineTo(0,H);x.fillStyle='rgba(238,241,251,.10)';x.fill();
-    $('spl').textContent='Altas por hora, últimos 2 días. '+t.activos24+' personas usaron la app en 24 h. '+['ar','br','au','us'].filter(function(p){return t[p]}).map(function(p){return PAIS[p]+' '+t[p]}).join(', ')+'.'+(t.sinverif?' De las '+t.cuentas+' cuentas, '+t.sinverif+' entraron solo con email, sin código.':'');
+    $('spl').textContent='Altas por hora, últimos 2 días. '+t.activos24+' personas usaron la app en 24 h. '+['ar','br','uy','py','bo','cl','au','us','ca','za'].filter(function(p){return t[p]}).map(function(p){return PAIS[p]+' '+t[p]}).join(', ')+'.'+(t.sinverif?' De las '+t.cuentas+' cuentas, '+t.sinverif+' entraron solo con email, sin código.':'');
     var ds=Object.keys(j.embudo),hoy=j.embudo[ds[ds.length-1]]||{},sum=function(o){return o?(o.ar||0)+(o.br||0):0};
     $('emb').innerHTML=[['visita','visitas'],['registro','cuentas nuevas'],['premium_ver','miran Premium'],['compra','compras']].map(function(p){return '<div><b>'+(p[0]==='registro'?t.hoy:sum(hoy[p[0]]))+'</b><small>'+p[1]+'</small></div>'}).join('<i>›</i>');
     /* problemas de la tarea del servidor (correo trabado, avisos caídos): franja roja arriba hasta que se arreglen */
@@ -396,13 +396,13 @@ body.dockon .cmd{top:102px}
   /* ---- capas del mapa: lluvia (radar RainViewer), viento (MET Norway por ciudad), rayos (GOES-19) y granizo (avisos oficiales que lo nombran + reportes de vecinos) ---- */
   var CAP={lluvia:true,viento:false,rayos:true,granizo:true,nubes:false};try{var g0=JSON.parse(localStorage.getItem('sala-capas')||'null');if(g0)CAP=Object.assign(CAP,g0)}catch(e){}
   var llL=null,llT=null,llOn=false,vtL=null,vtT=0,VT={},gzL=null;
-  function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer');if(CAP.lluvia&&window.__stHora)n.push('lluvia por satélite '+window.__stHora+' GOES-19');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
+  function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer (solo Brasil)');if(CAP.lluvia&&window.__stHora)n.push('lluvia por satélite '+window.__stHora+' GOES-19 (todos los países)');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
   function capa(k,v){CAP[k]=v===undefined?!CAP[k]:!!v;try{localStorage.setItem('sala-capas',JSON.stringify(CAP))}catch(e){}capasPinta()}
   var llFr=[],llI=0,irL=null,irT=null,irOn=false,irFr=[],irI=0,stLL=null;
     /* lluvia estimada por satélite (GOES-19, agente_lluvia.py en la rama rayos): cubre AR, UY, PY, BO y el resto, donde RainViewer no tiene radares. Va debajo del radar. */
     function lluviaSat(){if(stLL){map.removeLayer(stLL);stLL=null}window.__stHora='';if(!CAP.lluvia)return;var R='https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/';
       fetch(R+'lluvia.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.b||!CAP.lluvia||Date.now()/1000-j.t>3*3600)return;if(stLL)map.removeLayer(stLL);
-        stLL=L.imageOverlay(R+'lluvia.png?t='+j.t,j.b,{pane:'lluvia',opacity:.6,zIndex:1,className:'stll',attribution:'Lluvia estimada: NOAA GOES-19'}).addTo(map);window.__stHora=hm(j.t);capaNota()}).catch(function(){})}
+        stLL=L.imageOverlay(R+'lluvia.png?t='+j.t,j.b,{pane:'lluvia',opacity:.85,zIndex:1,className:'stll',attribution:'Lluvia estimada: NOAA GOES-19'}).addTo(map);window.__stHora=hm(j.t);capaNota()}).catch(function(){})}
     function lluvia(){llFr.forEach(function(l){map.removeLayer(l)});llFr=[];clearInterval(llT);llOn=CAP.lluvia;lluviaSat();if(!CAP.lluvia){capaNota();return}
     fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var fr=(j.radar&&j.radar.past||[]).slice(-12);if(!fr.length||!CAP.lluvia)return;
       llFr=fr.map(function(f,i){var l=L.tileLayer(j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{pane:'lluvia',opacity:i===fr.length-1?.7:0,maxNativeZoom:7,maxZoom:12,zIndex:4,attribution:i?'':'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);l._t=f.time;return l});
@@ -587,4 +587,7 @@ body.dockon .cmd{top:102px}
   trae();setInterval(trae,5000);
   document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea,select'))return;var k=e.key.toLowerCase();if(k==='escape'&&!$('camBig').hidden){camVer(null);return}if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('12345'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')abre('wTv');if(k==='c')abre('wCam');if(k==='n')abre('wRed');if(k==='m')minTodo();if(k==='u')capa('nubes');if(k==='x')vidrio();if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
 })();
+/* se recarga sola cuando se publica una versión nueva de esta página (la pantalla grande queda abierta días enteros
+   y si no se recarga a mano sigue con el código viejo: así pasó con la lluvia por satélite el 10/12/2026) */
+(function(){var h0=null;function v(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;if(h0===null)h0=h;else if(h!==h0)location.reload()}).catch(function(){})}v();setInterval(v,600000)})();
 </script></body></html>

@@ -195,7 +195,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   </section>
   <section>
     <h2 id="cTit">Ciudades</h2>
-    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><button class="f" data-f="au">Australia</button><button class="f" data-f="us">EE.UU.</button><button class="f" data-f="ca">Canadá</button><button class="f" data-f="za">Sudáfrica</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
+    <div class="filtros"><button class="f on" data-f="aviso">Con aviso</button><button class="f" data-f="cuentas">Más cuentas</button><button class="f" data-f="ar">Argentina</button><button class="f" data-f="br">Brasil</button><button class="f" data-f="uy">Uruguay</button><button class="f" data-f="py">Paraguay</button><button class="f" data-f="bo">Bolivia</button><button class="f" data-f="cl">Chile</button><button class="f" data-f="au">Australia</button><button class="f" data-f="us">EE.UU.</button><button class="f" data-f="ca">Canadá</button><button class="f" data-f="za">Sudáfrica</button><input id="busca" type="search" placeholder="Buscar ciudad" autocomplete="off"></div>
     <div id="lista"></div>
   </section>
   <section id="ficha">
@@ -236,7 +236,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function pintaLista(){var q=$('busca').value.trim().toLowerCase(),l=C.slice();
     if(q)l=l.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0});
     else if(filtro==='aviso')l=l.filter(function(x){return x.niv>0});
-    else if(['ar','br','uy','py','bo','au','us','ca','za'].indexOf(filtro)>=0)l=l.filter(function(x){return x.p===filtro});
+    else if(['ar','br','uy','py','bo','cl','au','us','ca','za'].indexOf(filtro)>=0)l=l.filter(function(x){return x.p===filtro});
     l.sort(filtro==='cuentas'&&!q?function(a,b){return b.reg-a.reg||b.niv-a.niv}:function(a,b){return ordenAviso(a,b)||b.reg-a.reg||a.n.localeCompare(b.n)});
     if(filtro==='cuentas'&&!q)l=l.slice(0,24);
     $('lista').innerHTML=l.map(tecla).join('')||'<p class="vacio">'+(q?'Ninguna ciudad con ese nombre.':filtro==='aviso'?'Todo en calma: ninguna ciudad con aviso.':'Sin ciudades.')+'</p>';
@@ -315,4 +315,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function reloj(){$('hora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
   reloj();setInterval(reloj,15000);trae();setInterval(trae,15000);
 })();
+/* se recarga sola cuando se publica una versión nueva de esta página (la pantalla grande queda abierta días enteros
+   y si no se recarga a mano sigue con el código viejo: así pasó con la lluvia por satélite el 10/12/2026) */
+(function(){var h0=null;function v(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;if(h0===null)h0=h;else if(h!==h0)location.reload()}).catch(function(){})}v();setInterval(v,600000)})();
 </script></body></html>
