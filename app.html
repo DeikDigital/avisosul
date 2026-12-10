@@ -727,7 +727,7 @@ html[data-twa] #pmPais,html[data-twa] .pmp,html[data-twa] .pmpg,html[data-twa] #
 /* Chrome, Firefox, Edge y la app de Google en iPhone dibujan su barra de abajo encima de la página: se deja ese lugar libre */
 html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-bottom:96px}</style>
 <script>if(/(CriOS|FxiOS|EdgiOS|GSA\/)/.test(navigator.userAgent))document.documentElement.classList.add('iosbar')</script>
-<link rel="stylesheet" href="/assets/refinado.css?v=6"><script src="/assets/refinado.js?v=3" defer></script><script src="/assets/widget.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/refinado.css?v=7"><script src="/assets/refinado.js?v=3" defer></script><script src="/assets/widget.js?v=2" defer></script>
 </head>
 <body>
 
@@ -1768,7 +1768,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     b.addEventListener('click',function(){abrirBusqueda('lugar')});window.__cqAbrir=abrirBusqueda;
     function sinTilde(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
     function cercana(la,lo){var m=null,dm=1e9;for(var k in CIUDAD){var g=CIUDAD[k].geo,dy=(g[0]-la)*111,dx=(g[1]-lo)*111*Math.cos(la*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<dm){dm=d;m=k}}return[m,dm]}
-    function irCiudad(id){S.hidden=true;LS('c',id);LS('cM','1');LS('cSel','1');LS('cGPS','');location.href=WEB?'/'+id+'/':'?c='+id}
+    function irCiudad(id){S.hidden=true;LS('prec','');LS('c',id);LS('cM','1');LS('cSel','1');LS('cGPS','');location.href=WEB?'/'+id+'/':'?c='+id}
     function elegir(x){if(x.gps)return usarGps();
       if(MODO==='ciudad'){if(x.id)return irCiudad(x.id);var c=cercana(x.lat,x.lon);if(c[1]<=40){toast&&toast(L2('Te mostramos ','Mostramos ')+CIUDAD[c[0]].nombre+L2(', la ciudad con avisos más cercana (',', a cidade com avisos mais próxima (')+Math.round(c[1])+' km).');setTimeout(function(){irCiudad(c[0])},900);return}}
       S.hidden=true;consultar({n:x.n,d:x.d,lat:x.lat,lon:x.lon})}
@@ -2143,30 +2143,51 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     new IntersectionObserver(function(es){v.hidden=!es[0].isIntersecting},{rootMargin:'-30% 0px -30% 0px'}).observe(a)});
   safe(function(){var a=document.getElementById('tabShare'),b=document.getElementById('bShare');if(a)a.addEventListener('click',compartirAviso);if(b)b.addEventListener('click',compartirAviso)});
   /* ---- mi ubicacion precisa (premium): condiciones y proximas horas del punto exacto, por GPS. Los avisos oficiales siguen siendo los de la ciudad. ---- */
-  function precCargar(){if(!PREC)return;var eraPrec=PREC!==C.geo;
-    fetch('https://api.open-meteo.com/v1/forecast?latitude='+PREC[0]+'&longitude='+PREC[1]+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,wind_gusts_10m,weather_code&forecast_hours=13&timezone=auto').then(function(r){return r.json()}).then(function(j){
-      if(eraPrec&&!PREC)return;if(eraPrec){window.__RF7=null;window.rfDias&&rfDias(null)}var c=j.current,h=j.hourly,w=wmo(c.weather_code),w1=wmo(h.weather_code[1]);
-      WX={actualizado:new Date().toISOString(),fuente:'Open-Meteo',temp:Math.round(c.temperature_2m),humedad:Math.round(c.relative_humidity_2m),viento_kmh:Math.round(c.wind_speed_10m),
+  /* pt: el punto pedido. gps=true solo si es la posición real de la persona: el resultado se usa solo si ese punto sigue vigente,
+     así una respuesta vieja (o la de la ciudad) nunca pisa a la del GPS ni al revés. */
+  function precCargar(pt,gps){if(!pt)return;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+pt[0]+'&longitude='+pt[1]+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,wind_gusts_10m,weather_code&forecast_hours=13&timezone=auto').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+      if(gps?PREC!==pt:!!PREC)return;if(gps){window.__RF7=null;window.rfDias&&rfDias(null)}var c=j.current,h=j.hourly,w=wmo(c.weather_code),w1=wmo(h.weather_code[1]);
+      WX={actualizado:new Date().toISOString(),fuente:'Open-Meteo',gps:!!gps,temp:Math.round(c.temperature_2m),humedad:Math.round(c.relative_humidity_2m),viento_kmh:Math.round(c.wind_speed_10m),
         ahora:{pt:w[1],es:w[2],ico:w[3]},prox:{pt:w1[1],es:w1[2],ico:w1[3],mm:h.precipitation[1],temp:Math.round(h.temperature_2m[1])},
         horas:h.time.slice(0,12).map(function(t,i){return{h:t.slice(11,13)+'h',temp:Math.round(h.temperature_2m[i]),prob:h.precipitation_probability[i],racha:Math.round(h.wind_gusts_10m[i]),ico:wmo(h.weather_code[i])[3]}})};
-      safe(pintarWx)}).catch(function(){})}
+      if(gps)precFin();safe(pintarWx)}).catch(function(){if(!gps||PREC!==pt)return;
+        /* sin datos del punto exacto: se apaga y se avisa, nunca se muestra otra ciudad como si fuera tu ubicación */
+        precFin();PREC=null;LS('prec','');precUI();safe(pintar);safe(cargarWx);
+        toast(L2('No pudimos traer el tiempo de tu ubicación exacta. Te mostramos el de ','Não conseguimos trazer o tempo da sua localização exata. Mostramos o de ')+C.nombre+L2('. Probá de nuevo en un rato.','. Tente de novo daqui a pouco.'),false,9000)})}
+  var WXC0=null;
   function precUI(){var b=document.getElementById('bPrec');if(b)b.className='tg prc'+(PREC?' on':'');
-    var n=document.querySelector('.now [data-k=now]');if(n&&PREC)n.textContent=L2('Ahora en tu ubicación','Agora na sua localização');
-    var c=document.querySelector('.now .wxc');if(c&&PREC)c.textContent=L2('Tu punto exacto por GPS. Pronóstico: Open-Meteo. Los avisos oficiales son los de ','Seu ponto exato por GPS. Previsão: Open-Meteo. Os avisos oficiais são os de ')+C.nombre+'.'}
-  function precPedir(silencio){if(!navigator.geolocation||!esPremium())return;
-    var b=document.getElementById('bPrec'),t0=b?b.innerHTML:'',fin=function(){if(b&&b.dataset.busca){b.innerHTML=t0;delete b.dataset.busca}};
-    if(b&&!silencio){b.dataset.busca='1';b.innerHTML='📍 '+L2('Buscando…','Buscando…')}
+    var gps=PREC&&WX&&WX.gps,n=document.querySelector('.now [data-k=now]'),c=document.querySelector('.now .wxc');
+    if(c&&WXC0===null)WXC0=c.innerHTML;
+    if(n)n.textContent=gps?L2('Ahora en tu ubicación','Agora na sua localização'):((C[root.getAttribute('data-lang')==='es'?'es':'pt']||{}).now||n.textContent);
+    if(c){if(gps){var d=PREC?precDist(PREC):null;c.textContent=L2('Tu punto exacto por GPS. Pronóstico: Open-Meteo. Los avisos oficiales son los de ','Seu ponto exato por GPS. Previsão: Open-Meteo. Os avisos oficiais são os de ')+C.nombre+(d&&d[1]>40?' ('+L2('a ','a ')+Math.round(d[1])+' km)':'')+'.'}else if(WXC0!==null)c.innerHTML=WXC0}}
+  /* ciudad con avisos más cercana a un punto: [id, km] */
+  function precDist(g){var m=null,dm=1e9;for(var k in CIUDAD){var q=CIUDAD[k].geo,dy=(q[0]-g[0])*111,dx=(q[1]-g[1])*111*Math.cos(g[0]*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<dm){dm=d;m=k}}return[m,dm]}
+  var precFin=function(){};
+  function precError(e,silencio){if(silencio)return;
+    var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(e&&e.code===1)toast(ios?L2('El iPhone no le da tu ubicación a la app. Activala en Ajustes › Privacidad y seguridad › Localización (prendida, y Safari en "Al usar la app"), y en Safari tocá aA › Configuración del sitio web › Ubicación › Permitir. Después tocá de nuevo "Ubicación precisa".','O iPhone não libera sua localização para o app. Ative em Ajustes › Privacidade e Segurança › Serviços de Localização (ligado, e Safari em "Durante o Uso"), e no Safari toque em aA › Ajustes do site › Localização › Permitir. Depois toque de novo em "Localização precisa".')
+      :L2('No tenemos permiso para usar tu ubicación. Activalo en la configuración del navegador (ícono del candado junto a la dirección) y tocá de nuevo "Ubicación precisa".','Sem permissão para usar sua localização. Ative nas configurações do navegador (ícone do cadeado ao lado do endereço) e toque de novo em "Localização precisa".'),false,15000);
+    else toast(L2('No pudimos encontrar tu ubicación. Revisá que la ubicación del celular esté prendida y probá de nuevo.','Não conseguimos encontrar sua localização. Confira se a localização do celular está ligada e tente de novo.'),false,9000)}
+  function precPedir(silencio){if(!esPremium())return;
+    if(!navigator.geolocation){if(!silencio)toast(L2('Este navegador no da la ubicación.','Este navegador não fornece a localização.'),false,7000);return}
+    var b=document.getElementById('bPrec'),t0=b?b.innerHTML:'';precFin=function(){if(b&&b.dataset.busca){b.innerHTML=t0;delete b.dataset.busca}precFin=function(){}};
+    if(b&&!silencio&&!b.dataset.busca){b.dataset.busca='1';b.innerHTML='📍 '+L2('Buscando…','Buscando…')}
     var aplicar=function(g){var n=[+g[0].toFixed(3),+g[1].toFixed(3)];if(PREC&&Math.abs(PREC[0]-n[0])<0.002&&Math.abs(PREC[1]-n[1])<0.002)return;
-      var prim=!PREC;PREC=n;LS('prec','on');fin();precUI();precCargar();
+      /* si la ciudad abierta no es la tuya, se abre la ciudad con avisos más cercana para que riesgo, granizo y avisos también sean de donde estás */
+      var cc=precDist(n);if(cc[0]&&cc[0]!==cid&&cc[1]<150){LS('prec','on');LS('c',cc[0]);LS('cGPS',cc[0]);LS('cSel','');
+        if(!silencio)toast(L2('Estás cerca de ','Você está perto de ')+CIUDAD[cc[0]].nombre+L2('. Abriendo tu ubicación…','. Abrindo sua localização…'),true,4000);
+        setTimeout(function(){location.replace(WEB?'/'+cc[0]+'/'+location.hash:'?c='+cc[0])},silencio?0:700);return}
+      var prim=!PREC;PREC=n;LS('prec','on');precUI();precCargar(PREC,true);
       if(prim&&RADAR&&RADAR.map){RADAR.map.setView(PREC,8);L.circleMarker(PREC,{radius:6,color:'#3da5ff',weight:3,fillColor:'#3da5ff',fillOpacity:.9}).addTo(RADAR.map)}};
     /* 1) al instante: la posición que el celular ya tiene (o la del seguimiento en vivo); 2) se afina con GPS en segundo plano */
     if(YO)aplicar(YO);
     navigator.geolocation.getCurrentPosition(function(p){aplicar([p.coords.latitude,p.coords.longitude])},function(){},{enableHighAccuracy:false,timeout:5000,maximumAge:600000});
     navigator.geolocation.getCurrentPosition(function(p){aplicar([p.coords.latitude,p.coords.longitude])},
-      function(){fin();if(!PREC){if(!silencio&&b)b.title=L2('No se pudo obtener la ubicación.','Não foi possível obter a localização.');LS('prec','')}},{enableHighAccuracy:true,timeout:20000,maximumAge:60000})}
+      function(e){if(PREC)return;precFin();LS('prec','');precError(e,silencio)},{enableHighAccuracy:true,timeout:20000,maximumAge:60000})}
   safe(function(){var b=document.getElementById('bPrec');if(!b)return;
-    b.addEventListener('click',function(){if(!esPremium()){bloqueo();return}if(PREC){PREC=null;LS('prec','');precUI();safe(pintar);safe(cargarWx);return}precPedir(false)});
-    if(LS('prec')==='on'&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state==='granted')precPedir(true)}).catch(function(){});
+    b.addEventListener('click',function(){if(!esPremium()){bloqueo();return}if(b.dataset.busca)return;if(PREC){PREC=null;LS('prec','');precUI();safe(pintar);safe(cargarWx);return}precPedir(false)});
+    if(LS('prec')==='on'){if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state!=='denied')precPedir(true)}).catch(function(){precPedir(true)});else precPedir(true)}
     setInterval(function(){if(PREC)precPedir(true)},10*60000)});
   function escena(){var ok=WX&&WX.ahora&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000),ic=ok?WX.ahora.ico:'',n={lluvia:0,granizo:false,rayos:false};
     if(ic==='⛈️'){n.lluvia=1;n.rayos=true}else if(ic==='🌧️')n.lluvia=.8;else if(ic==='🌦️')n.lluvia=.35;
@@ -2174,7 +2195,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     root.setAttribute('data-cielo',!ok?'calma':n.lluvia?'lluvia':/☀️|🌤️|🌙/.test(ic)?'claro':'nublado');
     ESC=n;
   }
-  function wxDirecto(){if(PREC||!WEB)return;var g=C.geo;PREC=g;precCargar();PREC=null}
+  function wxDirecto(){if(PREC||!WEB)return;precCargar(C.geo,false)}
   var _pw3=pintarWx;pintarWx=function(){_pw3();safe(precUI);safe(escena)};
   /* ---- permisos al principio: una pantalla en la primera visita. El navegador solo deja pedirlos despues de un toque. ---- */
   /* ---- cuenta: email con código o Google; guarda y recupera los ajustes del teléfono ---- */

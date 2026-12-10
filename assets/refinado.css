@@ -132,3 +132,6 @@ header.top .tg{width:34px;height:34px;padding:0;justify-content:center;border-ra
 [data-theme="light"] .ryB small,[data-theme="light"] .ryB em{color:#b9c8d8!important}
 [data-theme="light"] .ryB.n1 b{color:#ffd23c!important}[data-theme="light"] .ryB.n2 b{color:#ffb27a!important}[data-theme="light"] .ryB.n3 b{color:#ff9a8f!important}
 .ryB.n1 b{color:#ffd23c}
+/* Ubicación precisa prendida: que se vea prendida (.tools .tg le pisaba el fondo y quedaba texto oscuro sobre oscuro) */
+.tools .tg.prc.on{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.tools .tg.prc.on i{background:rgba(0,0,0,.22);color:#fff}
