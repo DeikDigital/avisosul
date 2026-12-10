@@ -87,11 +87,46 @@ def pasa(a, pr):
     return True
 
 
-def enviar(cfg, para, params, lang):
+GRAPH = os.environ.get("AVISOSUL_GRAPH_URL") or "https://graph.facebook.com/v21.0/"
+
+
+def ultimos8(t):
+    return "".join(ch for ch in str(t) if ch.isdigit())[-8:]
+
+
+def con_botones(cfg, tel):
+    """Aviso con botones de seguimiento: por ahora solo los numeros de prueba (botones_para), salvo botones_todos."""
+    return bool(cfg.get("botones_todos")) or any(ultimos8(t) == ultimos8(tel) for t in cfg.get("botones_para") or [])
+
+
+def registrar_botones(tel, la, lo, lugar, titulo, hasta_ts, lang):
+    """Anota el aviso en whatsapp_botones.json (mismo formato y bloqueo que api/wa_seguir.php) y devuelve el id."""
+    bid = os.urandom(5).hex()
+    fd = os.open(os.path.join(PRIV, "whatsapp_botones.json"), os.O_RDWR | os.O_CREAT, 0o640)
+    with os.fdopen(fd, "r+") as h:
+        fcntl.flock(h, fcntl.LOCK_EX)
+        txt = h.read()
+        d = json.loads(txt) if txt.strip() else {}
+        if not isinstance(d, dict):
+            d = {}
+        d = {k: v for k, v in d.items() if v.get("t", 0) > time.time() - 2 * 86400}
+        d[bid] = {"tel": tel, "lat": la, "lon": lo, "lugar": lugar, "titulo": titulo, "hasta": int(hasta_ts),
+                  "lang": "es" if lang == "es" else "pt", "t": int(time.time())}
+        h.seek(0); h.truncate(); h.write(json.dumps(d, ensure_ascii=False))
+        fcntl.flock(h, fcntl.LOCK_UN)
+    return bid
+
+
+def enviar(cfg, para, params, lang, botones=None):
+    comp = [{"type": "body", "parameters": [{"type": "text", "text": p[:200]} for p in params]}]
+    nombre = cfg.get("plantilla", "aviso_clima")
+    if botones:                                                          # plantilla con 3 botones de seguimiento
+        nombre = cfg.get("plantilla_botones") or "aviso_clima_botones"
+        comp += [{"type": "button", "sub_type": "quick_reply", "index": str(i),
+                  "parameters": [{"type": "payload", "payload": f"AS|{k}|{botones}"}]} for i, k in enumerate(("S5", "S20", "OFF"))]
     cuerpo = {"messaging_product": "whatsapp", "to": para, "type": "template",
-              "template": {"name": cfg.get("plantilla", "aviso_clima"), "language": {"code": "es" if lang == "es" else "pt_BR"},
-                           "components": [{"type": "body", "parameters": [{"type": "text", "text": p[:200]} for p in params]}]}}
-    req = urllib.request.Request(f"https://graph.facebook.com/v21.0/{cfg['phone_number_id']}/messages",
+              "template": {"name": nombre, "language": {"code": "es" if lang == "es" else "pt_BR"}, "components": comp}}
+    req = urllib.request.Request(f"{GRAPH}{cfg['phone_number_id']}/messages",
                                  data=json.dumps(cuerpo).encode(), method="POST",
                                  headers={"Authorization": "Bearer " + cfg["token"], "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=15) as r:
@@ -133,9 +168,11 @@ def main():
             return ciudad_av[slug]
         vigentes = {a["id"] for a in avisos}
         try:
-            CIUD = [c for c in json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")) if c.get("pais") in ("ar", "uy")]
+            TODAS = json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8"))
         except Exception:
-            CIUD = []
+            TODAS = []
+        CIUD = [c for c in TODAS if c.get("pais") in ("ar", "uy")]
+        NOMBRE = {c["slug"]: c.get("nombre") or c["slug"] for c in TODAS}
         def ciudades_cerca(la, lo, km):
             """Argentina: el SMN avisa por ciudad/zona; tomamos las ciudades cuyo centro esta a menos de km + 15 del punto."""
             return [c["slug"] for c in CIUD if dist_km(la, lo, c["lat"], c["lon"]) <= km + 15]
@@ -185,10 +222,20 @@ def main():
                 if PRUEBA:
                     print("PRUEBA ->", tel[:4] + "…" + tel[-2:], params)
                 else:
-                    try:
-                        enviar(cfg, tel, params, x.get("lang"))
-                    except Exception as e:                               # un envio fallido no frena al resto
-                        print("whatsapp: error con", tel[-2:], type(e).__name__); continue
+                    bid = None
+                    if con_botones(cfg, tel):
+                        la, lo = next(((pla, plo) for k, pla, plo, _ in puntos if k == clave), (x["lat"], x["lon"]))
+                        try:
+                            bid = registrar_botones(tel, la, lo, lugar if clave else NOMBRE.get(x.get("cidade") or "", "tu zona" if x.get("lang") == "es" else "sua região"), titulo,
+                                                    datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"))
+                            enviar(cfg, tel, params, x.get("lang"), bid)
+                        except Exception as e:                           # plantilla con botones sin aprobar: sale la comun
+                            print("whatsapp: sin botones para", tel[-2:], type(e).__name__); bid = None
+                    if not bid:
+                        try:
+                            enviar(cfg, tel, params, x.get("lang"))
+                        except Exception as e:                           # un envio fallido no frena al resto
+                            print("whatsapp: error con", tel[-2:], type(e).__name__); continue
                 x["enviados"].append(a["id"]); enviados += 1
                 if not rojo:
                     dia["n"] += 1
