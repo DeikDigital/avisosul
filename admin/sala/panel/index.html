@@ -229,11 +229,15 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function pintaVista(){[].forEach.call($('vista').children,function(b){b.classList.toggle('on',b.dataset.v===vista)})}
   function tecla(x){var a=x.av&&x.av[0],hh=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})},sub=!x.niv&&x.prox?'aviso '+['','amarillo','naranja','rojo'][x.prox]+' desde las '+hh(x.proxD):x.niv?(a&&a.t?a.t.split(/[—:-]/)[0].trim()+' · ':'')+NIV[x.niv].replace('aviso ',''):(x.temp!=null?Math.round(x.temp)+'° · ':'')+'sin aviso';
     return '<button class="t n'+x.niv+(x.s===sel?' on':'')+'" data-s="'+x.s+'"><em>'+x.reg+'</em><b>'+esc(x.n)+'</b><small>'+esc(sub)+'</small></button>'}
+  var POB={};fetch('/ciudades_mundo.json').then(function(r){return r.json()}).then(function(j){var p=j.poblacion_ar_br||{};Object.keys(p).forEach(function(k){POB[k]=p[k]});(j.ciudades||[]).forEach(function(x){if(x.pob)POB[x.slug]=x.pob})}).catch(function(){});
+  /* orden de ciudades con aviso (pedido de Deik): 1) gravedad, 2) habitantes, 3) duración del aviso */
+  function durAv(x){var a=x.av&&x.av[0];if(!a||!a.h)return 0;return a.h-(a.d||Date.now()/1000)}
+  function ordenAviso(a,b){return b.niv-a.niv||(POB[b.s]||0)-(POB[a.s]||0)||durAv(b)-durAv(a)}
   function pintaLista(){var q=$('busca').value.trim().toLowerCase(),l=C.slice();
     if(q)l=l.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0});
     else if(filtro==='aviso')l=l.filter(function(x){return x.niv>0});
     else if(['ar','br','uy','py','bo','au','us','ca','za'].indexOf(filtro)>=0)l=l.filter(function(x){return x.p===filtro});
-    l.sort(filtro==='cuentas'&&!q?function(a,b){return b.reg-a.reg||b.niv-a.niv}:function(a,b){return b.niv-a.niv||b.reg-a.reg||a.n.localeCompare(b.n)});
+    l.sort(filtro==='cuentas'&&!q?function(a,b){return b.reg-a.reg||b.niv-a.niv}:function(a,b){return ordenAviso(a,b)||b.reg-a.reg||a.n.localeCompare(b.n)});
     if(filtro==='cuentas'&&!q)l=l.slice(0,24);
     $('lista').innerHTML=l.map(tecla).join('')||'<p class="vacio">'+(q?'Ninguna ciudad con ese nombre.':filtro==='aviso'?'Todo en calma: ninguna ciudad con aviso.':'Sin ciudades.')+'</p>';
     var n=C.filter(function(x){return x.niv>0}).length;$('cTit').textContent='Ciudades · '+n+' con aviso · el número es la cantidad de cuentas'}
