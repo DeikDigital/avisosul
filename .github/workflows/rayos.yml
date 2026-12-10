@@ -30,13 +30,15 @@ jobs:
           for i in $(seq 1 "$N"); do
             [ "$i" -gt 1 ] && sleep 285
             T0=$(date +%s)
-            rm -f /tmp/rayos.json /tmp/rayos_us.json
+            rm -f /tmp/rayos.json /tmp/rayos_us.json /tmp/lluvia.png /tmp/lluvia.json
             if ! python3 agente_rayos.py /tmp/rayos.json /tmp/rayos_us.json; then echo "pasada $i fallo"; [ "$i" -eq 1 ] && [ "$N" -eq 1 ] && exit 1; continue; fi
+            (cd /tmp && python3 "$GITHUB_WORKSPACE/agente_lluvia.py" /tmp/lluvia.png /tmp/lluvia.json) || echo "lluvia por satelite fallo (los rayos siguen)"
             cd /tmp && rm -rf pub && mkdir pub && cd pub
             git init -q -b rayos
             cp /tmp/rayos.json .
             [ -f /tmp/rayos_us.json ] && cp /tmp/rayos_us.json .
-            git add rayos*.json && git commit -q -m "rayos"
+            [ -f /tmp/lluvia.png ] && [ -f /tmp/lluvia.json ] && cp /tmp/lluvia.png /tmp/lluvia.json .
+            git add rayos*.json; git add lluvia.png lluvia.json 2>/dev/null || true && git commit -q -m "rayos"
             git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rayos
             cd "$GITHUB_WORKSPACE"; echo "pasada $i lista en $(( $(date +%s) - T0 )) s"
           done

@@ -390,10 +390,14 @@ body.dockon .cmd{top:102px}
   /* ---- capas del mapa: lluvia (radar RainViewer), viento (MET Norway por ciudad), rayos (GOES-19) y granizo (avisos oficiales que lo nombran + reportes de vecinos) ---- */
   var CAP={lluvia:true,viento:false,rayos:true,granizo:true,nubes:false};try{var g0=JSON.parse(localStorage.getItem('sala-capas')||'null');if(g0)CAP=Object.assign(CAP,g0)}catch(e){}
   var llL=null,llT=null,llOn=false,vtL=null,vtT=0,VT={},gzL=null;
-  function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
+  function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer');if(CAP.lluvia&&window.__stHora)n.push('lluvia por satélite '+window.__stHora+' GOES-19');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
   function capa(k,v){CAP[k]=v===undefined?!CAP[k]:!!v;try{localStorage.setItem('sala-capas',JSON.stringify(CAP))}catch(e){}capasPinta()}
-  var llFr=[],llI=0,irL=null,irT=null,irOn=false,irFr=[],irI=0;
-    function lluvia(){llFr.forEach(function(l){map.removeLayer(l)});llFr=[];clearInterval(llT);llOn=CAP.lluvia;if(!CAP.lluvia){capaNota();return}
+  var llFr=[],llI=0,irL=null,irT=null,irOn=false,irFr=[],irI=0,stLL=null;
+    /* lluvia estimada por satélite (GOES-19, agente_lluvia.py en la rama rayos): cubre AR, UY, PY, BO y el resto, donde RainViewer no tiene radares. Va debajo del radar. */
+    function lluviaSat(){if(stLL){map.removeLayer(stLL);stLL=null}window.__stHora='';if(!CAP.lluvia)return;var R='https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/';
+      fetch(R+'lluvia.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.b||!CAP.lluvia||Date.now()/1000-j.t>3*3600)return;if(stLL)map.removeLayer(stLL);
+        stLL=L.imageOverlay(R+'lluvia.png?t='+j.t,j.b,{pane:'lluvia',opacity:.6,zIndex:1,className:'stll',attribution:'Lluvia estimada: NOAA GOES-19'}).addTo(map);window.__stHora=hm(j.t);capaNota()}).catch(function(){})}
+    function lluvia(){llFr.forEach(function(l){map.removeLayer(l)});llFr=[];clearInterval(llT);llOn=CAP.lluvia;lluviaSat();if(!CAP.lluvia){capaNota();return}
     fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var fr=(j.radar&&j.radar.past||[]).slice(-12);if(!fr.length||!CAP.lluvia)return;
       llFr=fr.map(function(f,i){var l=L.tileLayer(j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{pane:'lluvia',opacity:i===fr.length-1?.7:0,maxNativeZoom:7,maxZoom:12,zIndex:4,attribution:i?'':'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);l._t=f.time;return l});
       llI=llFr.length-1;var quieto=0;window.__llRango=hm(fr[0].time)+'–'+hm(fr[fr.length-1].time);capaNota();
