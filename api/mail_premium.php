@@ -206,7 +206,8 @@ function mp_correr($enviar, $max) {
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     if (($argv[1] ?? '') === 'vista') { foreach (['br', 'ar', 'py', 'en'] as $pa) { [$as, $tx] = mp_texto('ejemplo@correo.com', $pa); echo "===== $pa: $as\n$tx\n\n"; } exit; }
     if (empty(mp_estado()['activa'])) { echo "mail_premium: apagado\n"; exit; }
-    if (mo_destinos()) { $r = mo_correr(4); echo "mail_oferta: {$r['enviados']} ok, {$r['fallidos']} fallo\n"; exit; }   // primero la oferta corta (los registrados del día, los más calientes)
+    if (mo_destinos()) { $r = mo_correr(4); echo "mail_oferta: {$r['enviados']} ok, {$r['fallidos']} fallo\n"; exit(!$r['enviados'] && $r['fallidos'] ? 3 : 0); }   // primero la oferta corta (los registrados del día, los más calientes)
     if (!mp_destinos()) { echo "mail_premium: terminado\n"; exit; }
     $r = mp_correr(true, 4); echo "mail_premium: {$r['enviados']} ok, {$r['fallidos']} fallo, {$r['pendientes']} pendientes\n";
+    if (!$r['enviados'] && $r['fallidos'] && $r['pendientes'] > 0) exit(3);   // correo trabado: el control de la tarea lo marca en rojo
 }

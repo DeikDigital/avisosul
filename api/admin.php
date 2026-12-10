@@ -116,7 +116,8 @@ if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador
     $clave = function ($o) {
         $x = $o['ult'] ?? ($o['pri'] ?? null); if (!$x) return 'sin dato (cuentas viejas)';
         $s = $x['src'] ?? 'directo'; $c = $x['camp'] ?? ''; $p = trim((string)($x['pag'] ?? ''), '/');
-        return $s . ($c ? ' · ' . $c : ($s === 'meta' && $p ? ' · /' . $p : ''));
+        // la página de entrada (/rosario, /londrina…) separa las ciudades aunque los anuncios compartan el mismo utm_campaign
+        return $s . ($c ? ' · ' . $c : '') . ($p && $p !== 'app' && $p !== 'app.html' ? ' · /' . $p : '');
     };
     $g = []; $vistos = [];
     $sumar = function ($em, $t, $o) use (&$g, &$vistos, $clave, $prem, $ini, $desde) {
@@ -488,11 +489,16 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $gasto = $g ?: null;
     } catch (Throwable $x) { $ads = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     usort($altas, fn($a, $b) => $b['t'] <=> $a['t']);
+    // pasos de la tarea del servidor que están fallando (correo trabado, avisos, etc.): la sala los muestra en rojo
+    $sist = []; try { require_once __DIR__ . '/agentes_control.php'; $ag = ag_resumen();
+        if (!empty($ag['parada'])) $sist[] = 'La tarea del servidor no corre hace más de 30 min';
+        foreach ($ag['pasos'] as $q) if (!empty($q['mal'])) $sist[] = $q['nombre'] . ' sin funcionar desde ' . ($q['ok'] ? date('H:i', $q['ok'] - 3 * 3600) : 'hace rato');
+    } catch (Throwable $x) { }
     $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     salir(['ok' => true, 'ahora' => $ahora, 'calendario' => $cal, 'ciudades' => array_values($ciu),'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
-        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null]);
+        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null, 'sistema' => $sist]);
 }
 if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una búsqueda (canales locales y cámaras de la ciudad). Solo lectura, guardado 20 min.
     $canal = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($e['canal'] ?? ''));

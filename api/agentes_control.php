@@ -13,7 +13,8 @@ const AG_LIMITE = ['estaciones' => 90, 'respaldo' => 1600];
 const AG_NOMBRE = ['inmet' => 'Avisos INMET (Brasil)', 'smn' => 'Alertas SMN (Argentina)', 'nws' => 'NWS (EE.UU.)', 'eccc' => 'ECCC (Canadá)',
     'inumet' => 'INUMET (Uruguay)', 'tiempo' => 'Tiempo por ciudad', 'whatsapp' => 'WhatsApp a Premium', 'push' => 'Notificaciones push',
     'anuncios' => 'Campañas de Meta automáticas', 'historial' => 'Historial', 'bienvenida' => 'Mails de bienvenida', 'disparo' => 'Lanzar rayos y pronóstico (GitHub)',
-    'estaciones' => 'Estaciones', 'respaldo' => 'Copia de seguridad'];
+    'estaciones' => 'Estaciones', 'respaldo' => 'Copia de seguridad',
+    'mail7dias' => 'Mails de prueba 7 días (correo trabado si falla)', 'mailprem' => 'Mails de Premium y ofertas (correo trabado si falla)'];
 
 function ag_leer_log() {
     $f = dir_privado() . '/agentes.log'; if (!file_exists($f)) return [];

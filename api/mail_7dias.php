@@ -68,4 +68,5 @@ function m7_correr($enviar, $max) {
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     [$dest] = m7_destinos(); if (!$dest) { echo "mail_7dias: terminado\n"; exit; }
     $r = m7_correr(true, 4); echo "mail_7dias: {$r['enviados']} ok, {$r['fallidos']} fallo, {$r['pendientes']} pendientes\n";
+    if (!$r['enviados'] && $r['fallidos'] && $r['pendientes'] > 0) exit(3);   // correo trabado: el control de la tarea lo marca en rojo
 }
