@@ -89,7 +89,74 @@ def _n(s):
 
 
 def de_la_region(avisos):
-    return [a for a in avisos if any(_n(x) == _n(REGION) for x in a["areas"]) and a["inicio"] and a["fin"]]
+    """Avisos del INMET para la ciudad: la mesorregion tiene que coincidir y, si el aviso trae contorno,
+    la ciudad tiene que caer adentro (o a menos de MARGEN_KM del borde). Asi un aviso que cubre media
+    mesorregion no prende la alerta en una ciudad que queda afuera."""
+    out = []
+    for a in avisos:
+        if not (any(_n(x) == _n(REGION) for x in a["areas"]) and a["inicio"] and a["fin"]):
+            continue
+        polys = (CONTORNOS.get(a["id"]) or {}).get("poligonos") or []
+        if polys and PUNTO and not toca(PUNTO, polys):
+            continue
+        out.append(a)
+    return out
+
+
+MARGEN_KM = 10
+CONTORNOS = {}   # id del aviso -> {"poligonos": [...], "descripcion": ..., "instruccion": ...}
+PUNTO = None     # (lat, lon) de la ciudad que se esta procesando
+
+
+def _dentro(lat, lon, poly):
+    ins, j = False, len(poly) - 1
+    for i in range(len(poly)):
+        yi, xi = poly[i]; yj, xj = poly[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi:
+            ins = not ins
+        j = i
+    return ins
+
+
+def _km_al_borde(lat, lon, poly):
+    """Distancia aproximada (km) del punto al borde del poligono: minima distancia a cada lado."""
+    import math
+    kx = 111.32 * math.cos(math.radians(lat)); ky = 110.57
+    best = 1e9
+    for i in range(len(poly)):
+        (y1, x1), (y2, x2) = poly[i], poly[(i + 1) % len(poly)]
+        ax, ay = (x1 - lon) * kx, (y1 - lat) * ky
+        bx, by = (x2 - lon) * kx, (y2 - lat) * ky
+        dx, dy = bx - ax, by - ay
+        t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(ax + t * dx, ay + t * dy))
+    return best
+
+
+def toca(punto, polys):
+    lat, lon = punto
+    return any(_dentro(lat, lon, p) or _km_al_borde(lat, lon, p) <= MARGEN_KM for p in polys)
+
+
+def contorno(a):
+    """Contorno y textos oficiales del aviso (CAP), guardados en cap/<id>.json para bajarlos una sola vez."""
+    os.makedirs("cap", exist_ok=True)
+    cache = os.path.join("cap", f"{a['id']}.json")
+    info = None
+    if os.path.exists(cache):
+        try:
+            info = json.load(open(cache))
+        except ValueError:
+            info = None
+    if not isinstance(info, dict):
+        try:
+            xml = leer_feed(f"https://apiprevmet3.inmet.gov.br/avisos/rss/{a['id']}")
+            info = dict(textos(xml), poligonos=poligonos(xml))
+            json.dump(info, open(cache, "w"), ensure_ascii=False)
+        except Exception as e:  # sin contorno: el aviso queda por mesorregion, como antes
+            print("contorno: no se pudo bajar", a["id"], type(e).__name__)
+            return None
+    return info
 
 
 def _cuando(a, lang):
@@ -210,20 +277,12 @@ def zonas(todos, ahora, regiones):
     reg = {_n(r) for r in regiones}
     vig = [a for a in todos if a["inicio"] and a["fin"] and a["inicio"] <= ahora < a["fin"]]
     sur = lambda ps: any(-34.5 <= y <= -22.0 and -58.5 <= x <= -47.5 for p in ps for y, x in p)
-    os.makedirs("cap", exist_ok=True)
     orden = {"Perigo Potencial": 1, "Perigo": 2, "Grande Perigo": 3}
     out = []
     for a in sorted(vig, key=lambda x: orden.get(x["severidad"], 0)):
-        cache = os.path.join("cap", f"{a['id']}.json")
-        info = json.load(open(cache)) if os.path.exists(cache) else None
-        if not isinstance(info, dict):  # cache viejo (solo contornos): se vuelve a bajar una vez para tener el texto
-            try:
-                xml = leer_feed(f"https://apiprevmet3.inmet.gov.br/avisos/rss/{a['id']}")
-                info = dict(textos(xml), poligonos=poligonos(xml))
-                json.dump(info, open(cache, "w"), ensure_ascii=False)
-            except Exception as e:  # un aviso sin contorno no frena al resto
-                print("zonas: sin contorno para", a["id"], type(e).__name__)
-                continue
+        info = CONTORNOS.get(a["id"]) or contorno(a)
+        if not info:
+            continue
         polys = info["poligonos"]
         if polys and (any(_n(x) in reg for x in a["areas"]) or sur(polys)):
             out.append({"id": a["id"], "nivel": NIVEL_ES.get(a["severidad"], ""),
@@ -281,15 +340,23 @@ def main():
     p.add_argument("--feed", default=FEED)
     p.add_argument("--ahora", help="AAAA-MM-DD HH:MM, para pruebas")
     a = p.parse_args()
-    global REGION, NOMBRE_REGION
+    global REGION, NOMBRE_REGION, PUNTO
     ahora = _fecha(a.ahora) if a.ahora else dt.datetime.now(BRT)
     todos = parsear(leer_feed(a.feed))
     vistos = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
     if not isinstance(vistos, dict):
         vistos = {}
     hubo = False
+    # contornos de los avisos que tocan alguna mesorregion de nuestras ciudades y todavia no terminaron
+    regs = {_n(c["inmet"]) for c in ciudades("br")}
+    for x in todos:
+        if x["fin"] and x["fin"] > ahora and any(_n(r) in regs for r in x["areas"]):
+            info = contorno(x)
+            if info:
+                CONTORNOS[x["id"]] = info
     for c in ciudades("br"):
         slug, REGION = c["slug"], c["inmet"]
+        PUNTO = (c["lat"], c["lon"]) if "lat" in c and "lon" in c else None
         NOMBRE_REGION = {"pt": c["nombre"], "es": c["nombre"]}
         avisos = de_la_region(todos)
         estado_publico(avisos, ahora, slug)
