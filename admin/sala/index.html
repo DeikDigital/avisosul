@@ -112,7 +112,7 @@ html,body{background:var(--cielo)}
 .capas button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .capas button[aria-pressed=true]{background:rgba(255,210,60,.14);color:var(--rayo)}
 .capas small{font-size:11px;color:var(--bruma);padding:0 8px 0 4px;align-self:center;white-space:nowrap}
-.vto{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
+.vto{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;text-align:center;opacity:.5}
 .vto svg{display:block;margin:0 auto;overflow:visible}.vto span{display:block;font-size:10.5px;color:#c4d2e2;text-shadow:0 0 4px var(--cielo);margin-top:1px}
 .gzo{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:1.5px solid #bfe3ff;background:rgba(191,227,255,.16);pointer-events:none}
 .gzo::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#bfe3ff}
@@ -245,7 +245,7 @@ body.dockon .cmd{top:102px}
 (function(){
   var $=function(i){return document.getElementById(i)},tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
   var LANZ=new Date('2026-12-01T06:00:00-03:00').getTime(),FIN=new Date('2026-12-14T00:00:00-03:00').getTime(),TZ='America/Argentina/Cordoba';
-  var D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null,mira=null,radar=null,rdT=null,rdInfo='',CI={},cuadro='pron',avisado={};
+  var MAPA=null,D=null,mk={},vz=[],foco=null,vistos=null,cmdId=null,sonido=false,ronda=null,ac=null,demo=null,mira=null,radar=null,rdT=null,rdInfo='',CI={},cuadro='pron',avisado={};
   var NIV=['sin aviso','aviso amarillo','aviso naranja','aviso rojo'],COL=['','#ffc94a','#ff8a3c','#ff4d5e'],TIPO={granizo:'🧊',alagamento:'🌊',vendaval:'💨',raios:'⚡',outro:'⚠️'},PAIS={ar:'Argentina',br:'Brasil',au:'Australia',us:'Estados Unidos',ca:'Canadá',za:'Sudáfrica'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var hm=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ})};
@@ -258,7 +258,7 @@ body.dockon .cmd{top:102px}
   function bip(f,d){if(!sonido)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(d||.25));o.stop(ac.currentTime+(d||.25))}catch(e){}}
   var map=L.map('map',{zoomControl:false,zoomSnap:.25,renderer:L.canvas()}).setView([-29,-57],5.5);[['nubes',405],['lluvia',410],['ryP',430]].forEach(function(p){var e=map.createPane(p[0]);e.style.zIndex=p[1];e.style.pointerEvents='none'});var RYR=L.canvas({pane:'ryP'});map.attributionControl.setPrefix('').addAttribution('Mapa: Natural Earth').addAttribution('Rayos: NOAA GOES-19');
   var PAD={paddingTopLeft:[460,60],paddingBottomRight:[400,120]};
-  fetch('mapa.json').then(function(r){return r.json()}).then(function(g){L.geoJSON(g,{interactive:false,style:function(f){var p=f.properties;
+  fetch('mapa.json').then(function(r){return r.json()}).then(function(g){MAPA=g;if(CAP.viento&&D)viento();L.geoJSON(g,{interactive:false,style:function(f){var p=f.properties;
     if(p.k==='p')return {stroke:true,color:'#2f4462',weight:1.1,fill:true,fillColor:(p.n==='Argentina'||p.n==='Brazil'||p.n==='Australia'||p.n==='United States')?'#15253b':'#101d30',fillOpacity:1};
     return {color:'#263a55',weight:.6,opacity:.45,fill:false}}}).addTo(map)});
   function general(){foco=null;$('foco').hidden=true;document.body.classList.remove('enfoco');quitaFoco();if(window.SM&&SM.general())return;var c=D&&D.ciudades||[];if(c.length)map.flyToBounds(c.map(function(x){return [x.lat,x.lon]}),Object.assign({duration:1.3},PAD))}
@@ -389,7 +389,7 @@ body.dockon .cmd{top:102px}
 
   /* ---- capas del mapa: lluvia (radar RainViewer), viento (MET Norway por ciudad), rayos (GOES-19) y granizo (avisos oficiales que lo nombran + reportes de vecinos) ---- */
   var CAP={lluvia:true,viento:false,rayos:true,granizo:true,nubes:false};try{var g0=JSON.parse(localStorage.getItem('sala-capas')||'null');if(g0)CAP=Object.assign(CAP,g0)}catch(e){}
-  var llL=null,llT=null,llOn=false,vtL=null,vtT=0,VT={},gzL=null;
+  var llL=null,llT=null,llOn=false,vtL=null,vtT=0,VT={},gzL=null,vtB=null;
   function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer');if(CAP.lluvia&&window.__stHora)n.push('lluvia por satélite '+window.__stHora+' GOES-19');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
   function capa(k,v){CAP[k]=v===undefined?!CAP[k]:!!v;try{localStorage.setItem('sala-capas',JSON.stringify(CAP))}catch(e){}capasPinta()}
   var llFr=[],llI=0,irL=null,irT=null,irOn=false,irFr=[],irI=0,stLL=null;
@@ -409,7 +409,9 @@ body.dockon .cmd{top:102px}
     irI=irFr.length-1;var q=0;window.__irRango=hm(irFr[0]._t)+'–'+hm(irFr[irFr.length-1]._t);capaNota();
     irT=setInterval(function(){if(!irFr.length)return;if(irI===irFr.length-1&&q<3){q++;return}q=0;irFr[irI].setOpacity(0);irI=(irI+1)%irFr.length;irFr[irI].setOpacity(.5)},800)}
   function vColor(k){return k>=70?'#ff4b3c':k>=50?'#ff8a3c':k>=30?'#ffd23c':'#9fb2c8'}
-  function viento(){if(vtL){map.removeLayer(vtL);vtL=null}if(!CAP.viento||!D)return;
+  function viento(){if(vtL){map.removeLayer(vtL);vtL=null}if(vtB){map.removeLayer(vtB);vtB=null}if(!CAP.viento||!D)return;
+    /* con el viento prendido, el contorno de países y provincias se dibuja claro por encima de las flechas (pedido de Deik: que no tape el mapa) */
+    if(MAPA){if(!map.getPane('bordes')){var bp=map.createPane('bordes');bp.style.zIndex=640;bp.style.pointerEvents='none'}vtB=L.geoJSON(MAPA,{pane:'bordes',interactive:false,style:{color:'#cfe0f5',weight:.9,opacity:.55,fill:false}}).addTo(map)}
     var dibuja=function(){if(!CAP.viento)return;if(vtL)map.removeLayer(vtL);vtL=L.layerGroup();
       D.ciudades.forEach(function(c){var w=VT[c.s];if(!w||w.kmh==null)return;var r=(w.dir==null?null:(w.dir+180)%360),k=w.kmh,lg=Math.min(34,12+k*.45),col=vColor(Math.max(k,w.racha||0));
         var fl=r==null?'':'<svg width="'+lg+'" height="'+lg+'" viewBox="-12 -12 24 24" style="transform:rotate('+r+'deg)"><path d="M0 10V-9M-4.5-4.5L0-10l4.5 5.5" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
