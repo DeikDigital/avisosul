@@ -3,7 +3,9 @@
    GET: verificacion de Meta (hub.challenge). POST: mensajes entrantes.
    "ATIVAR 1234" activa la inscripcion; "PARAR", "SAIR" o "STOP" la cancela. Responde con un mensaje de servicio (gratis).
    Cualquier otro texto de un inscripto activo con Premium lo contesta el asistente del tiempo con IA (api/asistente.php),
-   con su ubicación guardada y su ciudad, dentro del tope diario de preguntas. Se responde a Meta primero y la IA después. */
+   con su ubicación guardada y su ciudad, dentro del tope diario de preguntas. Se responde a Meta primero y la IA después.
+   Menú del día (Premium, api/wa_menu.php): botones "Opciones de hoy" / "Silenciar hoy", filas de la lista, la ubicación
+   mandada por el chat y textos cortos como "granizo viento 15 km" o "silenciar". Las preguntas siguen yendo al asistente. */
 require __DIR__ . '/_comun.php';
 $f = dir_privado() . '/whatsapp.json';
 $cfg = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
@@ -50,8 +52,9 @@ foreach (($j['entry'] ?? []) as $en) foreach (($en['changes'] ?? []) as $ch) for
     $mid = (string)($m['id'] ?? '');
     if ($mid !== '' && con_archivo('whatsapp_ids.json', function ($d) use ($mid) { if (in_array($mid, $d, true)) return [$d, true]; $d[] = $mid; return [array_slice($d, -300), false]; })) continue;
     // botones del aviso (plantilla: type button; mensaje interactivo: button_reply): seguimiento de la tormenta
-    $pl = (string)($m['button']['payload'] ?? ($m['interactive']['button_reply']['id'] ?? ''));
-    if ($de && $pl !== '') { require_once __DIR__ . '/wa_seguir.php'; if (ws_boton($cfg, $de, $pl)) continue; }
+    $pl = (string)($m['button']['payload'] ?? ($m['interactive']['button_reply']['id'] ?? ($m['interactive']['list_reply']['id'] ?? '')));
+    if ($de && $pl !== '') { require_once __DIR__ . '/wa_menu.php'; if (wm_boton($cfg, $de, $pl) || ws_boton($cfg, $de, $pl)) continue; }
+    if ($de && ($m['type'] ?? '') === 'location' && isset($m['location']['latitude'])) { require_once __DIR__ . '/wa_menu.php'; if (wm_ubicacion($cfg, $de, $m['location']['latitude'], $m['location']['longitude'] ?? 0)) continue; }
     if ($de && $txt !== '' && preg_match('/^\s*(APAGAR|DESLIGAR|BASTA)\b/', $txt)) { require_once __DIR__ . '/wa_seguir.php'; if (ws_texto_entrante($cfg, $de, $txt)) continue; }
     if ($de && $txt === '' && ($m['type'] ?? '') !== 'text') { $IA[] = ['de' => $de, 'q' => null]; continue; }   // audio, foto, ubicación…
     if (!$de || $txt === '') continue;
@@ -69,6 +72,7 @@ foreach (($j['entry'] ?? []) as $en) foreach (($en['changes'] ?? []) as $ch) for
         if ($k && ($d[$k]['estado'] ?? '') === 'ativo') return [$d, 'ia:' . $k];
         return [$d, 'nada'];
     });
+    if (strpos($res, 'ia:') === 0) { require_once __DIR__ . '/wa_menu.php'; if (wm_texto($cfg, $de, $orig)) continue; }
     if (strpos($res, 'ia:') === 0) { $IA[] = ['de' => $de, 'k' => substr($res, 3), 'q' => mb_substr($orig, 0, 500)]; continue; }
     $es = substr($res, -2) === 'es';
     if (strpos($res, 'ativo') === 0) responder($cfg, $de, $es ? "✅ Listo. Vas a recibir aquí los avisos oficiales para tu zona. Para dejar de recibirlos, escribí PARAR." : "✅ Pronto! Você vai receber aqui os avisos oficiais da sua região. Para parar, escreva PARAR.");

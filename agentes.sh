@@ -30,6 +30,7 @@ paso dmh        60 1 python3 ../agente_dmh.py
 paso tiempo    180 2 python3 ../agente_tiempo.py
 paso whatsapp  120 2 python3 ../agente_whatsapp.py
 paso seguimiento 90 1 php ../api/wa_seguir.php
+paso alertasmail 90 1 php ../api/alertas_mail.php
 paso push      120 2 php ../api/push.php enviar
 paso anuncios   90 3 php ../api/anuncios_auto.php
 paso historial  60 1 php ../api/historial.php
