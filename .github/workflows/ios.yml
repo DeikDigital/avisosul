@@ -34,8 +34,22 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO build | tail -n 40
           cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/AvisoSul-simulador.zip" AvisoSul.app
+      - name: Abrirla en un iPhone simulado y sacar capturas
+        continue-on-error: true
+        run: |
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone (17|16)( Pro)? \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulador: $DEV"; xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" ios/build/Build/Products/Debug-iphonesimulator/AvisoSul.app
+          xcrun simctl launch "$DEV" com.avisosul.app; sleep 25
+          mkdir -p capturas && xcrun simctl io "$DEV" screenshot capturas/1-inicio.png
+          sleep 20 && xcrun simctl io "$DEV" screenshot capturas/2-despues.png
       - uses: actions/upload-artifact@v4
-        with: { name: "avisosul-ios-simulador-${{ github.run_number }}", path: AvisoSul-simulador.zip, retention-days: 14 }
+        with:
+          name: avisosul-ios-simulador-${{ github.run_number }}
+          path: |
+            AvisoSul-simulador.zip
+            capturas/
+          retention-days: 14
       - name: Firmar y subir a TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.subir == 'si' }}
         env:
