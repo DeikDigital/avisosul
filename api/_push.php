@@ -55,11 +55,45 @@ function push_cifrar($texto, $p256dh, $auth) {
 }
 /* Envía; devuelve el código HTTP (201 ok; 404/410 = suscripción muerta) */
 function push_enviar($sub, array $datos, $ttl = 21600) {
+    if (strpos((string)($sub['endpoint'] ?? ''), 'apns:') === 0) return apns_enviar(substr($sub['endpoint'], 5), $datos, $ttl);
     $cuerpo = push_cifrar(json_encode($datos, JSON_UNESCAPED_UNICODE), $sub['keys']['p256dh'] ?? '', $sub['keys']['auth'] ?? '');
     if ($cuerpo === null) return 0;
     $ch = curl_init($sub['endpoint']);
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $cuerpo, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
         CURLOPT_HTTPHEADER => ['Authorization: ' . vapid_cabecera($sub['endpoint']), 'Content-Encoding: aes128gcm', 'Content-Type: application/octet-stream', 'TTL: ' . $ttl, 'Urgency: high']]);
     curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    return $code;
+}
+
+/* ---- App de iPhone (App Store): Apple Push Notification service ----
+   Configuración en datos_privados/apns.json (se carga desde /admin/): team_id, key_id, p8 (texto de la clave .p8),
+   bundle (com.avisosul.app) y sandbox (true para las pruebas instaladas desde Xcode; TestFlight y App Store usan producción).
+   Devuelve el código HTTP con el mismo criterio que Web Push: 200 ok; 410 = token muerto (se borra la suscripción). */
+function apns_cfg() { $f = dir_privado() . '/apns.json'; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
+function apns_jwt($c) {
+    static $cache = null;
+    if ($cache && $cache[1] > time() - 40 * 60) return $cache[0];   // Apple pide renovarlo entre 20 y 60 minutos
+    $h = b64u(json_encode(['alg' => 'ES256', 'kid' => $c['key_id']]));
+    $p = b64u(json_encode(['iss' => $c['team_id'], 'iat' => time()]));
+    $k = openssl_pkey_get_private($c['p8']); if (!$k) return null;
+    if (!openssl_sign("$h.$p", $sig, $k, OPENSSL_ALGO_SHA256)) return null;
+    $cache = ["$h.$p." . b64u(der_a_jose($sig)), time()];
+    return $cache[0];
+}
+function apns_enviar($tok, array $d, $ttl = 21600) {
+    $c = apns_cfg();
+    if (empty($c['team_id']) || empty($c['key_id']) || empty($c['p8']) || !preg_match('/^[0-9a-f]{64,200}$/', $tok)) return 0;
+    $jwt = apns_jwt($c); if (!$jwt) return 0;
+    $aps = ['alert' => ['title' => $d['title'] ?? 'Aviso Sul', 'body' => $d['body'] ?? ''], 'sound' => 'default', 'thread-id' => $d['tag'] ?? 'aviso'];
+    $aps['badge'] = max(1, (int)($d['badge'] ?? 1));   // número en el ícono; se borra al abrir la app
+    $cuerpo = json_encode(['aps' => $aps, 'url' => $d['url'] ?? '/app/', 'premium' => $d['premium'] ?? null], JSON_UNESCAPED_UNICODE);
+    $host = !empty($c['sandbox']) ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
+    $ch = curl_init("$host/3/device/$tok");
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $cuerpo, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0,
+        CURLOPT_HTTPHEADER => ['authorization: bearer ' . $jwt, 'apns-topic: ' . ($c['bundle'] ?? 'com.avisosul.app'), 'apns-push-type: alert',
+            'apns-priority: 10', 'apns-expiration: ' . (time() + $ttl), 'apns-collapse-id: ' . substr((string)($d['tag'] ?? 'aviso'), 0, 64)]]);
+    $r = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($code === 400 && is_string($r) && preg_match('/BadDeviceToken|DeviceTokenNotForTopic/', $r)) return 410;   // token de otra app o de pruebas: se borra
     return $code;
 }

@@ -672,6 +672,21 @@ if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, 
     salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
         'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === gmdate('Y-m') ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
 }
+if ($acao === 'apns') {   // app de iPhone: clave .p8 de Apple para mandar avisos (la pega Deik o Claude; nunca se devuelve)
+    require_once __DIR__ . '/_push.php';
+    $c = apns_cfg(); $msg = '';
+    foreach (['team_id', 'key_id'] as $k) if (isset($e[$k]) && trim((string)$e[$k]) !== '') {
+        $v = strtoupper(trim((string)$e[$k])); if (!preg_match('/^[A-Z0-9]{10}$/', $v)) salir(['ok' => false, 'error' => 'formato_' . $k], 400); $c[$k] = $v; }
+    $p8 = trim((string)($e['p8'] ?? ''));
+    if ($p8 !== '') { if (!openssl_pkey_get_private($p8)) salir(['ok' => false, 'error' => 'formato_p8'], 400); $c['p8'] = $p8; $c['desde'] = time(); $msg = 'Clave guardada.'; }
+    if (isset($e['bundle']) && preg_match('/^[A-Za-z0-9.-]{3,100}$/', (string)$e['bundle'])) $c['bundle'] = $e['bundle'];
+    if (isset($e['sandbox'])) $c['sandbox'] = (bool)$e['sandbox'];
+    if (!empty($e['borrar'])) { $c = []; $msg = 'Clave borrada del servidor.'; }
+    if ($msg || isset($e['team_id']) || isset($e['sandbox'])) escribir('apns.json', $c);
+    $f = dir_privado() . '/push.json'; $n = 0;
+    if (file_exists($f)) foreach ((json_decode(file_get_contents($f), true) ?: []) as $s) if (strpos($s['sub']['endpoint'] ?? '', 'apns:') === 0) $n++;
+    salir(['ok' => true, 'msg' => $msg, 'cargada' => !empty($c['p8']), 'team_id' => $c['team_id'] ?? '', 'key_id' => $c['key_id'] ?? '', 'bundle' => $c['bundle'] ?? 'com.avisosul.app', 'sandbox' => !empty($c['sandbox']), 'iphones' => $n]);
+}
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
     require_once __DIR__ . '/asistente.php';
     $c = as_cfg(); $msg = '';
