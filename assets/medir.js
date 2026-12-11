@@ -2,7 +2,7 @@
    window.medir(paso, eventoMeta, datos): cada paso del embudo cuenta una vez por día por dispositivo. */
 (function(){
   function LS(k,v){try{if(v===undefined)return localStorage.getItem('avisosul-'+k);localStorage.setItem('avisosul-'+k,v)}catch(e){return null}}
-  var pais=function(){return document.documentElement.getAttribute('data-pais')==='ar'||document.documentElement.getAttribute('data-pago')==='ar'?'ar':'br'};
+  var pais=function(){var d=document.documentElement,p=(d.getAttribute('data-pais')||'').toLowerCase();return p==='ar'||d.getAttribute('data-pago')==='ar'?'ar':/^[a-z]{2}$/.test(p)?p:'br'};   /* 11/12: cada país por separado (antes todo lo que no era AR contaba como BR) */
   var cola=[],px=null;
   function fb(){if(!window.fbq||!px)return;try{window.fbq.apply(null,arguments)}catch(e){}}
   window.medir=function(paso,ev,datos,em){
