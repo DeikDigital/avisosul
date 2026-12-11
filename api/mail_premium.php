@@ -7,7 +7,7 @@
 defined('BV_LIB') || define('BV_LIB', 1);
 require_once __DIR__ . '/bienvenida.php';
 
-function mp_idioma($pais) { return $pais === 'br' ? 'pt' : ($pais === 'en' ? 'en' : 'es'); }
+function mp_idioma($pais) { return $pais === 'br' ? 'pt' : (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true) ? 'en' : 'es'); }
 
 /* Precio del anual que se ofrece en el mail, según cómo se cobra en ese país hoy. null = todavía no se cobra ahí (Premium gratis). */
 function mp_oferta($pais) {
@@ -197,7 +197,7 @@ function mp_correr($enviar, $max) {
         if (!empty(mp_estado()['enviados'][$em]['ok'])) continue;
         [$as, $tx] = mp_texto($em, $pa);
         [$tx, $ht] = ms_preparar($tx, 'premium_' . preg_replace('/[^a-z]/', '', $pa), $em);
-        $r = (bool)enviar_mail($em, $as, $tx, $pa === 'br' ? 'Aviso Sul' : ($pa === 'en' ? 'Hail Ahead' : 'Alerta Sur'), $ht);
+        $r = (bool)enviar_mail($em, $as, $tx, $pa === 'br' ? 'Aviso Sul' : (mp_idioma($pa) === 'en' ? 'Hail Ahead' : 'Alerta Sur'), $ht);
         if ($r) ms_enviado('premium_' . preg_replace('/[^a-z]/', '', $pa));
         con_archivo('mail_premium.json', function ($d) use ($em, $r) { $d['enviados'][$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
         $r ? $ok++ : $fallo++;

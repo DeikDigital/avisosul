@@ -91,6 +91,43 @@ Activalo desde la app, en Premium: https://avisosul.com/app
 
 Antes de que empiece el cobro te avisamos con 7 días de anticipación. Si preferís seguir con la versión gratis, no tenés que hacer nada." . $pie];
     }
+    if (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true)) {   // Hail Ahead, en inglés (11/12/2026): cobra en dólares (Hotmart o Paddle)
+        $pie = "\n\n—\nHail Ahead · hailahead.com\nYou get this email because you created an account. To stop receiving them: $baja";
+        $sos = ['au' => 'call 000 for life-threatening emergencies, or the SES on 132 500 for storm and flood help', 'za' => 'call 112 from a mobile or 10177 for ambulance and fire', 'us' => 'call 911', 'ca' => 'call 911'][$pais] ?? 'call your local emergency number';
+        $org = ['au' => 'the Bureau of Meteorology', 'us' => 'the National Weather Service', 'ca' => 'Environment Canada', 'za' => 'the South African Weather Service'][$pais] ?? 'your national weather service';
+        if ($paso === 0) return ['Your Hail Ahead account is ready: 3 one-minute steps',
+"Hi,
+
+Your Hail Ahead account is ready. To make sure the alerts actually reach you, do these three things today:
+
+1. Pick your city. You will see live satellite lightning and the risk of storms and hail for the next hours.
+2. Turn on notifications. Otherwise the alert stays inside the app and you miss it.
+3. Add your other places: your family's home, the farm, where you work. Each place gets its own alerts.
+
+Open the app: https://hailahead.com/app" . $pie];
+        if ($paso === 1) return ['Lightning nearby: what to do',
+"Hi,
+
+Hail Ahead tells you when lightning is a few kilometres away and which way the storm is moving. That is the moment to get the car under cover, bring things inside and give your family a heads-up.
+
+For official warnings, always check $org; the app links to them. If you see hail or strong wind, report it in the app: it helps your neighbours.
+
+In an emergency, $sos.
+
+https://hailahead.com/app" . $pie];
+        $hm = json_decode(@file_get_contents(dir_privado() . '/hotmart.json') ?: '{}', true) ?: [];
+        $a = (paddle_activo('us') || count($hm['checkout_usd'] ?? []) === 3) ? (precios_para('')['us']['anual'] ?? null) : null;
+        $d = (int)($hm['prueba_dias'] ?? 0);
+        $of = !$a ? 'Turn it on from the app, under Premium.' : ($d ? "Try the yearly plan free for $d days. After that it is {$a['fprecio']} a year ({$a['fmes']} a month). Cancel before day " . ($d + 1) . ' and you pay nothing.' : "The yearly plan is {$a['fprecio']} a year ({$a['fmes']} a month).");
+        return ['Premium: alerts for all your places',
+"Hi,
+
+With Premium you get alerts for all your places (home, your family's house, the farm), Nimbus, the assistant that explains the weather where you are, and no ads.
+
+$of
+
+See it in the app, under Premium: https://hailahead.com/app/#premium" . $pie];
+    }
     if ($pais === 'ar') {
         $pie = "\n\n—\nAlerta Sur · avisosul.com\nTe escribimos porque creaste una cuenta. Si no querés recibir más estos mails: $baja";
         if ($paso === 0) return ['Tu cuenta de Alerta Sur está lista: 3 pasos de 1 minuto',
@@ -218,9 +255,10 @@ foreach ($cuentas as $em => $c) {
         if (in_array($paso, $hechos, true) || $ahora - $creado < $seg) continue;
         if ($paso === 2 && bv_premium($em)) { $hechos[] = 2; break; }   // ya es Premium: no le vendemos
         $pais = bv_pais($c['ajustes'] ?? []);
-        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo'], true)) break;   // Hail Ahead (inglés) todavía no tiene mails propios: no se le manda el de Brasil
+        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'en', 'us', 'au', 'ca', 'za'], true)) break;
+        if (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true) && $creado < 1797003000) break;   // inglés: solo cuentas nuevas desde el 11/12/2026 (las viejas no reciben 3 mails seguidos)   // otro país (p. ej. Chile, solo sala): sin mails
         [$as, $tx] = bv_mail($paso, $pais, $em);
-        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo'], true) ? 'Alerta Sur' : 'Aviso Sul');
+        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo'], true) ? 'Alerta Sur' : ($pais === 'br' ? 'Aviso Sul' : 'Hail Ahead'));
         if ($ok) { $hechos[] = $paso; $env++; }
         break;   // un mail por cuenta por vuelta
     }
