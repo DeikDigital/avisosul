@@ -55,14 +55,23 @@ function smtp_mandar($host, $usuario, $clave, $de, $para, $msg) {
     @fwrite($s, "QUIT\r\n"); fclose($s);
     return $ok;
 }
-/* Brevo (datos_privados/brevo.json {usuario, clave}): plan gratis de 300 mails por día. Se cuentan los del día (hora UTC)
-   y al llegar a BREVO_TOPE sigue por Hostinger. Devuelve true si este mail puede ir por Brevo (y lo cuenta). */
-const BREVO_TOPE = 290;
+/* Brevo (datos_privados/brevo.json {usuario, clave}). Plan Starter desde el 11/12/2026: 5.000 mails por mes, sin tope diario.
+   Se cuentan los del día y los del mes (hora UTC): tope diario BREVO_TOPE (o 'tope_dia' en brevo.json) para que una tanda no
+   se coma el mes, y tope mensual BREVO_MES (o 'tope_mes'). Pasado cualquiera de los dos, sigue por Hostinger. */
+const BREVO_TOPE = 1000;
+const BREVO_MES = 4900;
+function brevo_topes() {
+    $b = json_decode((string)@file_get_contents(dir_privado() . '/brevo.json'), true) ?: [];
+    return [max(1, (int)($b['tope_dia'] ?? BREVO_TOPE)), max(1, (int)($b['tope_mes'] ?? BREVO_MES))];
+}
 function brevo_cupo() {
-    return con_archivo('brevo_uso.json', function ($d) {
-        $hoy = gmdate('Y-m-d'); if (($d['dia'] ?? '') !== $hoy) $d = ['dia' => $hoy, 'n' => 0, 'fallos' => 0];
-        if ($d['n'] >= BREVO_TOPE) return [$d, false];
-        $d['n']++; return [$d, true];
+    [$td, $tm] = brevo_topes();
+    return con_archivo('brevo_uso.json', function ($d) use ($td, $tm) {
+        $hoy = gmdate('Y-m-d'); $mes = gmdate('Y-m');
+        if (($d['dia'] ?? '') !== $hoy) { $d['dia'] = $hoy; $d['n'] = 0; $d['fallos'] = 0; }
+        if (($d['mes'] ?? '') !== $mes) { $d['mes'] = $mes; $d['nm'] = 0; }
+        if ($d['n'] >= $td || (int)$d['nm'] >= $tm) return [$d, false];
+        $d['n']++; $d['nm'] = (int)$d['nm'] + 1; return [$d, true];
     });
 }
 function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul', $html = null) {
@@ -81,7 +90,7 @@ function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul', $html = null
     // 1) Brevo, si está cargado y queda cupo del día
     if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa']) && brevo_cupo()) {
         if (smtp_mandar('smtp-relay.brevo.com', $b['usuario'], $b['clave'], $de, $para, $msg)) return true;
-        con_archivo('brevo_uso.json', function ($d) { $d['fallos'] = (int)($d['fallos'] ?? 0) + 1; $d['n'] = max(0, (int)($d['n'] ?? 1) - 1); return [$d, true]; });
+        con_archivo('brevo_uso.json', function ($d) { $d['fallos'] = (int)($d['fallos'] ?? 0) + 1; $d['n'] = max(0, (int)($d['n'] ?? 1) - 1); $d['nm'] = max(0, (int)($d['nm'] ?? 1) - 1); return [$d, true]; });
     }
     // 2) el buzón de Hostinger (plan de prueba: 100 por día en 24 h corridas; ver mail_cupo)
     if (!empty($c['pass'])) { $GLOBALS['SMTP_ULT'] = ''; $okh = smtp_mandar('smtp.hostinger.com', $de, $c['pass'], $de, $para, $msg); mail_anotar($okh, $GLOBALS['SMTP_ULT'] ?: 'sin conexión con smtp.hostinger.com'); if ($okh) return true; }
@@ -106,7 +115,9 @@ function mail_masivo_ok() {
     if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa'])) {
         $u = json_decode((string)@file_get_contents(dir_privado() . '/brevo_uso.json'), true) ?: [];
         $n = (($u['dia'] ?? '') === gmdate('Y-m-d')) ? (int)($u['n'] ?? 0) : 0;
-        if ($n < BREVO_TOPE - 20) return true;
+        $nm = (($u['mes'] ?? '') === gmdate('Y-m')) ? (int)($u['nm'] ?? 0) : 0;
+        [$td, $tm] = brevo_topes();
+        if ($n < $td - 20 && $nm < $tm - 50) return true;
     }
     return mail_cupo()['masivo'] > 0;
 }
