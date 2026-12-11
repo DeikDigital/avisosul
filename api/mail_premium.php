@@ -41,7 +41,6 @@ Em dezembro o Premium ganhou também novidades para você se antecipar ao tempor
 • Hora estimada em que a tempestade chega em cada lugar.
 • Alertas no WhatsApp para até 10 lugares.
 • Localização precisa pelo GPS, alarmes próprios e horário de silêncio, e o histórico da temporada.
-• Sem publicidade.
 
 $of
 Ver o Premium: $link
