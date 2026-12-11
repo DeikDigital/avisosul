@@ -68,6 +68,20 @@ Para los avisos oficiales de tu país, mirá siempre a $org: en la app tenés el
 En una emergencia llamá al $tel.
 
 https://avisosul.com/app" . $pie];
+        $hm = json_decode(@file_get_contents(dir_privado() . '/hotmart.json') ?: '{}', true) ?: [];
+        $a = (paddle_activo('us') || count($hm['checkout_usd'] ?? []) === 3) ? (precios_para('')['us']['anual'] ?? null) : null;
+        if ($a) {   // desde el 10/12/2026 se cobra en dólares por Hotmart: el tercer mail ofrece la prueba de 7 días del anual
+            $d = (int)($hm['prueba_dias'] ?? 0);
+            $of = $d ? "Probalo $d días gratis con el plan anual. Después queda en {$a['fprecio']} por año ({$a['fmes']} por mes). Si cancelás antes del día " . ($d + 1) . ", no pagás nada." : "El plan anual queda en {$a['fprecio']} por año ({$a['fmes']} por mes).";
+            return ['Premium: alertas para todos tus lugares',
+"Hola,
+
+Con Premium tenés alertas para todos tus lugares (tu casa, la de tu familia, el campo), Nimbus, el asistente que te explica el tiempo de tu zona, y la app sin publicidad.
+
+$of
+
+Miralo en la app, en Premium: https://avisosul.com/app/#premium" . $pie];
+        }
         return ['Premium gratis por tiempo limitado',
 "Hola,
 
