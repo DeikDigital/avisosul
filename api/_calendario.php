@@ -4,7 +4,7 @@
    rotando países por hemisferio y temporada. Detalle en el Claude Doc "Calendario de países de Aviso Sul / Hail Ahead".
    Necesita leer() (admin.php) y ma_cfg() (anuncios_auto.php). Solo lectura. */
 
-function calendario_paises($ahora = null) {
+function calendario_paises($ahora = null, $real = null) {   // $real: campañas ACTIVAS en Meta (meta_campanas_activas), si se pudo preguntar
     $ahora = $ahora ?: time();
     $mes = (int)(new DateTime('@' . $ahora))->setTimezone(new DateTimeZone('America/Argentina/Cordoba'))->format('n');
     // temporada por mes (índice 1..12): 2 = fuerte, 1 = algo, 0 = baja
@@ -65,6 +65,8 @@ function calendario_paises($ahora = null) {
         $g = $grupos[$k] ?? ['n' => (string)$k, 'p' => '', 'campana' => strpos((string)$k, 'grupo:') !== 0];
         if ($g['campana']) $on[] = ['n' => $g['n'], 'p' => $g['p']]; else $prop[] = ['n' => $g['n'], 'p' => $g['p']];
     }
+    // 11/12: lo que dice Meta manda. El registro del agente no se entera de las que se prenden desde la rutina o a mano.
+    if (is_array($real)) $on = array_map(fn($x) => ['n' => $x['n'] ?: $x['campana'], 'p' => $x['p'], 'campana' => $x['campana'], 'gasto' => $x['gasto'], 'tope' => $x['tope']], $real);
     // en vivo por país: ciudades abiertas, con aviso oficial vigente y con tormenta en el pronóstico de las próximas 6 h
     $raiz = dirname(__DIR__); $dd = is_dir("$raiz/vivo/datos") ? "$raiz/vivo/datos" : "$raiz/datos"; $viv = [];
     foreach (json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: [] as $c) {
