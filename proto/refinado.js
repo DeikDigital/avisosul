@@ -22,7 +22,6 @@ function pasar(){document.querySelectorAll('#wxIco,#wxIco2,.hr i,#bCar>span[aria
 pasar();new MutationObserver(pasar).observe(document.body,{subtree:true,childList:true,characterData:true});
 function prem(){var p=false;try{p=typeof esPremium==='function'?esPremium():localStorage.getItem('avisosul-plan')==='premium'}catch(e){}document.documentElement.classList.toggle('rf-sinprem',!p)}
 prem();setInterval(prem,3000);
-document.querySelectorAll('.ad.ad-top .adl').forEach(function(a){var es=document.documentElement.getAttribute('data-lang')==='es';a.textContent=es?'Anunciá acá':'Anuncie aqui'});
 /* pronóstico de 7 días: en producción sale de datos/<ciudad>_tiempo.json ("dias", MET Norway CC BY 4.0) */
 (function(){function pinta(D){var hr=document.getElementById('hrs');if(!hr||!D||!D.length||document.querySelector('.rf7'))return;
   var es=document.documentElement.getAttribute('data-lang')==='es';

@@ -39,7 +39,6 @@ Em dezembro o Premium do Aviso Sul ganhou novidades para você se antecipar ao t
 • Hora estimada em que a tempestade chega em cada lugar.
 • Alertas no seu WhatsApp, mesmo com o app fechado, para até 10 lugares: sua casa, a casa da sua mãe, o sítio.
 • Localização precisa pelo GPS, alarmes próprios e horário de silêncio, e o histórico da temporada.
-• Sem publicidade.
 
 $of
 Ver o Premium: $link
