@@ -171,7 +171,7 @@ def main():
             TODAS = json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8"))
         except Exception:
             TODAS = []
-        CIUD = [c for c in TODAS if c.get("pais") in ("ar", "uy")]
+        CIUD = [c for c in TODAS if c.get("pais") in ("ar", "uy", "py")]
         NOMBRE = {c["slug"]: c.get("nombre") or c["slug"] for c in TODAS}
         def ciudades_cerca(la, lo, km):
             """Argentina: el SMN avisa por ciudad/zona; tomamos las ciudades cuyo centro esta a menos de km + 15 del punto."""
@@ -187,7 +187,7 @@ def main():
             if not pago:                                                 # Premium gratis (UY/PY/BO): solo alertas naranja y roja
                 pr["nivel"] = max(2, int(pr.get("nivel", 2)))
             km = float(pr.get("km", 5))
-            ar = tel.startswith(("54", "598"))                          # avisos por ciudad: SMN (Argentina) e INUMET (Uruguay)
+            ar = tel.startswith(("54", "598", "595"))                   # avisos por ciudad: SMN (Argentina), INUMET (Uruguay) y DMH (Paraguay)
             if (x.get("dia") or {}).get("f") != hoy:
                 x["dia"] = {"f": hoy, "n": 0, "lug": {}}
             dia = x["dia"]
