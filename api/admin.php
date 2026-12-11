@@ -178,7 +178,8 @@ if ($acao === 'estado') {
         'whatsapp' => (function () { $w = leer('whatsapp.json'); if (empty($w['verify_token'])) { $w['verify_token'] = bin2hex(random_bytes(12)); escribir('whatsapp.json', $w); }
             return ['activo' => !empty($w['activo']), 'phone_number_id' => $w['phone_number_id'] ?? '', 'numero_publico' => $w['numero_publico'] ?? '', 'plantilla' => $w['plantilla'] ?? 'aviso_clima',
                     'token' => cola($w['token'] ?? ''), 'app_secret' => cola($w['app_secret'] ?? ''), 'verify_token' => $w['verify_token'],
-                    'plantilla_botones' => $w['plantilla_botones'] ?? 'aviso_clima_botones', 'botones_para' => implode(', ', (array)($w['botones_para'] ?? [])), 'botones_todos' => !empty($w['botones_todos'])]; })(),
+                    'plantilla_botones' => $w['plantilla_botones'] ?? 'aviso_clima_botones', 'botones_para' => implode(', ', (array)($w['botones_para'] ?? [])), 'botones_todos' => !empty($w['botones_todos']),
+                    'menu_para' => implode(', ', (array)($w['menu_para'] ?? [])), 'menu_todos' => !empty($w['menu_todos']), 'gratis_rojas' => !empty($w['gratis_rojas'])]; })(),
         'pixel' => (leer('meta.json')['pixel'] ?? ''), 'capi' => ['token' => cola(leer('meta.json')['capi_token'] ?? '') ?: (!empty(leer('meta_ads.json')['token']) ? 'el de anuncios' : ''), 'log' => array_slice(leer('capi_log.json'), -6)], 'embudo' => array_slice(leer('embudo.json'), -14, null, true),
         'ofertas_sin_plan' => array_values(array_unique(array_map('trim', $sin))),
         'eventos_hotmart' => array_map(fn($x) => ['t' => $x['t'], 'ev' => $x['ev'], 'off' => $x['off'], 'prod' => $x['prod'], 'email' => $x['email'] ? substr($x['email'], 0, 3) . '…' : ''], $ev),
@@ -302,6 +303,10 @@ if ($acao === 'whatsapp') {   // datos de WhatsApp Business (Cloud API). Token y
     $v = preg_replace('/\s+/', '', (string)($e['plantilla_botones'] ?? '')); if ($v !== '') { if (!preg_match('/^[a-z0-9_]{1,60}$/', $v)) salir(['ok' => false, 'error' => 'plantilla'], 400); $w['plantilla_botones'] = $v; }
     if (array_key_exists('botones_para', $e)) $w['botones_para'] = array_values(array_filter(array_map(fn($t) => preg_replace('/\D/', '', $t), preg_split('/[,;\n]+/', (string)$e['botones_para'])), fn($t) => strlen($t) >= 10 && strlen($t) <= 15));
     if (array_key_exists('botones_todos', $e)) $w['botones_todos'] = !empty($e['botones_todos']);
+    // menú del día para Premium (api/wa_menu.php) y alertas rojas gratis por WhatsApp (Deik, 11/12)
+    if (array_key_exists('menu_para', $e)) $w['menu_para'] = array_values(array_filter(array_map(fn($t) => preg_replace('/\D/', '', $t), preg_split('/[,;\n]+/', (string)$e['menu_para'])), fn($t) => strlen($t) >= 10 && strlen($t) <= 15));
+    if (array_key_exists('menu_todos', $e)) $w['menu_todos'] = !empty($e['menu_todos']);
+    if (array_key_exists('gratis_rojas', $e)) $w['gratis_rojas'] = !empty($e['gratis_rojas']);
     escribir('whatsapp.json', $w);
     salir(['ok' => true, 'activo' => $w['activo'], 'phone_number_id' => $w['phone_number_id'] ?? '', 'numero_publico' => $w['numero_publico'] ?? '', 'error_api' => $w['error_api'] ?? null]);
 }
@@ -328,6 +333,22 @@ if ($acao === 'wa_crear_botones') {   // crea en Meta la plantilla del aviso con
     $waba = $w['waba_id'] ?? '2181588913236388'; $nom = $w['plantilla_botones'] ?? 'aviso_clima_botones'; $out = [];
     $txt = ['es' => ["⚠️ {{1}}\nVigente hasta {{2}}.\nMás info: {{3}}\n\n¿Querés que la sigamos de cerca? Tocá una opción.", ['Avisame a 5 km', 'Contame cada 20 min', 'Apagar este aviso'], ['Alerta naranja por tormentas fuertes', '10/12 21:00', 'https://avisosul.com/cordoba/']],
             'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMais info: {{3}}\n\nQuer que a gente acompanhe de perto? Toque em uma opção.", ['Me avise a 5 km', 'Conte a cada 20 min', 'Desligar este aviso'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']]];
+    foreach ($txt as $lg => [$body, $bs, $ej]) {
+        $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['name' => $nom, 'category' => 'UTILITY', 'language' => $lg, 'components' => [
+                ['type' => 'BODY', 'text' => $body, 'example' => ['body_text' => [$ej]]],
+                ['type' => 'BUTTONS', 'buttons' => array_map(fn($b) => ['type' => 'QUICK_REPLY', 'text' => $b], $bs)]]], JSON_UNESCAPED_UNICODE)]);
+        $j = json_decode((string)curl_exec($ch), true) ?: []; curl_close($ch);
+        $out[$lg] = isset($j['error']) ? ['ok' => false, 'error' => $j['error']['error_user_msg'] ?? ($j['error']['message'] ?? 'error')] : ['ok' => true, 'estado' => $j['status'] ?? '', 'categoria' => $j['category'] ?? ''];
+    }
+    salir(['ok' => true, 'nombre' => $nom, 'r' => $out]);
+}
+if ($acao === 'wa_crear_menu') {   // crea en Meta la plantilla del primer aviso del día con el menú (ES y PT), categoría utilidad
+    $w = leer('whatsapp.json'); if (empty($w['token'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
+    $waba = $w['waba_id'] ?? '2181588913236388'; $nom = $w['plantilla_menu'] ?? 'aviso_clima_menu'; $out = [];
+    $txt = ['es' => ["⚠️ {{1}}\nVigente hasta {{2}}.\nMapa y qué hacer: {{3}}\n\nPodés elegir qué alertas querés hoy, a qué distancia y dónde.", ['Opciones de hoy', 'Avisame cerca', 'Silenciar hoy'], ['Alerta naranja por tormentas fuertes', '10/12 21:00', 'https://avisosul.com/cordoba/']],
+            'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMapa e o que fazer: {{3}}\n\nVocê pode escolher quais alertas quer hoje, a que distância e onde.", ['Opções de hoje', 'Me avise perto', 'Silenciar hoje'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']]];
     foreach ($txt as $lg => [$body, $bs, $ej]) {
         $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],

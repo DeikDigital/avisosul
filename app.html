@@ -1871,13 +1871,16 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function waEstado(){var tel=LS('waTel'),cod=LS('waCod');if(!WEB||!tel||LS('waEstado')==='ativo')return;
     fetch('/api/whatsapp.php?tel='+encodeURIComponent(tel)+'&codigo='+encodeURIComponent(cod),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.estado==='ativo'){LS('waEstado','ativo');waPintar()}}).catch(function(){})}
   safe(function(){var go=document.getElementById('waGo');if(!go)return;var st=document.getElementById('waSt');
-    go.addEventListener('click',function(){if(!esPremium()){bloqueo();return}
+    /* plan gratis (Deik, 11/12): con cuenta, las alertas rojas por WhatsApp; el servidor dice si está encendido */
+    var waGratis=false;fetch('/api/whatsapp.php?cfg=1').then(function(r){return r.json()}).then(function(j){waGratis=!!(j&&j.gratis)}).catch(function(){});
+    go.addEventListener('click',function(){if(!esPremium()&&!(waGratis&&LS('cuenta'))){bloqueo();return}
       var t=document.getElementById('waTel').value,d=t.replace(/\D/g,'');if(d.length<10){st.textContent=L2('Revisá el número: con código de área.','Confira o número: com DDD.');return}
       if(!document.getElementById('waOk').checked){st.textContent=L2('Marcá que aceptás recibir los avisos.','Marque que aceita receber os avisos.');return}
       var g=refPunto();go.disabled=true;st.textContent='';
       fetch('/api/whatsapp.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'inscrever',tel:t,lat:g[0],lon:g[1],cidade:cid,lang:root.getAttribute('data-lang'),pais:PAISM,token:LS('cuenta')||null})})
         .then(function(r){return r.json()}).then(function(j){go.disabled=false;if(!j.ok){st.textContent=j.error==='cuenta'?L2('Para recibir los avisos por WhatsApp, primero creá tu cuenta gratis.','Para receber os avisos pelo WhatsApp, primeiro crie sua conta grátis.'):j.error==='limite'?L2('Ya hay varias inscripciones desde esta conexión. Probá mañana.','Já há várias inscrições desta conexão. Tente amanhã.'):L2('No se pudo guardar. Revisá el número.','Não foi possível salvar. Confira o número.');return}
-          LS('waTel',t);LS('waCod',j.codigo);LS('waEstado',j.estado);if(j.numero)LS('waNum',j.numero);waPintar();avWa()})
+          LS('waTel',t);LS('waCod',j.codigo);LS('waEstado',j.estado);if(j.numero)LS('waNum',j.numero);waPintar();avWa();
+          if(j.plan==='gratis')st.textContent=L2('Con el plan gratis te llegan por WhatsApp las alertas rojas, y el resto por correo. Con Premium te llegan todas por WhatsApp.','No plano grátis chegam pelo WhatsApp os alertas vermelhos, e o resto por e-mail. Com o Premium chegam todos pelo WhatsApp.')})
         .catch(function(){go.disabled=false;st.textContent=L2('No se pudo guardar. Revisá la conexión.','Não foi possível salvar. Confira a conexão.')})});
     waPintar();waEstado();document.addEventListener('visibilitychange',function(){if(!document.hidden)safe(waEstado)})});
   /* ---- mis lugares: se guardan en el telefono; el aviso se evalua con el contorno oficial ---- */

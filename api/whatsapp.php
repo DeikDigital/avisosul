@@ -1,9 +1,10 @@
 <?php
-/* Aviso Sul — inscripcion a alertas por WhatsApp (Premium).
+/* Aviso Sul — inscripcion a alertas por WhatsApp (Premium; y gratis solo alertas rojas si "gratis_rojas": true).
    POST {acao:'inscrever', tel, lat, lon, cidade, lang}  -> queda pendiente con un codigo; se activa cuando la persona
         manda "ATIVAR <codigo>" a nuestro numero (eso prueba que el numero es suyo y da el permiso de WhatsApp).
    POST {acao:'cancelar', tel, codigo}                   -> se borra la inscripcion.
    GET  ?tel=&codigo=                                    -> estado de la inscripcion.
+   GET  ?cfg=1                                           -> {"gratis": bool}: si las cuentas sin Premium pueden anotarse (solo rojas).
    Los numeros se guardan fuera de public_html y solo se usan para estos avisos. */
 require __DIR__ . '/_comun.php';
 
@@ -53,6 +54,7 @@ function pais_promo($cidade) {
 $cfg = config_wa();
 $numero = $cfg['numero_publico'] ?? null;                               // numero de Aviso Sul, solo digitos
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['cfg'])) salir(['ok' => true, 'gratis' => !empty($cfg['gratis_rojas'])]);
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $tel = tel_ok($_GET['tel'] ?? '', $_GET['pais'] ?? ''); $cod = (string)($_GET['codigo'] ?? '');
     if (!$tel) salir(['ok' => false, 'error' => 'tel']);
@@ -69,10 +71,14 @@ if (!$tel) salir(['ok' => false, 'error' => 'tel'], 400);
 
 if ($acao === 'inscrever') {
     $cidade = preg_replace('/[^a-z]/', '', (string)($e['cidade'] ?? ''));
-    $email = email_premium($e['token'] ?? ''); $promo = false;
+    $email = email_premium($e['token'] ?? ''); $promo = false; $plan = 'premium';
     if (!$email && pais_promo($cidade)) {
         $email = email_cuenta($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'cuenta'], 403);
-        $promo = true;
+        $promo = true; $plan = 'promo';
+    }
+    if (!$email && !empty($cfg['gratis_rojas'])) {   // plan gratis: cuenta verificada, recibe solo las alertas rojas (Deik, 11/12)
+        $email = email_cuenta($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'cuenta'], 403);
+        $plan = 'gratis';
     }
     if (!$email) salir(['ok' => false, 'error' => 'premium'], 403);
     $lat = round((float)($e['lat'] ?? 0), 2); $lon = round((float)($e['lon'] ?? 0), 2);
@@ -85,10 +91,12 @@ if ($acao === 'inscrever') {
         $cod = isset($d[$tel]) ? $d[$tel]['codigo'] : (string)random_int(1000, 9999);
         $d[$tel] = ['codigo' => $cod, 'estado' => ($d[$tel]['estado'] ?? 'pendente'), 'lat' => $lat, 'lon' => $lon,
                     'cidade' => $cidade, 'lang' => $lang, 'criado' => $d[$tel]['criado'] ?? time(), 'vis' => $vis, 'email' => $email,
-                    'promo' => $promo, 'enviados' => $d[$tel]['enviados'] ?? []];
+                    'promo' => $promo, 'enviados' => $d[$tel]['enviados'] ?? []]
+                    + array_intersect_key($d[$tel] ?? [], array_flip(['prefs', 'extras', 'hoy', 'dia', 'ativado', 'vivo']))
+                    + ['casa' => $d[$tel]['casa'] ?? ['lat' => $lat, 'lon' => $lon, 't' => time()]];   // casa: el punto de la inscripción, hasta que mande otra
         return [$d, ['ok' => true, 'codigo' => $cod, 'estado' => $d[$tel]['estado']]];
     });
-    if ($r['ok']) $r['numero'] = $numero;   // null mientras el servicio no este encendido
+    if ($r['ok']) { $r['numero'] = $numero; $r['plan'] = $plan; }   // numero: null mientras el servicio no este encendido
     salir($r, $r['ok'] ? 200 : 429);
 }
 if ($acao === 'prefs') {   /* nivel minimo (1-3), fenomenos y silencio de noche, elegidos en Ajustes */
