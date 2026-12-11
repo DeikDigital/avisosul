@@ -1,0 +1,27 @@
+# App de iPhone de Aviso Sul. El proyecto de Xcode se genera con XcodeGen en GitHub Actions (macOS): no hace falta Mac.
+name: AvisoSul
+options:
+  bundleIdPrefix: com.avisosul
+  deploymentTarget: { iOS: "15.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ${APPLE_TEAM_ID}
+targets:
+  AvisoSul:
+    type: application
+    platform: iOS
+    sources: [AvisoSul]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.avisosul.app
+        PRODUCT_NAME: AvisoSul
+        INFOPLIST_FILE: AvisoSul/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AvisoSul/AvisoSul.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO

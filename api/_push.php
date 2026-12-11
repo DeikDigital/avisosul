@@ -85,7 +85,7 @@ function apns_enviar($tok, array $d, $ttl = 21600) {
     if (empty($c['team_id']) || empty($c['key_id']) || empty($c['p8']) || !preg_match('/^[0-9a-f]{64,200}$/', $tok)) return 0;
     $jwt = apns_jwt($c); if (!$jwt) return 0;
     $aps = ['alert' => ['title' => $d['title'] ?? 'Aviso Sul', 'body' => $d['body'] ?? ''], 'sound' => 'default', 'thread-id' => $d['tag'] ?? 'aviso'];
-    if (!empty($d['badge'])) $aps['badge'] = (int)$d['badge'];
+    $aps['badge'] = max(1, (int)($d['badge'] ?? 1));   // número en el ícono; se borra al abrir la app
     $cuerpo = json_encode(['aps' => $aps, 'url' => $d['url'] ?? '/app/', 'premium' => $d['premium'] ?? null], JSON_UNESCAPED_UNICODE);
     $host = !empty($c['sandbox']) ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
     $ch = curl_init("$host/3/device/$tok");
