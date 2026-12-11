@@ -779,6 +779,10 @@ if ($acao === 'oferta_mail') {   // oferta del anual AR por mail: {config:{activ
     salir(['ok' => true, 'oferta' => $c, 'activa' => (bool)mo_activa(), 'corto' => count(mo_destinos()), 'novedades_ar' => count($ar),
            'texto_corto' => mo_activa() ? mo_texto('ejemplo@correo.com') : null, 'texto_novedades' => mo_activa() ? mp_texto('ejemplo@correo.com', 'ar') : null]);
 }
+if ($acao === 'mail_abandono') {   // "plan tormenta próxima": quién recibiría qué ahora, enviados y textos de ejemplo (no manda nada)
+    require_once __DIR__ . '/mail_abandono.php';
+    salir(ab_vista());
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
