@@ -85,7 +85,7 @@
       <h3 style="font-size:15px">De dónde vienen las cuentas <select id="orD" style="width:auto;font-size:13px"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></h3>
       <p class="mut">Se guarda desde el 9/12/2026: si llegó por un anuncio de Meta, Google, otra página o directo, y a qué página entró (cada campaña lleva a su ciudad). Para separar anuncio por anuncio, sumá en Meta los parámetros de URL <code>utm_source=meta&amp;utm_campaign={{campaign.name}}&amp;utm_content={{ad.name}}</code>.</p>
       <div style="overflow-x:auto"><table id="tOr"></table></div>
-      <h3 style="font-size:15px">Embudo de los últimos 14 días (dispositivos por día · AR / BR)</h3><div style="overflow-x:auto"><table id="tEmb"></table></div>
+      <h3 style="font-size:15px">Embudo de los últimos 14 días (dispositivos por día · AR / BR · otros países aparte desde el 11/12; antes contaban como BR)</h3><div style="overflow-x:auto"><table id="tEmb"></table></div>
     </section>
     <section class="card">
       <h2>Anuncios que se prenden con temporal <span class="est" id="eMa"></span></h2>
@@ -321,7 +321,7 @@
     (function(c){var on=!!(c&&c.token);$('eCapi').textContent=on?'conectada':'pendiente';$('eCapi').className='est '+(on?'si':'no');$('capiTkV').textContent=on?'(guardado '+c.token+')':'';
       $('capiLog').textContent=(c&&c.log||[]).slice().reverse().map(function(x){return x.t.slice(5,16).replace('T',' ')+'  '+x.ev+'  '+(x.ok?'✓ ':'✗ ')+x.det}).join('\n')})(j.capi);
     (function(E){var P=['visita','registro','premium_ver','pago_inicio','compra','push_ok'],N={visita:'Visitas',registro:'Registros',premium_ver:'Vieron Premium',pago_inicio:'Iniciaron pago',compra:'Compras',push_ok:'Activaron avisos'},d=Object.keys(E||{}).sort().reverse();
-      $('tEmb').innerHTML=d.length?'<tr><td>Día</td>'+P.map(function(k){return '<td>'+N[k]+'</td>'}).join('')+'</tr>'+d.map(function(x){return '<tr><td>'+x.slice(5).split('-').reverse().join('/')+'</td>'+P.map(function(k){var v=(E[x][k]||{});return '<td>'+(v.ar||0)+' / '+(v.br||0)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td>Todavía sin datos.</td></tr>'})(j.embudo);
+      $('tEmb').innerHTML=d.length?'<tr><td>Día</td>'+P.map(function(k){return '<td>'+N[k]+'</td>'}).join('')+'</tr>'+d.map(function(x){return '<tr><td>'+x.slice(5).split('-').reverse().join('/')+'</td>'+P.map(function(k){var v=(E[x][k]||{});var o=Object.keys(v).filter(function(c){return c!=='ar'&&c!=='br'}).map(function(c){return c.toUpperCase()+' '+v[c]}).join(' · ');return '<td>'+(v.ar||0)+' / '+(v.br||0)+(o?' <span class="mut">· '+o+'</span>':'')+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td>Todavía sin datos.</td></tr>'})(j.embudo);
     var gOk=!!j.google;$('eGo').textContent=gOk?'activo':'pendiente';$('eGo').className='est '+(gOk?'si':'no');$('gCidV').textContent=gOk?'(guardado '+j.google+')':'';
     $('hHotV').textContent=h.hottok?'(guardado '+h.hottok+')':'';$('mAtV').textContent=m.access_token?'(guardado '+m.access_token+(m.cuenta?' · '+m.cuenta:'')+')':'';$('mWsV').textContent=m.webhook_secret?'(guardada '+m.webhook_secret+')':'';
     $('hPr').value=h.prueba_dias||0;var c=h.checkout||{};$('hM').value=c.mensal||'';$('hT').value=c.temporada||'';$('hA').value=c.anual||'';
