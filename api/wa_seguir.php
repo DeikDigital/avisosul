@@ -168,6 +168,8 @@ function ws_ronda() {
         $calma = (!$m['n60'] && !$m['ll']) ? $s['calma'] + 1 : 0;
         if ($calma >= 2) {
             ws_texto($cfg, $tel, $es ? "✅ La tormenta se alejó de {$s['lugar']}. Dejo de escribirte por este aviso." : "✅ A tempestade se afastou de {$s['lugar']}. Paro de escrever sobre este aviso.");
+            // oferta de Premium a quien no lo tiene (api/remarketing_wa.php; apagada salvo que se prenda en /admin/remarketing/)
+            if (!$prueba && is_file(__DIR__ . '/remarketing_wa.php')) { require_once __DIR__ . '/remarketing_wa.php'; if (function_exists('rmwa_ofrecer')) rmwa_ofrecer($cfg, $tel, $s['lugar'], $es); }
             $cambios[$tel] = null; $env++; continue;
         }
         if ($ahora - (int)$s['ult'] >= 19 * 60) {

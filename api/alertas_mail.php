@@ -6,10 +6,11 @@
      - Premium con WhatsApp activo: todo por WhatsApp (agente_whatsapp.py); acá no se le escribe.
      - Premium sin WhatsApp: también por correo, hasta que lo active.
    Lo corre agentes.sh cada 10 minutos, después de WhatsApp y antes de los mails de venta, para que las alertas usen el
-   cupo primero. Topes: "tope_dia" correos de alerta por día en total (250 por defecto), "por_persona" por día (3; las
+   cupo primero. Topes: "tope_dia" correos de alerta por día en total (150 por defecto: Brevo tiene 250 por día para todo,
+   códigos y remarketing incluidos, y Deik pidió no subirlo), "por_persona" por día (3; las
    rojas no cuentan), y nunca se come la reserva del buzón para códigos (mail_masivo_ok). Cuando no alcanza el cupo,
    salen primero las rojas, después las naranjas y al final las amarillas. Un correo por persona por corrida.
-   Configuración: datos_privados/alertas_mail.json {"activo": true, "tope_dia": 250, "por_persona": 3}. Apagado por defecto.
+   Configuración: datos_privados/alertas_mail.json {"activo": true, "tope_dia": 150, "por_persona": 3}. Apagado por defecto.
    Estado: datos_privados/alertas_mail_estado.json. Baja: GET ?baja=EMAIL&k=FIRMA (link al pie de cada correo).
    php api/alertas_mail.php --prueba   muestra lo que mandaría sin enviar. */
 require_once __DIR__ . '/_comun.php';
@@ -60,7 +61,7 @@ function am_correo($em, $pais, $ciudad, $slug, $avs) {
 function am_ronda($prueba) {
     $cfg = am_cfg();
     if (!$prueba && empty($cfg['activo'])) { echo "alertas_mail: apagado\n"; return; }
-    $tope = max(0, (int)($cfg['tope_dia'] ?? 250)); $porp = max(1, (int)($cfg['por_persona'] ?? 3));
+    $tope = max(0, (int)($cfg['tope_dia'] ?? 150)); $porp = max(1, (int)($cfg['por_persona'] ?? 3));
     $raiz = dirname(__DIR__); $dd = getenv('AVISOSUL_VIVO') ? getenv('AVISOSUL_VIVO') . '/datos' : (is_dir("$raiz/vivo/datos") ? "$raiz/vivo/datos" : "$raiz/datos");   // AVISOSUL_VIVO: pruebas
     $ciu = []; foreach (json_decode(@file_get_contents("$raiz/ciudades.json") ?: '[]', true) ?: [] as $c) $ciu[$c['slug']] = $c;
     $ctas = am_leer('cuentas.json'); $prem = am_leer('premium.json'); $ins = am_leer('whatsapp_inscritos.json'); $bv = am_leer('bienvenida.json');
