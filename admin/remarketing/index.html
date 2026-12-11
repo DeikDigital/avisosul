@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Remarketing · Aviso Sul / Alerta Sur</title>
+<style>
+  :root{--bg:#142235;--card:#1F3350;--line:#2E4A6B;--txt:#e8eef5;--mut:#9fb2c7;--amber:#FFB238;--ok:#3ddc84;--err:#ff6b5e}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:900px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}p{margin:6px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+  button{font:inherit;font-weight:700;padding:11px 16px;border:0;border-radius:6px;background:var(--amber);color:#2e2000;cursor:pointer;margin:8px 8px 0 0}
+  button.sec{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  select,input{font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:#0f1b2b;color:var(--txt)}
+  .mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.err{color:var(--err)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .n{background:#0f1b2b;border-radius:6px;padding:10px}.n b{display:block;font-size:24px}.n span{color:var(--mut);font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+  pre{white-space:pre-wrap;background:#0f1b2b;padding:12px;border-radius:6px;font-size:14px}
+  .est{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:4px}.est.si{background:var(--ok);color:#05351c}.est.no{background:#5a2a2a;color:#ffd0cc}
+</style>
+</head>
+<body>
+<main>
+  <h1>Remarketing personalizado</h1>
+  <p class="mut">Mails según la ciudad, el país, la actividad y el pronóstico de cada cuenta. <a href="/admin/" style="color:var(--amber)">Volver al panel</a></p>
+  <div id="sinSesion" class="card" hidden><p class="err">Entrá primero a <a href="/admin/" style="color:var(--amber)">/admin/</a> con tu cuenta de administrador y volvé a esta página.</p></div>
+  <div id="todo" hidden>
+    <div class="card">
+      <h2>Estado <span id="est" class="est no">…</span></h2>
+      <p id="estTx" class="mut"></p>
+      <button id="bOn">Prender el remarketing</button><button id="bOff" class="sec">Apagar</button>
+      <p class="mut">Al prenderlo se apaga la bienvenida vieja, para que nadie reciba las dos. Los mails salen de a pocos (6 cada 10 minutos, entre las 8 y las 21 de cada país) y con el cupo diario del correo.</p>
+    </div>
+    <div class="card">
+      <h2>Oferta por WhatsApp <span id="waEst" class="est no">…</span></h2>
+      <p class="mut">Cuando termina un seguimiento de "Contame cada 20 min" porque la tormenta se alejó, le llega un mensaje más ofreciendo Premium. Solo a cuentas que no son Premium, una vez cada 120 días por número y dentro de las 24 h gratis de WhatsApp. <span id="waN"></span></p>
+      <button id="waOn">Prender la oferta por WhatsApp</button><button id="waOff" class="sec">Apagar</button>
+      <pre id="waTx"></pre>
+    </div>
+    <div class="card"><h2>Registrados</h2><div class="grid" id="seg"></div><p class="mut" id="paises"></p><p class="mut" id="ciudades"></p></div>
+    <div class="card"><h2>Lo que saldría ahora</h2><table id="pend"></table><p class="mut">n0 bienvenida · n1 colores de alerta · n2 Premium por WhatsApp (el día de tormenta) · n3 cierre con prueba u oferta · r_pago pago sin terminar · r_tormenta tormenta en su ciudad · r_vuelve no entra hace +14 días</p></div>
+    <div class="card"><h2>Resultados (últimos 7 días)</h2><table id="res"></table><p id="ventas" class="mut"></p><p class="mut">Apple Mail abre las imágenes solo: las aperturas cuentan de más. Los clics y las compras son el dato firme.</p></div>
+    <div class="card"><h2>Informe semanal</h2><p class="mut">Te llega por mail los lunes desde las 9.</p><pre id="inf">Todavía no hay informe.</pre></div>
+    <div class="card">
+      <h2>Ver los textos</h2>
+      <select id="vPais"><option value="ar">Argentina</option><option value="br">Brasil</option><option value="uy">Uruguay</option><option value="py">Paraguay</option><option value="bo">Bolivia</option><option value="us">Hail Ahead (inglés)</option></select>
+      <input id="vCiu" placeholder="ciudad (ej. rosario)" size="16">
+      <button id="bVer" class="sec">Ver</button><button id="bPrueba" class="sec">Mandármelos a mí</button>
+      <p id="vSt" class="mut"></p><div id="vis"></div>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var tok=null;try{tok=localStorage.getItem('avisosul-cuenta')}catch(e){}
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function api(b){b.token=tok;return fetch('/api/remarketing.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  if(!tok){$('sinSesion').hidden=false;return}
+  function pintar(j){
+    if(!j.ok){$('sinSesion').hidden=false;$('todo').hidden=true;return}
+    $('todo').hidden=false;var e=j.estado||{},s=e.segmentos||{},m=e.metricas_7d||{};
+    $('est').textContent=e.activa?'Prendido':'Apagado';$('est').className='est '+(e.activa?'si':'no');
+    $('estTx').textContent=(e.activa?'Mandando según el plan.':'No se manda nada.')+(e.bienvenida_vieja_prendida?' La bienvenida vieja está prendida.':'')+(e.actualizado?' Actualizado: '+new Date(e.actualizado*1000).toLocaleString('es-AR'):'');
+    var c=[['alcanzables','se les puede escribir'],['total','registrados'],['premium','Premium'],['bajas','se dieron de baja'],['activos_7d','entraron en 7 días'],['tibios_8_30d','entre 8 y 30 días'],['dormidos_30d','más de 30 días sin entrar'],['sin_ciudad','sin ciudad'],['sin_verificar','sin verificar el mail'],['pago_sin_terminar_7d','pago sin terminar (7 días)']];
+    $('seg').innerHTML=c.map(function(x){return '<div class="n"><b>'+(s[x[0]]||0)+'</b><span>'+x[1]+'</span></div>'}).join('');
+    $('paises').textContent='Por país: '+Object.keys(s.por_pais||{}).map(function(k){return k+' '+s.por_pais[k]}).join(' · ');
+    $('ciudades').textContent='Ciudades con más registrados: '+Object.keys(s.por_ciudad||{}).slice(0,12).map(function(k){return k+' '+s.por_ciudad[k]}).join(' · ')+((s.ciudades_con_tormenta||[]).length?'. Con tormenta o aviso ahora: '+s.ciudades_con_tormenta.join(', '):'');
+    var p=s.pendientes||{};$('pend').innerHTML='<tr><th>Mail</th><th>Cuentas</th></tr>'+(Object.keys(p).length?Object.keys(p).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+p[k]+'</td></tr>'}).join(''):'<tr><td colspan="2">Nada por ahora</td></tr>');
+    var cp=m.campanas||{};$('res').innerHTML='<tr><th>Campaña</th><th>Enviados</th><th>Abrieron</th><th>Clic</th></tr>'+(Object.keys(cp).length?Object.keys(cp).map(function(k){var x=cp[k];return '<tr><td>'+esc(k)+'</td><td>'+x.enviados+'</td><td>'+x.abrieron+' ('+(x.tasa_apertura||0)+'%)</td><td>'+x.clic+' ('+(x.tasa_clic||0)+'%)</td></tr>'}).join(''):'<tr><td colspan="4">Todavía no salió ningún mail</td></tr>');
+    $('ventas').textContent='Bajas después de un mail: '+(m.bajas_periodo||0)+' · compras de Premium después de un mail: '+(m.ventas_despues_de_mail_periodo||0)+' esta semana, '+(m.ventas_despues_de_mail_total||0)+' en total';
+    if(j.informe)$('inf').textContent=j.informe;
+  }
+  api({acao:'estado'}).then(pintar).catch(function(){$('sinSesion').hidden=false});
+  function wa(x){var b=Object.assign({token:tok},x||{});return fetch('/api/remarketing_wa.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)return;$('waEst').textContent=j.activa?'Prendida':'Apagada';$('waEst').className='est '+(j.activa?'si':'no');$('waN').textContent='Ofertas mandadas: '+j.enviados+'.';$('waTx').textContent='Español:\n'+j.ejemplo_es+'\n\nPortugués:\n'+j.ejemplo_pt}).catch(function(){})}
+  wa();
+  $('waOn').onclick=function(){if(!confirm('¿Prender la oferta de Premium por WhatsApp?'))return;wa({acao:'activar',activa:true})};
+  $('waOff').onclick=function(){wa({acao:'activar',activa:false})};
+
+  $('bOn').onclick=function(){if(!confirm('¿Prender el remarketing? Empieza a mandar mails a los registrados según el plan.'))return;api({acao:'activar',activa:true}).then(function(j){api({acao:'estado'}).then(pintar)})};
+  $('bOff').onclick=function(){api({acao:'activar',activa:false}).then(function(){api({acao:'estado'}).then(pintar)})};
+  function vista(){$('vSt').textContent='Cargando…';api({acao:'vista',pais:$('vPais').value,ciudad:$('vCiu').value.trim().toLowerCase()}).then(function(j){$('vSt').textContent='';$('vis').innerHTML=(j.mails||[]).map(function(x){return '<h3 style="font-size:15px;margin:14px 0 4px">'+esc(x.paso)+(x.v==='b'?' (versión B)':'')+': '+esc(x.asunto)+'</h3><pre>'+esc(x.texto)+'</pre>'}).join('')})}
+  $('bVer').onclick=vista;
+  $('bPrueba').onclick=function(){$('vSt').textContent='Mandando…';api({acao:'prueba',pais:$('vPais').value,ciudad:$('vCiu').value.trim().toLowerCase()}).then(function(j){$('vSt').textContent=j.ok?('Listo: '+j.enviados+' mails de prueba a '+j.a):'No se pudo.'})};
+})();
+</script>
+</body>
+</html>
