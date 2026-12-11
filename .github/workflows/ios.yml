@@ -43,6 +43,8 @@ jobs:
           xcrun simctl launch "$DEV" com.avisosul.app; sleep 25
           mkdir -p capturas && xcrun simctl io "$DEV" screenshot capturas/1-inicio.png
           sleep 20 && xcrun simctl io "$DEV" screenshot capturas/2-despues.png
+          # copia chica en el registro (para verla sin descargar el artefacto)
+          for f in capturas/*.png; do sips -s format jpeg -s formatOptions 60 -Z 1000 "$f" --out "${f%.png}.jpg" >/dev/null; echo "CAPTURA-INI $f"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "CAPTURA-FIN"; done
       - uses: actions/upload-artifact@v4
         with:
           name: avisosul-ios-simulador-${{ github.run_number }}
