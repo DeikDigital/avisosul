@@ -46,7 +46,7 @@
     <section class="card" id="secCal">
       <div id="calKpi" class="kpi"></div>
       <h2>Países y temporadas <span class="est" id="eCal"></span></h2>
-      <p class="mut">Objetivo: siempre entre 1 y 2 campañas prendidas por día, todo el año, rotando países por temporada de tormentas. Se actualiza solo con el agente de anuncios.</p>
+      <p class="mut">Objetivo: siempre entre 1 y 2 campañas prendidas por día, todo el año, rotando países por temporada de tormentas. Las campañas activas se leen de Meta cada 3 minutos (también las que se prenden a mano o desde la rutina).</p>
       <p id="calHoy"></p>
       <div style="overflow-x:auto"><table class="cal" id="tCal"></table></div>
       <p class="mut">Cuadritos: enero a diciembre (ámbar = temporada fuerte, marrón = algo, borde blanco = este mes).</p>
@@ -295,15 +295,18 @@
   function calVer(){api('/api/admin.php',{acao:'calendario',token:tok}).then(function(j){if(!j.ok)return;var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
     var e=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
     var st={ok:'en objetivo',falta:'sin campañas',pasado:'pasado del tope'};$('eCal').textContent=j.n+' de '+j.objetivo.min+'–'+j.objetivo.max+' · '+st[j.semaforo];$('eCal').className='est '+(j.semaforo==='ok'?'si':'no');
-    var pr=j.prendidas.map(function(x){return e(x.n)}).join(', ');var pp=j.propuestas.map(function(x){return e(x.n)}).join(', ');
+    var ars=function(v){return '$ '+Math.round(+v||0).toLocaleString('es-AR')},mc=j.campanas||{},cl=mc.lista||[];
+    var pr=cl.length?cl.map(function(k){return e(k.n)+' ('+ars(k.gasto)+(k.tope?' de '+ars(k.tope):'')+', '+k.clics+' clics, '+k.reg+' registros)'}).join(' · '):j.prendidas.map(function(x){return e(x.n)}).join(', ');
+    var fu=(j.fuertes||[]).map(function(f){return '<span class="'+(f.camp.length?'ok':'err')+'">'+(f.niv>=3?'🔴':'🟠')+' '+e(f.n)+': '+e(f.por)+(f.camp.length?' · 📣 con campaña':' · sin campaña')+'</span>'}).join('<br>');var pp=j.propuestas.map(function(x){return e(x.n)}).join(', ');
     var ls=j.paises.filter(function(x){return j.listos_hoy.indexOf(x.c)>=0}).map(function(x){return x.f+' '+e(x.n)}).join(', ');
-    $('calHoy').innerHTML='Prendidas ahora: <b>'+(pr||'ninguna')+'</b>'+(pp?' · Propuestas sin campaña: '+pp:'')+'<br>Pueden sumar campañas este mes (temporada fuerte y cobrando): <b>'+(ls||'ninguno')+'</b>'+(j.paddle_vivo?'':'<br><span class="mut">Australia, EE.UU., Canadá y Sudáfrica ya usan la app gratis (Premium 7 días gratis) y cobran cuando Paddle esté en vivo.</span>');
+    $('calHoy').innerHTML='Campañas activas en Meta ahora: <b>'+(pr||'ninguna')+'</b>'+(mc.error?'<br><span class="mut">Meta no respondió: '+e(mc.error)+(cl.length?' (se muestra la última lista buena)':' (se muestra lo que anotó el agente del servidor)')+'</span>':'')+'<br>Granizo o rayos fuertes encima ahora (satélite, con o sin aviso oficial): '+(fu?'<br>'+fu:'<span class="mut">ninguna ciudad</span>')+'<br>'+(pp?' · Propuestas sin campaña: '+pp:'')+'<br>Pueden sumar campañas este mes (temporada fuerte y cobrando): <b>'+(ls||'ninguno')+'</b>'+(j.paddle_vivo?'':'<br><span class="mut">Australia, EE.UU., Canadá y Sudáfrica ya usan la app gratis (Premium 7 días gratis) y cobran cuando Paddle esté en vivo.</span>');
     var ab=j.paises.filter(function(x){return x.vivo&&x.vivo.ciudades}),sm=function(k){return ab.reduce(function(a,x){return a+x.vivo[k]},0)};
     $('calKpi').innerHTML='<div><b>'+ab.length+'</b><small>países abiertos</small></div><div><b>'+sm('ciudades')+'</b><small>ciudades</small></div><div><b>'+sm('aviso')+'</b><small>con aviso oficial ahora</small></div><div><b>'+sm('torm')+'</b><small>con tormenta en 6 h</small></div>';
     $('tCal').innerHTML='<tr><th>País</th><th>Temporada</th><th>Ahora</th><th>Disparo</th><th>Cobro</th><th>Estado</th></tr>'+j.paises.map(function(x){var v=x.vivo;
       var mz='<div class="mz">'+x.meses.map(function(t,i){return '<i class="t'+t+(i+1===j.mes?' hoy':'')+'" title="'+M[i]+'"></i>'}).join('')+'</div>';
       var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
       return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+(v?v.ciudades+' ciudades<br>'+(v.aviso?'<span class="err">'+v.aviso+' con aviso</span><br>':'')+(v.torm?'<span class="ok">⚡ '+v.torm+' con tormenta en 6 h</span>'+(v.donde.length?'<br><span class="mut">'+e(v.donde.join(', '))+'</span>':''):'<span class="mut">sin tormentas en 6 h</span>'):'<span class="mut">sin abrir</span>')+'</td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
+  setInterval(function(){if(typeof tok!=='undefined'&&tok&&!$('panel').hidden)try{calVer()}catch(x){}},180000);   // campañas y granizo en vivo al día sin recargar
   function estado(){try{calVer()}catch(x){};try{svVer()}catch(x){};try{orVer()}catch(x){};try{brVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
