@@ -1497,8 +1497,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function cargarAhora(){
     if(!WEB||!window.fetch){DATOS_ERR=true;safe(pintarAhora);return}
     var pc=CIUDAD[cid]&&CIUDAD[cid].pais,sinOf=function(){DATOS={avisos:[],ciudad:cid,sinOficial:1,actualizado:new Date().toISOString()};DATOS_ERR=false;safe(pintarAhora);safe(ofPintar)};
-    if(pc==='au'||pc==='za'||pc==='py'||pc==='bo'){sinOf();return}   /* Uruguay lee las advertencias del INUMET (agente_inumet.py) */   /* sin avisos oficiales automáticos todavía (BoM y SAWS no tienen API abierta) */
-    getJ('datos/'+cid+'.json').then(function(j){DATOS=j;DATOS_ERR=false;safe(pintarAhora);safe(ofPintar);safe(pmAuto)}).catch(function(){if(pc==='us'||pc==='ca'||pc==='uy'){sinOf();return}DATOS=null;DATOS_ERR=true;safe(pintarAhora)});
+    if(pc==='au'||pc==='za'||pc==='bo'){sinOf();return}   /* Uruguay lee las advertencias del INUMET (agente_inumet.py) y Paraguay los avisos de la DMH (agente_dmh.py) */   /* sin avisos oficiales automáticos todavía (BoM y SAWS no tienen API abierta) */
+    getJ('datos/'+cid+'.json').then(function(j){DATOS=j;DATOS_ERR=false;safe(pintarAhora);safe(ofPintar);safe(pmAuto)}).catch(function(){if(pc==='us'||pc==='ca'||pc==='uy'||pc==='py'){sinOf();return}DATOS=null;DATOS_ERR=true;safe(pintarAhora)});
   }
   /* ---- hora local, condiciones y proxima hora (datos/<ciudad>_tiempo.json) ---- */
   var WX=null;
