@@ -188,9 +188,9 @@ function rm_mail_base($paso, $x) {
             if ($id === 'en') return ['One step left: pick your city in Hail Ahead', "Hi,\n\nYour Hail Ahead account is ready, but you have not picked a city yet. Without it, the app cannot tell which storm warnings matter to you.\n\nIt takes 30 seconds: open the app, tap City and choose yours. Then turn on notifications on your phone.\n\nPick my city: $app\n\nThe Hail Ahead team" . $pie];
             return ['Falta un paso: elegí tu ciudad en Alerta Sur', "Hola,\n\nYa tenés tu cuenta en Alerta Sur, pero todavía no elegiste la ciudad. Sin ella, la app no sabe qué avisos de $org te tocan.\n\nSon 30 segundos: abrí la app, tocá Ciudad y elegí la tuya. Después activá las notificaciones del celular.\n\nElegir mi ciudad: $app\n\nEquipo Alerta Sur" . $pie];
         }
-        if ($id === 'pt') return ["$ciu já está no seu Aviso Sul", "Olá,\n\n$ciu ficou salva no seu Aviso Sul. A partir de agora, quando o $org emitir um aviso para a sua região, você vê no app com o que fazer.\n\nDuas coisas de um minuto para nenhum aviso passar batido:\n1. Ative as notificações do celular para o Aviso Sul.\n2. Adicione outro lugar que importa: a casa da família, o trabalho ou o sítio.\n" . ($hoy ? "\n$hoy\n" : '') . $vecl . "\nAbrir o app: $app\n\nEquipe Aviso Sul" . $pie];
+        if ($id === 'pt') return ["$ciu já está no seu Aviso Sul", "Olá,\n\n$ciu ficou salva no seu Aviso Sul. A partir de agora, quando o $org emitir um aviso para a sua região, você vê no app com o que fazer.\n\nDuas coisas de um minuto para nenhum aviso passar batido:\n1. Ative as notificações do celular para o Aviso Sul.\n2. Adicione outro lugar que importa: a casa da família, o trabalho ou o sítio.\n" . ($hoy ? "\n$hoy\n" : '') . $vecl . "\nCom o Premium, o aviso de temporal também chega no seu WhatsApp, mesmo com o app fechado. Assim você e a sua família ficam tranquilos.\n\nAbrir o app: $app\n\nEquipe Aviso Sul" . $pie];
         if ($id === 'en') return ["$ciu is set up in Hail Ahead", "Hi,\n\n$ciu is now saved in your Hail Ahead account. When $org issues a warning for your area, you will see it in the app with what to do.\n\nTwo one-minute steps so no warning slips by:\n1. Turn on notifications for Hail Ahead on your phone.\n2. Add another place you care about: family, work or the farm.\n" . ($hoy ? "\n$hoy\n" : '') . $vecl . "\nOpen the app: $app\n\nThe Hail Ahead team" . $pie];
-        return ["$ciu quedó cargada en tu $marca", "Hola,\n\nYa tenés $ciu en $marca. Desde ahora, cuando $org emita un aviso para tu zona, lo ves en la app con qué hacer.\n\nDos cosas de un minuto para que no se te pase ninguno:\n1. Activá las notificaciones del celular para $marca.\n2. Sumá otro lugar que te importe: la casa de tu familia, el trabajo o el campo.\n" . ($hoy ? "\n$hoy\n" : '') . $vecl . "\nAbrir la app: $app\n\nEquipo $marca" . $pie];
+        return ["$ciu quedó cargada en tu $marca", "Hola,\n\nYa tenés $ciu en $marca. Desde ahora, cuando $org emita un aviso para tu zona, lo ves en la app con qué hacer.\n\nDos cosas de un minuto para que no se te pase ninguno:\n1. Activá las notificaciones del celular para $marca.\n2. Sumá otro lugar que te importe: la casa de tu familia, el trabajo o el campo.\n" . ($hoy ? "\n$hoy\n" : '') . $vecl . "\nCon Premium, el aviso de tormenta también te llega al WhatsApp, aunque no abras la app. Así estás tranquilo vos y los tuyos.\n\nAbrir la app: $app\n\nEquipo $marca" . $pie];
     }
 
     if ($paso === 'n1') {
@@ -225,7 +225,7 @@ function rm_mail_base($paso, $x) {
         if ($pais === 'ar') {
             $of = mo_activa() ? mo_parrafo($em) : null;
             $linea = $of ? $of[0] : $precio; $link = $of ? $of[1] : $prem;
-            return [$v === 'b' ? "Tu verano en $lugar, con el aviso en WhatsApp" : ($of ? 'Una oferta para tu Premium, por pocos días' : 'Premium de Alerta Sur: lo que te estás perdiendo'), "Hola,\n\nHace unos días que usás Alerta Sur para $lugar. Si querés que el aviso te llegue por WhatsApp aunque no mires el celular, este es un buen momento: la temporada de tormentas recién empieza.\n\n" . ($linea ? "$linea\n\n" : '') . "• Alertas por WhatsApp para hasta 10 lugares.\n• Nimbus, el asistente que te explica el tiempo de tu lugar.\n• Rayos cerca tuyo y aviso la noche anterior cuando viene tormenta.\n• Sin publicidad.\n\nVer Premium: $link\n\nEquipo Alerta Sur" . $pie];
+            return [$v === 'b' ? "Tu verano en $lugar, con el aviso en WhatsApp" : ($of ? 'Oferta de Navidad para tu Premium de Alerta Sur' : 'Premium de Alerta Sur: lo que te estás perdiendo'), "Hola,\n\nHace unos días que usás Alerta Sur para $lugar. Si querés que el aviso te llegue por WhatsApp aunque no mires el celular, este es un buen momento: la temporada de tormentas recién empieza.\n\n" . ($linea ? "$linea\n\n" : '') . "• Alertas por WhatsApp para hasta 10 lugares.\n• Nimbus, el asistente que te explica el tiempo de tu lugar.\n• Rayos cerca tuyo y aviso la noche anterior cuando viene tormenta.\n• Sin publicidad.\n\nVer Premium: $link\n\nEquipo Alerta Sur" . $pie];
         }
         if ($id === 'en') return [$v === 'b' ? "Storm season in $lugar: get warnings on WhatsApp" : 'Your Hail Ahead Premium', "Hi,\n\nYou have been using Hail Ahead for $lugar for a few days. If you want the warning to reach you on WhatsApp even when you are not looking at your phone, now is a good time: storm season is just starting.\n\n" . ($gratis ? "For a limited time Premium is free: turn it on from the app.\n\n" : ($precio ? "$precio\n\n" : '')) . "See Premium: $prem\n\nThe Hail Ahead team" . $pie];
         return [$v === 'b' ? "Premium gratis en $lugar, por tiempo limitado" : 'Premium gratis por tiempo limitado', "Hola,\n\nHace unos días que usás $marca para $lugar. Mientras abrimos $marca en tu país, Premium es gratis por tiempo limitado: alertas por WhatsApp para todos tus lugares, Nimbus (el asistente que te explica el tiempo) y sin publicidad.\n\nActivalo desde la app, en Premium: $prem\n\nAntes de que empiece el cobro te avisamos con 7 días de anticipación. Si preferís seguir con la versión gratis, no tenés que hacer nada.\n\nEquipo $marca" . $pie];
@@ -291,14 +291,21 @@ function rm_hora_local($slug) {
 function rm_variante($em, $paso) { $g = rm_leer('remarketing.json')['ab'][$paso]['ganador'] ?? null; if ($g) return $g; return (hexdec(substr(md5($em . $paso), 0, 2)) % 2) ? 'b' : 'a'; }
 
 /* Decide qué paso le toca a una cuenta ahora (o null). También lo usa el conteo con $ignorar_hora. */
+/* Reincorporados (11/12/2026, pedido de Deik): cuentas a las que Brevo les rechazó la bienvenida vieja ('n0') o sus consejos
+   ('n1') entre el 10 y el 11/12. Entran a la secuencia de nuevos desde ese paso. Se cargan con {acao:'reincorporar'}. */
+function rm_reinc() { static $r = null; if ($r === null) $r = (array)(rm_cfg()['reinc'] ?? []); return $r; }
 function rm_paso($em, $x, $reg, $otros, $chk, $desde, $ignorar_hora = false) {
     $ahora = time(); $hechos = (array)($reg['p'] ?? []); $ult = (int)($reg['ult'] ?? 0);
     $slug = bv_valor($x['aj']['c'] ?? ''); $tor = $slug ? rm_tormenta($slug) : null;
     if ($ult && $ahora - $ult < RM_ESPACIO) return null;
-    if (($otros[$em] ?? 0) > $ahora - RM_OTROS) return null;
+    $ri = $desde ? (rm_reinc()[$em] ?? null) : null;
+    if ($ri && ($ri['paso'] ?? '') === 'n1' && !isset($hechos['n0'])) $hechos['n0'] = (int)($ri['t'] ?? $ahora);   // la bienvenida ya le había llegado
+    $nuevo = $desde && ($x['creado'] >= $desde || $ri);
+    // la bienvenida (n0) no espera a otras campañas; todo lo demás sí
+    if (!($nuevo && !isset($hechos['n0'])) && ($otros[$em] ?? 0) > $ahora - RM_OTROS) return null;
     if (!$ignorar_hora) { $h = rm_hora_local($slug); if ($h < 8 || $h >= 21) return null; }
     $edad = $ahora - $x['creado'];
-    if ($desde && $x['creado'] >= $desde) {   // nuevos
+    if ($nuevo) {   // nuevos (y reincorporados)
         if (!isset($hechos['n0'])) return $edad >= 600 ? 'n0' : null;
         if (!isset($hechos['n1'])) return $edad >= 2 * 86400 ? 'n1' : null;
         if (!isset($hechos['n2'])) return (($tor && $edad >= 86400) || $edad >= 6 * 86400) ? 'n2' : null;
@@ -435,7 +442,7 @@ function rm_correr($max) {
         if (rm_frio($em, $reg, $stats, $x['visto'])) continue;
         $paso = rm_paso($em, $x, $reg, $otros, $chk, $nuevos_ok ? $desde : 0);
         if (!$paso) continue;
-        if ($paso !== 'n0' && !mail_masivo_ok()) break;   // sin cupo del correo: sigue en la próxima vuelta
+        if (($paso !== 'n0' || isset(rm_reinc()[$em])) && !mail_masivo_ok()) break;   // sin cupo del correo: sigue en la próxima vuelta (la bienvenida de un registro nuevo sale igual)
         $pais = bv_pais($x['aj']); $slug = bv_valor($x['aj']['c'] ?? ''); $nom = $slug ? ($ciu[$slug]['nombre'] ?? '') : '';
         $v = in_array($paso, ['n2', 'n3'], true) ? rm_variante($em, $paso) : 'a';
         $m = rm_mail($paso, ['pais' => $pais, 'slug' => $slug, 'ciudad' => $nom, 'em' => $em, 'tormenta' => $slug ? rm_tormenta($slug) : null, 'v' => $v, 'vecinos' => $slug ? ($porciu[$slug] ?? 0) : 0]);
@@ -458,6 +465,14 @@ if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE
     $adm = con_archivo('cuentas.json', function ($d) use ($h) { foreach ($d as $em => $c) if (isset($c['ses'][$h])) return [$d, $em]; return [$d, null]; });
     if (!$adm || !in_array($adm, ADMINS, true)) salir(['ok' => false, 'error' => 'no_admin'], 403);
     $acao = $e['acao'] ?? 'estado';
+    if ($acao === 'reincorporar') {   // {emails:[…], paso:'n0'|'n1'}: entran a la secuencia de nuevos desde ese paso (no manda nada ahora)
+        $paso = ($e['paso'] ?? '') === 'n1' ? 'n1' : 'n0'; $n = 0;
+        $ems = array_values(array_unique(array_filter(array_map(fn($v) => strtolower(trim((string)$v)), (array)($e['emails'] ?? [])), fn($v) => filter_var($v, FILTER_VALIDATE_EMAIL))));
+        if (!$ems || count($ems) > 1000) salir(['ok' => false, 'error' => 'emails'], 400);
+        $c = rm_cfg(); $c['reinc'] = (array)($c['reinc'] ?? []); $cu = rm_cuentas();
+        foreach ($ems as $em) { if (!isset($cu[$em]) || isset($c['reinc'][$em])) continue; $c['reinc'][$em] = ['paso' => $paso, 't' => time()]; $n++; }
+        rm_cfg_guardar($c); salir(['ok' => true, 'agregados' => $n, 'pedidos' => count($ems), 'total' => count($c['reinc'])]);
+    }
     if ($acao === 'activar') {
         $c = rm_cfg(); $on = !empty($e['activa']);
         $c['activa'] = $on;
