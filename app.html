@@ -808,8 +808,6 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       
     </div>
   </div>
-  <!-- PENDIENTE: bloque de Google AdSense bajo la ubicación (solo se ve en el plan gratis) -->
-  <div class="wrap"><div class="ad ad-top" data-ad="0"><small class="pt">Espaço publicitário</small><small class="es">Espacio publicitario</small><span data-k="ad"></span></div></div>
 
   <div class="hero-in">
     <div class="wrap">
@@ -835,8 +833,6 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       <p class="up" id="nowUp"></p>
       <div class="of" id="nowOf"></div>
     </div>
-      <!-- PENDIENTE: pegar aca el bloque de Google AdSense (solo se ve en el plan gratis) -->
-      <div class="ad" data-ad="1"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span></div>
 
       <h1 class="pt">Ficou sabendo do granizo <em>quando já estava caindo?</em></h1>
       <h1 class="es">¿Te enteraste del granizo <em>cuando ya estaba cayendo?</em></h1>
@@ -1176,14 +1172,13 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   </div>
 </section>
 
-<!-- PENDIENTE: segundo bloque de Google AdSense -->
 <div class="wrap"><div class="onb" id="insS" hidden role="dialog" aria-modal="true" aria-labelledby="insT"><div class="onbc gl" style="text-align:left">
   <h2 id="insT"></h2><div id="insB"></div>
   <button type="button" class="btn btn-sol" id="insGo" hidden></button>
   <button type="button" class="btn btn-lin" id="insNo"><span class="pt">Fechar</span><span class="es">Cerrar</span></button>
 </div></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<div class="ad" data-ad="2"><small class="pt">Publicidade</small><small class="es">Publicidad</small><span data-k="ad"></span></div></div>
+</div>
 
 
 <div class="onb" id="tsg" hidden role="dialog" aria-modal="true" aria-labelledby="tsgT">
@@ -1443,7 +1438,6 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   if(MARCA!=='Aviso Sul'){for(var _c in CIUDAD)CIUDAD[_c]=JSON.parse(marcaTxt(JSON.stringify(CIUDAD[_c])));
     (function(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(n.nodeValue.indexOf('Aviso Sul')>-1)n.nodeValue=marcaTxt(n.nodeValue);
       document.querySelectorAll('[alt*="Aviso Sul"],[title*="Aviso Sul"],[aria-label*="Aviso Sul"],meta[content*="Aviso Sul"]').forEach(function(e){['alt','title','aria-label','content'].forEach(function(k){var v=e.getAttribute(k);if(v)e.setAttribute(k,marcaTxt(v))})});
-      document.querySelectorAll('a[href^="mailto:patrocinio@"]').forEach(function(e){e.href='mailto:patrocinio@avisosul.com?subject='+encodeURIComponent(EN?'Advertise on Hail Ahead (Australia)':'Anunciar en Alerta Sur (Argentina)')});
       document.title=marcaTxt(document.title)})()}
   var qc=/[?&]c=([a-z]+)\b/.exec(location.search)||/^\/([a-z]+)(\/|$)/.exec(location.pathname),cid=qc&&CIUDAD[qc[1]]?qc[1]:(CIUDAD[LS('c')]?LS('c'):(EN?(function(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var m={Perth:'perth',Adelaide:'adelaide',Darwin:'darwin',Brisbane:'brisbane',Lindeman:'mackay',Melbourne:'melbourne',Hobart:'hobart',Broken_Hill:'adelaide'},w={'Africa/Johannesburg':'johannesburg','America/New_York':'newyork','America/Detroit':'detroit','America/Chicago':'chicago','America/Denver':'denver','America/Phoenix':'phoenix','America/Los_Angeles':'phoenix','America/Indiana/Indianapolis':'indianapolis','America/Kentucky/Louisville':'louisville','America/Toronto':'toronto','America/Montreal':'montreal','America/Vancouver':'vancouver','America/Edmonton':'calgary','America/Winnipeg':'winnipeg','America/Regina':'regina','America/Halifax':'halifax'};if(w[z])return w[z];var k=(/^Australia\/(.+)$/.exec(z)||[])[1];return m[k]||'sydney'})():'foz'));LS('c',cid);root.setAttribute('data-pc',(CIUDAD[cid]||{}).pais||'');
   if(qc&&CIUDAD[qc[1]])LS('cM','1');

@@ -22,7 +22,6 @@ function pasar(){document.querySelectorAll('#wxIco,#wxIco2,.hr i,#bCar>span[aria
 pasar();new MutationObserver(pasar).observe(document.body,{subtree:true,childList:true,characterData:true});
 function prem(){var p=document.documentElement.getAttribute('data-plan')==='premium';document.documentElement.classList.toggle('rf-sinprem',!p)}
 prem();setInterval(prem,3000);
-document.querySelectorAll('.ad.ad-top .adl').forEach(function(a){a.innerHTML='<span class="pt">Anuncie aqui</span><span class="es">Anunciá acá</span>'});
 /* pronóstico de 7 días: datos/<ciudad>_tiempo.json, campo "dias" (MET Norway, CC BY 4.0). Lo llama la app al cargar la ciudad. */
 var DP=['dom','seg','ter','qua','qui','sex','sáb'],DE=['dom','lun','mar','mié','jue','vie','sáb'];
 window.rfDias=function(D){var hr=document.getElementById('hrs'),v=document.querySelector('.rf7');if(v)v.remove();if(!hr||!D||!D.length)return;
