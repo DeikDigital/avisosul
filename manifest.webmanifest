@@ -2,7 +2,7 @@
   "id": "/app/",
   "name": "Aviso Sul — avisos de tempo severo",
   "short_name": "Aviso Sul",
-  "description": "Avisos oficiais do INMET para o Sul do Brasil: granizo, chuva forte, vendaval e tempestade elétrica. Serviço independente e não oficial.",
+  "description": "Avisos de tempestade, granizo, raios e vento forte para o Sul do Brasil, Argentina, Uruguai e Paraguai, com os avisos oficiais de cada país. Serviço independente e não oficial.",
   "lang": "pt-BR",
   "start_url": "/app/",
   "scope": "/",
