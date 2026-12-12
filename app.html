@@ -943,7 +943,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       <div class="rcapas" id="rCapas"><button type="button" data-c="radar" class="on"><span class="pt">Avisos + radar</span><span class="es">Avisos + radar</span></button><button type="button" data-c="rain" hidden><span class="pt">Chuva</span><span class="es">Lluvia</span></button><button type="button" data-c="wind" hidden><span class="pt">Vento</span><span class="es">Viento</span></button><button type="button" data-c="temp" hidden><span class="pt">Temperatura</span><span class="es">Temperatura</span></button><button type="button" data-c="thunder" hidden><span class="pt">Raios</span><span class="es">Rayos</span></button></div>
       <div id="radarMap"></div>
       <div id="wyMap" hidden></div>
-      <div class="rplay" id="rPlay" hidden><button type="button" id="rPb">▶</button><input type="range" id="rPr" min="0" max="0" value="0" aria-label="Radar"><span id="rPt"></span></div>
+      <div class="rplay" id="rPlay" hidden><button type="button" id="rPb" aria-label="Play">▶</button><input type="range" id="rPr" min="0" max="0" value="0" aria-label="Radar"><span id="rPt"></span></div>
       <p class="rdn" id="zonaNote"></p>
       <p class="rdn" id="radarNote"></p>
       <p class="rdn" id="rayosNote"></p>
@@ -1533,7 +1533,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     RADAR.frames=ts.map(function(t){return{time:t}});RADAR.capas=ts.map(function(){return{setOpacity:function(){}}});satCapas(ts);
     var pr=document.getElementById('rPr'),pb=document.getElementById('rPb');document.getElementById('rPlay').hidden=false;pr.max=ts.length-1;radarFrame(ts.length-1);
     if(!RADAR.pl){RADAR.pl=1;pr.addEventListener('input',function(){radarStop();radarFrame(+pr.value)});
-      pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
+      pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';pb.setAttribute('aria-label','Pause');RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
     radarNota(l==='es'?'Imagen del satélite GOES-19 de las últimas 2 horas: las nubes más frías (colores) son las tormentas. Tocá ▶. Fuente: NASA GIBS / NOAA.':'Imagem do satélite GOES-19 das últimas 2 horas: as nuvens mais frias (cores) são as tempestades. Toque ▶. Fonte: NASA GIBS / NOAA.');
     /* lluvia estimada por satélite (la misma de la versión mini): se ve en el último cuadro */
     fetch(RAMA+'lluvia.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
@@ -1550,7 +1550,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     RADAR.satIdx=ts.map(function(t){var q=Math.min(lim,Math.floor(t/600)*600);if(!(q in u)){u[q]=capas.length;
       capas.push(L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+(CIUDAD[cid]&&CIUDAD[cid].pais==='au'?'Himawari_AHI_Band13_Clean_Infrared':'GOES-East_ABI_Band13_Clean_Infrared')+'/default/'+new Date(q*1000).toISOString().slice(0,19)+'Z/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',{opacity:0,maxNativeZoom:6,maxZoom:10,zIndex:150,className:'satl',attribution:capas.length?'':(CIUDAD[cid]&&CIUDAD[cid].pais==='au'?'Satellite: NASA GIBS / JMA Himawari-9':'Satélite: NASA GIBS / NOAA GOES-19')}).addTo(RADAR.map))}return u[q]});
     RADAR.sat=capas}
-  function radarStop(){if(RADAR&&RADAR.t){clearInterval(RADAR.t);RADAR.t=0;document.getElementById('rPb').textContent='▶'}}
+  function radarStop(){if(RADAR&&RADAR.t){clearInterval(RADAR.t);RADAR.t=0;document.getElementById('rPb').textContent='▶';document.getElementById('rPb').setAttribute('aria-label','Play')}}
   function radarFrame(i){if(!RADAR||!RADAR.capas)return;RADAR.capas.forEach(function(c,k){c.setOpacity(k===i?.8:0)});RADAR.fi=i;
     if(RADAR.sat&&RADAR.satIdx)RADAR.sat.forEach(function(c,k){c.setOpacity(k===RADAR.satIdx[i]?.5:0)});document.getElementById('rPr').value=i;
     document.getElementById('rPt').textContent=hhmm(new Date(RADAR.frames[i].time*1000).toISOString())}
