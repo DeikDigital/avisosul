@@ -1523,27 +1523,25 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var ts=WX.horas.map(function(h){return +h.temp}),mx=Math.max.apply(null,ts),mn=Math.min.apply(null,ts),W=ts.length*72-8,H=46,pt=ts.map(function(t,i){return[i*72+32,mx===mn?H/2:6+(mx-t)/(mx-mn)*(H-12)]});
     var cv='<svg class="hrc" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline points="'+pt.map(function(q){return q[0]+','+q[1].toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'+pt.map(function(q){return'<circle cx="'+q[0]+'" cy="'+q[1].toFixed(1)+'" r="4"/>'}).join('')+'</svg>';
     e.innerHTML='<div class="hrin"><div class="hrr">'+it+'</div>'+cv+'</div>'}
-  /* ---- radar: mapa base de OpenStreetMap + capa de RainViewer. Se carga recien cuando la seccion entra en pantalla. ---- */
+  /* ---- radar: mapa base de OpenStreetMap + lluvia por satélite propia (GOES-19, agente_lluvia.py) sobre la animación del satélite. Se carga recien cuando la seccion entra en pantalla. ---- */
   var RADAR=null;
   function radarNota(t){var e=document.getElementById('radarNote');if(e)e.textContent=t}
-  function radarCapa(){
-    var l=root.getAttribute('data-lang')==='es'?'es':'pt';
-    fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-      var p=j.radar&&j.radar.past||[];if(!p.length)throw 0;p=p.slice(-12);
-      if(RADAR.capas)RADAR.capas.forEach(function(c){RADAR.map.removeLayer(c)});
-      RADAR.capas=p.map(function(f,i){return L.tileLayer(j.host+f.path+'/256/{z}/{x}/{y}/4/1_1.png',{opacity:i===p.length-1?.8:0,maxNativeZoom:7,maxZoom:10,attribution:i?'':'Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>'}).addTo(RADAR.map)});
-      RADAR.frames=p;RADAR.fi=p.length-1;satCapas(p.map(function(f){return f.time}));
-      var pr=document.getElementById('rPr'),pb=document.getElementById('rPb');document.getElementById('rPlay').hidden=false;pr.max=p.length-1;radarFrame(p.length-1);
-      if(!RADAR.pl){RADAR.pl=1;pr.addEventListener('input',function(){radarStop();radarFrame(+pr.value)});
-        pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
-      radarNota(l==='es'?'Radar de las últimas 2 horas: tocá ▶ para ver hacia dónde se mueve la lluvia. Debajo, las nubes de tormenta vistas por el satélite GOES-19. Fuentes: RainViewer y NASA GIBS / NOAA. No reemplaza los avisos oficiales.':'Radar das últimas 2 horas: toque ▶ para ver para onde a chuva vai. Por baixo, as nuvens de tempestade vistas pelo satélite GOES-19. Fontes: RainViewer e NASA GIBS / NOAA. Não substitui os avisos oficiais.');
-    }).catch(function(){   /* sin radar: animación solo con el satélite */
-      var t0=Math.floor(Date.now()/600000)*600-40*60,ts=[];for(var i=11;i>=0;i--)ts.push(t0-i*600);
-      RADAR.frames=ts.map(function(t){return{time:t}});RADAR.capas=ts.map(function(){return{setOpacity:function(){}}});satCapas(ts);
-      var pr=document.getElementById('rPr'),pb=document.getElementById('rPb');document.getElementById('rPlay').hidden=false;pr.max=ts.length-1;radarFrame(ts.length-1);
-      if(!RADAR.pl){RADAR.pl=1;pr.addEventListener('input',function(){radarStop();radarFrame(+pr.value)});
-        pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
-      radarNota(l==='es'?'Imagen del satélite GOES-19 de las últimas 2 horas: las nubes más frías (colores) son las tormentas. Tocá ▶. Fuente: NASA GIBS / NOAA.':'Imagem do satélite GOES-19 das últimas 2 horas: as nuvens mais frias (cores) são as tempestades. Toque ▶. Fonte: NASA GIBS / NOAA.')});
+  function radarCapa(){   /* sin RainViewer (12/12/2026): su API gratis es solo para uso personal o educativo */
+    var l=root.getAttribute('data-lang')==='es'?'es':'pt',RAMA='https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/';
+    var t0=Math.floor(Date.now()/600000)*600-40*60,ts=[];for(var i=11;i>=0;i--)ts.push(t0-i*600);
+    if(RADAR.capas)RADAR.capas.forEach(function(c){if(c.remove)c.remove()});
+    RADAR.frames=ts.map(function(t){return{time:t}});RADAR.capas=ts.map(function(){return{setOpacity:function(){}}});satCapas(ts);
+    var pr=document.getElementById('rPr'),pb=document.getElementById('rPb');document.getElementById('rPlay').hidden=false;pr.max=ts.length-1;radarFrame(ts.length-1);
+    if(!RADAR.pl){RADAR.pl=1;pr.addEventListener('input',function(){radarStop();radarFrame(+pr.value)});
+      pb.addEventListener('click',function(){if(RADAR.t)radarStop();else{pb.textContent='❚❚';RADAR.t=setInterval(function(){radarFrame((RADAR.fi+1)%RADAR.frames.length)},700)}})}
+    radarNota(l==='es'?'Imagen del satélite GOES-19 de las últimas 2 horas: las nubes más frías (colores) son las tormentas. Tocá ▶. Fuente: NASA GIBS / NOAA.':'Imagem do satélite GOES-19 das últimas 2 horas: as nuvens mais frias (cores) são as tempestades. Toque ▶. Fonte: NASA GIBS / NOAA.');
+    /* lluvia estimada por satélite (la misma de la versión mini): se ve en el último cuadro */
+    fetch(RAMA+'lluvia.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!j.b||!RADAR||!RADAR.map||Date.now()/1000-j.t>3*3600)return;
+      var u=L.imageOverlay(RAMA+'lluvia.png?t='+j.t,j.b,{opacity:0,interactive:false,attribution:'Lluvia: NOAA GOES-19'}).addTo(RADAR.map),n=RADAR.capas.length-1;
+      RADAR.capas[n]={setOpacity:function(o){u.setOpacity(o?.65:0)},remove:function(){u.remove()}};radarFrame(RADAR.fi);
+      radarNota(l==='es'?'Satélite GOES-19 de las últimas 2 horas: las nubes más frías (colores) son las tormentas. En el último cuadro, la lluvia estimada por el satélite (azul y verde débil, rojo y violeta fuerte). Tocá ▶. Fuente: NOAA / NASA GIBS. Es una estimación y no reemplaza los avisos oficiales.':'Satélite GOES-19 das últimas 2 horas: as nuvens mais frias (cores) são as tempestades. No último quadro, a chuva estimada pelo satélite (azul e verde fraca, vermelho e roxo forte). Toque ▶. Fonte: NOAA / NASA GIBS. É uma estimativa e não substitui os avisos oficiais.')
+    }).catch(function(){});
   }
   /* satélite GOES-19 (canal infrarrojo 13, NASA GIBS: datos públicos, sin costo). Llega con unos 30-40 min de demora:
      a los cuadros del radar más nuevos se les pone la última imagen disponible. */
