@@ -18,15 +18,17 @@ CONTACTO = os.environ.get("AVISOSUL_CONTACTO") or "https://avisosul.com"
 _RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
 CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/Buenos_Aires" if c["pais"] == "ar" else "America/Sao_Paulo"))
             for c in json.load(open(_RUTA, encoding="utf-8"))}
-# Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
-# no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
-OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
+# Proximas 24 horas. Por defecto salen del mismo documento de MET Norway (12/12/2026, decision de Deik): temperatura,
+# lluvia en mm y viento medio. MET no da rafagas ni probabilidad de lluvia fuera de los paises nordicos: la app pone
+# las rafagas de nuestro pronostico propio (ECMWF y GFS, api/pronostico.php) y muestra mm en vez de porcentaje.
+# Con clave del plan comercial de Open-Meteo (datos_privados/openmeteo.json o AVISOSUL_OPENMETEO_KEY) se usa Open-Meteo,
+# que si trae probabilidad y rafagas. Sin clave nunca se usa la API gratis de Open-Meteo (es solo para uso no comercial).
+OM = ("https://customer-api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
       "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=24&timezone={tz}")
 
 
 def _om_clave():
-    """Clave del plan comercial de Open-Meteo (12/12/2026): la misma que usa api/tiempo_punto.php,
-    en datos_privados/openmeteo.json {"apikey": "..."} o en la variable AVISOSUL_OPENMETEO_KEY. Sin clave, API gratis."""
+    """Clave del plan comercial de Open-Meteo: la misma que usa api/tiempo_punto.php. Sin clave, devuelve ''."""
     k = os.environ.get("AVISOSUL_OPENMETEO_KEY", "").strip()
     if k:
         return k
@@ -39,7 +41,7 @@ def _om_clave():
 
 _CLAVE = _om_clave()
 if _CLAVE:
-    OM = OM.replace("https://api.open-meteo.com/", "https://customer-api.open-meteo.com/") + "&apikey=" + urllib.request.quote(_CLAVE, safe="")
+    OM += "&apikey=" + urllib.request.quote(_CLAVE, safe="")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 
@@ -49,6 +51,26 @@ def horas(doc):
     ico = lambda c: next((i for cs, i in WMO if c in cs), "")
     return [{"h": t[11:13] + "h", "temp": round(h["temperature_2m"][n]), "prob": h["precipitation_probability"][n],
              "racha": round(h["wind_gusts_10m"][n]), "ico": ico(h["weather_code"][n])} for n, t in enumerate(h["time"])]
+
+
+def horas_met(doc, ahora, zl):
+    """Proximas 24 horas desde el documento de MET Norway: sin probabilidad ni rafagas (MET no las da aca);
+    lleva la lluvia de cada hora en mm, el viento medio y la hora en unix (t) para que la app sume las rafagas propias."""
+    serie = doc["properties"]["timeseries"]
+    hora = ahora.astimezone(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+    out = []
+    for p in serie:
+        t = dt.datetime.fromisoformat(p["time"].replace("Z", "+00:00"))
+        n1 = p["data"].get("next_1_hours")
+        if t < hora or not n1:
+            continue
+        d = p["data"]["instant"]["details"]
+        out.append({"h": t.astimezone(zl).strftime("%H") + "h", "t": int(t.timestamp()), "temp": round(d["air_temperature"]),
+                    "prob": None, "mm": n1.get("details", {}).get("precipitation_amount", 0), "racha": None,
+                    "viento": round(d.get("wind_speed", 0) * 3.6), "ico": describir(n1.get("summary", {}).get("symbol_code"))["ico"]})
+        if len(out) >= 24:
+            break
+    return out
 LOCAL = dt.timezone(dt.timedelta(hours=-3))
 
 # (clave dentro del symbol_code, texto pt, texto es, icono) - se evalua en orden
@@ -148,8 +170,7 @@ def main():
     for slug, (lat, lon, tz) in CIUDADES.items():
         zl = ZoneInfo(tz)
         f = os.path.join("datos", slug + "_tiempo.json")
-        # con 30 ciudades, cada una se actualiza cada ~30 min (no cada 10) para no pasar el limite diario de Open-Meteo
-        au = not tz.startswith(("America/Argentina", "America/Sao_Paulo"))   # fuera de AR/BR (Australia, EE.UU., Canadá, Sudáfrica): sin la tira de Open-Meteo, para no pasar su límite diario
+        # cada ciudad se actualiza cada ~30 min (no cada 10): MET Norway pide no volver a pedir antes de que venza el dato
         if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < 25 * 60:
             continue
         try:
@@ -162,9 +183,9 @@ def main():
         except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
             print(f"{slug}: sin datos ({e})")
             continue
-        if r and not prueba and not au:
+        if r:
             try:
-                r["horas"] = horas(leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe=""))))
+                r["horas"] = horas(leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe="")))) if _CLAVE and not prueba else horas_met(doc, ahora, zl)
             except Exception as e:
                 print(f"{slug}: sin proximas horas ({e})")
         if r:

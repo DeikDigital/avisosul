@@ -201,12 +201,12 @@
 
   function clima(g) {
     CAR.wxEn = g;
-    fetch('/api/tiempo_punto.php?latitude=' + g[0].toFixed(3) + '&longitude=' + g[1].toFixed(3) + '&current=temperature_2m,precipitation,wind_gusts_10m,weather_code&timezone=auto')
+    fetch('/api/tiempo_punto.php?latitude=' + g[0].toFixed(3) + '&longitude=' + g[1].toFixed(3) + '&current=temperature_2m,precipitation,wind_gusts_10m,wind_speed_10m,weather_code&timezone=' + encodeURIComponent((window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'auto'))
       .then(function (r) { return r.json() }).then(function (j) {
         var c = j.current || {}, w = WMO[c.weather_code] || ['🌡️', '', ''], es = L2(1, 0);
         document.getElementById('cWi').textContent = w[0];
         document.getElementById('cWt').textContent = Math.round(c.temperature_2m) + '°';
-        document.getElementById('cWd').textContent = (es ? w[1] : w[2]) + ' · ' + L2('ráfagas ', 'rajadas ') + Math.round(c.wind_gusts_10m || 0) + ' km/h' + (c.precipitation ? ' · ' + c.precipitation + ' mm' : '');
+        document.getElementById('cWd').textContent = (es ? w[1] : w[2]) + ' · ' + (c.wind_gusts_10m == null ? L2('viento ', 'vento ') + Math.round(c.wind_speed_10m || 0) : L2('ráfagas ', 'rajadas ') + Math.round(c.wind_gusts_10m)) + ' km/h' + (c.precipitation ? ' · ' + c.precipitation + ' mm' : '');
       }).catch(function () { document.getElementById('cWd').textContent = L2('Clima no disponible', 'Tempo indisponível') });
   }
 
