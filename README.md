@@ -46,7 +46,8 @@ Para sumar una ciudad: una línea en cada lugar y una carpeta con su `index.html
 
 - `agente_inmet.py`: ciudades de Brasil. [I] Los nombres de zona (`inmet`) siguen las mesorregiones del IBGE; falta confirmarlos con avisos reales.
 - `agente_smn.py`: ciudades de Argentina. [I] Provincia y departamento tal como aparecen en el feed.
-- `agente_tiempo.py`: condiciones (MET Norway) y próximas 12 horas (Open-Meteo).
+- `agente_tiempo.py`: condiciones, próximas 24 horas y 7 días, todo de MET Norway (CC BY 4.0). Sin probabilidad de lluvia ni ráfagas (MET no las da fuera de los países nórdicos): la app muestra mm y suma las ráfagas del pronóstico propio.
+- `api/tiempo_punto.php`: pronóstico por coordenadas para la app (punto GPS, consultar un lugar, detalle del día, modo auto), de MET Norway con caché según `Expires`. Responde con la forma de Open-Meteo; con clave del plan comercial de Open-Meteo en `datos_privados/openmeteo.json` usa Open-Meteo.
 - Canal de Telegram por ciudad: secreto `TELEGRAM_CANAL_<CIUDAD>` en mayúsculas.
 
-Licencias a resolver antes de cobrar o pautar: Open-Meteo (plan gratuito solo no comercial) y RainViewer (radar, uso personal o educativo).
+Licencias a resolver antes de cobrar o pautar: RainViewer (radar, uso personal o educativo). El pronóstico ya no usa la API gratis de Open-Meteo (solo no comercial).

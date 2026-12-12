@@ -126,7 +126,8 @@ if (PHP_SAPI === 'cli') {
         $t = json_decode(@file_get_contents(raiz_datos() . "/{$slug}_tiempo.json") ?: '{}', true) ?: [];
         if (!$t || $ahora - (strtotime($t['actualizado'] ?? '') ?: 0) > 3 * 3600) return false;
         if (preg_match('/rain|thunder|shower|drizzle|sleet/i', (string)($t['ahora']['code'] ?? ''))) return true;
-        foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
+        // con Open-Meteo: probabilidad de lluvia >= 70 %; con MET Norway (sin probabilidad): 1 mm o más en la hora, o tormenta eléctrica
+        foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70 || (float)($h['mm'] ?? 0) >= 1 || ($h['ico'] ?? '') === '⛈️') return true;
         return false;
     };
     con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {

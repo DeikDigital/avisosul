@@ -47,9 +47,9 @@ function as_contexto($slug, $lang, $ub = null) {
         $L[] = 'La persona tiene activada "mi ubicación precisa" (GPS): está en lat ' . $ub['lat'] . ', lon ' . $ub['lon'] . ($dk !== null ? ', a unos ' . $dk . ' km del centro de ' . $ciu['nombre'] : '') . '. Respondé sobre ese punto: el tiempo y los rayos de abajo son de su ubicación; los avisos oficiales son los de la zona de la ciudad.';
         $w = $ub['wx'] ?? null;
         if ($w) {
-            $L[] = 'Condiciones en su ubicación (Open-Meteo): ' . ($w['temp'] ?? '?') . '°C, ' . ($w['desc'] ?? '') . ', viento ' . ($w['viento'] ?? '?') . ' km/h, humedad ' . ($w['hum'] ?? '?') . '%.';
+            $L[] = 'Condiciones en su ubicación (pronóstico de MET Norway para ese punto): ' . ($w['temp'] ?? '?') . '°C, ' . ($w['desc'] ?? '') . ', viento ' . ($w['viento'] ?? '?') . ' km/h, humedad ' . ($w['hum'] ?? '?') . '%.';
             if (!empty($w['prox'])) $L[] = 'Próxima hora en su ubicación: ' . $w['prox'] . '.';
-            if (!empty($w['horas'])) $L[] = 'Próximas horas en su ubicación (hora: temp, prob. de lluvia, ráfaga): ' . $w['horas'] . '.';
+            if (!empty($w['horas'])) $L[] = 'Próximas horas en su ubicación (hora: temp, lluvia prevista, viento): ' . $w['horas'] . '. MET Norway no da probabilidad de lluvia ni ráfagas para esta región: no las inventes.';
         }
     }
     $t = json_decode(@file_get_contents(as_raiz() . "/{$slug}_tiempo.json") ?: 'null', true);
@@ -57,7 +57,7 @@ function as_contexto($slug, $lang, $ub = null) {
         $k = $lang === 'pt' ? 'pt' : 'es';
         $L[] = ($ub ? 'Condiciones en la ciudad (' : 'Condiciones (') . ($t['fuente'] ?? '') . ', actualizado ' . ($t['actualizado'] ?? '') . '): ' . ($t['temp'] ?? '?') . '°C, ' . ($t['ahora'][$k] ?? '') . ', viento ' . ($t['viento_kmh'] ?? '?') . ' km/h, humedad ' . ($t['humedad'] ?? '?') . '%.';
         if (!empty($t['prox'])) $L[] = 'Próxima hora: ' . ($t['prox'][$k] ?? '') . ', ' . ($t['prox']['temp'] ?? '?') . '°C, lluvia ' . ($t['prox']['mm'] ?? 0) . ' mm.';
-        if (!empty($t['horas'])) $L[] = 'Próximas horas (hora: temp, prob. de lluvia, ráfaga): ' . implode('; ', array_map(fn($h) => ($h['h'] ?? '') . ' ' . ($h['temp'] ?? '') . '° ' . ($h['prob'] ?? '-') . '% ' . ($h['racha'] ?? '-') . 'km/h', array_slice($t['horas'], 0, 12))) . '.';
+        if (!empty($t['horas'])) $L[] = 'Próximas horas (hora: temp, lluvia, viento): ' . implode('; ', array_map(fn($h) => ($h['h'] ?? '') . ' ' . ($h['temp'] ?? '') . '° ' . (isset($h['prob']) ? $h['prob'] . '% de lluvia' : ($h['mm'] ?? 0) . ' mm') . ' ' . (isset($h['racha']) ? 'ráfaga ' . $h['racha'] : 'viento medio ' . ($h['viento'] ?? '-')) . ' km/h', array_slice($t['horas'], 0, 12))) . '.';
         if (!empty($t['dias'])) $L[] = 'Próximos días (fecha: máx/mín, tipo, lluvia): ' . implode('; ', array_map(fn($x) => ($x['f'] ?? '') . ' ' . ($x['mx'] ?? '') . '/' . ($x['mn'] ?? '') . '° ' . ($x['k'] ?? '') . ' ' . ($x['mm'] ?? 0) . 'mm', array_slice($t['dias'], 0, 7))) . '.';
     } else $L[] = 'No hay condiciones actualizadas de esta ciudad en el servidor.';
     $a = json_decode(@file_get_contents(as_raiz() . "/{$slug}.json") ?: 'null', true);

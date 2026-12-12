@@ -84,10 +84,15 @@ $des = $estado . ($es ? " Tiempo de las próximas horas y avisos anteriores, con
 $url = "https://avisosul.com/granizo/$slug/";
 
 $horas = array_slice((array)($w['horas'] ?? []), 0, 8); $pmax = 0; $hmax = '';
-foreach ($horas as $x) if (($x['prob'] ?? 0) > $pmax) { $pmax = (int)$x['prob']; $hmax = (string)($x['h'] ?? ''); }
+$conProb = $horas && isset($horas[0]['prob']);   // con MET Norway no hay probabilidad: se usan los mm previstos
+$mmax = 0.0; $hmm = '';
+foreach ($horas as $x) { if (($x['prob'] ?? 0) > $pmax) { $pmax = (int)$x['prob']; $hmax = (string)($x['h'] ?? ''); }
+    if ((float)($x['mm'] ?? 0) > $mmax) { $mmax = (float)$x['mm']; $hmm = (string)($x['h'] ?? ''); } }
+$mmTxt = str_replace('.', ',', (string)round($mmax, 1));
 $faq = [];
 $faq[] = [$es ? "¿Hay alerta de granizo o tormenta hoy en $n?" : "Há aviso de granizo ou temporal hoje em $n?", $estado . ($es ? " Las alertas las emite el $orgL; esta página las muestra apenas se publican." : " Os avisos são emitidos pelo $orgL; esta página os mostra assim que são publicados.")];
-if ($horas) $faq[] = [$es ? "¿A qué hora puede llover en $n?" : "A que horas pode chover em $n?", $pmax >= 30 ? ($es ? "En las próximas horas, la mayor probabilidad de lluvia es de $pmax % cerca de las $hmax, según el pronóstico de MET Norway." : "Nas próximas horas, a maior probabilidade de chuva é de $pmax % por volta das $hmax, segundo a previsão do MET Norway.") : ($es ? "Para las próximas horas el pronóstico de MET Norway da poca probabilidad de lluvia (máximo $pmax %)." : "Para as próximas horas a previsão do MET Norway indica pouca probabilidade de chuva (máximo $pmax %).")];
+if ($horas && !$conProb) $faq[] = [$es ? "¿A qué hora puede llover en $n?" : "A que horas pode chover em $n?", $mmax >= 0.5 ? ($es ? "En las próximas horas, la lluvia más fuerte prevista es de $mmTxt mm en una hora, cerca de las $hmm, según el pronóstico de MET Norway." : "Nas próximas horas, a chuva mais forte prevista é de $mmTxt mm em uma hora, por volta das $hmm, segundo a previsão do MET Norway.") : ($es ? "Para las próximas horas el pronóstico de MET Norway no prevé lluvia importante." : "Para as próximas horas a previsão do MET Norway não indica chuva importante.")];
+elseif ($horas) $faq[] = [$es ? "¿A qué hora puede llover en $n?" : "A que horas pode chover em $n?", $pmax >= 30 ? ($es ? "En las próximas horas, la mayor probabilidad de lluvia es de $pmax % cerca de las $hmax, según el pronóstico de MET Norway." : "Nas próximas horas, a maior probabilidade de chuva é de $pmax % por volta das $hmax, segundo a previsão do MET Norway.") : ($es ? "Para las próximas horas el pronóstico de MET Norway da poca probabilidad de lluvia (máximo $pmax %)." : "Para as próximas horas a previsão do MET Norway indica pouca probabilidade de chuva (máximo $pmax %).")];
 $faq[] = [$es ? "¿Cómo recibo el aviso en el celular?" : "Como recebo o aviso no celular?", $es ? "Abrí $marca, elegí $n y activá las notificaciones: te llega el aviso cuando el $org publica una alerta para tu ciudad. Es gratis." : "Abra o $marca, escolha $n e ative as notificações: o aviso chega quando o $org publica um alerta para a sua cidade. É grátis."];
 $faq[] = [$es ? "¿$marca es un servicio oficial?" : "O $marca é um serviço oficial?", $es ? "No. $marca es un servicio independiente: no es un organismo del gobierno ni habla en nombre del SMN. Muestra las alertas oficiales con el enlace a la fuente original. En una emergencia llamá al 103 (Defensa Civil) o al 100 (Bomberos)." : "Não. O $marca é um serviço independente: não é um órgão do governo nem fala em nome do INMET. Mostra os avisos oficiais com o link para a fonte original. Em emergência ligue 199 (Defesa Civil) ou 193 (Bombeiros)."];
 $ld = ['@context' => 'https://schema.org', '@graph' => [
@@ -112,8 +117,8 @@ else echo '<p>' . h($es ? "Sin alertas vigentes para $n. Si el $org publica una,
 if ($horas) {
     echo '<h2>' . h($es ? "El tiempo en $n, próximas horas" : "O tempo em $n, próximas horas") . '</h2>';
     if (isset($w['temp'])) echo '<p>' . h(($w['ahora']['ico'] ?? '') . ' ' . ($es ? ($w['ahora']['es'] ?? '') : ($w['ahora']['pt'] ?? '')) . ', ' . $w['temp'] . '°' . (isset($w['viento_kmh']) ? ($es ? ', viento de ' : ', vento de ') . $w['viento_kmh'] . ' km/h' : '')) . '</p>';
-    echo '<table><tr><th>' . ($es ? 'Hora' : 'Hora') . '</th><th></th><th>' . ($es ? 'Temp.' : 'Temp.') . '</th><th>' . ($es ? 'Prob. de lluvia' : 'Prob. de chuva') . '</th><th>' . ($es ? 'Ráfagas' : 'Rajadas') . '</th></tr>';
-    foreach ($horas as $x) echo '<tr><td>' . h($x['h'] ?? '') . '</td><td>' . h($x['ico'] ?? '') . '</td><td>' . h($x['temp'] ?? '') . '°</td><td>' . h($x['prob'] ?? 0) . ' %</td><td>' . h($x['racha'] ?? '') . ' km/h</td></tr>';
+    echo '<table><tr><th>' . ($es ? 'Hora' : 'Hora') . '</th><th></th><th>' . ($es ? 'Temp.' : 'Temp.') . '</th><th>' . ($conProb ? ($es ? 'Prob. de lluvia' : 'Prob. de chuva') : ($es ? 'Lluvia' : 'Chuva')) . '</th><th>' . ($conProb ? ($es ? 'Ráfagas' : 'Rajadas') : ($es ? 'Viento' : 'Vento')) . '</th></tr>';
+    foreach ($horas as $x) echo '<tr><td>' . h($x['h'] ?? '') . '</td><td>' . h($x['ico'] ?? '') . '</td><td>' . h($x['temp'] ?? '') . '°</td><td>' . ($conProb ? h($x['prob'] ?? 0) . ' %' : h(str_replace('.', ',', (string)round((float)($x['mm'] ?? 0), 1))) . ' mm') . '</td><td>' . h($conProb ? ($x['racha'] ?? '') : ($x['viento'] ?? '')) . ' km/h</td></tr>';
     echo '</table>';
 }
 
