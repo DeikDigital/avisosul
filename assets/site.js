@@ -77,8 +77,10 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!loc
     var s=document.createElement('script');s.src='/lib/leaflet/leaflet.js';s.onload=function(){safe(function(){
       MAPA.m=L.map('mapa',{scrollWheelZoom:false}).setView([-27.3,-51.6],6);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:10,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(MAPA.m);
-      fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(j){var p=j.radar&&j.radar.past||[];if(!p.length)return;var f=p[p.length-1];
-        L.tileLayer(j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.7,maxNativeZoom:7,maxZoom:10,attribution:'Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>'}).addTo(MAPA.m)}).catch(function(){});
+      /* lluvia estimada por el satélite GOES-19 (agente_lluvia.py), en lugar de RainViewer (12/12/2026: su API gratis es solo para uso personal) */
+      var RAMA='https://raw.githubusercontent.com/DeikDigital/avisosul/rayos/';
+      fetch(RAMA+'lluvia.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.b||Date.now()/1000-j.t>3*3600)return;
+        L.imageOverlay(RAMA+'lluvia.png?t='+j.t,j.b,{opacity:.65,interactive:false,attribution:'Lluvia: NOAA GOES-19'}).addTo(MAPA.m)}).catch(function(){});
       CIDS.forEach(function(x){L.circleMarker([x[2],x[3]],{radius:6,color:'#fff',weight:2,fillColor:'#f5b301',fillOpacity:1}).bindTooltip(x[1]).addTo(MAPA.m)});
       mapaZonas()})};document.head.appendChild(s)}
   safe(function(){var m=document.getElementById('mapa');if(!m)return;
