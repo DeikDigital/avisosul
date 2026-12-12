@@ -22,6 +22,24 @@ CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/B
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
 OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
       "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=24&timezone={tz}")
+
+
+def _om_clave():
+    """Clave del plan comercial de Open-Meteo (12/12/2026): la misma que usa api/tiempo_punto.php,
+    en datos_privados/openmeteo.json {"apikey": "..."} o en la variable AVISOSUL_OPENMETEO_KEY. Sin clave, API gratis."""
+    k = os.environ.get("AVISOSUL_OPENMETEO_KEY", "").strip()
+    if k:
+        return k
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        return str(json.load(open(os.path.join(raiz, "datos_privados", "openmeteo.json"), encoding="utf-8")).get("apikey", "")).strip()
+    except (OSError, ValueError):
+        return ""
+
+
+_CLAVE = _om_clave()
+if _CLAVE:
+    OM = OM.replace("https://api.open-meteo.com/", "https://customer-api.open-meteo.com/") + "&apikey=" + urllib.request.quote(_CLAVE, safe="")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 

@@ -201,7 +201,7 @@
 
   function clima(g) {
     CAR.wxEn = g;
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + g[0].toFixed(3) + '&longitude=' + g[1].toFixed(3) + '&current=temperature_2m,precipitation,wind_gusts_10m,weather_code&timezone=auto')
+    fetch('/api/tiempo_punto.php?latitude=' + g[0].toFixed(3) + '&longitude=' + g[1].toFixed(3) + '&current=temperature_2m,precipitation,wind_gusts_10m,weather_code&timezone=auto')
       .then(function (r) { return r.json() }).then(function (j) {
         var c = j.current || {}, w = WMO[c.weather_code] || ['🌡️', '', ''], es = L2(1, 0);
         document.getElementById('cWi').textContent = w[0];
