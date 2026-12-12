@@ -1517,6 +1517,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     reloj();
   }
   var _pw=pintarWx;pintarWx=function(){_pw();safe(pintarHoras)};
+  window.__wxRe=function(){safe(pintarHoras)};   /* la tira de horas se vuelve a dibujar cuando llega el pronóstico propio (ráfagas) */
   function cargarWx(){if(!WEB||!window.fetch)return;
     getJ('datos/'+cid+'_tiempo.json').then(function(j){if(PREC)return;WX=j;window.__RF7=(j.dias&&Date.now()-new Date(j.actualizado).getTime()<12*3600000)?j.dias:null;window.rfDias&&rfDias(window.__RF7);safe(pintarWx);if(Date.now()-new Date(j.actualizado).getTime()>40*60000)wxDirecto()}).catch(function(){if(PREC)return;WX=null;window.__RF7=null;window.rfDias&&rfDias(null);safe(pintarWx);wxDirecto()})}
   /* ---- proximas horas (viene en el mismo archivo de condiciones, campo 'horas') ---- */
@@ -1528,7 +1529,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var it=WX.horas.map(function(h){var g=h.racha!=null?h.racha:vk(h.t);return'<div class="hr">'+esc(h.h)+'<i>'+esc(h.ico||'')+'</i><b>'+esc(h.temp)+'°</b><span class="pp">'+(h.prob!=null?esc(h.prob)+'%':(h.mm>0?esc(fMm(h.mm)):''))+'</span><div class="gs">'+(g!=null?esc(g)+' km/h':(h.viento!=null?(es1?'viento':'vento')+'<br>'+esc(h.viento)+' km/h':''))+'</div></div>'}).join('');
     var ts=WX.horas.map(function(h){return +h.temp}),mx=Math.max.apply(null,ts),mn=Math.min.apply(null,ts),W=ts.length*72-8,H=46,pt=ts.map(function(t,i){return[i*72+32,mx===mn?H/2:6+(mx-t)/(mx-mn)*(H-12)]});
     var cv='<svg class="hrc" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline points="'+pt.map(function(q){return q[0]+','+q[1].toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'+pt.map(function(q){return'<circle cx="'+q[0]+'" cy="'+q[1].toFixed(1)+'" r="4"/>'}).join('')+'</svg>';
-    e.innerHTML='<div class="hrin"><div class="hrr">'+it+'</div>'+cv+'</div>'}window.__wxRe=function(){safe(pintarHoras)};
+    e.innerHTML='<div class="hrin"><div class="hrr">'+it+'</div>'+cv+'</div>'}
   /* ---- radar: mapa base de OpenStreetMap + capa de RainViewer. Se carga recien cuando la seccion entra en pantalla. ---- */
   var RADAR=null;
   function radarNota(t){var e=document.getElementById('radarNote');if(e)e.textContent=t}
