@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aviso Sul">
+<!-- pantalla de arranque en iPhone (app agregada a inicio) --><link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1320x2868.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1260x2736.png"><link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1206x2622.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1284x2778.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/assets/splash/iphone-1242x2688.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/assets/splash/iphone-828x1792.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/assets/splash/iphone-750x1334.png">
 <!--
   PENDIENTE ANTES DE PUBLICAR (buscar "PENDIENTE" en este archivo):
   1. Reemplazar los enlaces de canal (WhatsApp y Telegram) por los reales.
@@ -1347,7 +1348,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function LS(k,v){try{if(v===undefined)return localStorage.getItem('avisosul-'+k);localStorage.setItem('avisosul-'+k,v)}catch(e){return null}}
   function safe(fn){try{fn()}catch(e){if(window.console)console.warn('avisosul',e)}}
   /* App de Android (Play Store, TWA): Google Play no permite vender Premium con pagos externos dentro de la app -> se ocultan compra y códigos. sessionStorage: Chrome y la TWA comparten localStorage. */
-  var TWA=(function(){try{if((document.referrer||'').indexOf('android-app://com.avisosul.app')===0||/[?&]src=twa(&|$)/.test(location.search))sessionStorage.setItem('avisosul-twa','1');return sessionStorage.getItem('avisosul-twa')==='1'}catch(e){return false}})();if(TWA)root.setAttribute('data-twa','');
+  var TWA=(function(){try{if((document.referrer||'').indexOf('android-app://com.avisosul.app')===0||/[?&]src=(twa|ios)(&|$)/.test(location.search)||/AvisoSulIOS/.test(navigator.userAgent))sessionStorage.setItem('avisosul-twa','1');return sessionStorage.getItem('avisosul-twa')==='1'}catch(e){return false}})();if(TWA)root.setAttribute('data-twa','');
 
   /* ---- idioma ---- */
   function langAuto(){var ls=(navigator.languages||[navigator.language||'']).map(function(x){return String(x).toLowerCase()});
@@ -2362,7 +2363,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         else st.textContent=j.error==='limite'?L2('Demasiados intentos. Probá en un rato.','Muitas tentativas. Tente daqui a pouco.'):L2('No se pudo enviar el código. Probá de nuevo.','Não foi possível enviar o código. Tente de novo.')}).catch(function(){st.textContent=L2('Sin conexión.','Sem conexão.')})});
     /* Google es la forma de entrar; el email con código queda solo si Google no está disponible */
     function conEmail(){document.getElementById('ctaF').hidden=false;document.getElementById('ctaO').hidden=!document.getElementById('ctaG').children.length}
-    if(WEB)fetch('/api/cuenta.php?cfg=1&c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){window.__HM=j.hotmart||null;window.__HMD=j.hotmart_directo||null;window.__HMPY=j.hotmart_usd||null;window.__PRB=+j.prueba_br||0;window.__MP=!!j.mp;window.__PRA=+j.prueba_ar||0;window.__MPC=+j.mp_cuotas||0;if(window.__MPC&&window.__PREC)safe(function(){pintarPrecios(window.__PREC)});window.__PD=j.paddle||[];pagoBoton();safe(promoFin);if(!j.google){conEmail();return}var sc=document.createElement('script');sc.onerror=conEmail;sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+    if(WEB)fetch('/api/cuenta.php?cfg=1&c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){window.__HM=j.hotmart||null;window.__HMD=j.hotmart_directo||null;window.__HMPY=j.hotmart_usd||null;window.__PRB=+j.prueba_br||0;window.__MP=!!j.mp;window.__PRA=+j.prueba_ar||0;window.__MPC=+j.mp_cuotas||0;if(window.__MPC&&window.__PREC)safe(function(){pintarPrecios(window.__PREC)});window.__PD=j.paddle||[];pagoBoton();safe(promoFin);if(!j.google||IOSAPP()){conEmail();return}   /* app de iPhone: Google no deja entrar desde apps (WKWebView); entra con email y código */var sc=document.createElement('script');sc.onerror=conEmail;sc.src='https://accounts.google.com/gsi/client';sc.async=true;
       sc.onload=function(){try{google.accounts.id.initialize({client_id:j.google,auto_select:true,cancel_on_tap_outside:false,itp_support:true,use_fedcm_for_prompt:true,context:'signup',callback:function(res){st.textContent=L2('Entrando…','Entrando…');
           fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'google',credential:res.credential,origen:window.__ORIGEN&&__ORIGEN()})}).then(function(r){return r.json()}).then(function(k){if(k.ok){if(k.nombre)LS('cuentaNombre',k.email+'|'+k.nombre);ctaEntrar(k.token,k.email);cerrar()}else st.textContent=L2('No se pudo entrar con Google.','Não foi possível entrar com o Google.')})}});
         google.accounts.id.renderButton(document.getElementById('ctaG'),{theme:'filled_black',size:'large',shape:'pill',text:'signup_with',width:280,locale:root.getAttribute('data-lang')==='es'?'es':'pt-BR'});google.accounts.id.prompt()}catch(e){conEmail()}};document.head.appendChild(sc)}).catch(conEmail);
@@ -2401,7 +2402,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     function ver(){if(document.getElementById('nfb')||!LS('onb')||(+LS('nfbNo')||0)>Date.now()-20*3600000)return;
       var av=(DATOS&&DATOS.avisos)?DATOS.avisos.filter(function(x){return!x.hasta||new Date(x.hasta)>new Date()}):[];if(!av.length)return;
       if([].some.call(document.querySelectorAll('.onb'),function(e){return !e.hidden})){setTimeout(ver,7000);return}
-      var puede=('Notification' in window)&&('PushManager' in window)&&('serviceWorker' in navigator),est=puede?Notification.permission:'',ios=!puede&&/iphone|ipad|ipod/i.test(navigator.userAgent);
+      var puede=('Notification' in window)&&((('PushManager' in window)&&('serviceWorker' in navigator))||IOSAPP()),est=puede?Notification.permission:'',ios=!puede&&/iphone|ipad|ipod/i.test(navigator.userAgent);
       if((est==='granted'&&LS('notif')==='on')||est==='denied'||(!puede&&!ios))return;
       var es=root.getAttribute('data-lang')==='es',t=(es?av[0].titulo_es:av[0].titulo_pt)||av[0].titulo_es||'',d=document.createElement('div');d.id='nfb';d.setAttribute('role','status');
       d.innerHTML='<p><b></b><span></span></p><div><button type="button" class="nfbk"></button><button type="button" class="nfbn"></button></div>';
@@ -2418,17 +2419,23 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     setTimeout(ver,9000);setInterval(ver,180000)});
   /* ---- push: avisos con la app cerrada. Sigue la ciudad elegida y, en Premium, la más cercana a cada lugar guardado ---- */
   function cercana(g){var b=null,bd=1e9;for(var k in CIUDAD){var c=CIUDAD[k].geo,d=Math.pow(c[0]-g[0],2)+Math.pow((c[1]-g[1])*Math.cos(g[0]*Math.PI/180),2);if(d<bd){bd=d;b=k}}return Math.sqrt(bd)*111<120?b:null}
-  function pushSuscribir(forzar){try{if(!WEB||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
+  /* App de iPhone (App Store): la app nativa inyecta Notification (permiso del iPhone) y window.__APNS (token de Apple). Los avisos salen por APNs, no por Web Push. */
+  function IOSAPP(){return /AvisoSulIOS/.test(navigator.userAgent)}
+  window.__apnsListo=function(){pushSuscribir(true)};
+  function pushSuscribir(forzar){try{var ios=IOSAPP();if(!WEB||!('Notification' in window)||Notification.permission!=='granted')return;
+    if(ios){if(!window.__APNS)return}else if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
     var sl=[cid],aq=LS('cAqui');if(aq&&CIUDAD[aq]&&aq!==cid)sl.push(aq);if(esPremium())LUG.forEach(function(u){var c=u.g&&cercana(u.g);if(c&&sl.indexOf(c)<0)sl.push(c)});
     var rkm=esPremium()?(+LS('rayoKm')||25):0;
     var nant=esPremium()&&LS('avNant')==='0'?0:1;
     var ap=avPrefs(),pf={n:ap.n,f:ap.f,q:ap.noche?1:0,d:ap.d,h:ap.h,tz:-new Date().getTimezoneOffset(),rj:ap.rj?1:0};
-    var firma=sl.join(',')+'|'+rkm+'|'+nant+'|'+JSON.stringify(pf)+'|'+(LS('cuenta')||'').slice(0,8)+'|'+(root.getAttribute('data-lang')||'')+'|'+new Date().toISOString().slice(0,10);
+    var firma=sl.join(',')+'|'+rkm+'|'+nant+'|'+JSON.stringify(pf)+'|'+(LS('cuenta')||'').slice(0,8)+'|'+(root.getAttribute('data-lang')||'')+'|'+new Date().toISOString().slice(0,10)+(ios?'|'+window.__APNS.slice(0,12):'');
     if(!forzar&&LS('pushFirma')===firma)return;
+    var enviar=function(sub){return fetch('/api/push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'suscribir',sub:sub,slugs:sl,lang:root.getAttribute('data-lang')==='es'?'es':'pt',pais:PAISM,token:LS('cuenta')||null,rkm:rkm||null,nant:nant,pf:pf})}).then(function(r){if(r&&r.ok){LS('pushFirma',firma);window.medir&&window.medir('push_ok',null,null);}})};
+    if(ios){enviar({endpoint:'apns:'+window.__APNS,keys:{}}).catch(function(){});return}
     navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){if(s)return s;
       return fetch('/api/push.php?clave=1').then(function(r){return r.json()}).then(function(j){var b=j.key.replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b+'==='.slice((b.length+3)%4)),u=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
         return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u})})})}).then(function(s){
-      return fetch('/api/push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'suscribir',sub:s.toJSON(),slugs:sl,lang:root.getAttribute('data-lang')==='es'?'es':'pt',pais:PAISM,token:LS('cuenta')||null,rkm:rkm||null,nant:nant,pf:pf})})}).then(function(r){if(r&&r.ok){LS('pushFirma',firma);window.medir&&window.medir('push_ok',null,null);}}).catch(function(){})}catch(e){}}
+      return enviar(s.toJSON())}).catch(function(){})}catch(e){}}
   setTimeout(function(){pushSuscribir(false)},2500);
   /* ---- funciones premium: en el plan gratis muestran un aviso en lugar de abrirse ---- */
   function esPremium(){return root.getAttribute('data-plan')==='premium'}
@@ -2539,6 +2546,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   /* ---- instalación / acceso directo en la pantalla de inicio: detecta sistema y navegador y muestra los pasos que corresponden ---- */
   safe(function(){
     if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register("/sw.js");
+    /* número en el ícono (iPhone y Android con la app instalada): se borra al abrir la app */
+    var sinNum=function(){try{if(!document.hidden&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}};sinNum();document.addEventListener('visibilitychange',sinNum);
     var b=document.getElementById('bInst'),o=document.getElementById('insS'),t=document.getElementById('insT'),bd=document.getElementById('insB'),go=document.getElementById('insGo'),ev=null;
     var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
     var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Bytedance|Twitter|Snapchat|Pinterest|GSA\//.test(ua);

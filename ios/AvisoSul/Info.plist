@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
+	<key>CFBundleLocalizations</key><array><string>pt-BR</string><string>es</string><string>en</string></array>
+	<key>CFBundleDisplayName</key><string>Aviso Sul</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>LSApplicationQueriesSchemes</key><array><string>whatsapp</string></array>
+	<key>NSLocationWhenInUseUsageDescription</key><string>Para mostrar o risco e os avisos de onde você está. Não guardamos sua localização. / Para mostrar el riesgo y los avisos de donde estás. No guardamos tu ubicación.</string>
+	<key>NSCameraUsageDescription</key><string>Para enviar foto ou vídeo de granizo ou temporal aos vizinhos e à família. / Para mandar foto o video de granizo o temporal a vecinos y familia.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Para gravar o som do vídeo que você enviar. / Para grabar el sonido del video que mandes.</string>
+	<key>NSPhotoLibraryUsageDescription</key><string>Para escolher uma foto ou vídeo do temporal. / Para elegir una foto o video del temporal.</string>
+	<key>UIBackgroundModes</key><array><string>remote-notification</string></array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key><string>LaunchBg</string>
+		<key>UIImageName</key><string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key><true/>
+	</dict>
+	<key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key><true/>
+	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+	<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+</dict>
+</plist>

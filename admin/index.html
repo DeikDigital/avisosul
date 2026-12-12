@@ -189,6 +189,20 @@
       <p><button id="gBr">Guardar y mandarme una prueba</button> <button id="brP" class="sec">Pausar</button> <button id="brB" class="sec">Borrar del servidor</button></p><p id="brSt" class="mut"></p>
     </section>
     <section class="card">
+      <h2>App de iPhone: avisos de Apple <span class="est" id="eAp"></span></h2>
+      <p class="mut">Para que la app de iPhone (App Store / TestFlight) mande notificaciones hace falta una clave de Apple. Se hace una sola vez y sirve para siempre.</p>
+      <ol class="mut">
+        <li>En <a href="https://developer.apple.com/account/resources/authkeys/list" target="_blank" rel="noopener" style="color:var(--amber)">developer.apple.com → Keys</a> tocá <b>+</b>, ponele "avisosul push", marcá <b>Apple Push Notifications service (APNs)</b>, Continue → Register y bajá el archivo <code>.p8</code> (se baja una sola vez).</li>
+        <li>Copiá el <b>Key ID</b> de esa clave y el <b>Team ID</b> (arriba a la derecha en Membership details).</li>
+        <li>Abrí el .p8 con el Bloc de notas, copiá todo el texto y pegalo acá.</li>
+      </ol>
+      <label for="apTeam">Team ID</label><input id="apTeam" maxlength="10" placeholder="ABCDE12345">
+      <label for="apKid">Key ID</label><input id="apKid" maxlength="10" placeholder="XYZ987WVUT">
+      <label for="apP8">Clave .p8 <span id="apP8V" class="mut"></span></label><textarea id="apP8" rows="4" placeholder="-----BEGIN PRIVATE KEY----- …  (vacío = conservar la guardada)"></textarea>
+      <label><input type="checkbox" id="apSb" style="width:auto"> Modo pruebas (solo si la app se instaló desde Xcode; TestFlight y App Store van sin tildar)</label>
+      <button id="gAp">Guardar clave de Apple</button> <button id="apBr" type="button">Borrar del servidor</button> <p id="apSt" class="mut"></p>
+    </section>
+    <section class="card">
       <h2>Asistente del tiempo con IA (Premium) <span class="est" id="eAs"></span></h2>
       <p class="mut">Los usuarios Premium le preguntan al tiempo en la app ("¿llueve a las 18?", "¿puedo fumigar mañana?") y responde Claude Haiku 5.5 con los datos de su ciudad. También contesta las preguntas que los inscriptos Premium le escriban al número de WhatsApp (mismo tope diario). Cuesta menos de USD 0,001 por pregunta y se paga con el crédito de tu cuenta de Anthropic.</p>
       <ol class="mut">
@@ -403,6 +417,14 @@
   $('gBr').onclick=function(){$('brSt').textContent='Probando…';brVer({usuario:$('brU').value.trim(),clave:$('brK').value.trim()})};
   $('brP').onclick=function(){brVer({pausa:!$('brP').dataset.p})};
   $('brB').onclick=function(){if($('brB').dataset.ok){brVer({borrar:1});delete $('brB').dataset.ok;$('brB').textContent='Borrar del servidor'}else{$('brB').dataset.ok=1;$('brB').textContent='Tocá otra vez para borrar'}};
+  function apVer(x){api('/api/admin.php',Object.assign({acao:'apns',token:tok},x||{})).then(function(j){
+    var E={formato_team_id:'El Team ID tiene 10 letras y números.',formato_key_id:'El Key ID tiene 10 letras y números.',formato_p8:'Ese texto no es una clave .p8 válida (copiá todo, con BEGIN y END).'};
+    if(!j.ok){$('apSt').innerHTML='<span class="err">'+(E[j.error]||('No se guardó: '+(j.error||'error')))+'</span>';return}
+    $('apP8').value='';$('eAp').textContent=j.cargada?'lista':'pendiente';$('eAp').className='est '+(j.cargada?'si':'no');$('apP8V').textContent=j.cargada?'(guardada)':'(sin cargar)';
+    if(j.team_id)$('apTeam').value=j.team_id;if(j.key_id)$('apKid').value=j.key_id;$('apSb').checked=!!j.sandbox;
+    $('apSt').innerHTML=(j.msg?'<span class="ok">'+j.msg+'</span> ':'')+'iPhones con la app y avisos activados: '+j.iphones+'.'})}
+  $('gAp').onclick=function(){$('apSt').textContent='Guardando…';var x={team_id:$('apTeam').value.trim(),key_id:$('apKid').value.trim(),sandbox:$('apSb').checked};var k=$('apP8').value.trim();if(k)x.p8=k;apVer(x)};
+  $('apBr').onclick=function(){if($('apBr').dataset.ok){apVer({borrar:1});delete $('apBr').dataset.ok;$('apBr').textContent='Borrar del servidor'}else{$('apBr').dataset.ok=1;$('apBr').textContent='Tocá otra vez para borrar'}};
   function asVer(x){var ini=!x;api('/api/admin.php',Object.assign({acao:'asistente',token:tok},x||{})).then(function(j){
     var E={formato_clave:'Esa no parece una clave de Anthropic (empieza con sk-ant-).',clave_invalida:'Anthropic no reconoce esa clave (vencida, borrada o mal copiada).'};
     if(!j.ok){$('asSt').innerHTML='<span class="err">'+(E[j.error]||('No se guardó: '+(j.error||'error')))+'</span>';return}

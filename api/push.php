@@ -214,7 +214,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 $e = entrada(); $acao = $e['acao'] ?? '';
 if ($acao === 'suscribir') {
     $sub = $e['sub'] ?? null; $ep = (string)($sub['endpoint'] ?? '');
-    if (!preg_match('#^https://[a-z0-9.-]+(:\d+)?/#i', $ep) || strlen($ep) > 1000 || empty($sub['keys']['p256dh']) || empty($sub['keys']['auth'])) salir(['ok' => false, 'error' => 'sub'], 400);
+    $apns = (bool)preg_match('/^apns:[0-9a-f]{64,200}$/', $ep);   // app de iPhone (App Store): token de Apple, sin claves de Web Push
+    if (!$apns && (!preg_match('#^https://[a-z0-9.-]+(:\d+)?/#i', $ep) || strlen($ep) > 1000 || empty($sub['keys']['p256dh']) || empty($sub['keys']['auth']))) salir(['ok' => false, 'error' => 'sub'], 400);
     $slugs = array_values(array_unique(array_filter(array_map(fn($x) => preg_replace('/[^a-z0-9_-]/', '', strtolower((string)$x)), (array)($e['slugs'] ?? [])))));
     $slugs = array_slice($slugs, 0, 11); if (!$slugs) salir(['ok' => false, 'error' => 'slugs'], 400);
     [$em, $nv] = email_de_token($e['token'] ?? null);
@@ -222,7 +223,7 @@ if ($acao === 'suscribir') {
     $r = con_archivo('push.json', function ($d) use ($id, $sub, $ep, $slugs, $e, $em, $nv) {
         if (!isset($d[$id]) && count($d) > 200000) return [$d, false];
         $x = $d[$id] ?? ['env' => (object)[]];
-        $x['sub'] = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']]];
+        $x['sub'] = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)($sub['keys']['p256dh'] ?? ''), 'auth' => (string)($sub['keys']['auth'] ?? '')]];
         $x['slugs'] = $slugs; $x['lang'] = ($e['lang'] ?? '') === 'es' ? 'es' : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
         $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
@@ -237,7 +238,7 @@ if ($acao === 'prueba') {   // solo el administrador: manda una notificación de
     if (!$em || $nv || $em !== 'deikdigital@gmail.com') salir(['ok' => false, 'error' => 'sesion'], 401);
     $f = dir_privado() . '/push.json'; $d = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     $n = 0; $r = []; $tipo = [];
-    foreach ($d as $s) if (($s['email'] ?? '') === $em) { $c = push_enviar($s['sub'], ['title' => '⚠️ Prueba de aviso · ' . ($s['slugs'][0] ?? ''), 'body' => 'Si ves esto con la app cerrada, las notificaciones funcionan. Con Premium te llega también por WhatsApp.', 'url' => '/app/', 'tag' => 'prueba', 'premium' => '/app/#premium', 'accion' => 'Ver Premium'], 600); $r[] = $c; $h = parse_url($s['sub']['endpoint'], PHP_URL_HOST); $tipo[] = strpos($h, 'apple') !== false ? 'iPhone/Safari' : (strpos($h, 'mozilla') !== false ? 'Firefox' : (strpos($h, 'windows') !== false || strpos($h, 'notify') !== false ? 'Edge' : 'Chrome (Android o PC)')); if ($c >= 200 && $c < 300) $n++; }
+    foreach ($d as $s) if (($s['email'] ?? '') === $em) { $c = push_enviar($s['sub'], ['title' => '⚠️ Prueba de aviso · ' . ($s['slugs'][0] ?? ''), 'body' => 'Si ves esto con la app cerrada, las notificaciones funcionan. Con Premium te llega también por WhatsApp.', 'url' => '/app/', 'tag' => 'prueba', 'premium' => '/app/#premium', 'accion' => 'Ver Premium'], 600); $r[] = $c; $h = (string)parse_url($s['sub']['endpoint'], PHP_URL_HOST); $tipo[] = strpos($s['sub']['endpoint'], 'apns:') === 0 ? 'App de iPhone' : (strpos($h, 'apple') !== false ? 'iPhone/Safari' : (strpos($h, 'mozilla') !== false ? 'Firefox' : (strpos($h, 'windows') !== false || strpos($h, 'notify') !== false ? 'Edge' : 'Chrome (Android o PC)'))); if ($c >= 200 && $c < 300) $n++; }
     salir(['ok' => true, 'dispositivos' => count($r), 'enviadas' => $n, 'codigos' => $r, 'tipos' => $tipo]);
 }
 if ($acao === 'baja') {
