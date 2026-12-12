@@ -9,6 +9,8 @@
         Además, si el satélite (GOES-19, NOAA) ve tormenta eléctrica sobre una ciudad (RAYO_MIN rayos a menos de
         RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
         Como mucho una vez cada 3 horas por ciudad y suscripción.
+        Granizo en vivo (api/granizo_vivo.php): si el satélite ve granizo sobre la ciudad o llegando, sale como un aviso
+        más ("🧊 Granizo en vivo sobre X"), una vez por episodio, con las mismas alarmas y silencio que los oficiales.
    Premium elige la distancia de los rayos (10, 25 o 50 km, campo rkm); el resto usa RAYO_KM.
    Premium: aviso la noche anterior. Entre las 21:00 y las 21:59 (hora de Brasilia/Buenos Aires, UTC-3) mira el
         pronóstico de mañana de cada lugar (datos/<slug>_tiempo.json, MET Norway) y, si trae tormenta, manda
@@ -26,6 +28,7 @@ function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }  
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
+require_once __DIR__ . '/granizo_vivo.php';   // granizo en vivo del satélite, aunque no haya aviso oficial (12/12/2026)
 const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
 
 /* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
@@ -103,7 +106,8 @@ if (PHP_SAPI === 'cli') {
     $avisos = function ($slug) use (&$cache, $ahora) {
         if (!isset($cache[$slug])) {
             $d = json_decode(@file_get_contents(raiz_datos() . "/$slug.json") ?: '{}', true) ?: [];
-            $cache[$slug] = array_values(array_filter($d['avisos'] ?? [], fn($a) => strtotime($a['hasta'] ?? '') > $ahora && (strtotime($a['desde'] ?? '') ?: 0) <= $ahora + 3 * 3600));
+            $cache[$slug] = array_merge(gv_avisos_de($slug),   // primero el granizo en vivo (api/granizo_vivo.php)
+                array_values(array_filter($d['avisos'] ?? [], fn($a) => strtotime($a['hasta'] ?? '') > $ahora && (strtotime($a['desde'] ?? '') ?: 0) <= $ahora + 3 * 3600)));
         }
         return $cache[$slug];
     };
@@ -143,6 +147,10 @@ if (PHP_SAPI === 'cli') {
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
                 $cuerpo = ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.');
                 $msg = ['title' => '⚠️ ' . $t . ' · ' . $nom, 'body' => $cuerpo, 'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
+                if (!empty($a['gv'])) $msg = ['title' => '🧊 ' . $t, 'body' => $es
+                    ? 'Lo ve el satélite ahora. Guardá el auto y alejate de las ventanas. No es un aviso oficial. Tocá para ver el radar.'
+                    : 'O satélite está vendo agora. Guarde o carro e fique longe das janelas. Não é um aviso oficial. Toque para ver o radar.',
+                    'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
                 if (!$esPrem && ($s['upsell'] ?? '') !== $hoy) {   // invitación a Premium: como mucho una vez por día
                     $msg['body'] .= $es ? ' Con Premium te llega también por WhatsApp.' : ' Com o Premium chega também pelo WhatsApp.';
                     $msg['premium'] = '/app/#premium'; $msg['accion'] = $es ? 'Ver Premium' : 'Ver Premium';

@@ -28,6 +28,7 @@ paso eccc       90 1 python3 ../agente_eccc.py
 paso inumet     60 1 python3 ../agente_inumet.py
 paso dmh        60 1 python3 ../agente_dmh.py
 paso tiempo    180 2 python3 ../agente_tiempo.py
+paso granizo    90 1 php ../api/granizo_vivo.php
 paso whatsapp  120 2 python3 ../agente_whatsapp.py
 paso seguimiento 90 1 php ../api/wa_seguir.php
 paso push      120 2 php ../api/push.php enviar
