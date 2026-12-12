@@ -64,9 +64,10 @@
 fetch('/api/precios.php').then(function(r){return r.json()}).then(function(j){
   if(!j||!j.us)return;
   document.querySelectorAll('[data-p]').forEach(function(e){var x=j.us[e.getAttribute('data-p')];if(!x)return;
-    e.textContent=x.fprecio;if(x.desc>0){var s=document.createElement('s');s.textContent=x.fmax;e.appendChild(s)}});
-  var d=j.descuento,o=document.getElementById('offer');
-  if(d>0){var nm={lanzamiento:'Launch offer',verano:'Summer offer',nino:'El Niño season offer',relampago:'Storm offer in your area'}[j.campana&&j.campana.id]||'Offer';o.textContent=nm+': '+d+'% off'+(j.campana&&j.campana.hasta?' until '+new Date(j.campana.hasta+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}):'')+'.';o.hidden=false}
+    e.textContent=x.fprecio});   // sin precio tachado (12/12/2026)
+  var o=document.getElementById('offer');
+  /* sin cartel de "% off" sobre un precio de referencia (12/12/2026) */
+  if(o)o.hidden=true;
 }).catch(function(){});
 </script>
 </body>

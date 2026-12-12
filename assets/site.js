@@ -104,9 +104,10 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!loc
   var PREC=null,CORTO={lanzamiento:['Lançamento','Lanzamiento'],verano:['Verão','Verano'],nino:['El Niño','El Niño'],nino_br:['El Niño','El Niño'],relampago:['⚡ Relâmpago','⚡ Relámpago']};
   function promoFin(){if(!PREC||!PREC.ok)return;var P=PREC[PAGOP],pp=PREC.por_pais&&PREC.por_pais[PAGOP],c=pp?pp.campana:PREC.campana,rl=pp?pp.relampago:PREC.relampago,lb=c?(CORTO[c.id]||[c.pt,c.es]):null;
     PLANES.forEach(function(x){var v=P&&P[x.k];if(!v)return;var sm=x.k==='mensal'?['/mês','/mes']:x.k==='anual'?['/ano','/año']:null,
-      pt=(v.desc&&lb?'<s class="preg">'+v.fmax+'</s><span class="p50" data-es="-'+v.desc+'% '+lb[1]+'">-'+v.desc+'% '+lb[0]+'</span><br>':'')+v.fprecio+(sm?'<small data-es=" '+sm[1]+'"> '+sm[0]+'</small>':'');x.pr.innerHTML=pt;
+      pt=v.fprecio+(sm?'<small data-es=" '+sm[1]+'"> '+sm[0]+'</small>':'');x.pr.innerHTML=pt;
       if(x.q&&x.k==='anual'){var qp=PAGOP==='ar'?'Sai por '+v.fmes+' por mês. Pagamento único, não renova sozinho.':'Sai por '+v.fmes+' por mês.',qe=PAGOP==='ar'?'Sale '+v.fmes+' por mes. Pago único, no se renueva solo.':'Sale '+v.fmes+' por mes.';x.q.innerHTML=qp;x.q.dataset.pt=qp;x.q.setAttribute('data-es',qe)}});
-    document.querySelectorAll('.promo-t').forEach(function(e){var d=P&&P.anual?P.anual.desc:(P&&P.mensal?P.mensal.desc:0);if(!c||!d){e.hidden=true;return}e.hidden=false;
+    document.querySelectorAll('.promo-t').forEach(function(e){var d=P&&P.anual?P.anual.desc:(P&&P.mensal?P.mensal.desc:0);e.hidden=true;return;   // sin cartel de % de descuento (12/12/2026)
+      
       var f=c.hasta?c.hasta.split('-').reverse().join('/'):'',ic=rl?'⚡ ':'🔥 ',pt=ic+'<b>'+c.pt+': '+d+'% de desconto'+(f?' até '+f:'')+'.</b>',es=ic+'<b>'+c.es+': '+d+' % de descuento'+(f?' hasta el '+f:'')+'.</b>';
       e.innerHTML=pt;e.dataset.pt=pt;e.setAttribute('data-es',es)})}
   if(/^\/planos/.test(location.pathname))setTimeout(function(){window.medir&&window.medir('premium_ver','ViewContent',{content_name:'Premium'})},1500);
@@ -114,7 +115,7 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(!loc
   function pintarPago(){root.setAttribute('data-pago',PAGOP);
     document.querySelectorAll('.pagopais [data-pp]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.pp===PAGOP?'true':'false')});
     PLANES.forEach(function(x){var a=ARS[x.k];if(!a)return;
-      x.pr.innerHTML=PAGOP==='ar'?'<s class="preg">'+a[0]+'</s><span class="p50" data-es="-50% Lanzamiento">-50% Lançamento</span><br>'+a[1]+(a[2]?'<small data-es="'+a[3]+'">'+a[2]+'</small>':''):x.prBr;
+      x.pr.innerHTML=PAGOP==='ar'?a[1]+(a[2]?'<small data-es="'+a[3]+'">'+a[2]+'</small>':''):x.prBr;
       if(x.q){var pt=PAGOP==='ar'&&a[4]?a[4]:x.qPt,es=PAGOP==='ar'&&a[5]?a[5]:x.qEs;x.q.innerHTML=pt;x.q.dataset.pt=pt;x.q.setAttribute('data-es',es)}});
     document.querySelectorAll('.plan .preco').forEach(function(p){if(/^(R\$ |\$ )0$/.test(p.textContent.trim()))p.textContent=PAGOP==='ar'?'$ 0':'R$ 0'});
     document.querySelectorAll('.pagos:not(.promo-t)').forEach(function(p){var t=TXT[PAGOP];p.innerHTML=t[0];p.dataset.pt=t[0];p.setAttribute('data-es',t[1])});
