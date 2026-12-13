@@ -104,7 +104,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .gz{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(111,227,193,.12);color:var(--ok)}
 .gz.n1{background:rgba(255,201,74,.15);color:var(--n1)}.gz.n2{background:rgba(255,138,60,.18);color:var(--n2)}.gz.n3{background:rgba(255,77,94,.2);color:var(--n3)}
 .stll{filter:blur(3px) saturate(.85)}
-.leaflet-gzP-pane canvas{filter:blur(10px)}
+.leaflet-gzP-pane canvas{filter:blur(3px)}
 .ciudad small{display:none}
 /* lugar según el plan + WhatsApp */
 .lugar{margin-top:12px}
@@ -650,7 +650,7 @@ body.full .fresco{display:none}
   function leyenda(){const i=paso(),t=PR?hm(PR.pasos[i]):'';const L2={
       rayos:'<span><i style="background:#ffe45c"></i>'+T('rayo de los últimos 5 min','raio dos últimos 5 min')+'</span><span><i style="background:#b9a45a"></i>'+T('5 a 15 min','5 a 15 min')+'</span><span><i style="background:#ff8a3c;height:3px"></i>'+T('rumbo','rumo')+'</span>',
       lluvia:'<span><i style="background:linear-gradient(90deg,#2a5fd6,#2fb36a,#f0c640,#e0402c,#a040d0)"></i>'+T('de débil a muy fuerte','de fraca a muito forte')+'</span><span>'+T('satélite GOES-19','satélite GOES-19')+'</span>',
-      granizo:'<span><i style="background:var(--n1)"></i>'+GZ[1].toLowerCase()+'</span><span><i style="background:var(--n2)"></i>'+GZ[2].toLowerCase()+'</span><span><i style="background:var(--n3)"></i>'+GZ[3].toLowerCase()+'</span><span>'+T('próximas 24 h','próximas 24 h')+'</span><span><i style="background:#cfe6ff;width:8px;border-radius:50%"></i>'+T('tormenta con granizo ahora','tempestade com granizo agora')+'</span>',
+      granizo:(()=>{const n=gzNivel().n;return n<0?'':'<span><b>'+T('Tu zona: ','Sua zona: ')+GZ[n].toLowerCase()+'</b></span>'})()+'<span><i style="background:var(--n2)"></i>'+GZ[2].toLowerCase()+'</span><span><i style="background:var(--n3)"></i>'+GZ[3].toLowerCase()+'</span><span>'+T('próximas 24 h','próximas 24 h')+'</span><span><i style="background:#cfe6ff;width:8px;border-radius:50%"></i>'+T('tormenta con granizo ahora','tempestade com granizo agora')+'</span>',
       viento:'<span><i style="background:#6fe3c1"></i>&lt;'+vel(30)+'</span><span><i style="background:#ffc94a"></i>'+vel(30)+'+</span><span><i style="background:#ff8a3c"></i>'+vel(50)+'+</span><span><i style="background:#ff4d5e"></i>'+vel(70)+'+</span><span class="uni"><button data-u="kmh" class="'+(uni==='kmh'?'on':'')+'">km/h</button><button data-u="mph" class="'+(uni==='mph'?'on':'')+'">mph</button></span>',
       nieve:NV&&NV.hay.nieve?'<span><i style="background:#fff"></i>'+T('nieve en 3 días (cm)','neve em 3 dias (cm)')+'</span>':'<span>'+(NV?T('Sin nieve pronosticada en 3 días','Sem neve prevista em 3 dias'):T('Buscando nieve…','Procurando neve…'))+'</span>',
       heladas:'<span><i style="background:#c9a8ff"></i>'+T('helada (0° o menos)','geada (0° ou menos)')+'</span><span><i style="background:#9fd3ff"></i>'+T('riesgo (1° a 3°)','risco (1° a 3°)')+'</span><span>'+T('mínima de los próximos 2 días','mínima dos próximos 2 dias')+'</span>'};
@@ -684,9 +684,17 @@ body.full .fresco{display:none}
     L_.c=g.addTo(map)}
   let LLU=null;
   function capaLluvia(){if(LLU)L_.c=L.imageOverlay(LLU.src,LLU.b,{pane:'lluvia',opacity:.65,className:'stll',crossOrigin:'anonymous',attribution:'Lluvia: NOAA GOES-19'}).addTo(map)}
-  function capaGranizo(){if(!PR)return;const g=L.layerGroup(),G=PR.grilla,i0=paso(),col=['','#ffc94a','#ff8a3c','#ff4d5e'];
-    for(let a=0;a<G.nlat;a++)for(let o=0;o<G.nlon;o++){let m=0;for(let i=i0;i<=i0+8&&i<G.g.length;i++){const v=G.g[i][a*G.nlon+o];if(v!=='-')m=Math.max(m,+v)}
-      if(m)L.rectangle([[G.lat0+a*G.d,G.lon0+o*G.d],[G.lat0+(a+1)*G.d,G.lon0+(o+1)*G.d]],{renderer:GZR,pane:'gzP',stroke:false,fillColor:col[m],fillOpacity:.38,interactive:false}).addTo(g)}
+  /* granizo en el mapa: solo alto y muy alto (moderado pintaba medio continente). La grilla es de 1°, así que se suaviza
+     en celdas de 1/5° (unos 20 km) con interpolación entre centros: queda la mancha donde de verdad está el riesgo */
+  function capaGranizo(){if(!PR)return;const g=L.layerGroup(),G=PR.grilla,i0=paso(),col=['','','#ff8a3c','#ff4d5e'],S=5,M=[];
+    for(let a=0;a<G.nlat;a++)for(let o=0;o<G.nlon;o++){let m=0;for(let i=i0;i<=i0+8&&i<G.g.length;i++){const v=G.g[i][a*G.nlon+o];if(v!=='-')m=Math.max(m,+v)}M.push(m)}
+    const v=(a,o)=>M[Math.max(0,Math.min(G.nlat-1,a))*G.nlon+Math.max(0,Math.min(G.nlon-1,o))],h=G.d/S;
+    for(let a=0;a<G.nlat;a++)for(let o=0;o<G.nlon;o++){let hay=0;for(let da=-1;da<=1;da++)for(let dl=-1;dl<=1;dl++)if(v(a+da,o+dl)>=2)hay=1;if(!hay)continue;
+      for(let sa=0;sa<S;sa++)for(let so=0;so<S;so++){const y=a+(sa+.5)/S-.5,x=o+(so+.5)/S-.5,a0=Math.floor(y),o0=Math.floor(x),fy=y-a0,fx=x-o0,
+        w=(p,q)=>{const z=v(p,q);return z<2?z*.6:z},
+        z=w(a0,o0)*(1-fy)*(1-fx)+w(a0+1,o0)*fy*(1-fx)+w(a0,o0+1)*(1-fy)*fx+w(a0+1,o0+1)*fy*fx;
+        if(z<1.6)continue;const n=z>=2.6?3:2,la=G.lat0+a*G.d+sa*h,lo=G.lon0+o*G.d+so*h;
+        L.rectangle([[la,lo],[la+h,lo+h]],{renderer:GZR,pane:'gzP',stroke:false,fillColor:col[n],fillOpacity:n===3?.55:.42,interactive:false}).addTo(g)}}
     (RY&&RY.tormentas||[]).filter(t=>t.gr>=2).forEach(t=>L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:'<div class="gzv"></div>',iconSize:[0,0]})}).bindPopup('<b>'+T('Granizo posible ahora','Granizo possível agora')+'</b><br>'+T('Nivel ','Nível ')+GZ[t.gr].toLowerCase()+' · '+t.n10+T(' rayos en 10 min',' raios em 10 min')).addTo(g));
     L_.c=g.addTo(map)}
   function capaViento(){if(!PR)return;const g=L.layerGroup(),i=paso(),usados=[];
@@ -1111,10 +1119,10 @@ body.full .fresco{display:none}
       if(!l.length){$('tch').innerHTML='<span class="gtx">'+T('No encontré techos cargados en el mapa cerca de acá.','Não encontrei coberturas no mapa perto daqui.')+'</span>'+marcaB();return}
       $('tch').innerHTML=l.map((x,i)=>{const kmTx=x.km<1?Math.round(x.km*1000/10)*10+' m':x.km.toFixed(1).replace('.',',')+' km',min=Math.max(1,Math.round(x.km*1.35/30*60));
         return '<div class="it"><div class="ic">'+TICO[x.tipo]+'</div><div><b>'+esc(x.n)+'</b><small>~'+min+T(' min en auto',' min de carro')+' · '+({fuel:T('Estación de servicio','Posto'),mall:'Shopping',park:T('Cochera cubierta','Estacionamento coberto')}[x.tipo])+(x.vec?' · <i class="vecT">👥 '+T('marcado por vecinos','marcado por vizinhos')+'</i>':'')+'</small></div><span class="km">'+kmTx+'</span>'+
-        ('<div class="bt"><a class="ir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&travelmode=driving">'+T('Cómo llegar','Como chegar')+'</a><a target="_blank" rel="noopener" href="https://waze.com/ul?ll='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&navigate=yes">Waze</a><button data-v="'+i+'">'+T('Ver','Ver')+'</button></div>')+'</div>'}).join('')+
+        ('<div class="bt"><a class="ir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&travelmode=driving">'+T('Cómo llegar','Como chegar')+'</a><a target="_blank" rel="noopener" href="https://waze.com/ul?ll='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&navigate=yes">Waze</a></div>')+'</div>'}).join('')+
         '<span class="gtx">'+T('En la estación, preguntá si podés dejarlo bajo el techo y no tapes los surtidores. Datos: © colaboradores de OpenStreetMap y vecinos de Aviso Sul.','No posto, pergunte se pode deixar sob a cobertura e não bloqueie as bombas. Dados: © colaboradores do OpenStreetMap e vizinhos do Aviso Sul.')+'</span>'+marcaB();
       if(techoL)map.removeLayer(techoL);techoL=L.layerGroup(l.map(x=>L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:'<span class="etqT">'+TICO[x.tipo]+'</span>',iconSize:[0,0]})}).bindPopup('<b>'+esc(x.n)+'</b>'))).addTo(map);
-      $('tch').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const x=l[+b.dataset.v];$('hoja').hidden=true;map.setView([x.lat,x.lon],15)}})}).catch(err)}
+      })}).catch(err)}
   /* un vecino suma un techo que no está en el mapa: se guarda con su ubicación de ahora (refugios.json en el servidor) */
   /* un vecino suma un refugio que no está en el mapa: lo ubica moviendo un mapa de calles (arranca en su GPS) y se guarda en refugios.json */
   let mMap=null;
