@@ -935,8 +935,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <div class="wrap" data-rv>
     <h2 class="pt">Avisos oficiais e radar</h2>
     <h2 class="es">Avisos oficiales y radar</h2>
-    <p class="pt">As áreas coloridas são os avisos do INMET em vigor; por cima, onde está chovendo agora. Toque numa área para ver o aviso.</p>
-    <p class="es">Las zonas pintadas son los avisos del INMET vigentes; encima, dónde está lloviendo ahora. Tocá una zona para ver el aviso.</p>
+    <p class="pt" data-pn="ley">As áreas coloridas são os avisos do INMET em vigor; por cima, onde está chovendo agora. Toque numa área para ver o aviso.</p>
+    <p class="es" data-pn="ley">Las zonas pintadas son los avisos del INMET vigentes; encima, dónde está lloviendo ahora. Tocá una zona para ver el aviso.</p>
     <div class="zly"><span><i style="background:#f5d000"></i><span class="pt">Amarelo</span><span class="es">Amarillo</span></span><span><i style="background:#ff8a1f"></i><span class="pt">Laranja</span><span class="es">Naranja</span></span><span><i style="background:#ff3b30"></i><span class="pt">Vermelho</span><span class="es">Rojo</span></span><span><i class="rr"></i>Radar</span></div>
     <div class="rgrid">
     <div>
@@ -980,8 +980,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   <div class="wrap" data-rv>
     <h2 class="pt">A informação existe. O problema é que está espalhada.</h2>
     <h2 class="es">La información existe. El problema es que está dispersa.</h2>
-    <p class="pt">O INMET publica em um lugar, a Defesa Civil em outro, a prefeitura nas redes sociais. Quem não acompanha tudo ao mesmo tempo fica sabendo tarde, com o carro na rua e a roupa no varal.</p>
-    <p class="es">El INMET publica en un lugar, la Defesa Civil en otro, la prefeitura en sus redes. Quien no sigue todo al mismo tiempo se entera tarde, con el auto en la calle y la ropa tendida.</p>
+    <p class="pt" data-pn="esp">O INMET publica em um lugar, a Defesa Civil em outro, a prefeitura nas redes sociais. Quem não acompanha tudo ao mesmo tempo fica sabendo tarde, com o carro na rua e a roupa no varal.</p>
+    <p class="es" data-pn="esp">El INMET publica en un lugar, la Defesa Civil en otro, la prefeitura en sus redes. Quien no sigue todo al mismo tiempo se entera tarde, con el auto en la calle y la ropa tendida.</p>
     <p data-k="hist"></p>
   </div>
 </section>
@@ -1103,12 +1103,12 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     <div class="card fontes" id="fontesOficiais" style="margin:12px 0;padding:14px 16px">
       <h3 style="margin:0 0 6px"><span class="pt">Fontes oficiais</span><span class="es">Fuentes oficiales</span></h3>
       <p style="margin:0 0 8px;font-size:.92em"><span class="pt">Os avisos meteorológicos mostrados neste app vêm de órgãos públicos. Confira sempre a fonte original:</span><span class="es">Los avisos meteorológicos que muestra esta app vienen de organismos públicos. Consultá siempre la fuente original:</span></p>
-      <ul style="margin:0 0 8px;padding-left:18px;line-height:1.7">
+      <ul id="fontesLista" style="margin:0 0 8px;padding-left:18px;line-height:1.7">
         <li>INMET – Instituto Nacional de Meteorologia (Brasil): <a href="https://avisos.inmet.gov.br/" target="_blank" rel="noopener">avisos.inmet.gov.br</a> · <a href="https://portal.inmet.gov.br/" target="_blank" rel="noopener">portal.inmet.gov.br</a></li>
         <li>SMN – Servicio Meteorológico Nacional (Argentina): <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a></li>
         <li><span class="pt">Defesa Civil (Brasil): </span><span class="es">Defesa Civil (Brasil): </span><a href="https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil" target="_blank" rel="noopener">gov.br/defesacivil</a> · 199</li>
       </ul>
-      <p style="margin:0;font-size:.85em;opacity:.8"><span class="pt">Este app é um serviço independente e não é um órgão do governo nem fala em nome do INMET ou do SMN. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</span><span class="es">Esta app es un servicio independiente: no es un organismo del gobierno ni habla en nombre del SMN ni del INMET. En una emergencia, llamá al 911 o a Defensa Civil de tu provincia.</span></p>
+      <p id="fontesAviso" style="margin:0;font-size:.85em;opacity:.8"><span class="pt">Este app é um serviço independente e não é um órgão do governo nem fala em nome do INMET ou do SMN. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</span><span class="es">Esta app es un servicio independiente: no es un organismo del gobierno ni habla en nombre del SMN ni del INMET. En una emergencia, llamá al 911 o a Defensa Civil de tu provincia.</span></p>
     </div>
     <div class="card" id="misDatos" style="margin:12px 0;padding:14px 16px">
       <h3 style="margin:0 0 6px"><span class="pt">Sua conta e seus dados</span><span class="es">Tu cuenta y tus datos</span></h3>
@@ -1439,6 +1439,16 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       tels:[['911','Emergências','Emergencias'],['100','Bombeiros','Bomberos'],['103','Defesa Civil','Defensa Civil']],
       ejpt:'⚠️ Tempestades fortes com rajadas e possível granizo — aviso de curtíssimo prazo do SMN.',ejes:'⚠️ Tormentas fuertes con ráfagas y posible granizo — aviso a muy corto plazo del SMN.'}
   };
+  /* Países sin avisos propios en el mapa (todos menos Argentina y Brasil, 13/12/2026): leyenda del mapa, fuentes oficiales,
+     pie legal y teléfonos salen de PAIS, no de INMET/SMN/Defesa Civil. En inglés lo resuelve en.js (y esas cajas se ocultan). */
+  (function(){var P=PAIS[PAISM];if(!P||PAISM==='ar'||PAISM==='br'||root.hasAttribute('data-en'))return;
+    var q=function(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn)},h=function(u){return u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')};
+    var tp=(P.tels||[]).map(function(t){return t[0]+' ('+t[1]+')'}).join(', '),te=(P.tels||[]).map(function(t){return t[0]+' ('+t[2]+')'}).join(', ');
+    q('p[data-pn="ley"]',function(e){e.textContent=e.className==='pt'?'O mapa mostra onde está chovendo agora. Avisos oficiais do seu país: '+P.orgL+'. Confira sempre a fonte original.':'El mapa muestra dónde está lloviendo ahora. Avisos oficiales de tu país: '+P.orgL+'. Consultá siempre la fuente original.'});
+    q('p[data-pn="esp"]',function(e){e.textContent=e.className==='pt'?'O serviço meteorológico publica em um lugar, a proteção civil em outro, a prefeitura nas redes sociais. Quem não acompanha tudo ao mesmo tempo fica sabendo tarde, com o carro na rua e a roupa no estendal.':'El servicio meteorológico publica en un lugar, la protección civil en otro, el municipio en sus redes. Quien no sigue todo al mismo tiempo se entera tarde, con el auto en la calle y la ropa tendida.'});
+    var ul=document.getElementById('fontesLista');if(ul)ul.innerHTML=(P.oficial||[]).map(function(o){return'<li>'+esc(o[0])+(o[0]===P.org?' – '+esc(P.orgL.replace(/\s*\([^)]*\)$/,'')):'')+': <a href="'+o[1]+'" target="_blank" rel="noopener">'+esc(h(o[1]))+'</a></li>'}).join('')+(tp?'<li><span class="pt">Emergência: '+esc(tp)+'</span><span class="es">Emergencias: '+esc(te)+'</span></li>':'');
+    var av=document.getElementById('fontesAviso');if(av)av.innerHTML='<span class="pt">Este app é um serviço independente e não é um órgão do governo nem fala em nome dos órgãos oficiais ('+esc(P.org)+').'+(tp?' Em emergência, ligue '+esc(tp)+'.':'')+'</span><span class="es">Esta app es un servicio independiente: no es un organismo del gobierno ni habla en nombre de los organismos oficiales ('+esc(P.org)+').'+(te?' En una emergencia: '+esc(te)+'.':'')+'</span>';
+  })();
   var HIST={
     foz:['Em 20 de novembro de 2026, um tornado F1 confirmado pelo Simepar atingiu Foz do Iguaçu. O Aviso Sul nasceu para que os avisos da região cheguem juntos, no celular.','El 20 de noviembre de 2026, un tornado F1 confirmado por Simepar golpeó Foz do Iguaçu. Aviso Sul nació para que los avisos de la región lleguen juntos, al celular.'],
     iguazu:['Em 20 de novembro de 2026, o temporal que levou um tornado a Foz do Iguaçu também atingiu Puerto Iguazú. O Aviso Sul nasceu para que os avisos da região cheguem juntos, no celular.','El 20 de noviembre de 2026, el temporal que llevó un tornado a Foz do Iguaçu también alcanzó Puerto Iguazú. Aviso Sul nació para que los avisos de la región lleguen juntos, al celular.']
@@ -1622,7 +1632,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     goiania:[['🛡️','Defesa Civil Goiás',null,'Defesa Civil Goiás'],['🏛️','Prefeitura de Goiânia',null,'Prefeitura de Goiânia'],'_br'],
     campogrande:[['🛡️','Defesa Civil MS',null,'Defesa Civil Mato Grosso do Sul'],['🏛️','Prefeitura de Campo Grande',null,'Prefeitura de Campo Grande'],'_br'],
     cordoba:[['🌦️','Servicio Meteorológico Nacional','SMN_Argentina'],['🛡️','Defensa Civil Córdoba',null,'Defensa Civil Córdoba'],['🚓','Policía de Córdoba','PoliciaCbaOf'],['🏛️','Municipalidad de Córdoba',null,'Municipalidad de Córdoba']]};
-  function nwsPintar(){var box=document.getElementById('nwList');if(!box)return;var es=root.getAttribute('data-lang')==='es',L0=NWS[cid]||(CIUDAD[cid]&&CIUDAD[cid].lang==='es'?NWS.cordoba:['_br']),out=[];
+  function nwsPintar(){var box=document.getElementById('nwList');if(!box)return;var es=root.getAttribute('data-lang')==='es',pc0=(CIUDAD[cid]||{}).pais,P0=PAIS[pc0],L0=NWS[cid]||(P0&&pc0!=='ar'&&pc0!=='br'?(P0.oficial||[]).map(function(o){return['🌦️',o[0],null,o[0]===P0.org?P0.orgL:o[0]]}):CIUDAD[cid]&&CIUDAD[cid].lang==='es'?NWS.cordoba:['_br']),out=[];
     L0.forEach(function(x){if(typeof x==='string')out=out.concat(NWS[x]);else out.push(x)});
     box.innerHTML=out.map(function(x){var u=x[2]?'https://x.com/'+x[2]:'https://x.com/search?q='+encodeURIComponent('"'+x[3]+'"')+'&f=live';
       return'<a class="nwi" href="'+u+'" target="_blank" rel="noopener"><i>'+x[0]+'</i><div><b>'+esc(x[1])+'</b><small>'+(x[2]?'@'+esc(x[2]):(es?'Últimas publicaciones':'Últimas publicações'))+'</small></div><span class="go">'+(es?'Ver en X':'Ver no X')+' ↗</span></a>'}).join('');
