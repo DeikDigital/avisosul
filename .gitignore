@@ -1,3 +1,4 @@
 vivo/
 cap/
 __pycache__/
+admin/remarketing/*.json

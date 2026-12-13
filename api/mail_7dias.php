@@ -12,7 +12,8 @@ function m7_texto($em) {
     $c = bv_campana('br'); $of = $c ? " ({$c['nombre']}, {$c['desc']}% off até " . bv_fecha($c['hasta']) . ')' : '';
     return ['7 dias de Premium grátis no Aviso Sul',
 "Olá,
-Você criou sua conta no Aviso Sul. Agora dá para testar o Premium por 7 dias sem pagar nada:
+Você criou sua conta no Aviso Sul. Com o Premium, o aviso de temporal chega no seu WhatsApp, mesmo com o app fechado. Assim você e a sua família ficam tranquilos.
+Agora dá para testar o Premium por 7 dias sem pagar nada:
 • O aviso de temporal, granizo e vento forte chega no seu WhatsApp, mesmo com o app fechado.
 • Avisos de outros lugares: a casa dos seus pais, onde seus filhos estudam, uma viagem.
 • Compartilhe o alerta com a família no WhatsApp em 1 toque.

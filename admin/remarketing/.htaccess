@@ -1,0 +1,4 @@
+# estado.json lo escribe api/remarketing.php para el panel y las revisiones; no se sirve por la web
+<FilesMatch "\.json$">
+  Require all denied
+</FilesMatch>

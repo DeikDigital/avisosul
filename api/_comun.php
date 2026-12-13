@@ -57,9 +57,19 @@ function smtp_mandar($host, $usuario, $clave, $de, $para, $msg) {
 }
 /* Brevo (datos_privados/brevo.json {usuario, clave}). Plan Starter desde el 11/12/2026: 5.000 mails por mes, sin tope diario.
    Se cuentan los del día y los del mes (hora UTC): tope diario BREVO_TOPE (o 'tope_dia' en brevo.json) para que una tanda no
-   se coma el mes, y tope mensual BREVO_MES (o 'tope_mes'). Pasado cualquiera de los dos, sigue por Hostinger. */
-const BREVO_TOPE = 1000;
+   se coma el mes, y tope mensual BREVO_MES (o 'tope_mes'). Pasado cualquiera de los dos, sigue por Hostinger.
+   Pedido de Deik (11/12/2026): 250 por día (antes 1.000), para que una tanda no se coma el mes en pocos días (aun usando los 250
+   todos los días, los 4.900 duran unos 20 días), y la cuenta del mes se reinicia el día BREVO_CICLO_DIA, igual que el cupo de Brevo
+   (del 11 al 11). No subir el tope diario sin preguntarle: si el mes se termina, tampoco salen los códigos de ingreso por Brevo.
+   Los masivos frenan con 20 libres en el día y 50 en el mes, que quedan para códigos, bienvenidas y avisos. */
+const BREVO_TOPE = 250;
 const BREVO_MES = 4900;
+const BREVO_CICLO_DIA = 11;
+/* Ciclo mensual de Brevo (hora UTC): '2026-12' es del 11/12 al 10/1. */
+function brevo_ciclo() {
+    $t = time(); if ((int)gmdate('j', $t) < BREVO_CICLO_DIA) $t = strtotime(gmdate('Y-m-01', $t) . ' -1 month');
+    return gmdate('Y-m', $t);
+}
 function brevo_topes() {
     $b = json_decode((string)@file_get_contents(dir_privado() . '/brevo.json'), true) ?: [];
     return [max(1, (int)($b['tope_dia'] ?? BREVO_TOPE)), max(1, (int)($b['tope_mes'] ?? BREVO_MES))];
@@ -67,7 +77,7 @@ function brevo_topes() {
 function brevo_cupo() {
     [$td, $tm] = brevo_topes();
     return con_archivo('brevo_uso.json', function ($d) use ($td, $tm) {
-        $hoy = gmdate('Y-m-d'); $mes = gmdate('Y-m');
+        $hoy = gmdate('Y-m-d'); $mes = brevo_ciclo();
         if (($d['dia'] ?? '') !== $hoy) { $d['dia'] = $hoy; $d['n'] = 0; $d['fallos'] = 0; }
         if (($d['mes'] ?? '') !== $mes) { $d['mes'] = $mes; $d['nm'] = 0; }
         if ($d['n'] >= $td || (int)$d['nm'] >= $tm) return [$d, false];
@@ -115,7 +125,7 @@ function mail_masivo_ok() {
     if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa'])) {
         $u = json_decode((string)@file_get_contents(dir_privado() . '/brevo_uso.json'), true) ?: [];
         $n = (($u['dia'] ?? '') === gmdate('Y-m-d')) ? (int)($u['n'] ?? 0) : 0;
-        $nm = (($u['mes'] ?? '') === gmdate('Y-m')) ? (int)($u['nm'] ?? 0) : 0;
+        $nm = (($u['mes'] ?? '') === brevo_ciclo()) ? (int)($u['nm'] ?? 0) : 0;
         [$td, $tm] = brevo_topes();
         if ($n < $td - 20 && $nm < $tm - 50) return true;
     }

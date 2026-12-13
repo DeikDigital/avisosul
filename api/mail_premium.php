@@ -31,13 +31,15 @@ function mp_texto($em, $pais) {
         $of = $o ? ($o['prueba'] ? "Teste {$o['prueba']} dias grátis no plano anual. Depois fica {$o['precio']} por ano (" . $o['mes'] . " por mês, {$o['desc']}% off). Se cancelar antes do " . ($o['prueba'] + 1) . "º dia, não paga nada." : "Plano anual: {$o['precio']} ({$o['mes']} por mês, {$o['desc']}% off).") : '';
         return ['O que o Premium do Aviso Sul tem de novo',
 "Olá,
-Em dezembro o Premium do Aviso Sul ganhou novidades para você se antecipar ao temporal:
+Com o Premium do Aviso Sul, o aviso de temporal chega no seu WhatsApp, mesmo com o app fechado. Assim você e a sua família ficam tranquilos: dá para receber o aviso da sua casa, da casa dos seus pais ou do sítio, e compartilhar com eles em 1 toque.
+
+Em dezembro o Premium ganhou também novidades para você se antecipar ao temporal:
 
 • Nimbus, seu assistente do tempo: pergunte \"vai chover granizo hoje?\" ou \"posso viajar amanhã?\" e ele responde sobre o seu lugar.
 • Raios perto de você, na distância que você escolher.
 • Aviso na noite anterior quando a previsão de amanhã traz tempestade.
 • Hora estimada em que a tempestade chega em cada lugar.
-• Alertas no seu WhatsApp, mesmo com o app fechado, para até 10 lugares: sua casa, a casa da sua mãe, o sítio.
+• Alertas no WhatsApp para até 10 lugares.
 • Localização precisa pelo GPS, alarmes próprios e horário de silêncio, e o histórico da temporada.
 
 $of
@@ -78,13 +80,15 @@ You get this email because you created an account. To stop receiving them: $baja
     if ($pais === 'ar' && ($ofp = mo_parrafo($em))) { $of = $ofp[0]; $link = $ofp[1]; }
     return ["Lo nuevo de Premium en $marca",
 "Hola,
-En diciembre Premium de $marca sumó novedades para que te adelantes al temporal:
+Con Premium de $marca, el aviso de tormenta te llega al WhatsApp aunque no abras la app. Así estás tranquilo vos y los tuyos: lo podés recibir para tu casa, la de tu familia o el campo, y compartirlo con ellos en un toque.
+
+En diciembre Premium sumó además novedades para que te adelantes al temporal:
 
 • Nimbus, tu asistente del tiempo: preguntale \"¿va a caer granizo hoy?\" o \"¿puedo viajar mañana?\" y te responde sobre tu lugar.
 • Rayos cerca tuyo, a la distancia que elijas.
 • Aviso la noche anterior cuando el pronóstico de mañana trae tormenta.
 • Hora estimada en que la tormenta llega a cada lugar.
-• Alertas por WhatsApp, aunque no abras la app, para hasta 10 lugares: tu casa, la de tu mamá, el campo.
+• Alertas por WhatsApp para hasta 10 lugares.
 • Ubicación precisa por GPS, alarmas propias y horario de silencio, y el historial de la temporada.
 • Sin publicidad.
 
@@ -115,15 +119,15 @@ function mo_numeros() {
 }
 function mo_parrafo($em) {
     $n = mo_numeros(); if (!$n) return null;
-    return ["Oferta especial para vos, hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes por todo el año.", mo_link($em)];
+    return ["Oferta de Navidad para vos, hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes por todo el año.", mo_link($em)];
 }
 function mo_texto($em) {
     $n = mo_numeros(); $baja = bv_link_baja($em); $link = mo_link($em);
-    return ["Premium anual a {$n['precio']}, solo hasta el {$n['hasta']}",
+    return ["Oferta de Navidad: Premium anual a {$n['precio']} hasta el {$n['hasta']}",
 "Hola,
-Hace poco creaste tu cuenta en Alerta Sur. Para que pases el verano cubierto, te guardamos una oferta especial:
+Hace poco creaste tu cuenta en Alerta Sur. Lo que más valoran los que ya tienen Premium es que el aviso de tormenta les llega al WhatsApp, aunque no abran la app. Así estás tranquilo vos y los tuyos: tu casa, la de tu familia, el campo.
 
-Premium anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? ", o {$n['cuotas']}" : '') . ". Son {$n['mes']} por mes.
+Para que pases el verano cubierto, te guardamos la oferta de Navidad: Premium anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? ", o {$n['cuotas']}" : '') . ". Son {$n['mes']} por mes.
 
 • Alertas por WhatsApp para hasta 10 lugares, aunque no abras la app.
 • Nimbus, tu asistente del tiempo, que te responde sobre tu lugar.
