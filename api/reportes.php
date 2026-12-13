@@ -9,6 +9,7 @@ require __DIR__ . '/_comun.php';
 const HORAS = 72;
 const TIPOS = ['granizo', 'chuva', 'alagamento', 'vendaval', 'raios', 'outro'];
 const TAMS = ['ervilha', 'gude', 'noz', 'ovo'];
+const LLUVIAS = ['llovizna', 'poca', 'mucha'];   // intensidad de la lluvia reportada (vista en vivo, 13/12/2026)
 const MEDIA_MAX = 25 * 1024 * 1024;
 const MIMES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];
 
@@ -66,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $in = !empty($_POST) ? $_POST : entrada(); $yo = visitante();
     if (($in['acao'] ?? '') === 'novo') {
         $tipo = in_array($in['tipo'] ?? '', TIPOS) ? $in['tipo'] : null;
-        $tam = $tipo === 'granizo' && in_array($in['tam'] ?? '', TAMS) ? $in['tam'] : null;
+        $tam = ($tipo === 'granizo' && in_array($in['tam'] ?? '', TAMS)) || ($tipo === 'chuva' && in_array($in['tam'] ?? '', LLUVIAS)) ? $in['tam'] : null;
         $lat = coord($in['lat'] ?? null, -90, 90); $lon = coord($in['lon'] ?? null, -180, 180);
         $tx = trim(mb_substr(strip_tags((string)($in['texto'] ?? '')), 0, 280));
         if (!$tipo || $lat === null || $lon === null || ($tipo === 'granizo' && !$tam) || ($tipo === 'outro' && $tx === '')) salir(['ok' => false, 'error' => 'datos'], 400);
