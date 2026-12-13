@@ -114,7 +114,7 @@ Você recebe este e-mail porque criou uma conta. Para não receber mais: $baja"]
         }
         return ['Seu Premium do Aviso Sul ficou a um passo',
 "Olá,
-Há uma semana você começou a assinar o Premium do Aviso Sul e o pagamento ficou pela metade.
+Há poucos dias você começou a assinar o Premium do Aviso Sul e o pagamento ficou pela metade.
 
 Se quiser retomar: " . lcfirst($pr) . " Com ele, o aviso de temporal, granizo e vento forte chega no seu WhatsApp mesmo com o app fechado, para até 10 lugares.
 
@@ -155,7 +155,7 @@ Recibís este mail porque creaste una cuenta. Para no recibir más: $baja"];
     }
     return ["Tu Premium de $marca quedó a un paso",
 "Hola,
-Hace una semana empezaste a pasarte a Premium en $marca y el pago quedó sin terminar.
+Hace unos días empezaste a pasarte a Premium en $marca y el pago quedó sin terminar.
 
 Si querés retomarlo: " . lcfirst($pr) . " Con Premium, el aviso de temporal, granizo y viento fuerte te llega por WhatsApp aunque no abras la app, para hasta 10 lugares.
 
@@ -201,6 +201,45 @@ function ab_correr($max) {
         $r ? $ok++ : $fallo++; if ($fallo >= 3 && !$ok) break;
     }
     return ['enviados' => $ok, 'fallidos' => $fallo];
+}
+
+/* Deik 13/12 ("sí, mandalo"): recupero YA para quienes dejaron sus datos en el checkout de Hotmart y no pagaron
+   (PURCHASE_OUT_OF_SHOPPING_CART), sin esperar los 7 días. Si no tienen cuenta con ese email, se usa el país que
+   cargaron en Hotmart. Brasil queda afuera (lo cubre el recupero de Hotmart en portugués). Una vez por persona:
+   se anota en mail_abandono.json, así la tarea automática no les vuelve a escribir. */
+function ab_datos() {
+    $ctas = ab_cuentas(); $bv = ab_leer('bienvenida.json'); $ya = ab_leer('mail_abandono.json'); $rec = ab_leer('mail_recuperar.json');
+    $desde = time() - AB_FIN * 86400; $out = []; $fuera = [];
+    foreach (ab_leer('hotmart_eventos.json') as $x) {
+        if (($x['ev'] ?? '') !== 'PURCHASE_OUT_OF_SHOPPING_CART' || (int)($x['t'] ?? 0) < $desde) continue;
+        $b = (array)($x['raw']['data']['buyer'] ?? []); $em = strtolower(trim((string)(($x['email'] ?? '') ?: ($b['email'] ?? ''))));
+        if (!filter_var($em, FILTER_VALIDATE_EMAIL) || isset($out[$em]) || preg_match('/@(exemplo|example)\.|@avisosul\.com$/', $em)) continue;
+        $q = substr($em, 0, 3) . '…';
+        if (!empty($ya[$em]['ok']) || !empty($rec[$em]['ok'])) { $fuera[$q] = 'ya recibió'; continue; }
+        if (bv_premium($em)) { $fuera[$q] = 'ya es Premium'; continue; }
+        if (!empty($bv['cuentas'][$em]['baja'])) { $fuera[$q] = 'se dio de baja'; continue; }
+        $iso = strtolower((string)($b['address']['country_iso'] ?? ($b['address']['country'] ?? '')));
+        $aj = $ctas[$em] ?? (preg_match('/^[a-z]{2}$/', $iso) ? ['_pais' => $iso] : null);
+        if ($aj === null) { $fuera[$q] = 'sin cuenta ni país'; continue; }
+        $pa = bv_pais($aj); if ($pa === 'br' || $pa === 'en') { $fuera[$q] = $pa === 'br' ? 'Brasil' : 'inglés'; continue; }
+        $out[$em] = $aj;
+    }
+    return [$out, $fuera];
+}
+function ab_datos_correr($enviar) {
+    [$l, $fuera] = ab_datos();
+    if (!$enviar) { $k = array_key_first($l);
+        return ['ok' => true, 'n' => count($l), 'destinos' => array_map(fn($em) => substr($em, 0, 3) . '… (' . bv_pais($l[$em]) . ')', array_keys($l)), 'fuera' => $fuera,
+                'ejemplo' => $k ? ab_texto('ejemplo@correo.com', $l[$k], 'recupero') : null]; }
+    $out = [];
+    foreach (array_slice($l, 0, 20, true) as $em => $aj) {
+        if (!mail_masivo_ok()) { $out[] = 'sin_cupo'; break; }
+        [$as, $tx] = ab_texto($em, $aj, 'recupero'); [$tx, $ht] = ms_preparar($tx, 'abandono_datos', $em);
+        $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur', $ht); if ($r) ms_enviado('abandono_datos');
+        con_archivo('mail_abandono.json', function ($d) use ($em, $r, $aj) { $d[$em] = ['t' => time(), 'ok' => $r, 'tipo' => 'datos', 'slug' => bv_valor($aj['c'] ?? '')]; return [$d, true]; });
+        $out[] = $r ? 'ok' : 'fallo';
+    }
+    return ['ok' => true, 'resultado' => $out, 'quedan' => max(0, count($l) - 20)];
 }
 
 /* Para /admin/: cuántos abandonos hay en espera, quién recibiría qué ahora y ejemplos de texto. */
