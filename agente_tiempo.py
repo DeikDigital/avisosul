@@ -21,7 +21,7 @@ CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/B
 # Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
 OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
-      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=24&timezone={tz}")
+      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=168&timezone={tz}")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 
@@ -30,7 +30,15 @@ def horas(doc):
     h = doc["hourly"]
     ico = lambda c: next((i for cs, i in WMO if c in cs), "")
     return [{"h": t[11:13] + "h", "temp": round(h["temperature_2m"][n]), "prob": h["precipitation_probability"][n],
-             "racha": round(h["wind_gusts_10m"][n]), "ico": ico(h["weather_code"][n])} for n, t in enumerate(h["time"])]
+             "racha": round(h["wind_gusts_10m"][n]), "ico": ico(h["weather_code"][n])} for n, t in enumerate(h["time"][:24])]
+
+
+def horas7(doc):
+    """7 días hora a hora (hora local, probabilidad de lluvia, temperatura, ícono): la vista en vivo lo muestra al tocar un día."""
+    h = doc["hourly"]
+    ico = lambda c: next((i for cs, i in WMO if c in cs), "")
+    return [[t[:13], h["precipitation_probability"][n], None if h["temperature_2m"][n] is None else round(h["temperature_2m"][n]), ico(h["weather_code"][n])]
+            for n, t in enumerate(h["time"])]
 LOCAL = dt.timezone(dt.timedelta(hours=-3))
 
 # (clave dentro del symbol_code, texto pt, texto es, icono) - se evalua en orden
@@ -146,7 +154,9 @@ def main():
             continue
         if r and not prueba and not au:
             try:
-                r["horas"] = horas(leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe=""))))
+                om = leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe="")))
+                r["horas"] = horas(om)
+                r["h7"] = horas7(om)
             except Exception as e:
                 print(f"{slug}: sin proximas horas ({e})")
         if r:
