@@ -9,6 +9,9 @@
         Además, si el satélite (GOES-19, NOAA) ve tormenta eléctrica sobre una ciudad (RAYO_MIN rayos a menos de
         RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
         Como mucho una vez cada 3 horas por ciudad y suscripción.
+   Granizo de vecinos (13/12/2026): si 2 o más personas marcan granizo (reporte + confirmación, o dos reportes juntos)
+        a menos de VEC_KM km de un lugar en los últimos VEC_MIN min, manda "Vecinos reportan granizo cerca de X".
+        Una vez cada 2 horas por lugar; se calla en el silencio y respeta la alarma "Granizo".
    Premium elige la distancia de los rayos (10, 25 o 50 km, campo rkm); el resto usa RAYO_KM.
    Premium: aviso la noche anterior. Entre las 21:00 y las 21:59 (hora de Brasilia/Buenos Aires, UTC-3) mira el
         pronóstico de mañana de cada lugar (datos/<slug>_tiempo.json, MET Norway) y, si trae tormenta, manda
@@ -88,6 +91,23 @@ function email_de_token($tok) {
     return [null, false];
 }
 
+/* Granizo de vecinos (api/reportes.php): reportes de granizo de los últimos VEC_MIN minutos que otra persona confirmó
+   (botón "Confirmar" o un segundo reporte de granizo a 10 km o menos y 30 min o menos). Un solo reporte suelto no avisa.
+   Devuelve [lat, lon, t, tam, n] de cada uno. */
+const VEC_KM = 20; const VEC_MIN = 45;
+function vecinos_granizo($ahora) {
+    $d = json_decode(@file_get_contents(dir_privado() . '/vecinos.json') ?: '{}', true) ?: [];
+    $g = array_values(array_filter($d['rep'] ?? [], fn($x) => ($x['tipo'] ?? '') === 'granizo' && ($x['t'] ?? 0) >= $ahora - VEC_MIN * 60 && count($x['dn'] ?? []) < 3));
+    $out = [];
+    foreach ($g as $x) {
+        $n = 1 + count($x['c'] ?? []); $k = cos(deg2rad($x['lat']));
+        foreach ($g as $y) if ($y['id'] !== $x['id'] && ($y['v'] ?? '') !== ($x['v'] ?? '') && abs($y['t'] - $x['t']) <= 1800
+            && hypot(($y['lat'] - $x['lat']) * 111, ($y['lon'] - $x['lon']) * 111 * $k) <= 10) $n++;
+        if ($n >= 2) $out[] = [$x['lat'], $x['lon'], $x['t'], $x['tam'] ?? null, $n];
+    }
+    return $out;
+}
+
 /* ---------- envío (cron) ---------- */
 if (PHP_SAPI === 'cli') {
     if (($argv[1] ?? '') !== 'enviar') { echo "uso: php push.php enviar [--prueba]\n"; exit(1); }
@@ -107,6 +127,7 @@ if (PHP_SAPI === 'cli') {
         }
         return $cache[$slug];
     };
+    $vg = vecinos_granizo($ahora);
     $ry = rayos_todos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
     $rayos = function ($slug, $km = RAYO_KM) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de $km km
         if (!$rfresco || !isset($ciud[$slug])) return 0;
@@ -129,7 +150,7 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
@@ -161,8 +182,30 @@ if (PHP_SAPI === 'cli') {
                 $msg = $es
                     ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de $km km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar."]
                     : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de $km km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar."];
-                $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug];
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug . '-' . $ahora];   // tag nuevo cada vez: en iPhone un tag repetido reemplaza el aviso viejo sin sonar
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
+            }
+            /* Granizo que marcan los vecinos cerca de uno de sus lugares (confirmado por al menos 2 personas).
+               Una vez cada 2 horas por lugar. No es oficial: se calla en el silencio y respeta la alarma "Granizo". */
+            $quiereGranizo = !$pf || in_array('granizo', $pf['f'] ?? FENS, true);
+            if ($vg && empty($s['_borrar']) && !$calla && $quiereGranizo) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                $k = 'v-' . $slug;
+                if ($n >= 3 || !isset($ciud[$slug]) || (int)($s['env'][$k] ?? 0) > $ahora - 2 * 3600) continue;
+                $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $kc = cos(deg2rad($la)); $mejor = null;
+                foreach ($vg as $r) { $dk = hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $kc);
+                    if ($dk <= VEC_KM && (!$mejor || $dk < $mejor[0])) $mejor = [$dk, $r]; }
+                if (!$mejor) continue;
+                [$dk, $r] = $mejor; $nom = $ciud[$slug]['nombre'] ?? $slug; $en = ($s['lang'] ?? '') === 'en';
+                $min = max(1, (int)round(($ahora - $r[2]) / 60)); $dist = $dk < 2 ? '' : (string)round($dk);
+                $tam = ['ervilha' => ['arveja', 'ervilha', 'pea'], 'gude' => ['bolita', 'bola de gude', 'marble'], 'noz' => ['nuez', 'noz', 'walnut'], 'ovo' => ['huevo', 'ovo', 'egg']][$r[3]] ?? null;
+                $msg = $en ? ['title' => '🧊 Neighbors report hail near ' . $nom, 'body' => "{$r[4]} people marked hail" . ($tam ? " ({$tam[2]} size)" : '') . ($dist ? " $dist km away" : ' right there') . " $min min ago. Not an official warning. Tap to see the map."]
+                    : ($es ? ['title' => '🧊 Vecinos reportan granizo cerca de ' . $nom, 'body' => "{$r[4]} personas marcaron granizo" . ($tam ? " tamaño {$tam[0]}" : '') . ($dist ? " a $dist km" : ' ahí mismo') . " hace $min min. No es un aviso oficial. Tocá para ver el mapa."]
+                           : ['title' => '🧊 Vizinhos relatam granizo perto de ' . $nom, 'body' => "{$r[4]} pessoas marcaram granizo" . ($tam ? " tamanho {$tam[1]}" : '') . ($dist ? " a $dist km" : ' aí mesmo') . " há $min min. Não é um aviso oficial. Toque para ver o mapa."]);
+                $msg += ['url' => '/' . $slug . '/#vecinos', 'tag' => 'vecinos-' . $slug . '-' . $ahora];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
@@ -190,7 +233,7 @@ if (PHP_SAPI === 'cli') {
                 $msg = $es
                     ? ['title' => '⛈️ Mañana puede haber tormenta en ' . $nom, 'body' => "El pronóstico da tormenta para mañana $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). Es un pronóstico, no un aviso oficial: si sale uno, te avisamos. Tocá para ver el detalle."]
                     : ['title' => '⛈️ Amanhã pode ter tempestade em ' . $nom, 'body' => "A previsão indica tempestade para amanhã $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). É uma previsão, não um aviso oficial: se sair um, avisamos. Toque para ver os detalhes."];
-                $msg += ['url' => '/' . $slug . '/', 'tag' => 'noche-' . $slug];
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'noche-' . $slug . '-' . $manana];
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
@@ -237,7 +280,7 @@ if ($acao === 'prueba') {   // solo el administrador: manda una notificación de
     if (!$em || $nv || $em !== 'deikdigital@gmail.com') salir(['ok' => false, 'error' => 'sesion'], 401);
     $f = dir_privado() . '/push.json'; $d = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     $n = 0; $r = []; $tipo = [];
-    foreach ($d as $s) if (($s['email'] ?? '') === $em) { $c = push_enviar($s['sub'], ['title' => '⚠️ Prueba de aviso · ' . ($s['slugs'][0] ?? ''), 'body' => 'Si ves esto con la app cerrada, las notificaciones funcionan. Con Premium te llega también por WhatsApp.', 'url' => '/app/', 'tag' => 'prueba', 'premium' => '/app/#premium', 'accion' => 'Ver Premium'], 600); $r[] = $c; $h = parse_url($s['sub']['endpoint'], PHP_URL_HOST); $tipo[] = strpos($h, 'apple') !== false ? 'iPhone/Safari' : (strpos($h, 'mozilla') !== false ? 'Firefox' : (strpos($h, 'windows') !== false || strpos($h, 'notify') !== false ? 'Edge' : 'Chrome (Android o PC)')); if ($c >= 200 && $c < 300) $n++; }
+    foreach ($d as $s) if (($s['email'] ?? '') === $em) { $c = push_enviar($s['sub'], ['title' => '⚠️ Prueba de aviso · ' . ($s['slugs'][0] ?? ''), 'body' => 'Si ves esto con la app cerrada, las notificaciones funcionan. Con Premium te llega también por WhatsApp.', 'url' => '/app/', 'tag' => 'prueba-' . time(), 'premium' => '/app/#premium', 'accion' => 'Ver Premium'], 600); $r[] = $c; $h = parse_url($s['sub']['endpoint'], PHP_URL_HOST); $tipo[] = strpos($h, 'apple') !== false ? 'iPhone/Safari' : (strpos($h, 'mozilla') !== false ? 'Firefox' : (strpos($h, 'windows') !== false || strpos($h, 'notify') !== false ? 'Edge' : 'Chrome (Android o PC)')); if ($c >= 200 && $c < 300) $n++; }
     salir(['ok' => true, 'dispositivos' => count($r), 'enviadas' => $n, 'codigos' => $r, 'tipos' => $tipo]);
 }
 if ($acao === 'baja') {
