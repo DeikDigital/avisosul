@@ -420,6 +420,8 @@ body.full .fresco{display:none}
   const PA=(()=>{try{return window.parent!==window&&window.parent.__VV||null}catch(e){return null}})();
   const ES=PA?PA.lang()==='es':!/^pt/i.test(navigator.language||'');
   const T=(es,pt)=>ES?es:pt;
+  /* marca por país, igual que la app: Alerta Sur en los de habla hispana, Hail Ahead en los de inglés, Aviso Sul en Brasil (el dominio sigue siendo avisosul.com) */
+  const MARCA=()=>{const p=(typeof C!=='undefined'&&C&&C.pais)||'';return ['au','us','ca','za','zm','zw','mw'].includes(p)?'Hail Ahead':['ar','uy','py','bo','cl','pe','ec'].includes(p)?'Alerta Sur':['br','mz','ao'].includes(p)?'Aviso Sul':ES?'Alerta Sur':'Aviso Sul'};
   document.documentElement.lang=ES?'es':'pt';
   if(!ES)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(!ES)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
@@ -579,7 +581,7 @@ body.full .fresco{display:none}
     if(riesgo().rayo&&g.n===0)x=T('Sin señales de granizo en las próximas 24 h','Sem sinais de granizo nas próximas 24 h');
     $('gzX').innerHTML=x;$('gzX').hidden=!x;$('gzh').style.borderColor=g.n>=1?col+'99':'';
     $('aAu').classList.toggle('alto',g.n>=2||riesgo().n>=2)}
-  function pinta(){if(!C)return;const r=riesgo();gzPinta();reloj();$('riesgo').hidden=!r.rayo;
+  function pinta(){if(!C)return;document.title=MARCA()+' · '+(C.nombre||'');const r=riesgo();gzPinta();reloj();$('riesgo').hidden=!r.rayo;
     {const g=gzNivel(),miedo=g.n>=2||r.n>=2;$('waTx').textContent=miedo?T('Avisame a tiempo','Me avise a tempo'):T('Dame aviso','Me avise');$('waBtn').classList.toggle('miedo',miedo);if(miedo&&PLAN&&PLAN!=='premium')muestra(r,g)}$('riesgo').className='riesgo'+(r.n?' n'+r.n:'');$('rSem').textContent=r.ico;$('rNv').textContent=r.nv;$('rTit').textContent=r.tit;$('rSub').textContent=r.sub;
     nimbus();ubicar();fi=-1;$('globo').classList.add('fuera');   /* sin globo automático (Deik 13/12): Nimbus habla solo si lo tocás */
     pintaLista();dias();wx()}
@@ -918,7 +920,7 @@ body.full .fresco{display:none}
     if($('waPm'))$('waPm').onclick=()=>{guarda();premiumHoja('wa')};
     $('waVer').onclick=waChat}
   function muestra(r,g){const k='vista-muestra',hoy=hoyC();if(LS(k)===hoy||!$('hoja').hidden)return;LS(k,hoy);medir('vv_muestra');
-    setTimeout(()=>{if(!$('hoja').hidden)return;const lugar=MODO==='ciudad'?C.nombre:P.nombre,txt=r.n>=2?'⛈️ Aviso Sul · '+r.nv+'\n'+r.tit+'.\n'+r.sub:T('🧊 Aviso Sul · Granizo\nHoy hay riesgo de granizo ','🧊 Aviso Sul · Granizo\nHoje tem risco de granizo ')+GZ[g.n].toLowerCase()+T(' en ',' em ')+lugar+(g.hr?T(', más probable cerca de las ',', mais provável perto das ')+hm(g.hr).slice(0,2)+' h':'')+T('.\nGuardá el auto bajo techo.','.\nGuarde o carro na garagem.');
+    setTimeout(()=>{if(!$('hoja').hidden)return;const lugar=MODO==='ciudad'?C.nombre:P.nombre,txt=r.n>=2?'⛈️ '+MARCA()+' · '+r.nv+'\n'+r.tit+'.\n'+r.sub:'🧊 '+MARCA()+T(' · Granizo\nHoy hay riesgo de granizo ',' · Granizo\nHoje tem risco de granizo ')+GZ[g.n].toLowerCase()+T(' en ',' em ')+lugar+(g.hr?T(', más probable cerca de las ',', mais provável perto das ')+hm(g.hr).slice(0,2)+' h':'')+T('.\nGuardá el auto bajo techo.','.\nGuarde o carro na garagem.');
       hoja('<h3>🔔 '+T('Este aviso te lo daría Premium','Este aviso o Premium te daria')+'</h3><p>'+T('Así te llega por WhatsApp, a tu punto exacto, aunque no tengas la app abierta:','Assim chega pelo WhatsApp, no seu ponto exato, mesmo com o app fechado:')+'</p><div class="wz"><div class="wzL"><div class="bu">'+esc(txt)+'<time>'+horaC()+'</time></div></div></div>'+
         '<button class="cta prem" id="muGo">'+T('Seguilo 7 días gratis','Acompanhe 7 dias grátis')+'</button><span class="gtx">'+T('Es una muestra con los datos de ahora.','É uma amostra com os dados de agora.')+'</span>');$('muGo').onclick=()=>premiumHoja('muestra')},2500)}
   /* agendar el WhatsApp desde la vista: el mismo /api/whatsapp.php y las mismas claves que Ajustes de la app */
@@ -972,7 +974,7 @@ body.full .fresco{display:none}
   const SEG=H=>[H*.2,H*.79];
   function marca(ctx,W,H,extra){const [y0,y1]=SEG(H);ctx.save();ctx.translate(0,y0-10);tarjeta(ctx,W,H);ctx.restore();
     const bw=Math.min(W-24,360),bx=(W-bw)/2,by=y1-52;ctx.fillStyle='rgba(10,15,30,.82)';rr(ctx,bx,by,bw,48,16);ctx.fill();ctx.textAlign='left';
-    if(LOGO)ctx.drawImage(LOGO,bx+10,by+7,34,34);ctx.fillStyle='#fff';ctx.font='800 16px system-ui,sans-serif';ctx.fillText('Aviso Sul',bx+52,by+21);
+    if(LOGO)ctx.drawImage(LOGO,bx+10,by+7,34,34);ctx.fillStyle='#fff';ctx.font='800 16px system-ui,sans-serif';ctx.fillText(MARCA(),bx+52,by+21);
     ctx.fillStyle='#ffd27a';ctx.font='600 12px system-ui,sans-serif';ctx.fillText(T('Alertas gratis · avisosul.com','Alertas grátis · avisosul.com'),bx+52,by+38);
     ctx.textAlign='right';ctx.fillStyle='#cfd8f0';ctx.font='600 11.5px system-ui,sans-serif';if(extra)ctx.fillText(extra,bx+bw-12,by+21);ctx.fillText((CAPAS.find(c=>c[0]===capa)||['',''])[1]+' · '+horaC(),bx+bw-12,by+38)}
   /* tarjeta para compartir: ciudad, fecha y lo que eligió (temperatura, riesgo, pronóstico) */
@@ -1000,7 +1002,7 @@ body.full .fresco{display:none}
       '<button class="cta" id="lsD" style="'+(puede?'background:rgba(233,241,248,.08);color:var(--hielo)':'')+'">'+T('Guardar en el celular','Salvar no celular')+'</button>'+
       (puede?'':'<a class="cta" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:rgba(233,241,248,.08);color:var(--hielo)" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">'+T('Mandar el texto por WhatsApp','Mandar o texto pelo WhatsApp')+'</a>')+
       '<span class="gtx">'+(puede?T('Si no se abre, guardalo y mandalo desde la galería.','Se não abrir, salve e mande pela galeria.'):T('Guardalo y adjuntalo en WhatsApp. ','Salve e anexe no WhatsApp. ')+(vid?T('En iPhone también podés mantenerlo apretado.','No iPhone também dá para segurar o dedo nele.'):T('También podés mantener apretada la imagen.','Também dá para segurar o dedo na imagem.')))+'</span></div>');
-    if($('lsC'))$('lsC').onclick=()=>navigator.share({files:[f],text:txt,title:'Aviso Sul'}).then(()=>{medir('vv_comp_ok');$('hoja').hidden=true}).catch(e=>{if(e&&e.name==='AbortError')return;descargar(blob,nombre);toast(T('No se pudo compartir: lo guardé en tu celular.','Não deu para compartilhar: salvei no seu celular.'),6000)});
+    if($('lsC'))$('lsC').onclick=()=>navigator.share({files:[f],text:txt,title:MARCA()}).then(()=>{medir('vv_comp_ok');$('hoja').hidden=true}).catch(e=>{if(e&&e.name==='AbortError')return;descargar(blob,nombre);toast(T('No se pudo compartir: lo guardé en tu celular.','Não deu para compartilhar: salvei no seu celular.'),6000)});
     $('lsD').onclick=()=>{descargar(blob,nombre);medir('vv_comp_ok');toast(T('Guardado en Descargas (en iPhone: Archivos).','Salvo em Downloads (no iPhone: Arquivos).'),6000)}}
   /* escena propia para foto y video: contorno de la provincia/estado y zoom hasta la ciudad (z 0 = provincia, 1 = ciudad) */
   const PRJ=(lon,lat)=>[lon*Math.PI/180,-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
@@ -1047,7 +1049,7 @@ body.full .fresco{display:none}
     const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,16,34,'+velo+')');gr.addColorStop(.5,'rgba(16,26,56,'+(velo*.8)+')');gr.addColorStop(1,'rgba(8,12,26,'+(velo+.1)+')');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
     ctx.textAlign='center';const fit=(t,max,px,peso)=>{let p=px;ctx.font=peso+' '+p+'px system-ui,sans-serif';while(ctx.measureText(t).width>max&&p>14){p-=2;ctx.font=peso+' '+p+'px system-ui,sans-serif'}return p};
     /* la marca va en la franja del medio, la que WhatsApp muestra en la miniatura */
-    const [y0,y1]=SEG(H);let y=y0+22;ctx.font='900 28px system-ui,sans-serif';const mw=ctx.measureText('Aviso Sul').width,lw=44,x0=cx-(lw+10+mw)/2;if(LOGO)ctx.drawImage(LOGO,x0,y-lw/2,lw,lw);ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('Aviso Sul',x0+lw+10,y+10);ctx.textAlign='center';y+=42;
+    const [y0,y1]=SEG(H);let y=y0+22;ctx.font='900 28px system-ui,sans-serif';const mw=ctx.measureText(MARCA()).width,lw=44,x0=cx-(lw+10+mw)/2;if(LOGO)ctx.drawImage(LOGO,x0,y-lw/2,lw,lw);ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(MARCA(),x0+lw+10,y+10);ctx.textAlign='center';y+=42;
     const aler=ds&&ds.alerta,gancho=aler?T('⚠️ Atención al clima','⚠️ Atenção ao clima'):T('Te comparto el pronóstico','Te compartilho a previsão');
     const gw=fit(gancho,W-60,19,'800'),tw=ctx.measureText(gancho).width+28;ctx.fillStyle=aler?'rgba(255,77,94,.22)':'rgba(255,210,122,.16)';rr(ctx,cx-tw/2,y-gw-4,tw,gw+16,(gw+16)/2);ctx.fill();ctx.fillStyle=aler?'#ffb0b8':'#ffd27a';ctx.fillText(gancho,cx,y+3);y+=26;
     const p=fit(nom,W-30,50,'900');ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=14;ctx.fillText(nom,cx,y+p*.85);ctx.shadowBlur=0;y+=p+8;
@@ -1065,7 +1067,7 @@ body.full .fresco{display:none}
     if(LOGO)ctx.drawImage(LOGO,cx-36,m-150,72,72);ctx.fillStyle='#fff';ctx.font='900 34px system-ui,sans-serif';ctx.fillText(T('Alertas gratis','Alertas grátis'),cx,m-30);
     ctx.fillStyle='#cfd8f0';ctx.font='600 16px system-ui,sans-serif';ctx.fillText(T('Granizo, tormentas y calor extremo','Granizo, tempestades e calor extremo'),cx,m);
     const u='avisosul.com/'+(C?C.slug:''),bw=Math.min(W-40,320);ctx.fillStyle='#1fae5b';rr(ctx,cx-bw/2,m+24,bw,54,27);ctx.fill();ctx.fillStyle='#fff';let p=24;ctx.font='900 '+p+'px system-ui,sans-serif';while(ctx.measureText(u).width>bw-30&&p>14){p-=2;ctx.font='900 '+p+'px system-ui,sans-serif'}ctx.fillText(u,cx,m+59);
-    ctx.fillStyle='#ffd27a';ctx.font='700 15px system-ui,sans-serif';ctx.fillText('Aviso Sul',cx,m+104);ctx.restore()}
+    ctx.fillStyle='#ffd27a';ctx.font='700 15px system-ui,sans-serif';ctx.fillText(MARCA(),cx,m+104);ctx.restore()}
   function foto(){const {cv,ctx,W,H}=lienzo();try{const E=escenaPrep();escena(ctx,W,H,E,.35,null,1)}catch(e){base(ctx,W,H,true)}portada(ctx,W,H,.5);try{cv.toBlob(b=>{if(b)compartirArchivo(b,'aviso-sul-pronostico.png');else toast(T('No pude armar la imagen.','Não consegui montar a imagem.'))},'image/png')}catch(e){toast(T('No pude armar la imagen.','Não consegui montar a imagem.'))}}
   /* video de 10 s: portada sobre la provincia, zoom hasta la ciudad con los rayos de los últimos 15 min apareciendo, y la tarjeta con los datos */
   function video(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast(T('Este celular no puede grabar el video. Probá con la foto.','Este celular não consegue gravar o vídeo. Tente a foto.'));return}
@@ -1085,7 +1087,7 @@ body.full .fresco{display:none}
       if(tr>PORT)marca(ctx,W,H,T('Rayos de 15 min','Raios de 15 min'));if(tr>CIE)cierre(ctx,W,H,Math.min(1,(tr-CIE)/400));if(tr<PORT+FADE){ctx.save();ctx.globalAlpha=tr<PORT?1:1-(tr-PORT)/FADE;portada(ctx,W,H,.5);ctx.restore()}
       if(performance.now()-t0<dur)setTimeout(cuadro,50);else{try{rec.requestData&&rec.requestData()}catch(e){}try{rec.stop()}catch(e){termina()}}})()}
   function compHoja(){medir('vv_comp');const ch=(k,t)=>'<label><input type="checkbox" data-o="'+k+'"'+(OPC[k]?' checked':'')+'> '+t+'</label>';
-    hoja('<h3>'+T('Compartí el pronóstico','Compartilhe a previsão')+'</h3><p>'+T('Sale con el mapa, la fecha y la marca Aviso Sul con el link, para que tus amigos también se cuiden.','Sai com o mapa, a data e a marca Aviso Sul com o link, para seus amigos também se cuidarem.')+'</p>'+
+    hoja('<h3>'+T('Compartí el pronóstico','Compartilhe a previsão')+'</h3><p>'+T('Sale con el mapa, la fecha y la marca '+MARCA()+' con el link, para que tus amigos también se cuiden.','Sai com o mapa, a data e a marca Aviso Sul com o link, para seus amigos também se cuidarem.')+'</p>'+
       '<p class="lab">'+T('Qué datos van','Quais dados vão')+'</p><div class="opc" id="opc">'+ch('temp',T('Temperatura','Temperatura'))+ch('riesgo',T('Riesgo','Risco'))+ch('horas',T('Resto del día','Resto do dia'))+ch('pron',T('Pronóstico de 4 días','Previsão de 4 dias'))+'</div>'+
       '<button class="vgo" id="cVid"><span class="vic">🎬</span><span><b>'+T('Crear video para compartir','Criar vídeo para compartilhar')+'</b><small>'+T('10 segundos con zoom a tu ciudad y el radar','10 segundos com zoom na sua cidade e o radar')+'</small></span></button>');
     $('opc').onchange=e=>{const k=e.target.dataset.o;if(k){OPC[k]=e.target.checked;LS('vista-comp',JSON.stringify(OPC))}};
@@ -1145,7 +1147,7 @@ body.full .fresco{display:none}
       $('tch').innerHTML=l.map((x,i)=>{const kmTx=x.km<1?Math.round(x.km*1000/10)*10+' m':x.km.toFixed(1).replace('.',',')+' km',min=Math.max(1,Math.round(x.km*1.35/30*60));
         return '<div class="it"><div class="ic">'+TICO[x.tipo]+'</div><div><b>'+esc(x.n)+'</b><small>~'+min+T(' min en auto',' min de carro')+' · '+({fuel:T('Estación de servicio','Posto'),mall:'Shopping',park:T('Cochera cubierta','Estacionamento coberto')}[x.tipo])+(x.vec?' · <i class="vecT">👥 '+T('marcado por vecinos','marcado por vizinhos')+'</i>':'')+'</small></div><span class="km">'+kmTx+'</span>'+
         ('<div class="bt"><a class="ir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&travelmode=driving">'+T('Cómo llegar','Como chegar')+'</a><a target="_blank" rel="noopener" href="https://waze.com/ul?ll='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&navigate=yes">Waze</a></div>')+'</div>'}).join('')+
-        '<span class="gtx">'+T('En la estación, preguntá si podés dejarlo bajo el techo y no tapes los surtidores. Datos: © colaboradores de OpenStreetMap y vecinos de Aviso Sul.','No posto, pergunte se pode deixar sob a cobertura e não bloqueie as bombas. Dados: © colaboradores do OpenStreetMap e vizinhos do Aviso Sul.')+'</span>'+marcaB();
+        '<span class="gtx">'+T('En la estación, preguntá si podés dejarlo bajo el techo y no tapes los surtidores. Datos: © colaboradores de OpenStreetMap y vecinos de '+MARCA()+'.','No posto, pergunte se pode deixar sob a cobertura e não bloqueie as bombas. Dados: © colaboradores do OpenStreetMap e vizinhos do Aviso Sul.')+'</span>'+marcaB();
       if(techoL)map.removeLayer(techoL);techoL=L.layerGroup(l.map(x=>L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:'<span class="etqT">'+TICO[x.tipo]+'</span>',iconSize:[0,0]})}).bindPopup('<b>'+esc(x.n)+'</b>'))).addTo(map);
       })}).catch(err)}
   /* un vecino suma un techo que no está en el mapa: se guarda con su ubicación de ahora (refugios.json en el servidor) */
