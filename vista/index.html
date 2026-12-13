@@ -170,6 +170,9 @@ body.full .nb.fijo .globo{top:auto;bottom:calc(100% + 2px);border-radius:16px 16
 @keyframes entra{from{opacity:0;transform:scale(.85)}}
 
 .yo{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #4f86ff;box-shadow:0 0 0 6px rgba(79,134,255,.25)}
+.cob{position:absolute;transform:translateX(-50%);white-space:nowrap;font:600 11.5px system-ui,sans-serif;color:#eaf1ff;background:rgba(12,20,38,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,210,122,.55);border-radius:999px;padding:4px 10px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.cob b{color:#ffd27a}.cob u{text-decoration:none;color:#ffd27a;margin-left:4px}.cob.pm{cursor:default}
+.yo.gp{animation:pulsoG 1.6s ease-in-out infinite}@keyframes pulsoG{50%{box-shadow:0 0 0 12px rgba(79,134,255,.12)}}
 .yo::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(79,134,255,.6);animation:onda 2s ease-out infinite}
 @keyframes onda{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
 .vto{position:absolute;transform:translate(-50%,-50%);padding:2px 6px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;color:#10182c;box-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -423,6 +426,7 @@ body.full .fresco{display:none}
   /* contornos: país y provincia/estado elegidos resaltados; las provincias se marcan más al acercar */
   const PAIS={Argentina:'Argentina',Brazil:'Brasil',Uruguay:'Uruguay',Paraguay:'Paraguay',Bolivia:'Bolivia',Chile:'Chile',Peru:'Perú'};
   function estilo(f){const z=map.getZoom(),pr=f.properties,sel=f===SEL.pais||f===SEL.prov;
+    if(f===SEL.prov&&PLAN!=='premium')return{color:'#ffd27a',weight:2.6,opacity:1,fill:true,fillColor:'#ffb321',fillOpacity:.14};
     if(pr.k==='p')return sel?{color:'#9cc2ff',weight:2.4,opacity:1,fill:true,fillColor:'#1b3050',fillOpacity:1}:{color:'#2f4462',weight:1.1,opacity:1,fill:true,fillColor:'#15253b',fillOpacity:1};
     return sel?{color:'#d6e4ff',weight:2.2,opacity:1,fill:true,fillColor:'#4f86ff',fillOpacity:.16}:{color:'#4a6690',weight:z>=7?1.3:.8,opacity:z>=7?.95:.6,fill:false}}
   function dentroPol(lat,lon,g){const rings=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];return rings.some(pol=>{let c=false;const r=pol[0];for(let i=0,j=r.length-1;i<r.length;j=i++){const yi=r[i][1],xi=r[i][0],yj=r[j][1],xj=r[j][0];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/((yj-yi)||1e-12)+xi)c=!c}return c})}
@@ -430,7 +434,7 @@ body.full .fresco{display:none}
   const OFS=[[0,0],[.12,0],[-.12,0],[0,.12],[0,-.12],[.12,.12],[-.12,.12],[.12,-.12],[-.12,-.12],[.3,0],[0,.3],[-.3,0],[0,-.3]];
   const busca=k=>{for(const o of OFS){const f=GEOJ.features.find(f=>f.properties.k===k&&dentroPol(P.lat+o[0],P.lon+o[1],f.geometry));if(f)return f}return null};
   function contornos(){if(!GEOJ||!P)return;const pv=busca('e'),cn={br:'Brazil',ar:'Argentina',uy:'Uruguay',py:'Paraguay',bo:'Bolivia',cl:'Chile',pe:'Peru'}[pv&&pv.properties.c];SEL={prov:pv,pais:cn?GEOJ.features.find(f=>f.properties.k==='p'&&f.properties.n===cn):busca('p')};
-    if(geoL){geoL.setStyle(estilo);geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()})}lugInfo()}
+    if(geoL){geoL.setStyle(estilo);geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()})}if(capaYo)yo();lugInfo()}
   fetch('/vista/limites.json?v=1').then(r=>r.json()).then(g=>{GEOJ=g;g.features.sort((a,b)=>(a.properties.k==='p'?0:1)-(b.properties.k==='p'?0:1));geoL=L.geoJSON(g,{interactive:false,style:estilo}).addTo(map).bringToBack();contornos()});
   map.on('zoomend',()=>{if(geoL)geoL.setStyle(estilo);if(SEL.prov&&geoL)geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()});nombres()});
   /* nombres de ciudades al acercar */
@@ -440,7 +444,9 @@ body.full .fresco{display:none}
       L.marker([c.lat,c.lon],{interactive:false,icon:L.divIcon({className:'',html:'<div class="etq'+(c===C&&MODO==='ciudad'?' sel':'')+'">'+esc(c.nombre)+'</div>',iconSize:[0,0]})}).addTo(g)});nomL=g.addTo(map)}
   map.on('moveend',nombres);
   let capaYo=null;const L_={};
-  function sitio(){if(!P)return;map.setView([P.lat,P.lon],MODO==='ciudad'?(escritorio()?8:7.75):(escritorio()?8.5:8.25),{animate:false});if(escritorio())map.panBy([-200,0],{animate:false})}
+  function sitio(){if(!P)return;map.setView([P.lat,P.lon],MODO==='ciudad'?(escritorio()?8:7.75):(escritorio()?8.5:8.25),{animate:false});if(escritorio())map.panBy([-200,0],{animate:false});else medio()}
+  /* en el celular el panel tapa la mitad de arriba: el punto queda en el medio de lo que se ve del mapa */
+  function medio(){const ll=[P.lat,P.lon];clearTimeout(medio.t);medio.t=setTimeout(()=>{if(!P||P.lat!==ll[0]||P.lon!==ll[1])return;const t=$('lado'),a=$('acc');if(!t||!a)return;map.setView(ll,map.getZoom(),{animate:false});const y1=t.getBoundingClientRect().bottom,y2=a.getBoundingClientRect().top,c=map.getSize().y/2;if(y2-y1>80)map.panBy([0,c-(y1+y2)/2],{animate:false})},600)}
 
   /* ---- llegada de tormentas: mismo criterio que api/llegada.php ---- */
   const km=(a1,o1,a2,o2)=>{const p=Math.PI/180;return 6371*Math.hypot((o2-o1)*p*Math.cos((a1+a2)/2*p),(a2-a1)*p)};
@@ -636,14 +642,19 @@ body.full .fresco{display:none}
   function lluvia(){return fetch(RAMA+'rayos/lluvia.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.b)LLU={src:RAMA+'rayos/lluvia.png?t='+j.t,b:j.b}}).catch(()=>{})}
   function pronostico(){return fetch(RAMA+'pronostico-datos/pronostico.json').then(r=>r.ok?r.json():null).then(j=>{PR=j}).catch(()=>{})}
 
+  let POB={};fetch('/ciudades_mundo.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.poblacion_ar_br){POB=j.poblacion_ar_br;if(P&&capaYo)yo()}}).catch(()=>{});
   let MUN=null;fetch('/vista/municipios.json?v=1').then(r=>r.ok?r.json():null).then(j=>{MUN=j;if(P&&MODO==='ciudad')yo()}).catch(()=>{});
-  function yo(){if(capaYo)map.removeLayer(capaYo);const ll=[P.lat,P.lon],cf=cfg(),g=[L.circle(ll,{radius:cf.km*1000,color:'#1fae5b',weight:1.2,dashArray:'4 6',fill:false,interactive:false})];
-    /* ciudad elegida: el límite del municipio si lo tenemos (Brasil, IBGE vía geodata-br); si no, un círculo */
-    const mu=MODO==='ciudad'&&MUN&&MUN.features.find(f=>f.properties.s===C.slug);
-    if(mu)g.push(L.geoJSON(mu,{interactive:false,style:{color:'#ffd27a',weight:2.4,opacity:1,fillColor:'#ffb321',fillOpacity:.13}}));
-    else if(MODO==='ciudad')g.push(L.circle(ll,{radius:7000,color:'#ffd27a',weight:2,fillColor:'#ffb321',fillOpacity:.15,interactive:false}));
-    else g.push(L.circle(ll,{radius:P.prec||60,color:'#ffb321',weight:1,fillColor:'#ffb321',fillOpacity:.15,interactive:false}));
-    g.push(L.marker(ll,{icon:L.divIcon({className:'',html:MODO==='ciudad'?'<div class="yo"></div>':MODO==='gps'?'<div class="yo"></div>':'<div class="pt"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}));
+  function yo(){if(capaYo)map.removeLayer(capaYo);const ll=[P.lat,P.lon],cf=cfg(),prem=PLAN==='premium',g=[];
+    if(prem)g.push(L.circle(ll,{radius:cf.km*1000,color:'#1fae5b',weight:1.2,dashArray:'4 6',fill:false,interactive:false}));
+    /* zona que cubre el aviso: Gratis = provincia/estado (lo pinta estilo()); Premium = límite de la ciudad (IBGE en Brasil) o un área aproximada, y el GPS */
+    const mu=MODO==='ciudad'&&MUN&&MUN.features.find(f=>f.properties.s===C.slug);let etq='';
+    if(!prem){const pv=SEL.prov&&SEL.prov.properties.n;etq='<b>'+T('Aviso gratis','Aviso grátis')+'</b> · '+(pv?esc(pv)+' '+T('entera','inteira'):T('tu provincia','seu estado'))+' <u>🔒 '+T('Tu ciudad: Premium','Sua cidade: Premium')+'</u>';
+      if(MODO==='ciudad')g.push(L.circle(ll,{radius:7000,color:'#ffd27a',weight:1.2,dashArray:'3 5',opacity:.7,fill:false,interactive:false}))}
+    else if(mu){g.push(L.geoJSON(mu,{interactive:false,style:{color:'#ffd27a',weight:2.6,opacity:1,fillColor:'#ffb321',fillOpacity:.16}}));etq='<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(C.nombre)+' · '+T('límite oficial','limite oficial')}
+    else if(MODO==='ciudad'){const pob=POB[C.slug];g.push(L.circle(ll,{radius:pob?Math.max(4,Math.min(16,.3*Math.sqrt(pob)))*1000:8000,color:'#ffd27a',weight:2.2,dashArray:'7 5',fillColor:'#ffb321',fillOpacity:.16,interactive:false}));etq='<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(C.nombre)+' · '+T('área aproximada','área aproximada')}
+    else{g.push(L.circle(ll,{radius:Math.max(P.prec||60,cf.km*1000*.12),color:'#4f86ff',weight:1.5,fillColor:'#4f86ff',fillOpacity:.13,interactive:false}));etq=MODO==='gps'?'<b>'+T('Tu aviso te sigue','Seu aviso te segue')+'</b> · GPS · '+cf.km+' km':'<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(P.nombre||'')+' · '+cf.km+' km'}
+    g.push(L.marker(ll,{icon:L.divIcon({className:'',html:MODO==='ciudad'&&!prem?'<div class="pt"></div>':'<div class="yo'+(MODO==='gps'?' gp':'')+'"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}));
+    if(etq){const m=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="cob'+(prem?' pm':'')+'">'+etq+'</div>',iconSize:[0,0],iconAnchor:[0,-16]}),interactive:!prem,keyboard:false,zIndexOffset:2000});if(!prem)m.on('click',()=>premiumHoja('mapa'));g.push(m)}
     capaYo=L.layerGroup(g).addTo(map)}
 
   /* ---- ciudades: primero las que tienen rayos más cerca ---- */
@@ -694,7 +705,7 @@ body.full .fresco{display:none}
 
   /* ---- plan: lo dice la app (data-plan); si cambia (pagó, venció) la vista se acomoda sola ---- */
   function ponerPlan(p){const antes=PLAN;PLAN=p;document.querySelectorAll('.pr').forEach(x=>x.style.display=p==='premium'?'none':'');
-    $('anual').hidden=p==='premium';anual();if(p!=='premium'&&MODO!=='ciudad')modo('ciudad');if(antes!==p&&P)pinta()}
+    $('anual').hidden=p==='premium';anual();if(p!=='premium'&&MODO!=='ciudad')modo('ciudad');if(antes!==p&&P){if(geoL)geoL.setStyle(estilo);if(capaYo)yo();pinta()}}
   function anual(){const pr=PA?PA.prueba():true;$('anT').textContent=pr?T('Premium anual: 7 días gratis','Premium anual: 7 dias grátis'):T('Pasate a Premium anual','Assine o Premium anual');
     $('anS').textContent=T('🔒 GPS que te sigue · aviso a 5 km · WhatsApp · informe para el seguro','🔒 GPS que te segue · aviso a 5 km · WhatsApp · relatório para o seguro');$('anB').textContent=pr?T('Probar gratis','Testar grátis'):T('Ver plan','Ver plano')}
   $('anual').onclick=()=>premiumHoja('banner');
