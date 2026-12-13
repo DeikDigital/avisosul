@@ -30,7 +30,8 @@ if ($valido && is_string($u) && hash_equals(ms_firma($camp, $k, $u), (string)($_
     $p = parse_url($u);
     $host = strtolower($p['host'] ?? '');
     if (($p['scheme'] ?? '') === 'https' && in_array($host, ['avisosul.com', 'www.avisosul.com', 'hailahead.com', 'www.hailahead.com'], true)) {
-        $destino = $u;
+        // marca la apertura desde el mail (api/uso.php la cuenta), antes del #
+        $destino = preg_replace_callback('/^([^#]*)(#.*)?$/s', fn($m) => $m[1] . (strpos($m[1], '?') !== false ? '&' : '?') . 'ab=mail' . ($m[2] ?? ''), $u);
         ms_anotar($camp, 'c', $k);
     }
 }

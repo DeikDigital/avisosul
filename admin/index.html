@@ -52,6 +52,18 @@
       <p class="mut">Cuadritos: enero a diciembre (ámbar = temporada fuerte, marrón = algo, borde blanco = este mes).</p>
     </section>
 
+    <section class="card" id="secUso">
+      <div id="usoKpi" class="kpi"></div>
+      <h2>Uso de la app <select id="usoPor" style="width:auto;font-size:13px"><option value="pais">por país</option><option value="ciudad">por ciudad</option><option value="origen">por origen</option></select></h2>
+      <p class="mut">¿Los registrados usan la app? <b>Volvió 1/7/30 días</b> = de las cuentas con al menos esa edad, cuántas abrieron la app de nuevo 1, 7 o 30 días (o más) después de registrarse. Sale de la última vez que cada cuenta abrió la app, así que vale desde el primer registro. <b>Activos</b> = abrieron la app en el último día, semana o mes. <b>Vio Premium</b> solo cuenta desde que empezó el seguimiento día por día.</p>
+      <div style="overflow-x:auto"><table id="tUso"></table></div>
+      <h3 style="font-size:15px">Seguimiento día por día <span id="usoDesde" class="mut"></span></h3>
+      <p id="usoRet" class="mut"></p>
+      <div style="overflow-x:auto"><table id="tUsoDia"></table></div>
+      <h3 style="font-size:15px">Funciones usadas (personas distintas)</h3>
+      <div style="overflow-x:auto"><table id="tUsoF"></table></div>
+    </section>
+
     <section class="card" id="secPrecios">
       <h2>Precios y ofertas</h2>
       <p class="mut">Un solo lugar para todos los precios. Los máximos son los de lista; todo lo demás es un % de descuento entero. El "piso" es el descuento máximo: nunca se cobra menos. La oferta relámpago vale solo en la ciudad con aviso oficial vigente o con varios vecinos reportando cerca. En Brasil cada precio necesita su oferta en Hotmart: si un % no tiene oferta cargada, se usa la del precio mínimo.</p>
@@ -307,7 +319,7 @@
       var tt=x.temporada===2?'<span class="ok">fuerte ahora</span>':(x.temporada===1?'algo ahora':'baja')+(x.proxima&&x.temporada<2?' · fuerte desde '+M[x.proxima-1]:'');
       return '<tr><td>'+x.f+' <b>'+e(x.n)+'</b><br><span class="mut">'+e(x.app)+'</span></td><td>'+mz+'<span class="mut">'+tt+'</span></td><td>'+(v?v.ciudades+' ciudades<br>'+(v.aviso?'<span class="err">'+v.aviso+' con aviso</span><br>':'')+(v.torm?'<span class="ok">⚡ '+v.torm+' con tormenta en 6 h</span>'+(v.donde.length?'<br><span class="mut">'+e(v.donde.join(', '))+'</span>':''):'<span class="mut">sin tormentas en 6 h</span>'):'<span class="mut">sin abrir</span>')+'</td><td>'+e(x.disp)+(x.prendidas?'<br><span class="ok">'+x.prendidas+' prendida(s)</span>':'')+'</td><td>'+(x.cobra?'<span class="ok">'+e(x.pago)+'</span>':'<span class="mut">'+e(x.pago)+'</span>')+'</td><td>'+e(x.est)+(x.falta?'<br><span class="mut">falta: '+e(x.falta)+'</span>':'')+'</td></tr>'}).join('')})}
   setInterval(function(){if(typeof tok!=='undefined'&&tok&&!$('panel').hidden)try{calVer()}catch(x){}},180000);   // campañas y granizo en vivo al día sin recargar
-  function estado(){try{calVer()}catch(x){};try{svVer()}catch(x){};try{orVer()}catch(x){};try{brVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
+  function estado(){try{calVer()}catch(x){};try{svVer()}catch(x){};try{orVer()}catch(x){};try{usoVer()}catch(x){};try{brVer()}catch(x){};try{bvVer()}catch(x){};try{ghVer()}catch(x){};try{wyVer()}catch(x){};api('/api/admin.php',{acao:'estado',token:tok}).then(function(j){
     if(!j.ok){if(j.error==='no_admin'){$('lSt').textContent='Tu sesión no es de administrador. Entrá con el email de administrador.'}login();return}
     $('login').hidden=true;$('panel').hidden=false;$('quien').textContent=j.admin;rgLista();maCargar();try{asVer()}catch(x){};
     var h=j.hotmart,m=j.mp,hOk=!!(h.hottok&&h.checkout&&Object.keys(h.checkout).length),mOk=!!m.access_token;
@@ -373,6 +385,17 @@
     $('ghSt').textContent=(j.msg?j.msg+' ':'')+(j.cargado?'Permiso cargado desde el '+h(j.desde)+'.':'Sin permiso cargado: los rayos no se actualizan solos.')+(j.ultimo_disparo?' Último lanzamiento: '+h(j.ultimo_disparo.t)+(j.ultimo_disparo.ok?' (bien).':' (falló, respuesta '+j.ultimo_disparo.codigo+').'):'')+(j.dato&&j.dato.ultimo?' Último dato de rayos: '+h(j.dato.ultimo)+'.':'')})}
   $('gGh').onclick=function(){var v=$('ghPerm').value.trim();if(!v){$('ghSt').textContent='Pegá el permiso primero.';return}$('ghSt').textContent='Probando…';ghVer({permiso:v,lanzar:1})};
   $('ghLz').onclick=function(){ghVer({lanzar:1})};$('ghBr').onclick=function(){if($('ghBr').dataset.ok){ghVer({borrar:1});delete $('ghBr').dataset.ok;$('ghBr').textContent='Borrar del servidor'}else{$('ghBr').dataset.ok=1;$('ghBr').textContent='Tocá otra vez para borrar'}};
+  function usoVer(){api('/api/admin.php',{acao:'uso',token:tok}).then(function(j){if(!j.ok)return;var es=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},pc=function(v,b){return v==null?'<span class="mut">–</span>':v+' %<br><span class="mut">de '+b+'</span>'},T=j.total,S=j.seguimiento,E=j.embudo_30d;
+    $('usoKpi').innerHTML='<div><b>'+T.activos_1d+'</b><small>abrieron la app hoy (24 h) de '+T.cuentas+' cuentas</small></div><div><b>'+T.activos_7d+'</b><small>en 7 días</small></div><div><b>'+(T.volvio_1d==null?'–':T.volvio_1d+' %')+'</b><small>volvió al día siguiente o después</small></div><div><b>'+(T.volvio_7d==null?'–':T.volvio_7d+' %')+'</b><small>volvió 7 días o más después</small></div>';
+    var L=(j.segmentos||{})[$('usoPor').value]||[];
+    $('tUso').innerHTML='<tr><th>'+({pais:'País',ciudad:'Ciudad',origen:'Origen'})[$('usoPor').value]+'</th><th>Cuentas</th><th>Activos 24 h / 7 d / 30 d</th><th>Volvió 1 d</th><th>Volvió 7 d</th><th>Volvió 30 d</th><th>Vio Premium</th><th>Abrió el pago</th><th>Pagó</th></tr>'+[T].concat(L).map(function(x){return '<tr><td>'+(x===T?'<b>Total</b>':es(x.k))+'</td><td>'+x.cuentas+'</td><td>'+x.activos_1d+' / '+x.activos_7d+' / '+x.activos_30d+'</td><td>'+pc(x.volvio_1d,x.base_1d)+'</td><td>'+pc(x.volvio_7d,x.base_7d)+'</td><td>'+pc(x.volvio_30d,x.base_30d)+'</td><td>'+(x.seguidas?x.vio_premium+' <span class="mut">de '+x.seguidas+'</span>':'<span class="mut">–</span>')+'</td><td>'+x.abrio_pago+'</td><td>'+x.pago+(x.pago_pct!=null?' <span class="mut">('+x.pago_pct+' %)</span>':'')+'</td></tr>'}).join('');
+    $('usoDesde').textContent=j.seguimiento_desde?'(desde el '+j.seguimiento_desde.split('-').reverse().join('/')+')':'(empieza cuando se publique: todavía sin datos)';
+    var R=S.retencion,rr=function(k,t){var x=R[k];return t+': '+(x.base?x.pct+' % ('+x.volvieron+' de '+x.base+')':'todavía sin cuentas con esa edad')};
+    $('usoRet').innerHTML='Activos con cuenta: hoy <b>'+S.activos.d1.cuentas+'</b>, 7 días <b>'+S.activos.d7.cuentas+'</b>, 30 días <b>'+S.activos.d30.cuentas+'</b> · sin cuenta: '+S.activos.d1.sin_cuenta+' / '+S.activos.d7.sin_cuenta+' / '+S.activos.d30.sin_cuenta+'<br>Cuentas nuevas desde el seguimiento que volvieron · '+rr('d1','día 1')+' · '+rr('d7','día 7')+' · '+rr('d30','día 30')+'<br>Embudo de las cuentas activas en 30 días: '+E.activos+' usaron → '+E.vio_premium+' vieron Premium → '+E.abrio_pago+' abrieron el pago → '+E.pago+' pagaron';
+    var A=['push','mail','wa','meta','google','buscador','app','directo','otro'],AN={push:'Push',mail:'Mail',wa:'WhatsApp',meta:'Anuncio Meta',google:'Google Ads',buscador:'Buscador',app:'Ícono instalado',directo:'Directo',otro:'Otra página'};
+    $('tUsoDia').innerHTML=S.dias.length?'<tr><th>Día</th><th>Activos con cuenta</th><th>Sin cuenta</th>'+A.map(function(k){return '<th>'+AN[k]+'</th>'}).join('')+'</tr>'+S.dias.slice().reverse().map(function(d){return '<tr><td>'+d.dia.slice(8)+'/'+d.dia.slice(5,7)+'</td><td>'+d.cuentas+'</td><td>'+d.sin_cuenta+'</td>'+A.map(function(k){return '<td>'+(d.aperturas[k]||'')+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td class="mut">Sin datos todavía.</td></tr>';
+    $('tUsoF').innerHTML=S.funciones.length?'<tr><th>Función</th><th>7 días</th><th>30 días</th><th>de ellos Premium</th></tr>'+S.funciones.map(function(f){return '<tr><td>'+es(f.f)+'</td><td>'+f.u7+'</td><td>'+f.u30+'</td><td>'+f.premium30+'</td></tr>'}).join(''):'<tr><td class="mut">Sin datos todavía.</td></tr>'})}
+  $('usoPor').onchange=usoVer;
   function orVer(){api('/api/admin.php',{acao:'origenes',token:tok,dias:+$('orD').value}).then(function(j){if(!j.ok)return;var L=j.lista||[],es=function(v){return String(v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
     $('tOr').innerHTML=L.length?'<tr><th>Origen</th><th>Cuentas</th><th>Abrieron el pago</th><th>Pagaron</th></tr>'+L.map(function(x){return '<tr><td>'+es(x.origen)+'</td><td>'+x.cuentas+'</td><td>'+x.pago_abierto+'</td><td>'+x.pagaron+'</td></tr>'}).join(''):'<tr><td class="mut">Sin cuentas nuevas en ese período.</td></tr>'})}
   $('orD').onchange=orVer;

@@ -134,6 +134,9 @@ if ($acao === 'origenes') {   // de dónde vienen las cuentas (anuncio, buscador
     usort($g, function ($a, $b) { return $b['cuentas'] <=> $a['cuentas']; });
     salir(['ok' => true, 'dias' => $dias, 'lista' => array_values($g)]);
 }
+if ($acao === 'uso') {   // uso de la app: activos, quién vuelve, por dónde entra, funciones y embudo, por país, ciudad y origen (api/_uso.php)
+    require_once __DIR__ . '/_uso.php'; salir(uso_reporte($e));
+}
 if ($acao === 'servidor') {   // estado de la tarea del servidor (cada 10 min) y copias de seguridad. {hacer:1} fuerza una copia ahora.
     require_once __DIR__ . '/agentes_control.php'; require_once __DIR__ . '/respaldo.php';
     $msg = ''; if (!empty($e['hacer'])) { [$ok, $m] = rs_hacer(); $msg = ($ok ? 'Copia hecha: ' : 'No se pudo: ') . $m; }
