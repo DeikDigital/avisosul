@@ -177,6 +177,10 @@ if (PHP_SAPI === 'cli') {
     con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
+            /* todo lo de esta vuelta para esta persona se junta en UNA notificación (pedido de Deik 13/12): cada envío va a la cola,
+               se da por bueno y al final sale uno solo; si falla, se deshacen las marcas (env, nimbus, nov) para reintentar en la próxima vuelta */
+            $Q = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
+            $cola = function (array $m, $ttl = 21600) use (&$Q) { $Q[] = [$m, $ttl]; return 201; };
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
             $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora);   // rayos y noche anterior no son oficiales: se callan en el silencio
             $quiereRayos = !$pf || in_array('raios', $pf['f'] ?? FENS, true);
@@ -197,7 +201,7 @@ if (PHP_SAPI === 'cli') {
                     $msg['premium'] = '/app/#premium'; $msg['accion'] = $es ? 'Ver Premium' : 'Ver Premium';
                     $s['upsell'] = $hoy;
                 }
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break 2; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
@@ -211,7 +215,7 @@ if (PHP_SAPI === 'cli') {
                     ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de $km km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar."]
                     : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de $km km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar."];
                 $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug . '-' . $ahora];   // tag nuevo cada vez: en iPhone un tag repetido reemplaza el aviso viejo sin sonar
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
@@ -233,7 +237,7 @@ if (PHP_SAPI === 'cli') {
                     : ($es ? ['title' => '🧊 Vecinos reportan granizo cerca de ' . $nom, 'body' => "{$r[4]} personas marcaron granizo" . ($tam ? " tamaño {$tam[0]}" : '') . ($dist ? " a $dist km" : ' ahí mismo') . " hace $min min. No es un aviso oficial. Tocá para ver el mapa."]
                            : ['title' => '🧊 Vizinhos relatam granizo perto de ' . $nom, 'body' => "{$r[4]} pessoas marcaram granizo" . ($tam ? " tamanho {$tam[1]}" : '') . ($dist ? " a $dist km" : ' aí mesmo') . " há $min min. Não é um aviso oficial. Toque para ver o mapa."]);
                 $msg += ['url' => '/' . $slug . '/#vecinos', 'tag' => 'vecinos-' . $slug . '-' . $ahora];
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 3600);
+                $code = $cola($msg, 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
@@ -246,7 +250,7 @@ if (PHP_SAPI === 'cli') {
                            : ['title' => '☁️ Conheça o Nimbus, seu assistente do tempo', 'body' => "Hoje tem instabilidade em $nom. Pergunte ao Nimbus se vai chover, se dá para sair ou como usar o app. Toque para falar com ele."]);
                 if (!$esPrem) { $msg['body'] .= $en ? ' Premium feature.' : ($es ? ' Exclusivo de Premium.' : ' Exclusivo do Premium.'); $msg['premium'] = '/app/#premium'; $msg['accion'] = 'Ver Premium'; }
                 $msg += ['url' => '/' . $slug . '/#nimbus', 'tag' => 'nimbus'];
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['nimbus'] = $ahora; $env++; $n++; } else $mal++;
@@ -262,7 +266,7 @@ if (PHP_SAPI === 'cli') {
                     ? ['title' => '⛈️ Mañana puede haber tormenta en ' . $nom, 'body' => "El pronóstico da tormenta para mañana $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). Es un pronóstico, no un aviso oficial: si sale uno, te avisamos. Tocá para ver el detalle."]
                     : ['title' => '⛈️ Amanhã pode ter tempestade em ' . $nom, 'body' => "A previsão indica tempestade para amanhã $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). É uma previsão, não um aviso oficial: se sair um, avisamos. Toque para ver os detalhes."];
                 $msg += ['url' => '/' . $slug . '/', 'tag' => 'noche-' . $slug . '-' . $manana];
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg);
+                $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; } else $mal++;
@@ -280,7 +284,7 @@ if (PHP_SAPI === 'cli') {
                         : ($es ? ['title' => '🌑 Luna nueva: noche de estrellas', 'body' => 'El cielo está bien oscuro. Lejos de las luces se ve la Vía Láctea. Tocá para ver la luna en Alerta Sur.']
                                : ['title' => '🌑 Lua nova: noite de estrelas', 'body' => 'O céu está bem escuro. Longe das luzes dá para ver a Via Láctea. Toque para ver a lua no Aviso Sul.']));
                 $msg += ['url' => '/vista/?c=' . rawurlencode($slug) . '&luna=1', 'tag' => 'luna-' . $ev[1]];
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 6 * 3600);
+                $code = $cola($msg, 6 * 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['env']['luna-' . $ev[1]] = $ahora; $env++; } else $mal++;
@@ -294,10 +298,25 @@ if (PHP_SAPI === 'cli') {
                 $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla: hay un video de 12 segundos.']
                             : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver: tem um vídeo de 12 segundos.'];
                 $msg += ['url' => ($slug ? '/' . rawurlencode($slug) . '/' : '/app/') . '?vista=1', 'tag' => NOVEDAD_ID];
-                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 12 * 3600);
+                $code = $cola($msg, 12 * 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']} | {$msg['url']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['nov'] = NOVEDAD_ID; $env++; } else $mal++;
+            }
+            if ($Q) {
+                $m = $Q[0][0]; $ttl = min(array_column($Q, 1));
+                if (count($Q) > 1) {   // el primero es el más importante (avisos oficiales y granizo van primero); los demás se nombran abajo
+                    $otros = array_map(fn($q) => trim(preg_replace('/^\W+/u', '', $q[0]['title'] ?? '')), array_slice($Q, 1));
+                    $m['body'] = rtrim($m['body'] ?? '') . "\n" . ($es ? 'Además: ' : 'Também: ') . implode(' · ', array_filter($otros));
+                    $m['tag'] = 'junto-' . substr(sha1(implode('|', array_map(fn($q) => $q[0]['tag'] ?? '', $Q))), 0, 12);
+                }
+                $code = $prueba ? 201 : push_enviar($s['sub'], $m, $ttl);
+                if ($prueba) echo "prueba → $id JUNTO (" . count($Q) . "): {$m['title']} | {$m['body']}\n";
+                if (!($code >= 200 && $code < 300)) {
+                    foreach ($antes as $kk => $vv) { if ($vv === null) unset($s[$kk]); else $s[$kk] = $vv; }
+                    $env = $envAntes; $mal++;
+                    if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; $mal--; }
+                } else $env = $envAntes + 1;
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
