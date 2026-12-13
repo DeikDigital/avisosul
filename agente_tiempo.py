@@ -13,7 +13,7 @@ Es un MODELO de pronostico, no una medicion de estacion: la pagina lo dice.
 """
 import datetime as dt, json, os, sys, urllib.request
 
-API = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat}&lon={lon}"
+API = "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat={lat}&lon={lon}"   # complete = compact + probabilidad de lluvia
 CONTACTO = os.environ.get("AVISOSUL_CONTACTO") or "https://avisosul.com"
 _RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
 CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/Buenos_Aires" if c["pais"] == "ar" else "America/Sao_Paulo"))
@@ -21,7 +21,7 @@ CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/B
 # Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
 OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
-      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=24&timezone={tz}")
+      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=168&timezone={tz}")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 
@@ -30,7 +30,15 @@ def horas(doc):
     h = doc["hourly"]
     ico = lambda c: next((i for cs, i in WMO if c in cs), "")
     return [{"h": t[11:13] + "h", "temp": round(h["temperature_2m"][n]), "prob": h["precipitation_probability"][n],
-             "racha": round(h["wind_gusts_10m"][n]), "ico": ico(h["weather_code"][n])} for n, t in enumerate(h["time"])]
+             "racha": round(h["wind_gusts_10m"][n]), "ico": ico(h["weather_code"][n])} for n, t in enumerate(h["time"][:24])]
+
+
+def horas7(doc):
+    """7 días hora a hora (hora local, probabilidad de lluvia, temperatura, ícono): la vista en vivo lo muestra al tocar un día."""
+    h = doc["hourly"]
+    ico = lambda c: next((i for cs, i in WMO if c in cs), "")
+    return [[t[:13], h["precipitation_probability"][n], None if h["temperature_2m"][n] is None else round(h["temperature_2m"][n]), ico(h["weather_code"][n])]
+            for n, t in enumerate(h["time"])]
 LOCAL = dt.timezone(dt.timedelta(hours=-3))
 
 # (clave dentro del symbol_code, texto pt, texto es, icono) - se evalua en orden
@@ -122,6 +130,27 @@ def dias(doc, ahora, LOCAL=LOCAL):
     return res
 
 
+
+def h7_met(doc, LOCAL):
+    """7 días por hora (por 6 h más adelante) con MET Norway: [hora local, % de lluvia o None, temp, ícono, mm].
+    Respaldo de horas7() cuando Open-Meteo no contesta (límite diario)."""
+    out = []
+    lim = dt.datetime.now(LOCAL) - dt.timedelta(hours=1)
+    for p in doc["properties"]["timeseries"]:
+        t = dt.datetime.fromisoformat(p["time"].replace("Z", "+00:00")).astimezone(LOCAL)
+        if t < lim or t > lim + dt.timedelta(days=7):
+            continue
+        d = p["data"]
+        b = d.get("next_1_hours") or d.get("next_6_hours") or {}
+        det = b.get("details", {})
+        prob = det.get("probability_of_precipitation")
+        if prob is None and d.get("next_6_hours"):
+            prob = d["next_6_hours"].get("details", {}).get("probability_of_precipitation")
+        out.append([t.strftime("%Y-%m-%dT%H"), None if prob is None else round(prob), round(d["instant"]["details"]["air_temperature"]),
+                    describir(b.get("summary", {}).get("symbol_code"))["ico"], round(det.get("precipitation_amount", 0) or 0, 1)])
+    return out
+
+
 def main():
     prueba = sys.argv[1] if len(sys.argv) > 1 else None  # archivo JSON de ejemplo, para probar sin red
     ahora = dt.datetime.now(LOCAL)
@@ -141,12 +170,15 @@ def main():
             r = resumen(doc, ahora)
             if r:
                 r["dias"] = dias(doc, ahora, zl)
+                r["h7"] = h7_met(doc, zl)
         except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
             print(f"{slug}: sin datos ({e})")
             continue
         if r and not prueba and not au:
             try:
-                r["horas"] = horas(leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe=""))))
+                om = leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe="")))
+                r["horas"] = horas(om)
+                r["h7"] = horas7(om)
             except Exception as e:
                 print(f"{slug}: sin proximas horas ({e})")
         if r:

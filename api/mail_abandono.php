@@ -193,7 +193,7 @@ function ab_horario() { $h = (int)(new DateTime('now', new DateTimeZone('America
 function ab_correr($max) {
     $ok = 0; $fallo = 0; $max = max(1, min(20, (int)$max));
     foreach (array_slice(ab_destinos(), 0, $max) as [$em, $tipo, $aj, $tm]) {
-        if (!mail_masivo_ok()) break;
+        if (!mail_masivo_ok(true)) break;
         $ya = ab_leer('mail_abandono.json'); if (!empty($ya[$em]['ok'])) continue;
         [$as, $tx] = ab_texto($em, $aj, $tipo, $tm); [$tx, $ht] = ms_preparar($tx, 'abandono_' . $tipo, $em);
         $r = (bool)enviar_mail($em, $as, $tx, bv_pais($aj) === 'br' ? 'Aviso Sul' : 'Alerta Sur', $ht); if ($r) ms_enviado('abandono_' . $tipo);
@@ -233,7 +233,7 @@ function ab_datos_correr($enviar) {
                 'ejemplo' => $k ? ab_texto('ejemplo@correo.com', $l[$k], 'recupero') : null]; }
     $out = [];
     foreach (array_slice($l, 0, 20, true) as $em => $aj) {
-        if (!mail_masivo_ok()) { $out[] = 'sin_cupo'; break; }
+        if (!mail_masivo_ok(true)) { $out[] = 'sin_cupo'; break; }
         [$as, $tx] = ab_texto($em, $aj, 'recupero'); [$tx, $ht] = ms_preparar($tx, 'abandono_datos', $em);
         $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur', $ht); if ($r) ms_enviado('abandono_datos');
         con_archivo('mail_abandono.json', function ($d) use ($em, $r, $aj) { $d[$em] = ['t' => time(), 'ok' => $r, 'tipo' => 'datos', 'slug' => bv_valor($aj['c'] ?? '')]; return [$d, true]; });
@@ -257,7 +257,7 @@ if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     if (($argv[1] ?? '') === 'ver') { echo json_encode(ab_vista(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n"; exit; }
     $n = count(ab_destinos()); if (!$n) { echo "abandono: nada que mandar\n"; exit; }
     if (!ab_horario()) { echo "abandono: $n en espera (fuera de horario, 8 a 22 h)\n"; exit; }
-    if (!mail_masivo_ok()) { echo "abandono: $n en espera de cupo del correo\n"; exit; }
+    if (!mail_masivo_ok(true)) { echo "abandono: $n en espera de cupo del correo\n"; exit; }
     $r = ab_correr(4); echo "abandono: {$r['enviados']} ok, {$r['fallidos']} fallo, " . ($n - $r['enviados']) . " pendientes\n";
     if (!$r['enviados'] && $r['fallidos']) exit(3);
 }
