@@ -529,6 +529,7 @@ body.full .fresco{display:none}
     $('anS').textContent=T('Te sigo por GPS, cuido 10 lugares y te aviso por WhatsApp','Te sigo pelo GPS, cuido de 10 lugares e aviso no WhatsApp');$('anB').textContent=pr?T('Probar gratis','Testar grátis'):T('Ver plan','Ver plano')}
   $('anual').onclick=()=>premiumHoja('banner');
   function detectarPlan(){if(PA){ponerPlan(PA.prem()?'premium':'gratis');setInterval(()=>{const p=PA.prem()?'premium':'gratis';if(p!==PLAN)ponerPlan(p);else if(p!=='premium')anual()},4000);return Promise.resolve()}
+    const h=+LS('avisosul-planHasta')||0;if(LS('avisosul-plan')==='premium'&&(!h||h>Date.now())){ponerPlan('premium');return Promise.resolve()}   // lo que ya sabe la app (también Premium por código)
     const t=LS('avisosul-cuenta');if(!t){ponerPlan('gratis');return Promise.resolve()}
     return fetch('/api/cuenta.php?token='+encodeURIComponent(t)).then(r=>r.json()).then(j=>ponerPlan(j&&j.premium&&j.premium.hasta*1000>Date.now()?'premium':'gratis')).catch(()=>ponerPlan('gratis'))}
 
@@ -537,7 +538,7 @@ body.full .fresco{display:none}
   $('hoja').onclick=e=>{if(e.target===$('hoja')||e.target.closest('[data-x]'))$('hoja').hidden=true};
   /* Premium: abre la hoja de la app con el plan anual elegido (y los 7 días gratis donde están) */
   function premiumHoja(m){medir('vv_pm_'+m);$('hoja').hidden=true;if(PA){PA.premium();return}
-    location.href='/app/?plan=anual'}
+    toast(T('Esto es de Premium. Te llevo al plan anual…','Isso é do Premium. Vou te levar ao plano anual…'),2500);setTimeout(()=>location.href='/app/?plan=anual',1600)}
   const TIPOS=[['granizo','Granizo','Granizo'],['raios','Tormentas y rayos','Tempestades e raios'],['chuva','Lluvia fuerte','Chuva forte'],['vento','Viento fuerte','Vento forte'],['calor','Calor extremo','Calor extremo'],['frio','Frío y heladas','Frio e geada'],['neve','Nieve','Neve']];
   /* las preferencias son las mismas de Ajustes de la app (valen para notificaciones y WhatsApp) */
   function cfg(){if(PA){try{return PA.prefs()}catch(e){}}if(!CFG){try{CFG=JSON.parse(LS('vista-wa')||'null')}catch(e){}CFG=CFG||{f:['granizo','raios','chuva','vento'],km:20,n:2,noche:true}}return CFG}
@@ -586,9 +587,12 @@ body.full .fresco{display:none}
   function reloj(){const d=new Date();$('hora').textContent=p2(d.getHours())+':'+p2(d.getMinutes())}setInterval(reloj,15000);reloj();
 
   Promise.all([fetch('/ciudades.json').then(r=>r.json()),rayos(),lluvia(),pronostico()]).then(([l])=>{TODAS=l.filter(c=>!c.solo_sala);
-    const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('vista-ciudad');
+    /* la ciudad es la misma que eligió en la app (avisosul-c); suelta, también */
+    const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('avisosul-c')||LS('vista-ciudad');
     CIU=TODAS.filter(c=>['ar','br','uy','py','bo'].indexOf(c.pais)>=0||c.slug===s);
-    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];detectarPlan().then(()=>elegir(C.slug));setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
+    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];detectarPlan().then(()=>{elegir(C.slug);
+      /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */
+      const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
   setInterval(()=>{Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()})},3*60*1000);
 }
 </script>
