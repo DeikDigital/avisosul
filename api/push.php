@@ -14,6 +14,9 @@
    Granizo de vecinos (13/12/2026): si 2 o más personas marcan granizo (reporte + confirmación, o dos reportes juntos)
         a menos de VEC_KM km de un lugar en los últimos VEC_MIN min, manda "Vecinos reportan granizo cerca de X".
         Una vez cada 2 horas por lugar; se calla en el silencio y respeta la alarma "Granizo".
+   Anuncio (api/push_anuncio.json, se publica desde el repo): novedad que se manda UNA vez a cada suscripción
+        (campo anun). modo "prueba" = solo a los dispositivos del administrador, "todos" = a todos, "apagado" = nada.
+        Solo entre las 10 y las 20 h (UTC-3), nunca en el silencio, y como mucho 300 por vuelta para no saturar.
    Premium elige la distancia de los rayos (10, 25 o 50 km, campo rkm); el resto usa RAYO_KM.
    Premium: aviso la noche anterior. Entre las 21:00 y las 21:59 (hora de Brasilia/Buenos Aires, UTC-3) mira el
         pronóstico de mañana de cada lugar (datos/<slug>_tiempo.json, MET Norway) y, si trae tormenta, manda
@@ -132,6 +135,10 @@ if (PHP_SAPI === 'cli') {
         return $cache[$slug];
     };
     $vg = vecinos_granizo($ahora);
+    $anun = json_decode(@file_get_contents(__DIR__ . '/push_anuncio.json') ?: '{}', true) ?: [];
+    $hl = (int)gmdate('G', $ahora - 3 * 3600);
+    if (empty($anun['id']) || !in_array($anun['modo'] ?? '', ['prueba', 'todos'], true) || (!$prueba && ($hl < 10 || $hl >= 20) && ($anun['modo'] ?? '') === 'todos')) $anun = null;
+    $anunN = 0;
     $ry = rayos_todos(); $rfresco = $ry && ($ahora - (int)($ry['ultimo'] ?? 0)) <= 20 * 60; $rcache = [];
     $rayos = function ($slug, $km = RAYO_KM) use ($ry, $rfresco, $ciud, &$rcache) {   // rayos de los últimos 10 min a menos de $km km
         if (!$rfresco || !isset($ciud[$slug])) return 0;
@@ -154,7 +161,7 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $anun, &$anunN, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
@@ -246,6 +253,17 @@ if (PHP_SAPI === 'cli') {
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; } else $mal++;
+            }
+            /* Anuncio de novedad (api/push_anuncio.json): una vez por suscripción */
+            if ($anun && empty($s['_borrar']) && !$calla && $n < 3 && empty($s['anun'][$anun['id']]) && $anunN < 300
+                && ($anun['modo'] === 'todos' || ($s['email'] ?? '') === 'deikdigital@gmail.com') && ($slug = ($s['slugs'][0] ?? ''))) {
+                $lg = ($s['lang'] ?? '') === 'en' ? 'en' : ($es ? 'es' : 'pt'); $nom = $ciud[$slug]['nombre'] ?? $slug;
+                $msg = ['title' => $anun['titulo'][$lg] ?? '', 'body' => str_replace('{ciudad}', $nom, $anun['cuerpo'][$lg] ?? ''),
+                        'url' => str_replace('{slug}', rawurlencode($slug), $anun['url'] ?? '/app/'), 'tag' => 'anuncio-' . $anun['id']];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 6 * 3600);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']} | {$msg['url']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
+                elseif ($code >= 200 && $code < 300) { $s['anun'][$anun['id']] = $ahora; $env++; $n++; $anunN++; } else $mal++;
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }

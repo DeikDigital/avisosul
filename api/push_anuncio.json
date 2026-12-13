@@ -1,0 +1,15 @@
+{
+  "id": "vista-20261213",
+  "modo": "prueba",
+  "url": "/vista/?c={slug}",
+  "titulo": {
+    "es": "☁️ Nuevo: todo tu clima en una pantalla",
+    "pt": "☁️ Novidade: todo o seu tempo em uma tela",
+    "en": "☁️ New: all your weather on one screen"
+  },
+  "cuerpo": {
+    "es": "Probá la vista simple de Aviso Sul: radar, granizo y rayos de {ciudad} de un vistazo. Tocá para verla.",
+    "pt": "Experimente a visão simples do Aviso Sul: radar, granizo e raios de {ciudad} num relance. Toque para ver.",
+    "en": "Try the simple Aviso Sul view: radar, hail and lightning for {ciudad} at a glance. Tap to see it."
+  }
+}
