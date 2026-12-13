@@ -133,6 +133,25 @@ def enviar(cfg, para, params, lang, botones=None):
         return r.status
 
 
+def granizo_vivo():
+    """Avisos de granizo en vivo que arma api/granizo_vivo.php (satelite GOES-19, no oficiales; 12/12/2026).
+    Tienen la forma de un aviso oficial (contorno de 20 km alrededor de la ciudad), asi que salen por la misma plantilla,
+    una vez por episodio. Se apagan con "whatsapp": false o "activo": false en datos_privados/granizo_vivo.json."""
+    try:
+        c = json.load(open(os.path.join(PRIV, "granizo_vivo.json")))
+    except Exception:
+        c = {}
+    if c.get("activo") is False or c.get("whatsapp") is False:
+        return []
+    try:
+        j = json.load(open(os.path.join("datos", "granizo_vivo.json"), encoding="utf-8"))
+    except Exception:
+        return []
+    if time.time() - j.get("t", 0) > 30 * 60:                           # la tarea no corrio hace rato: nada viejo
+        return []
+    return [a for a in j.get("avisos", []) if a.get("poligonos") and datetime.fromisoformat(a["hasta"]).timestamp() > time.time()]
+
+
 def main():
     cfg_f = os.path.join(PRIV, "whatsapp.json")
     cfg = json.load(open(cfg_f)) if os.path.exists(cfg_f) else {}
@@ -142,6 +161,7 @@ def main():
     if not os.path.exists(zf):
         print("whatsapp: sin zonas"); return
     avisos = json.load(open(zf, encoding="utf-8")).get("avisos", [])
+    avisos = granizo_vivo() + avisos                                    # granizo en vivo del satelite, aunque no haya aviso oficial
     ins_f = os.path.join(PRIV, "whatsapp_inscritos.json")
     if not os.path.exists(ins_f):
         print("whatsapp: sin inscritos"); return
@@ -217,7 +237,7 @@ def main():
                 hasta = datetime.fromisoformat(a["hasta"]).strftime("%d/%m %H:%M")
                 lugar = next((n for k, _, _, n in puntos if k == clave), "")
                 titulo = a["titulo_es" if es else "titulo_pt"] + ((" — " + lugar) if clave and lugar else "")
-                dest = a["id"].split(":")[1] if a["id"].startswith("c:") else (x.get("cidade") or "app")
+                dest = a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else (x.get("cidade") or "app")
                 params = [titulo, hasta, "https://avisosul.com/" + dest + "/"]
                 if PRUEBA:
                     print("PRUEBA ->", tel[:4] + "…" + tel[-2:], params)
