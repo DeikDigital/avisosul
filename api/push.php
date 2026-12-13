@@ -24,6 +24,10 @@
         silencia también los extremos). Un aviso oficial que cae en el silencio no se marca como enviado: sale al
         terminar el silencio si sigue vigente. Rayos y aviso de la noche anterior no son oficiales: se callan en el
         silencio y los rayos solo salen si eligió "Tormenta eléctrica". Suscripciones sin pf (viejas): sin filtro.
+   Luna llena y luna nueva (13/12/2026, pedido de Deik): a las 20 h de cada teléfono (tz de pf, si no UTC-3), la noche
+        más cercana a la luna llena o nueva manda "🌕 Esta noche hay luna llena" / "🌑 Luna nueva: noche de estrellas".
+        Una vez por luna. Se calla en el silencio. Se apaga para todos con datos_privados/luna.json {"activo":false};
+        cada suscripción se apaga con luna=0. Probar: php api/push.php enviar --prueba --luna-ahora.
    Las suscripciones se guardan en datos_privados/push.json. */
 const RAYO_MIN = 10; const RAYO_KM = 15;   // gratis: fijo. Premium elige 10, 25 o 50 km (campo 'rkm' de la suscripción)
 const RAYO_KMS = [10, 25, 50];
@@ -35,6 +39,17 @@ require_once __DIR__ . '/granizo_vivo.php';   // granizo en vivo del satélite, 
 const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
 
 /* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
+/* luna: [tipo 'llena'|'nueva', id del evento] si la luna llena o nueva cae a menos de 12 h de esta noche, si no null */
+const SINODICO = 29.530588853;
+function luna_evento($t) {
+    $e = fmod(($t / 86400 + 2440587.5 - 2451550.1) / SINODICO, 1); if ($e < 0) $e += 1;
+    foreach (['nueva' => 0.0, 'llena' => 0.5] as $tipo => $fase) {
+        $d = $e - $fase; if ($d > 0.5) $d -= 1; if ($d < -0.5) $d += 1;   // días hasta/desde el evento, en fracción del ciclo
+        $dias = $d * SINODICO;
+        if (abs($dias) <= 0.5) return [$tipo, $tipo . '-' . gmdate('Y-m-d', (int)round($t - $dias * 86400))];
+    }
+    return null;
+}
 function tormenta_manana($slug, $dia, $ahora) {
     $f = raiz_datos() . "/{$slug}_tiempo.json";
     if (!file_exists($f) || filemtime($f) < $ahora - 6 * 3600) return null;   // pronóstico de hace más de 6 h: no avisamos
@@ -146,6 +161,8 @@ if (PHP_SAPI === 'cli') {
        Solo si el asistente está encendido en /admin/. */
     $ia = json_decode(@file_get_contents(dir_privado() . '/anthropic.json') ?: '{}', true) ?: [];
     $nimbusOn = !empty($ia['api_key']) && !empty($ia['activo']);
+    $lunaCfg = json_decode(@file_get_contents(dir_privado() . '/luna.json') ?: '{}', true) ?: [];
+    $lunaOn = ($lunaCfg['activo'] ?? true) || ($prueba && in_array('--luna-ahora', $argv ?? [], true));
     $inestable = function ($slug) use ($avisos, $rayos, $ahora) {
         if ($avisos($slug) || $rayos($slug) >= rayo_min(RAYO_KM)) return true;
         $t = json_decode(@file_get_contents(raiz_datos() . "/{$slug}_tiempo.json") ?: '{}', true) ?: [];
@@ -154,7 +171,7 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, &$env, &$mal, &$borr) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $argv, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
@@ -246,6 +263,24 @@ if (PHP_SAPI === 'cli') {
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; } else $mal++;
+            }
+            /* luna llena y luna nueva: a las 20 h del teléfono, una vez por luna, para disfrutar el cielo */
+            $tzm = isset($pf['tz']) ? (int)$pf['tz'] : -180; $hLoc = (int)gmdate('G', $ahora + $tzm * 60);
+            if ($lunaOn && empty($s['_borrar']) && !$calla && ($s['luna'] ?? 1) && $n < 3 && ($hLoc === 20 || ($prueba && in_array('--luna-ahora', $argv ?? [], true)))
+                && ($ev = luna_evento($prueba && in_array('--luna-ahora', $argv ?? [], true) ? strtotime('2026-12-24 01:28 UTC') : $ahora)) && !isset($s['env']['luna-' . $ev[1]])) {
+                $slug = ($s['slugs'] ?? [])[0] ?? ''; $nom = $ciud[$slug]['nombre'] ?? ''; $en = ($s['lang'] ?? '') === 'en';
+                $msg = $ev[0] === 'llena'
+                    ? ($en ? ['title' => '🌕 Full moon tonight', 'body' => 'Step outside and look east after sunset' . ($nom ? " in $nom" : '') . '. Tap to see the moon in Aviso Sul.']
+                        : ($es ? ['title' => '🌕 Esta noche hay luna llena', 'body' => 'Salí a mirarla: aparece por el este cuando se pone el sol' . ($nom ? " en $nom" : '') . '. Tocá para ver la luna en Aviso Sul.']
+                               : ['title' => '🌕 Hoje tem lua cheia', 'body' => 'Saia para olhar: ela nasce no leste quando o sol se põe' . ($nom ? " em $nom" : '') . '. Toque para ver a lua no Aviso Sul.']))
+                    : ($en ? ['title' => '🌑 New moon: a night for stars', 'body' => 'The sky is at its darkest. Away from city lights you can see the Milky Way. Tap to see the moon in Aviso Sul.']
+                        : ($es ? ['title' => '🌑 Luna nueva: noche de estrellas', 'body' => 'El cielo está bien oscuro. Lejos de las luces se ve la Vía Láctea. Tocá para ver la luna en Aviso Sul.']
+                               : ['title' => '🌑 Lua nova: noite de estrelas', 'body' => 'O céu está bem escuro. Longe das luzes dá para ver a Via Láctea. Toque para ver a lua no Aviso Sul.']));
+                $msg += ['url' => '/vista/?c=' . rawurlencode($slug) . '&luna=1', 'tag' => 'luna-' . $ev[1]];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 6 * 3600);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
+                elseif ($code >= 200 && $code < 300) { $s['env']['luna-' . $ev[1]] = $ahora; $env++; } else $mal++;
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
