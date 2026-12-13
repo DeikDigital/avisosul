@@ -1590,8 +1590,7 @@
   "lang": "es",
   "lat": -33.4489,
   "lon": -70.6693,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "valparaiso",
@@ -1600,8 +1599,7 @@
   "lang": "es",
   "lat": -33.0472,
   "lon": -71.6127,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "concepcioncl",
@@ -1610,8 +1608,7 @@
   "lang": "es",
   "lat": -36.827,
   "lon": -73.0503,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "laserena",
@@ -1620,8 +1617,7 @@
   "lang": "es",
   "lat": -29.9027,
   "lon": -71.2519,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "antofagasta",
@@ -1630,8 +1626,7 @@
   "lang": "es",
   "lat": -23.6509,
   "lon": -70.3975,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "temuco",
@@ -1640,8 +1635,7 @@
   "lang": "es",
   "lat": -38.7359,
   "lon": -72.5904,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "rancagua",
@@ -1650,8 +1644,7 @@
   "lang": "es",
   "lat": -34.1708,
   "lon": -70.7444,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  },
  {
   "slug": "calama",
@@ -1660,7 +1653,6 @@
   "lang": "es",
   "lat": -22.4544,
   "lon": -68.9294,
-  "tz": "America/Santiago",
-  "solo_sala": true
+  "tz": "America/Santiago"
  }
 ]
