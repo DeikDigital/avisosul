@@ -2997,15 +2997,15 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     try{new MutationObserver(function(){safe(aplicar)}).observe(root,{attributes:true,attributeFilter:['data-plan']})}catch(e){}
   })();
   /* ---- Vista en vivo (vista/index.html) como pantalla principal (pedido de Deik, 13/12/2026): mapa con rayos, lluvia y granizo + riesgo + Nimbus,
-     a pantalla completa en un marco. Se abre por defecto (Aviso Sul / Alerta Sur; Hail Ahead sigue con la clásica porque la vista no está en inglés).
+     a pantalla completa en un marco. Se abre por defecto en las tres marcas (la vista tiene inglés desde el 13/12).
      "Vista clásica" la cierra y queda recordado; el botón "Vista en vivo" la vuelve a abrir. La hoja de Premium (#pmo, z 80) y la bienvenida quedan por encima.
      Quien llega de un anuncio (fbclid/utm) sigue entrando por la clásica, que es la página medida de las campañas. */
-  safe(function(){if(EN||!WEB)return;var bv=document.createElement('button'),fr=null;bv.type='button';bv.id='bVv';bv.hidden=true;bv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'+L2('Vista en vivo','Ao vivo');document.body.appendChild(bv);
+  safe(function(){if(!WEB)return;var bv=document.createElement('button'),fr=null;bv.type='button';bv.id='bVv';bv.hidden=true;bv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'+(EN?'Live view':L2('Vista en vivo','Ao vivo'));document.body.appendChild(bv);
     var st=document.createElement('style');st.textContent='#vvF{position:fixed;inset:0;z-index:69;width:100%;height:100%;border:0;background:#101a2e}html.vvOn,html.vvOn body{overflow:hidden}html.vvOn .iaS{z-index:74}html.vvOn .iaP{z-index:75}#bVv{position:fixed;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:48;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,190,46,.6);background:#14202f;color:#ffd27a;font:700 13.5px/1 inherit;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer}#bVv svg{width:17px;height:17px}#bVv[hidden]{display:none}';document.head.appendChild(st);
-    function vvAbrir(auto,extra){if(fr)return;fr=document.createElement('iframe');fr.id='vvF';fr.title=L2('Vista en vivo','Ao vivo');fr.setAttribute('allow','geolocation; fullscreen; web-share; autoplay; microphone');fr.setAttribute('allowfullscreen','');
+    function vvAbrir(auto,extra){if(fr)return;fr=document.createElement('iframe');fr.id='vvF';fr.title=(EN?'Live view':L2('Vista en vivo','Ao vivo'));fr.setAttribute('allow','geolocation; fullscreen; web-share; autoplay; microphone');fr.setAttribute('allowfullscreen','');
       fr.src='/vista/?c='+encodeURIComponent(cid)+'&v=1'+(extra||'');document.body.appendChild(fr);root.classList.add('vvOn');bv.hidden=true;if(!auto)LS('vvClasica','0');window.medir&&window.medir('vv_abrir')}
     function vvCerrar(recordar){if(!fr)return;fr.remove();fr=null;root.classList.remove('vvOn');bv.hidden=false;if(recordar)LS('vvClasica','1')}
-    window.__VV={lang:function(){return root.getAttribute('data-lang')==='es'?'es':'pt'},ciudad:function(){return cid},prem:esPremium,
+    window.__VV={lang:function(){return EN?'en':(root.getAttribute('data-lang')==='es'?'es':'pt')},ciudad:function(){return cid},prem:esPremium,
       prueba:function(){var t=document.getElementById('pmoTr');return !!(t&&!t.hidden)},
       premium:function(){var a=document.querySelector('#pmo .pmp [data-p="anual"]');if(a)a.click();bloqueo()},
       medir:function(n){if(/^vv_[a-z_]{2,24}$/.test(String(n))&&window.medir)window.medir(n)},
