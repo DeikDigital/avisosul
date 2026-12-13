@@ -291,8 +291,8 @@ if (PHP_SAPI === 'cli') {
                 && (($hLoc >= 10 && $hLoc <= 21) || ($prueba && in_array('--novedad-ahora', $argv ?? [], true)))) {
                 $slug = ($s['slugs'] ?? [])[0] ?? ''; $esN = ($s['lang'] ?? '') === 'es';
                 $marca = $esN ? 'Alerta Sur' : 'Aviso Sul';
-                $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla: hay un video de 1 minuto.']
-                            : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver: tem um vídeo de 1 minuto.'];
+                $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla: hay un video de 12 segundos.']
+                            : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver: tem um vídeo de 12 segundos.'];
                 $msg += ['url' => ($slug ? '/' . rawurlencode($slug) . '/' : '/app/') . '?vista=1', 'tag' => NOVEDAD_ID];
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 12 * 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']} | {$msg['url']}\n";
