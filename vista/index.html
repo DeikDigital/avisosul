@@ -65,6 +65,7 @@ button:focus-visible{outline:2px solid var(--rayo);outline-offset:2px}
 body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .comp{display:flex;flex-direction:column;gap:8px;margin-top:10px}.comp button{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:rgba(233,241,248,.06);border:1px solid var(--hair);text-align:left;font-size:15px;font-weight:650}
 .comp button small{display:block;font-weight:400;color:var(--bruma);font-size:12.5px}.comp button span{font-size:24px}
+.opc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.opc label{display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;border:1px solid var(--hair);font-size:13px;color:var(--bruma)}.opc input{accent-color:#1fae5b;width:16px;height:16px}
 .prev{display:block;width:100%;border-radius:14px;margin-top:10px;border:1px solid var(--hair)}
 .capas{position:absolute;z-index:500;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .capas::-webkit-scrollbar{display:none}
@@ -114,6 +115,8 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.res button{padding:6px 10px;border-radius:999px;background:rgba(233,241,248,.07);font-size:13px}
 .res button.lg{background:rgba(255,179,33,.14);color:#ffd27a}
 .ayuda{font-size:12px;color:var(--mut);margin:6px 2px 0}
+.waRow{order:2;display:flex;gap:8px;margin-top:12px}.waRow .wa{flex:1;margin-top:0;order:0}.waRow .sh{order:1;white-space:nowrap}
+.sh{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:14px;background:rgba(233,241,248,.1);border:1px solid rgba(233,241,248,.22);color:#fff;font-weight:700;font-size:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.sh svg{width:18px;height:18px}
 .wa{order:2;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:12px;border-radius:14px;background:#1fae5b;color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(31,174,91,.25)}
 .wa svg{width:20px;height:20px}.wa small{font-weight:500;opacity:.85;font-size:12px}
 .hoja{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -205,9 +208,10 @@ body.full .fresco{display:none}
   .anual b{font-size:13.5px}.anual small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.anual i{padding:7px 10px;font-size:12px}
   .lugar{margin-top:7px}.modos button{height:34px;padding:0 10px;font-size:12.5px;border-radius:11px}
   .lugInfo{margin:6px 2px 0;font-size:11.5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
-  .wa{position:fixed;z-index:810;right:10px;bottom:calc(98px + env(safe-area-inset-bottom));width:auto;height:44px;margin:0;padding:0 15px;border-radius:999px;font-size:13.5px}
+  .waRow{position:fixed;z-index:810;left:10px;right:10px;bottom:calc(98px + env(safe-area-inset-bottom));margin:0}.waRow .wa,.waRow .sh{height:46px;font-size:13px;border-radius:999px;padding:0 10px;white-space:nowrap;gap:6px}.waRow .sh{background:rgba(14,21,40,.6)}
+  body.solo .waRow{display:none}
   .capas{bottom:calc(10px + env(safe-area-inset-bottom))}.ley{bottom:calc(54px + env(safe-area-inset-bottom));max-width:calc(100% - 20px)}
-  .herr{top:auto;bottom:calc(150px + env(safe-area-inset-bottom))}#full{display:none}
+  .herr{top:auto;bottom:calc(152px + env(safe-area-inset-bottom))}#full{display:none}
   body.solo .herr{bottom:calc(98px + env(safe-area-inset-bottom))}
   @media (max-height:720px){.riesgo p{-webkit-line-clamp:1}.anual small{display:none}.ahora{margin:4px 0}}
   .fresco{display:none}
@@ -217,6 +221,7 @@ body.full .fresco{display:none}
   .pronH b{font-size:16px}.pronH button{width:34px;height:34px;border-radius:50%;background:rgba(233,241,248,.08);font-size:18px}
   body.full .lado{max-height:46%}
 }
+@media (max-width:380px){.waRow .sh{font-size:12px;padding:0 8px}}
 @media (min-width:900px){.pronH{display:none}}
 @media (min-width:900px){
   body{overflow:hidden}
@@ -281,7 +286,7 @@ body.full .fresco{display:none}
       </div>
       <p class="lugInfo" id="lugInfo"></p>
     </div>
-    <button class="wa" id="waBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span id="waTx" data-pt="Me avise pelo WhatsApp">Avisame por WhatsApp</span></button>
+    <div class="waRow" id="waRow"><button class="wa" id="waBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span id="waTx" data-pt="Me avise">Dame aviso</span></button><button class="sh" id="shBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-pt="Compartilhar previsão">Compartir pronóstico</span></button></div>
     <div id="pron"><div class="pronH"><b data-pt="Previsão">Pronóstico</b><button id="pronX" aria-label="Cerrar">×</button></div>
       <p class="tit" data-pt="Próximas horas">Próximas horas</p>
       <div class="horas" id="horas"></div>
@@ -461,6 +466,7 @@ body.full .fresco{display:none}
 
   /* ---- próximos días: 7 días de MET Norway (temperaturas e ícono) + granizo, lluvia y viento del pronóstico propio ---- */
   const ICO={tormenta:'⛈️',lluvia:'🌧️',llovizna:'🌦️',nieve:'🌨️',niebla:'🌫️',nube:'☁️',solnube:'⛅',sol:'☀️'};
+  let DIAS=[];
   const DS=ES?['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   const diaLocal=t=>{const d=new Date((t-3*3600)*1000);return d.toISOString().slice(0,10)};   // hora de Argentina/Brasil (UTC−3)
   function dias(){if(!C)return;const met=TI&&TI.dias||[],pr=PR&&PR.ciudades[C.slug],por={};
@@ -473,6 +479,7 @@ body.full .fresco{display:none}
       $('salta').innerHTML='<em>'+ico+'</em><span><small>'+T('Mañana','Amanhã')+'</small><b>'+(m?m.mx+'° <s>'+m.mn+'°</s>':T('7 días','7 dias'))+'</b></span><i>↓</i>';
       $('salta').setAttribute('aria-label',T('Ver pronóstico de 7 días','Ver previsão de 7 dias'))}
     $('diasTit').textContent=T('Próximos ','Próximos ')+(fs.length||7)+T(' días',' dias');
+    DIAS=fs.slice(0,4).map(f=>{const m=met.filter(d=>d.f===f)[0],x=por[f],d=new Date(f+'T12:00:00');return{l:f===hoy?T('Hoy','Hoje'):DS[d.getDay()],i:m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'⛅',mx:m?m.mx:null,mn:m?m.mn:null,g:x&&x.g>=0?x.g:-1}});
     $('dias').innerHTML=fs.map(f=>{const m=met.filter(d=>d.f===f)[0],x=por[f],d=new Date(f+'T12:00:00'),mm=m?m.mm:x?x.mm:null;
       const ico=m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'⛅';
       return '<div class="dia"><b>'+(f===hoy?T('Hoy','Hoje'):DS[d.getDay()]+' '+d.getDate())+'</b><em>'+ico+'</em><div class="dd">'+(mm!=null?'<span>💧 '+(+mm).toFixed(mm<10?1:0)+' mm</span>':'')+(x?'<span>💨 '+vel(x.vk)+'</span>':'')+(x&&x.g>=0?'<span class="gz'+(x.g?' n'+x.g:'')+'">'+T('Granizo ','Granizo ')+GZ[x.g].toLowerCase()+'</span>':'')+'</div>'+
@@ -628,7 +635,7 @@ body.full .fresco{display:none}
   $('globo').addEventListener('click',e=>{if(e.target.closest('[data-pm]'))premiumHoja('nimbus');else if(e.target.closest('[data-ia]')&&PA)PA.nimbus()});
 
   /* ---- celular: WhatsApp y pronóstico van fuera del panel (el vidrio del panel encierra lo fijo) ---- */
-  function colocar(){const d=escritorio(),w=$('waBtn'),pr=$('pron');if(d){if(w.parentNode!==$('lado')){$('lugar').after(w);w.after(pr)}}else if(w.parentNode===$('lado')){document.querySelector('.app').append(w,pr)}}
+  function colocar(){const d=escritorio(),w=$('waRow'),pr=$('pron');if(d){if(w.parentNode!==$('lado')){$('lugar').after(w);w.after(pr)}}else if(w.parentNode===$('lado')){document.querySelector('.app').append(w,pr)}}
   colocar();addEventListener('resize',colocar);
   /* ---- solo el mapa: oculta la info para mirar o compartir ---- */
   $('solo').onclick=()=>{document.body.classList.toggle('solo');document.body.classList.remove('pron');medir('vv_solo');setTimeout(()=>map.invalidateSize(),50)};
@@ -640,15 +647,23 @@ body.full .fresco{display:none}
       ctx.save();ctx.globalAlpha=el.tagName==='IMG'?.65:1;if(el.tagName==='IMG'&&'filter' in ctx)ctx.filter='blur(3px)';try{ctx.drawImage(el,r.left-m.left,r.top-m.top,r.width,r.height)}catch(e){}ctx.restore()});
     ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';$('map').querySelectorAll('.etq').forEach(e=>{const r=e.getBoundingClientRect();ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillText(e.textContent,r.left-m.left+r.width/2+1,r.top-m.top+r.height-2);ctx.fillStyle='#e6ecfb';ctx.fillText(e.textContent,r.left-m.left+r.width/2,r.top-m.top+r.height-3)});
     if(P){const p=map.latLngToContainerPoint([P.lat,P.lon]);ctx.beginPath();ctx.arc(p.x,p.y,7,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#4f86ff';ctx.stroke()}}
-  function marca(ctx,W,H,extra){const r=riesgo(),col=['#6fe3c1','#ffc94a','#ff8a3c','#ff4d5e'][r.n];
-    ctx.textAlign='left';ctx.fillStyle='rgba(12,18,34,.78)';ctx.beginPath();ctx.roundRect(10,10,W-20,58,14);ctx.fill();
-    ctx.fillStyle=col;ctx.font='800 11px system-ui,sans-serif';ctx.fillText(r.nv.toUpperCase(),22,31);ctx.fillStyle='#fff';ctx.font='700 16px system-ui,sans-serif';ctx.fillText((MODO==='ciudad'?C.nombre:P.nombre)+' · '+r.tit,22,52,W-44);
+  function marca(ctx,W,H,extra){tarjeta(ctx,W,H);
     const g=ctx.createLinearGradient(0,H-70,0,H);g.addColorStop(0,'rgba(10,15,30,0)');g.addColorStop(1,'rgba(10,15,30,.95)');ctx.fillStyle=g;ctx.fillRect(0,H-90,W,90);
     if(LOGO)ctx.drawImage(LOGO,14,H-50,38,38);ctx.fillStyle='#fff';ctx.font='800 17px system-ui,sans-serif';ctx.fillText('Aviso Sul',58,H-30);
     ctx.fillStyle='#ffd27a';ctx.font='600 12.5px system-ui,sans-serif';ctx.fillText(T('Alertas gratis · avisosul.com','Alertas grátis · avisosul.com'),58,H-13);
     ctx.textAlign='right';ctx.fillStyle='#cfd8f0';ctx.font='600 12px system-ui,sans-serif';if(extra)ctx.fillText(extra,W-14,H-30);ctx.fillText((CAPAS.find(c=>c[0]===capa)||['',''])[1]+' · '+hm(AHORA()),W-14,H-13)}
+  /* tarjeta para compartir: ciudad, fecha y lo que eligió (temperatura, riesgo, pronóstico) */
+  let OPC={temp:true,riesgo:true,pron:true};try{Object.assign(OPC,JSON.parse(LS('vista-comp')||'{}'))}catch(e){}
+  function tarjeta(ctx,W,H){const r=riesgo(),col=['#6fe3c1','#ffc94a','#ff8a3c','#ff4d5e'][r.n],nom=MODO==='ciudad'?C.nombre:P.nombre,x=10,w=W-20;
+    const d=new Date(),fecha=d.toLocaleDateString(ES?'es-AR':'pt-BR',{weekday:'long',day:'numeric',month:'long'})+' · '+hm(AHORA());
+    let h=56+(OPC.riesgo?44:0)+(OPC.pron&&DIAS.length?62:0);ctx.textAlign='left';ctx.fillStyle='rgba(12,18,34,.8)';ctx.beginPath();ctx.roundRect(x,10,w,h,16);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='800 20px system-ui,sans-serif';ctx.fillText(nom,x+14,38,w-110);ctx.fillStyle='#a3abd6';ctx.font='500 12px system-ui,sans-serif';ctx.fillText(fecha,x+14,56,w-110);
+    if(OPC.temp&&TI){ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='800 34px system-ui,sans-serif';ctx.fillText(Math.round(TI.temp)+'°',x+w-14,46);ctx.font='500 11px system-ui,sans-serif';ctx.fillStyle='#cfd8f0';ctx.fillText(((TI.ahora&&(ES?TI.ahora.es:TI.ahora.pt))||'').slice(0,22),x+w-14,60);ctx.textAlign='left'}
+    let y=66;if(OPC.riesgo){ctx.fillStyle=col;ctx.globalAlpha=.18;ctx.beginPath();ctx.roundRect(x+10,y,w-20,36,10);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=col;ctx.font='800 10.5px system-ui,sans-serif';ctx.fillText(r.nv.toUpperCase(),x+20,y+15);ctx.fillStyle='#fff';ctx.font='700 13.5px system-ui,sans-serif';ctx.fillText(r.tit,x+20,y+30,w-40);y+=44}
+    if(OPC.pron&&DIAS.length){const n=DIAS.length,cw=(w-20)/n;DIAS.forEach((dd,i)=>{const cx=x+10+cw*i+cw/2;ctx.textAlign='center';ctx.fillStyle='#a3abd6';ctx.font='600 11px system-ui,sans-serif';ctx.fillText(dd.l,cx,y+12);ctx.font='20px system-ui,sans-serif';ctx.fillText(dd.i,cx,y+36);
+      ctx.fillStyle='#fff';ctx.font='700 12px system-ui,sans-serif';ctx.fillText(dd.mx!=null?dd.mx+'° / '+dd.mn+'°':(dd.g>=1?T('Granizo','Granizo'):''),cx,y+54)});ctx.textAlign='left'}}
   function lienzo(){const m=$('map'),W=m.clientWidth,H=m.clientHeight,k=2,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const ctx=cv.getContext('2d');ctx.scale(k,k);return{cv,ctx,W,H}}
-  function compartirArchivo(blob,nombre){const f=new File([blob],nombre,{type:blob.type}),txt=T('Mirá el radar en vivo en ','Veja o radar ao vivo em ')+(C?C.nombre:'')+' 👉 '+LINK();
+  function compartirArchivo(blob,nombre){const f=new File([blob],nombre,{type:blob.type}),txt=T('Así viene el tiempo en ','Assim está o tempo em ')+(C?C.nombre:'')+T('. Mirá el radar y recibí alertas gratis 👉 ','. Veja o radar e receba alertas grátis 👉 ')+LINK();
     if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:txt,title:'Aviso Sul'}).then(()=>medir('vv_comp_ok')).catch(()=>{});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;a.click();toast(T('Listo, quedó guardado. Compartilo con este texto: ','Pronto, ficou salvo. Compartilhe com este texto: ')+txt,8000)}
   function foto(){const {cv,ctx,W,H}=lienzo();base(ctx,W,H,true);marca(ctx,W,H);try{cv.toBlob(b=>{if(b)compartirArchivo(b,'aviso-sul-radar.png');else toast(T('No pude armar la imagen.','Não consegui montar a imagem.'))},'image/png')}catch(e){toast(T('No pude armar la imagen.','Não consegui montar a imagem.'))}}
@@ -663,8 +678,13 @@ body.full .fresco{display:none}
       ry.forEach(r=>{if(r[2]<lim)return;const nuevo=r[2]-lim<1.2;ctx.beginPath();ctx.arc(r[0],r[1],nuevo?4.5:2.4,0,7);ctx.fillStyle=nuevo?'#fff6a8':'rgba(255,228,92,.85)';ctx.fill()});
       if(P){const q=map.latLngToContainerPoint([P.lat,P.lon]),f=((performance.now()-t0)%1500)/1500;ctx.beginPath();ctx.arc(q.x,q.y,8+f*26,0,7);ctx.strokeStyle='rgba(255,210,122,'+(1-f)+')';ctx.lineWidth=2.5;ctx.stroke()}
       marca(ctx,W,H,T('Rayos de 15 min','Raios de 15 min'));if(performance.now()-t0<dur)requestAnimationFrame(cuadro);else rec.stop()})()}
-  $('comp').onclick=()=>{medir('vv_comp');hoja('<h3>'+T('Compartí el radar','Compartilhe o radar')+'</h3><p>'+T('Sale con la marca Aviso Sul y el link para que tus amigos también se cuiden.','Sai com a marca Aviso Sul e o link para seus amigos também se cuidarem.')+'</p><div class="comp"><button id="cFoto"><span>📸</span><div>'+T('Foto del mapa','Foto do mapa')+'<small>'+T('Lo que ves ahora, con el aviso de tu ciudad','O que você vê agora, com o aviso da sua cidade')+'</small></div></button><button id="cVid"><span>🎬</span><div>'+T('Video con movimiento','Vídeo com movimento')+'<small>'+T('6 segundos: los rayos de los últimos 15 min apareciendo','6 segundos: os raios dos últimos 15 min aparecendo')+'</small></div></button></div>');
-    $('cFoto').onclick=()=>{$('hoja').hidden=true;medir('vv_comp_foto');setTimeout(foto,80)};$('cVid').onclick=()=>{$('hoja').hidden=true;medir('vv_comp_video');setTimeout(video,80)}};
+  function compHoja(){medir('vv_comp');const ch=(k,t)=>'<label><input type="checkbox" data-o="'+k+'"'+(OPC[k]?' checked':'')+'> '+t+'</label>';
+    hoja('<h3>'+T('Compartí el pronóstico','Compartilhe a previsão')+'</h3><p>'+T('Sale con el mapa, la fecha y la marca Aviso Sul con el link, para que tus amigos también se cuiden.','Sai com o mapa, a data e a marca Aviso Sul com o link, para seus amigos também se cuidarem.')+'</p>'+
+      '<p class="lab">'+T('Qué datos van','Quais dados vão')+'</p><div class="opc" id="opc">'+ch('temp',T('Temperatura','Temperatura'))+ch('riesgo',T('Riesgo','Risco'))+ch('pron',T('Pronóstico de 4 días','Previsão de 4 dias'))+'</div>'+
+      '<div class="comp"><button id="cVid"><span>🎬</span><div>'+T('Imagen en movimiento','Imagem em movimento')+'<small>'+T('6 segundos con el radar: ideal para WhatsApp','6 segundos com o radar: ideal para o WhatsApp')+'</small></div></button><button id="cFoto"><span>📸</span><div>'+T('Foto','Foto')+'<small>'+T('Una imagen con todo','Uma imagem com tudo')+'</small></div></button></div>');
+    $('opc').onchange=e=>{const k=e.target.dataset.o;if(k){OPC[k]=e.target.checked;LS('vista-comp',JSON.stringify(OPC))}};
+    $('cFoto').onclick=()=>{$('hoja').hidden=true;medir('vv_comp_foto');setTimeout(foto,80)};$('cVid').onclick=()=>{$('hoja').hidden=true;medir('vv_comp_video');setTimeout(video,80)}}
+  $('comp').onclick=compHoja;$('shBtn').onclick=compHoja;
 
   /* ---- botones ---- */
   $('pronX').onclick=()=>document.body.classList.remove('pron');
