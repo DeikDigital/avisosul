@@ -427,8 +427,11 @@ if ($acao === 'bienvenida' || $acao === 'bv_prueba') {   // secuencia de bienven
     salir(['ok' => !in_array(false, $r, true), 'enviados' => $r]);
 }
 if ($acao === 'calendario') {   // países y temporadas (rotación para tener 1 o 2 campañas prendidas por día). Solo lectura.
-    require_once __DIR__ . '/anuncios_auto.php'; require_once __DIR__ . '/_calendario.php';
-    salir(['ok' => true] + calendario_paises());
+    require_once __DIR__ . '/anuncios_auto.php'; require_once __DIR__ . '/_calendario.php'; require_once __DIR__ . '/rayos.php'; require_once __DIR__ . '/_pauta_vivo.php';
+    $mca = null; try { $mca = meta_campanas_activas(); } catch (Throwable $x) { }
+    $real = $mca && !isset($mca['error']) ? $mca['lista'] : null;
+    $fu = []; try { $fu = ciudades_fuertes($mca['lista'] ?? []); } catch (Throwable $x) { }
+    salir(['ok' => true] + calendario_paises(null, $real) + ['campanas' => $mca, 'fuertes' => $fu]);
 }
 if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sala/): todo en un solo pedido. Solo lectura, salvo sala_cmd (orden del panel táctil a la pantalla grande)
     if ($acao === 'sala_cmd') {
@@ -542,11 +545,15 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         if (!empty($ag['parada'])) $sist[] = 'La tarea del servidor no corre hace más de 30 min';
         foreach ($ag['pasos'] as $q) if (!empty($q['mal'])) $sist[] = $q['nombre'] . ' sin funcionar desde ' . ($q['ok'] ? date('H:i', $q['ok'] - 3 * 3600) : 'hace rato');
     } catch (Throwable $x) { }
-    $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
+    // campañas ACTIVAS de verdad en Meta y ciudades con granizo en vivo o rayos fuertes encima (con o sin aviso oficial)
+    $mca = null; $fu = [];
+    try { require_once __DIR__ . '/rayos.php'; require_once __DIR__ . '/_pauta_vivo.php'; $mca = meta_campanas_activas(); $fu = ciudades_fuertes($mca['lista'] ?? []); }
+    catch (Throwable $x) { $mca = ['lista' => [], 'error' => mb_substr($x->getMessage(), 0, 160)]; }
+    $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora, $mca && !isset($mca['error']) ? $mca['lista'] : null); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     salir(['ok' => true, 'ahora' => $ahora, 'calendario' => $cal, 'ciudades' => array_values($ciu),'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
-        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null, 'sistema' => $sist]);
+        'ads' => $ads, 'gasto' => $gasto, 'campanas' => $mca, 'fuertes' => $fu, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null, 'sistema' => $sist]);
 }
 if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una búsqueda (canales locales y cámaras de la ciudad). Solo lectura, guardado 20 min.
     $canal = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($e['canal'] ?? ''));
