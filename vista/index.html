@@ -602,7 +602,7 @@ body.full .fresco{display:none}
     pintaLista();dias();wx()}
 
   /* ---- tiempo de la ciudad (los mismos datos que usa la app) ---- */
-  function wx(){const j=TI;if(!j)return;$('wxT').textContent=DG(j.temp)+'°';$('wxTxt').textContent=(j.ahora&&(EN&&j.ahora.en?j.ahora.en:ES?(j.ahora.es||j.ahora.pt):(j.ahora.pt||j.ahora.es)))||'';
+  function wx(){const j=TI;if(!j)return;$('wxT').textContent=DG(j.temp)+'°';$('wxTxt').textContent=(j.ahora&&(EN?WXEN(j.ahora):ES?(j.ahora.es||j.ahora.pt):(j.ahora.pt||j.ahora.es)))||'';
     $('wxSub').textContent=T('Viento ','Vento ','Wind ')+vel(j.viento_kmh)+T(' · humedad ',' · umidade ',' · humidity ')+j.humedad+'%'}
   /* los datos al día están en /vivo/datos (los escriben los agentes en el servidor); /datos es la copia vieja del repo */
   const DJ=rel=>fetch('/vivo/'+rel+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch(RAMA+'main/'+rel+'?t='+Date.now()).then(r=>r.ok?r.json():null));
@@ -618,7 +618,13 @@ body.full .fresco{display:none}
   function pintaHoras(){if(!TI)return;const l=horasHoy();
     $('horas').innerHTML=l.length?l.map((x,k)=>'<div><small>'+(k?p2(x.h)+' h':T('Ahora','Agora','Now'))+'</small><em>'+esc(noche(x.i,x.h))+'</em><b class="num">'+(x.t!=null?DG(x.t)+'°':'')+'</b><span class="'+(x.p>=60||x.mm>=2?'al':'')+'">'+(x.p!=null?x.p+'% 💧':x.mm!=null?(x.mm>0?x.mm+' mm':'–')+' 💧':'')+'</span></div>').join(''):'<p class="gtx" style="margin:6px 0">'+T('Sin horas por ahora.','Sem horas por enquanto.','No hourly data for now.')+'</p>'}
   /* pronóstico de cualquier punto del mundo (Open-Meteo, desde el navegador), con la misma forma que datos/<ciudad>_tiempo.json */
-  const WMO=[[[95,96,99],'⛈️','tormenta','Tormenta','Tempestade'],[[65,67,82],'🌧️','lluvia','Lluvia fuerte','Chuva forte'],[[61,63,66,80,81],'🌧️','lluvia','Lluvia','Chuva'],[[51,53,55,56,57],'🌦️','llovizna','Llovizna','Garoa'],[[71,73,75,77,85,86],'🌨️','nieve','Nieve','Neve'],[[45,48],'🌫️','niebla','Niebla','Neblina'],[[3],'☁️','nube','Nublado','Nublado'],[[2],'⛅','solnube','Parcialmente nublado','Parcialmente nublado'],[[1],'🌤️','solnube','Mayormente despejado','Predomínio de sol'],[[0],'☀️','sol','Despejado','Céu limpo']];
+  /* estado del tiempo en inglés: los datos del servidor (MET Norway) traen es/pt; se arma desde el código del símbolo */
+  const WXEN=a=>{if(!a)return '';if(a.en)return a.en;const c=String(a.code||'').replace(/_(day|night|polartwilight)$/,'');
+    const M={clearsky:'Clear',fair:'Mostly clear',partlycloudy:'Partly cloudy',cloudy:'Cloudy',fog:'Fog',lightrain:'Light rain',rain:'Rain',heavyrain:'Heavy rain',lightrainshowers:'Light showers',rainshowers:'Showers',heavyrainshowers:'Heavy showers',
+      lightrainandthunder:'Light rain and thunder',rainandthunder:'Rain and thunder',heavyrainandthunder:'Heavy rain and thunder',lightrainshowersandthunder:'Showers and thunder',rainshowersandthunder:'Showers and thunder',heavyrainshowersandthunder:'Heavy showers and thunder',
+      lightsleet:'Light sleet',sleet:'Sleet',heavysleet:'Heavy sleet',lightsleetshowers:'Sleet showers',sleetshowers:'Sleet showers',heavysleetshowers:'Heavy sleet showers',lightsnow:'Light snow',snow:'Snow',heavysnow:'Heavy snow',lightsnowshowers:'Snow showers',snowshowers:'Snow showers',heavysnowshowers:'Heavy snow showers',snowandthunder:'Snow and thunder'};
+    return M[c]||a.es||a.pt||''};
+  const WMO=[[[95,96,99],'⛈️','tormenta','Tormenta','Tempestade','Thunderstorm'],[[65,67,82],'🌧️','lluvia','Lluvia fuerte','Chuva forte','Heavy rain'],[[61,63,66,80,81],'🌧️','lluvia','Lluvia','Chuva','Rain'],[[51,53,55,56,57],'🌦️','llovizna','Llovizna','Garoa','Drizzle'],[[71,73,75,77,85,86],'🌨️','nieve','Nieve','Neve','Snow'],[[45,48],'🌫️','niebla','Niebla','Neblina','Fog'],[[3],'☁️','nube','Nublado','Nublado','Cloudy'],[[2],'⛅','solnube','Parcialmente nublado','Parcialmente nublado','Partly cloudy'],[[1],'🌤️','solnube','Mayormente despejado','Predomínio de sol','Mostly clear'],[[0],'☀️','sol','Despejado','Céu limpo','Clear']];
   const wmo=c=>WMO.find(x=>x[0].indexOf(c)>=0)||WMO[6];
   function puntoTI(c){const u='https://api.open-meteo.com/v1/forecast?latitude='+c.lat.toFixed(3)+'&longitude='+c.lon.toFixed(3)+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=7';
     return conTope(u,{},12000).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{c.tz=j.timezone;const h=j.hourly,d=j.daily,w=wmo(j.current.weather_code),ahora=new Date().toLocaleString('sv-SE',{timeZone:j.timezone}).slice(0,13).replace(' ','T');
@@ -626,7 +632,7 @@ body.full .fresco{display:none}
       /* granizo en 24 h según el código del modelo: 99 tormenta con granizo fuerte, 96 con granizo, 95 tormenta */
       let gz=0,gzH=null;h7.slice(0,24).forEach((x,i)=>{const c=h.weather_code[h.time.indexOf(x[0]+':00')],v=c===99?2:c===96?1:0;if(v>gz){gz=v;gzH=x[0]}});
       return{gz:gz,gzH:gzH,actualizado:new Date().toISOString(),fuente:'Open-Meteo',temp:j.current.temperature_2m,humedad:Math.round(j.current.relative_humidity_2m),viento_kmh:Math.round(j.current.wind_speed_10m),
-        ahora:{es:w[3],pt:w[4],ico:w[1]},h7:h7,horas:[],dias:d.time.map((f,i)=>({f:f,k:wmo(d.weather_code[i])[2],mx:Math.round(d.temperature_2m_max[i]),mn:Math.round(d.temperature_2m_min[i]),mm:Math.round((d.precipitation_sum[i]||0)*10)/10}))}})}
+        ahora:{es:w[3],pt:w[4],en:w[5],ico:w[1]},h7:h7,horas:[],dias:d.time.map((f,i)=>({f:f,k:wmo(d.weather_code[i])[2],mx:Math.round(d.temperature_2m_max[i]),mn:Math.round(d.temperature_2m_min[i]),mm:Math.round((d.precipitation_sum[i]||0)*10)/10}))}})}
   function tiempo(){TI=null;if(C.virtual){const c=C;AV=[];AVF='';puntoTI(c).then(j=>{if(C!==c)return;TI=j;wx();pintaHoras();dias();pinta()}).catch(()=>{});return}
     DJ('datos/'+C.slug+'_tiempo.json').then(j=>{TI=j;if(!j)return;wx();pintaHoras();dias()}).catch(()=>{});
     DJ('datos/'+C.slug+'.json').then(j=>{AV=j&&j.avisos||[];AVF=j&&j.fuente||'';pinta()}).catch(()=>{})}
@@ -1030,7 +1036,7 @@ body.full .fresco{display:none}
     const d=new Date(),fecha=d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' · '+horaC();
     const HR=OPC.horas?horasHoy():[],hs=HR.length>6?HR.filter((x,k)=>k===0||k%Math.ceil(HR.length/6)===0).slice(0,6):HR;let h=56+(OPC.riesgo?44:0)+(hs.length>1?62:0)+(OPC.pron&&DIAS.length?62:0);ctx.textAlign='left';ctx.fillStyle='rgba(12,18,34,.8)';ctx.beginPath();ctx.roundRect(x,10,w,h,16);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='800 20px system-ui,sans-serif';ctx.fillText(nom,x+14,38,w-110);ctx.fillStyle='#a3abd6';ctx.font='500 12px system-ui,sans-serif';ctx.fillText(fecha,x+14,56,w-110);
-    if(OPC.temp&&TI){ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='800 34px system-ui,sans-serif';ctx.fillText(DG(TI.temp)+'°',x+w-14,46);ctx.font='500 11px system-ui,sans-serif';ctx.fillStyle='#cfd8f0';ctx.fillText(((TI.ahora&&(EN&&TI.ahora.en?TI.ahora.en:ES?TI.ahora.es:TI.ahora.pt))||'').slice(0,22),x+w-14,60);ctx.textAlign='left'}
+    if(OPC.temp&&TI){ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='800 34px system-ui,sans-serif';ctx.fillText(DG(TI.temp)+'°',x+w-14,46);ctx.font='500 11px system-ui,sans-serif';ctx.fillStyle='#cfd8f0';ctx.fillText(((TI.ahora&&(EN?WXEN(TI.ahora):ES?TI.ahora.es:TI.ahora.pt))||'').slice(0,22),x+w-14,60);ctx.textAlign='left'}
     let y=66;if(OPC.riesgo){ctx.fillStyle=col;ctx.globalAlpha=.18;ctx.beginPath();ctx.roundRect(x+10,y,w-20,36,10);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=col;ctx.font='800 10.5px system-ui,sans-serif';ctx.fillText(r.nv.toUpperCase(),x+20,y+15);ctx.fillStyle='#fff';ctx.font='700 13.5px system-ui,sans-serif';ctx.fillText(r.tit,x+20,y+30,w-40);y+=44}
     if(hs.length>1){const n=hs.length,cw=(w-20)/n;ctx.textAlign='left';ctx.fillStyle='#ffd27a';ctx.font='700 9.5px system-ui,sans-serif';ctx.fillText(T('RESTO DEL DÍA','RESTO DO DIA','REST OF THE DAY'),x+14,y+8);
       hs.forEach((q,i)=>{const cx=x+10+cw*i+cw/2;ctx.textAlign='center';ctx.fillStyle='#a3abd6';ctx.font='600 10.5px system-ui,sans-serif';ctx.fillText(i?p2(q.h)+' h':T('Ahora','Agora','Now'),cx,y+21);ctx.font='17px system-ui,sans-serif';ctx.fillText(noche(q.i,q.h)||'',cx,y+40);
@@ -1102,7 +1108,7 @@ body.full .fresco{display:none}
     if(ds){const bw=Math.min(W-48,320),bx=cx-bw/2,bh=ds.n>=0?84:66;ctx.fillStyle='rgba(12,18,36,.78)';rr(ctx,bx,y,bw,bh,18);ctx.fill();ctx.strokeStyle=col+'aa';ctx.lineWidth=1.5;ctx.stroke();
       ctx.fillStyle='#a3abd6';ctx.font='700 12px system-ui,sans-serif';ctx.fillText(ds.lab,cx,y+20);ctx.fillStyle=ds.n>=0?col:'#fff';fit(ds.val,bw-30,ds.chico?22:30,'900');ctx.fillText(ds.val,cx,y+51);
       if(ds.n>=0){const sw=(bw-40-12)/4;for(let k=0;k<4;k++){ctx.fillStyle=k<=ds.n?col:'rgba(233,241,248,.15)';rr(ctx,bx+20+k*(sw+4),y+64,sw,7,4);ctx.fill()}}y+=bh+10}
-    if(TI){ctx.fillStyle='#fff';const dd=((TI.ahora&&(EN&&TI.ahora.en?TI.ahora.en:ES?TI.ahora.es:TI.ahora.pt))||'');fit(DG(TI.temp)+'°  '+dd,W-40,26,'800');ctx.fillText(DG(TI.temp)+'°  '+dd,cx,y+20);y+=32}
+    if(TI){ctx.fillStyle='#fff';const dd=((TI.ahora&&(EN?WXEN(TI.ahora):ES?TI.ahora.es:TI.ahora.pt))||'');fit(DG(TI.temp)+'°  '+dd,W-40,26,'800');ctx.fillText(DG(TI.temp)+'°  '+dd,cx,y+20);y+=32}
     if(c.rayo&&c.tit&&!(ds&&ds.chico)&&y<y1-80){ctx.fillStyle='#ffe45c';fit('⚡ '+c.tit,W-40,16,'700');ctx.fillText('⚡ '+c.tit,cx,y+4)}
     /* cierre: el pedido */
     const bw2=Math.min(W-48,300),ch=44,cy=Math.max(y+14,y1-ch-4);ctx.fillStyle='#1fae5b';rr(ctx,cx-bw2/2,cy,bw2,ch,23);ctx.fill();ctx.fillStyle='#fff';fit(T('Alertas gratis en avisosul.com','Alertas grátis em avisosul.com','Free alerts at avisosul.com'),bw2-24,16,'800');ctx.fillText(T('Alertas gratis en avisosul.com','Alertas grátis em avisosul.com','Free alerts at avisosul.com'),cx,cy+29);
