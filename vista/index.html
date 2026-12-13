@@ -822,8 +822,8 @@ body.full .fresco{display:none}
     vecL=g.addTo(map)}
   const TAM={ervilha:T('Arveja','Ervilha'),gude:T('Bolita','Bolinha de gude'),noz:T('Nuez','Noz'),ovo:T('Huevo o más','Ovo ou mais')};
   /* el reporte va donde está la persona: pide la ubicación una vez; si no la da, usa el punto que está mirando */
-  function dondeEstoy(){return new Promise(ok=>{if(MODO==='gps'&&P&&P.t)return ok([P.lat,P.lon]);if(!navigator.geolocation)return ok(null);
-    navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+  function dondeEstoy(){return new Promise(ok=>{if(MODO==='gps'&&P&&P.t)return ok([P.lat,P.lon]);if(!navigator.geolocation)return ok(null);const t=setTimeout(()=>ok(null),9000);
+    navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);ok([p.coords.latitude,p.coords.longitude])},()=>{clearTimeout(t);ok(null)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})})}
   function reportar(tipo,tam){dondeEstoy().then(g=>{const pt=g||[P.lat,P.lon];
     return fetch('/api/reportes.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'novo',tipo:tipo,tam:tam||undefined,lat:pt[0],lon:pt[1]})}).then(r=>r.json()).then(j=>{
       if(j.ok){medir('vv_rep_'+tipo);hoja('<h3>'+T('¡Gracias!','Obrigado!')+'</h3><p>'+T('Tu reporte ya está en el mapa con el de tus vecinos.','Seu relato já está no mapa com o dos seus vizinhos.')+(g?'':T(' Como no tengo tu ubicación, lo marqué en ',' Como não tenho sua localização, marquei em ')+esc(MODO==='ciudad'?C.nombre:P.nombre)+'.')+'</p><button class="cta" data-x>'+T('Listo','Pronto')+'</button>');vecinos()}
@@ -837,12 +837,15 @@ body.full .fresco{display:none}
 
   /* ---- dónde guardar el auto: techos cerca (estaciones de servicio, shoppings y cocheras cubiertas) con datos de OpenStreetMap ---- */
   let techoL=null;const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  function techos(lat,lon){const k='vista-techo-'+lat.toFixed(2)+','+lon.toFixed(2);try{const c=JSON.parse(sessionStorage.getItem(k)||'null');if(c)return Promise.resolve(c)}catch(e){}
-    const q='[out:json][timeout:20];(nwr["amenity"="fuel"](around:4000,'+lat+','+lon+');nwr["shop"="mall"](around:6000,'+lat+','+lon+');nwr["amenity"="parking"]["parking"~"multi-storey|underground"](around:5000,'+lat+','+lon+');nwr["amenity"="parking"]["covered"="yes"](around:5000,'+lat+','+lon+'););out center tags 80;';
-    const una=i=>fetch(OVP[i],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{if(i+1<OVP.length)return una(i+1);throw e});
-    return una(0).then(j=>{const l=(j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);if(la==null)return null;
-        const tipo=t.shop==='mall'?'mall':t.amenity==='fuel'?'fuel':'park';return{tipo:tipo,n:t.name||t.brand||({mall:T('Shopping','Shopping'),fuel:T('Estación de servicio','Posto de combustível'),park:T('Estacionamiento cubierto','Estacionamento coberto')}[tipo]),lat:la,lon:lo,km:km(lat,lon,la,lo)}}).filter(Boolean).sort((a,b)=>a.km-b.km);
-      const vis={},out=[];l.forEach(x=>{const kk=x.n+'|'+x.tipo;if(vis[kk]&&x.km-vis[kk]<.3)return;vis[kk]=x.km;out.push(x)});const r=out.slice(0,12);try{sessionStorage.setItem(k,JSON.stringify(r))}catch(e){}return r})}
+  /* con tiempo máximo: el celular nunca se queda esperando */
+  const conTope=(u,o,ms)=>{const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),ms);return fetch(u,Object.assign({},o||{},ac?{signal:ac.signal}:{})).finally(()=>clearTimeout(t))};
+  const TNOM=t=>({mall:T('Shopping','Shopping'),fuel:T('Estación de servicio','Posto de combustível'),park:T('Estacionamiento cubierto','Estacionamento coberto')}[t]);
+  function techos(lat,lon){const k='vista-techo2-'+lat.toFixed(2)+','+lon.toFixed(2);try{const c=JSON.parse(sessionStorage.getItem(k)||'null');if(c)return Promise.resolve(c)}catch(e){}
+    const arma=l=>{const vis={},out=[];l.map(x=>({tipo:x.t,n:x.n||TNOM(x.t),lat:x.la,lon:x.lo,km:km(lat,lon,x.la,x.lo)})).sort((a,b)=>a.km-b.km).forEach(x=>{const kk=x.n+'|'+x.tipo;if(vis[kk]!=null&&x.km-vis[kk]<.3)return;vis[kk]=x.km;out.push(x)});const r=out.slice(0,12);try{sessionStorage.setItem(k,JSON.stringify(r))}catch(e){}return r};
+    /* 1) nuestro servidor (guarda los techos de cada zona); 2) si no responde, Overpass directo; 3) si nada, aviso */
+    return conTope('/api/techos.php?lat='+lat.toFixed(4)+'&lon='+lon.toFixed(4),{},15000).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;return arma(j.lugares)}).catch(()=>{
+      const q='[out:json][timeout:10];(nwr["amenity"="fuel"](around:4000,'+lat+','+lon+');nwr["shop"="mall"](around:6000,'+lat+','+lon+');nwr["amenity"="parking"]["parking"~"multi-storey|underground"](around:5000,'+lat+','+lon+');nwr["amenity"="parking"]["covered"="yes"](around:5000,'+lat+','+lon+'););out center tags 80;';
+      return conTope(OVP[0],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},10000).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>arma((j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);return la==null?null:{t:t.shop==='mall'?'mall':t.amenity==='fuel'?'fuel':'park',n:t.name||t.brand||'',la:la,lo:lo}}).filter(Boolean)))})}
   const TICO={fuel:'⛽',mall:'🛍️',park:'🅿️'};
   function techoHoja(){medir('vv_auto');hoja('<h3>🚗 '+T('Dónde guardar el auto','Onde guardar o carro')+'</h3><p>'+T('Techos cerca de donde estás: estaciones de servicio, shoppings y cocheras cubiertas.','Coberturas perto de você: postos, shoppings e estacionamentos cobertos.')+'</p><div class="techo" id="tch"><span class="gtx">'+T('Buscando techos cerca…','Procurando coberturas perto…')+'</span></div>');
     dondeEstoy().then(g=>{const pt=g||[P.lat,P.lon];return techos(pt[0],pt[1]).then(l=>{if(!$('tch'))return;
@@ -852,7 +855,7 @@ body.full .fresco{display:none}
         (i<3?'<div class="bt"><a class="ir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&travelmode=driving">'+T('Cómo llegar','Como chegar')+'</a><a target="_blank" rel="noopener" href="https://waze.com/ul?ll='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&navigate=yes">Waze</a><button data-v="'+i+'">'+T('Ver','Ver')+'</button></div>':'')+'</div>'}).join('')+
         '<span class="gtx">'+T('En la estación, preguntá si podés dejarlo bajo el techo y no tapes los surtidores. Datos: © colaboradores de OpenStreetMap.','No posto, pergunte se pode deixar sob a cobertura e não bloqueie as bombas. Dados: © colaboradores do OpenStreetMap.')+'</span>';
       if(techoL)map.removeLayer(techoL);techoL=L.layerGroup(l.map(x=>L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:'<span class="etqT">'+TICO[x.tipo]+'</span>',iconSize:[0,0]})}).bindPopup('<b>'+esc(x.n)+'</b>'))).addTo(map);
-      $('tch').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const x=l[+b.dataset.v];$('hoja').hidden=true;map.setView([x.lat,x.lon],15)}})}).catch(()=>{if($('tch'))$('tch').innerHTML='<span class="gtx">'+T('No pude buscar techos ahora. Probá de nuevo en un rato.','Não consegui procurar coberturas agora. Tente de novo daqui a pouco.')+'</span>'})}
+      $('tch').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const x=l[+b.dataset.v];$('hoja').hidden=true;map.setView([x.lat,x.lon],15)}})}).catch(()=>{if($('tch'))$('tch').innerHTML='<span class="gtx">'+T('No pude buscar techos ahora (el mapa de OpenStreetMap no respondió). Probá de nuevo en un rato.','Não consegui procurar coberturas agora (o mapa do OpenStreetMap não respondeu). Tente de novo daqui a pouco.')+'</span><button class="cta" id="tchR">'+T('Probar de nuevo','Tentar de novo')+'</button>';if($('tchR'))$('tchR').onclick=techoHoja})}
   $('aAu').onclick=techoHoja;
 
   /* ---- tocar un día: una sola placa con los 7 días, temperatura y probabilidad de lluvia hora a hora; al deslizar, el cursor muestra hora, temperatura y lluvia ---- */
