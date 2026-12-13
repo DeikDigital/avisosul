@@ -529,8 +529,7 @@ body.full .fresco{display:none}
     VT.push(setTimeout(()=>{momento('iaViaja',820);VIAJE=0;casa();VIAJE=1},3600));VT.push(setTimeout(()=>{VIAJE=0;VT=[]},4450))}
   ['pointerdown','keydown','scroll','wheel'].forEach(n=>addEventListener(n,()=>{ACT=Date.now()},{passive:true}));
   setInterval(()=>{if(document.hidden||VIAJE||!$('hoja').hidden)return;const t=Date.now();
-    if(!W.classList.contains('fijo')&&t-ACT>3000&&t-ULTV>(visitas<2?11000:24000)){visitar();ULT=t;return}
-    if(t-ACT>4000&&t-ULT>(saludos<3||NIVEL>=2?7000:14000)){ULT=t;saludos++;if(!W.classList.contains('fijo')&&saludos%2){momento('iaHop',1100);return}
+    if(t-ACT>4000&&t-ULT>(saludos<3||NIVEL>=2?7000:14000)){ULT=t;saludos++;
       if(NIVEL<3)momento('iaSaluda',2600);if(saludos<=3||NIVEL>=2)momento('iaLlama',2900)}},1000);
   /* la nube está viva: mira hacia donde tocás o movés el mouse, se sorprende si tocás la pantalla, se aplasta al tocarla y se inclina al bajar */
   let mirar=0,mx=0,my=0;
@@ -573,7 +572,8 @@ body.full .fresco{display:none}
     $('aAu').classList.toggle('alto',g.n>=2||riesgo().n>=2)}
   function pinta(){if(!C)return;const r=riesgo();gzPinta();reloj();$('riesgo').hidden=!r.rayo;
     {const g=gzNivel(),miedo=g.n>=2||r.n>=2;$('waTx').textContent=miedo?T('Avisame a tiempo','Me avise a tempo'):T('Dame aviso','Me avise');$('waBtn').classList.toggle('miedo',miedo);if(miedo&&PLAN&&PLAN!=='premium')muestra(r,g)}$('riesgo').className='riesgo'+(r.n?' n'+r.n:'');$('rSem').textContent=r.ico;$('rNv').textContent=r.nv;$('rTit').textContent=r.tit;$('rSub').textContent=r.sub;
-    nimbus();ubicar();fi=0;globo(frasesNimbus()[0]+(r.n>=2&&PA?'<button data-ia>'+T('Preguntale a Nimbus ›','Pergunte ao Nimbus ›')+'</button>':''),r.n>=3);pintaLista();dias();wx()}
+    nimbus();ubicar();fi=-1;$('globo').classList.add('fuera');   /* sin globo automático (Deik 13/12): Nimbus habla solo si lo tocás */
+    pintaLista();dias();wx()}
 
   /* ---- tiempo de la ciudad (los mismos datos que usa la app) ---- */
   function wx(){const j=TI;if(!j)return;$('wxT').textContent=Math.round(j.temp)+'°';$('wxTxt').textContent=(j.ahora&&(ES?(j.ahora.es||j.ahora.pt):(j.ahora.pt||j.ahora.es)))||'';
