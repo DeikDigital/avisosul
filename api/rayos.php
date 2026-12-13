@@ -32,7 +32,7 @@ if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'rayos
     $s = preg_replace('/[^a-z0-9]/', '', (string)($_GET['c'] ?? '')); $cc = null;
     if ($s !== '') foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $s) $cc = $c;
     $zona = $cc && in_array($cc['pais'], ['us', 'ca'], true) ? 'us' : (preg_replace('/[^a-z]/', '', (string)($_GET['z'] ?? '')) === 'us' ? 'us' : '');
-    if ($cc && in_array($cc['pais'], ['au', 'za'], true)) salir(['ok' => true, 'viejo' => false, 'sin_cobertura' => true, 'rayos' => [], 'total' => 0, 'ciudad' => null]);
+    if ($cc && in_array($cc['pais'], ['au', 'za', 'zm', 'zw', 'mw'], true)) salir(['ok' => true, 'viejo' => false, 'sin_cobertura' => true, 'rayos' => [], 'total' => 0, 'ciudad' => null]);
     $j = rayos_datos($zona); header('Cache-Control: public, max-age=60');
     if (!$j) salir(['ok' => false], 503);
     $viejo = time() - (int)($j['ultimo'] ?? 0) > 45 * 60;   // sin datos frescos: no mostrar rayos viejos como si fueran de ahora

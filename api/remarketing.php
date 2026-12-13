@@ -124,11 +124,11 @@ function rm_idioma($pais) { return $pais === 'br' ? 'pt' : (in_array($pais, ['ar
 function rm_marca($pais) { $i = rm_idioma($pais); return $i === 'pt' ? 'Aviso Sul' : ($i === 'en' ? 'Hail Ahead' : 'Alerta Sur'); }
 function rm_organismo($pais) {
     return ['br' => 'INMET', 'ar' => 'el SMN', 'uy' => 'el INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI', 'cl' => 'la DMC', 'pe' => 'el SENAMHI', 'ec' => 'el INAMHI',
-            'au' => 'the Bureau of Meteorology', 'us' => 'the National Weather Service', 'ca' => 'Environment Canada', 'za' => 'the South African Weather Service'][$pais] ?? 'the national weather service';
+            'au' => 'the Bureau of Meteorology', 'us' => 'the National Weather Service', 'ca' => 'Environment Canada', 'za' => 'the South African Weather Service', 'zm' => 'the Zambia Meteorological Department', 'zw' => 'the Meteorological Services Department', 'mw' => 'the Department of Climate Change and Meteorological Services'][$pais] ?? 'the national weather service';
 }
 function rm_emergencia($pais) {
     return ['br' => '193 (Bombeiros) ou 199 (Defesa Civil)', 'ar' => '911. Defensa Civil: 103. Bomberos: 100', 'uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)', 'cl' => '133 (Carabineros) o 132 (Bomberos)', 'pe' => '105 (Policía) o 116 (Bomberos)', 'ec' => '911',
-            'au' => '000', 'us' => '911', 'ca' => '911', 'za' => '10111 or 112 from a cell phone'][$pais] ?? '';
+            'au' => '000', 'us' => '911', 'ca' => '911', 'za' => '10111 or 112 from a cell phone', 'zm' => '991 (police) or 993 (fire)', 'zw' => '995 (police) or 112 from a cell phone', 'mw' => '997 (police) or 999 (fire)'][$pais] ?? '';
 }
 function rm_sin_cobro($pais) { return in_array($pais, ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) || (rm_idioma($pais) === 'en' && !mp_oferta('en')); }
 function rm_web($pais) { return rm_idioma($pais) === 'en' ? 'hailahead.com' : 'avisosul.com'; }
