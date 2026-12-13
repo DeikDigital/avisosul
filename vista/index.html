@@ -128,7 +128,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .wa svg{width:20px;height:20px}.wa small{font-weight:500;opacity:.85;font-size:12px}
 .hoja{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .hoja[hidden]{display:none}
-.tuto{width:100%;max-height:58vh;max-height:58dvh;border-radius:14px;background:#000;display:block;margin:4px 0 12px;aspect-ratio:390/664;object-fit:contain}.tutoB{width:30px;height:30px;border-radius:50%;flex:0 0 30px;align-self:center;font-weight:800;font-size:15px;background:rgba(233,241,255,.1);border:1px solid rgba(233,241,255,.18);color:#e9f1ff}.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
+.tuto{width:auto;margin-left:auto!important;margin-right:auto!important;height:auto;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:14px;background:#000;display:block;margin:4px 0 12px;aspect-ratio:390/664;object-fit:contain}.tutoB{width:30px;height:30px;border-radius:50%;flex:0 0 30px;align-self:center;font-weight:800;font-size:15px;background:rgba(233,241,255,.1);border:1px solid rgba(233,241,255,.18);color:#e9f1ff}.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
 @keyframes sube{from{transform:translateY(30px);opacity:0}}
 .hojaIn h3{margin:0 0 4px;font-size:20px}.hojaC>p{margin:0 0 10px;color:var(--bruma);font-size:13.5px}
 .hojaC{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}.hojaC>h3:first-child{padding-right:44px}
@@ -324,6 +324,15 @@ body.full .fresco{display:none}
 .waRow .wa.miedo{background:linear-gradient(135deg,#1fae5b,#e8772e);animation:pulso 1.8s infinite}
 @keyframes pulso{50%{box-shadow:0 0 0 7px rgba(255,138,60,.28)}}
 .gtx{display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--mut)}
+.iaH{display:flex;gap:10px;align-items:center;margin-bottom:10px;padding-right:34px}.iaH h3{margin:0}.iaH span{font-size:12.5px;color:var(--bruma)}.iaH b{color:#ffd27a}
+.iaL{display:flex;flex-direction:column;gap:8px;max-height:42vh;max-height:42dvh;overflow:auto;padding:2px 0 8px}
+.iaM{max-width:86%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.4;background:rgba(233,241,255,.08);border:1px solid var(--hair);align-self:flex-start;border-bottom-left-radius:4px}
+.iaM.iaYo{align-self:flex-end;background:#2b6fd6;border-color:#2b6fd6;border-radius:16px 16px 4px 16px}.iaM.er{border-color:#ff8a8a}.iaM.nota{font-size:12.5px;color:var(--bruma);background:none;border:0;padding:0 4px}
+.iaM button[data-pm]{display:block;margin-top:8px;padding:8px 12px;border-radius:12px;border:0;background:#ffd27a;color:#1a1300;font-weight:800}.iaPen{color:var(--bruma)}
+.iaOir{border:0;background:none;font-size:15px;padding:0 2px;cursor:pointer}
+.iaG[hidden]{display:none}.iaG{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.iaG button{padding:7px 11px;border-radius:999px;border:1px solid var(--hair);background:rgba(233,241,255,.06);color:inherit;font-size:13px}
+.iaF2{display:flex;gap:6px}.iaF2 input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid var(--hair);background:rgba(0,0,0,.25);color:inherit;font-size:16px}
+.iaF2 button{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:0;background:#2b6fd6;color:#fff;font-size:17px}.iaF2 #iaMic{background:rgba(233,241,255,.12)}.iaF2 #iaMic.on{background:#e74c3c}
 .toast{position:fixed;z-index:1100;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,420px);padding:11px 14px;border-radius:14px;background:#f4f6fc;color:#18203a;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -425,7 +434,7 @@ body.full .fresco{display:none}
   document.documentElement.lang=ES?'es':'pt';
   if(!ES)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(!ES)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
-  const WEB_EV=['vv_tuto','vv_tuto_ok','vv_clasica','vv_auto','vv_luna_on','vv_capas','vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
+  const WEB_EV=['vv_ia','vv_ia_preg','vv_tuto','vv_tuto_ok','vv_clasica','vv_auto','vv_luna_on','vv_capas','vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
   /* uso de la app (api/uso.php, PR 63): aperturas y funciones de la vista suelta; dentro de la app lo hace assets/medir.js */
   const usoV=x=>{try{if(PA)return;let i=localStorage.getItem('avisosul-uid');if(!/^[a-z0-9]{8,24}$/.test(i||'')){i=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);localStorage.setItem('avisosul-uid',i)}x.id=i;x.em=localStorage.getItem('avisosul-cuentaEmail')||'';x.pais=(C&&C.pais)||'br';x.c=(C&&C.slug)||'';const b=new Blob([JSON.stringify(x)],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/uso.php',b)))fetch('/api/uso.php',{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch(e){}};
   const usoF=n=>{try{const f=String(n).slice(0,24),k='avisosul-usoF-'+f,d=new Date().toISOString().slice(0,10);if(!/^[a-z0-9_]{2,24}$/.test(f)||localStorage.getItem(k)===d)return;localStorage.setItem(k,d);usoV({k:'f',f})}catch(e){}};
@@ -955,7 +964,36 @@ body.full .fresco{display:none}
       L2.insertAdjacentHTML('beforeend','<div class="bu mio">'+esc(b.textContent)+'<time>'+hh+'</time></div><div class="bu">'+esc(resp)+'<time>'+hh+'</time></div>')}}
   $('waBtn').onclick=()=>{if(!PA&&!CUENTA())regHoja();else waHoja()};
   /* botones dentro del globo de Nimbus */
-  $('globo').addEventListener('click',e=>{if(e.target.closest('[data-pm]'))premiumHoja('nimbus');else if(e.target.closest('[data-ia]')&&PA)PA.nimbus()});
+  $('globo').addEventListener('click',e=>{if(e.target.closest('[data-pm]'))premiumHoja('nimbus');else if(e.target.closest('[data-ia]'))iaHoja()});
+  /* Nimbus con IA (como en la clásica, assets/asistente.js): chat con /api/asistente.php, sugerencias, voz para preguntar y para escuchar.
+     Premium pregunta; Gratis ve el chat y al preguntar le ofrecemos Premium; sin cuenta, también. Solo si el servidor tiene el asistente encendido. */
+  let IA=null,IAH=[];
+  fetch('/api/asistente.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.activo){IA=j;$('nube').onclick=()=>iaHoja()}}).catch(()=>{});
+  const iaPantalla=()=>{const t=[];['#lado'].forEach(q=>{const e=document.querySelector(q);if(e){const x=(e.innerText||'').replace(/\s+/g,' ').trim();if(x)t.push(x.slice(0,2800))}});if(MODO==='gps')t.unshift(T('Usa su ubicación exacta (GPS).','Usa a localização exata (GPS).'));return t.join('\n').slice(0,3000)};
+  const iaSR=window.SpeechRecognition||window.webkitSpeechRecognition,iaTTS='speechSynthesis' in window;
+  function iaDecir(t){if(!iaTTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/[*_#]/g,''));u.lang=ES?'es-AR':'pt-BR';u.rate=1.03;u.pitch=1.12;speechSynthesis.speak(u)}catch(e){}}
+  function iaBur(html,quien){const l=$('iaL');if(!l)return null;const d=document.createElement('div');d.className='iaM '+(quien||'ia');d.innerHTML=html;l.appendChild(d);l.scrollTop=l.scrollHeight;return d}
+  function iaHoja(){medir('vv_ia');const fs=frasesNimbus(),pr=PLAN==='premium';
+    const sug=ES?['🧊 ¿Hay riesgo de granizo hoy?','🌧️ ¿Llueve a la tarde?','🚗 ¿Saco el auto?','🧥 ¿Qué ropa llevo mañana?']:['🧊 Tem risco de granizo hoje?','🌧️ Vai chover à tarde?','🚗 Tiro o carro?','🧥 Que roupa levo amanhã?'];
+    hoja('<div class="iaH"><img src="/assets/nube-asistente.webp?v=3" alt="" width="46" height="46"><div><h3>Nimbus</h3><span>'+T('Tu amigo del tiempo · con IA','Seu amigo do tempo · com IA')+(pr?'':' · <b>Premium</b>')+'</span></div></div>'+
+      '<div class="iaL" id="iaL"></div><div class="iaG" id="iaG">'+sug.map(x=>'<button type="button">'+esc(x)+'</button>').join('')+'</div>'+
+      '<form class="iaF2" id="iaFm"><input id="iaQ" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="'+T('Preguntale lo que quieras…','Pergunte o que quiser…')+'">'+(iaSR?'<button type="button" id="iaMic" aria-label="'+T('Preguntar con la voz','Perguntar com a voz')+'">🎤</button>':'')+'<button type="submit" aria-label="'+T('Enviar','Enviar')+'">➤</button></form>'+
+      '<span class="gtx">'+T('Responde una IA con los datos de la app. Puede equivocarse: los avisos oficiales mandan.','Quem responde é uma IA com os dados do app. Pode errar: os avisos oficiais valem mais.')+'</span>');
+    if(!IAH.length){iaBur(fs[0]);if(!pr)iaBur(T('Con Premium te respondo lo que quieras del tiempo, con tu ubicación y el radar en vivo. <button data-pm>Probalo 7 días gratis ›</button>','Com o Premium eu respondo o que quiser sobre o tempo, com sua localização e o radar ao vivo. <button data-pm>Teste 7 dias grátis ›</button>'))}
+    else IAH.forEach(h=>{iaBur(esc(h.q),'iaYo');iaBur(esc(h.a).replace(/\n/g,'<br>'))});
+    $('iaL').onclick=e=>{if(e.target.closest('[data-pm]'))premiumHoja('nimbus');const o=e.target.closest('[data-oir]');if(o)iaDecir(o.parentNode.dataset.t||'')};
+    $('iaG').onclick=e=>{const b=e.target.closest('button');if(b)iaPreguntar(b.textContent.replace(/^[^\p{L}¿¡]+/u,''))};
+    $('iaFm').onsubmit=e=>{e.preventDefault();const q=$('iaQ').value.trim();if(q){$('iaQ').value='';iaPreguntar(q)}};
+    if($('iaMic'))$('iaMic').onclick=()=>{try{const r=new iaSR();r.lang=ES?'es-AR':'pt-BR';r.interimResults=false;$('iaMic').classList.add('on');r.onresult=ev=>{const q=ev.results[0][0].transcript;if(q)iaPreguntar(q,true)};r.onend=()=>{const m=$('iaMic');if(m)m.classList.remove('on')};r.start()}catch(e){}}}
+  function iaPreguntar(q,voz){medir('vv_ia_preg');$('iaG').hidden=true;iaBur(esc(q),'iaYo');
+    if(PLAN!=='premium'){iaBur(T('Eso te lo respondo con Premium 💛 Probalo 7 días gratis y preguntame lo que quieras. <button data-pm>Probar Premium ›</button>','Isso eu respondo com o Premium 💛 Teste 7 dias grátis e pergunte o que quiser. <button data-pm>Testar Premium ›</button>'));return}
+    const pen=iaBur('<i class="iaPen">'+T('Pensando…','Pensando…')+'</i>');nimbus('iaFeliz');
+    fetch('/api/asistente.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:LS('avisosul-cuenta'),pregunta:q,c:C.slug,lang:ES?'es':'pt',pantalla:iaPantalla(),hist:IAH.slice(-3),ubic:MODO==='gps'&&P?{lat:+(+P.lat).toFixed(2),lon:+(+P.lon).toFixed(2)}:null})})
+      .then(r=>r.json()).then(j=>{if(pen)pen.remove();
+        if(!j.ok){const m={premium:T('El asistente es parte de Premium. Si ya pagaste, entrá con el mismo email de la compra.','O assistente faz parte do Premium. Se já pagou, entre com o mesmo e-mail da compra.'),sesion:T('Entrá con tu cuenta para usar el asistente.','Entre com a sua conta para usar o assistente.'),tope:T('Por hoy llegaste al tope de preguntas. Mañana seguimos.','Por hoje você chegou ao limite de perguntas. Amanhã seguimos.'),tope_dia:T('Hoy hay muchas preguntas. Probá más tarde.','Hoje tem muitas perguntas. Tente mais tarde.'),fuera_tema:T('Solo puedo ayudarte con el tiempo y la seguridad ante tormentas.','Só posso ajudar com o tempo e a segurança em tempestades.')}[j.error]||T('No pude responder ahora. Probá de nuevo en un rato.','Não consegui responder agora. Tente de novo daqui a pouco.');iaBur(m,'ia er');return}
+        IAH.push({q,a:j.respuesta});const d=iaBur(esc(j.respuesta).replace(/\n/g,'<br>')+(iaTTS?' <button type="button" class="iaOir" data-oir>🔊</button>':''));if(d)d.dataset.t=j.respuesta;
+        if(j.quedan!=null&&j.quedan<=3)iaBur(j.quedan===1?T('Te queda 1 pregunta hoy.','Você ainda tem 1 pergunta hoje.'):T('Te quedan ','Você ainda tem ')+j.quedan+T(' preguntas hoy.',' perguntas hoje.'),'ia nota');
+        if(voz)iaDecir(j.respuesta)}).catch(()=>{if(pen)pen.remove();iaBur(T('Sin conexión. Probá de nuevo.','Sem conexão. Tente de novo.'),'ia er')})}
 
   /* ---- celular: WhatsApp y pronóstico van fuera del panel (el vidrio del panel encierra lo fijo) ---- */
   function colocar(){const d=escritorio(),w=$('waRow'),pr=$('pron'),a=$('acc');if(d){if(w.parentNode!==$('lado')){$('lugar').after(a);a.after(w);w.after(pr)}}else if(w.parentNode===$('lado')){document.querySelector('.app').append(a,w,pr)}}
@@ -1238,12 +1276,12 @@ body.full .fresco{display:none}
   setTimeout(luna,1500);setInterval(luna,10*60*1000);
   /* ?auto=1 (desde la vista clásica: "Dónde guardar el auto") abre la lista de techos */
   if(new URLSearchParams(location.search).get('auto')==='1')setTimeout(()=>{medir('vv_auto');techoHoja()},2500);
-  /* tutorial de la vista nueva: una vez, al abrir (video de ~12 s: dónde tocar, Premium y cómo volver a la clásica) */
-  function tutoHoja(){medir('vv_tuto');const v=ES?'/vista/tutorial-es.mp4?v=2':'/vista/tutorial-pt.mp4?v=2';
+  /* tutorial de la vista nueva: una vez, al abrir. Imagen animada (WebP) en bucle, como un GIF: arranca sola, sin botones del reproductor (Deik 13/12) */
+  function tutoHoja(){medir('vv_tuto');const v=ES?'/vista/tutorial-es.webp?v=3':'/vista/tutorial-pt.webp?v=3';
     hoja('<h3>'+T('👋 Esta es la vista nueva','👋 Esta é a visão nova')+'</h3><p>'+T('En 12 segundos: dónde tocar, qué suma Premium y cómo volver a la vista clásica.','Em 12 segundos: onde tocar, o que o Premium soma e como voltar à visão clássica.')+'</p>'+
-      '<video class="tuto" src="'+v+'" poster="'+v.replace('.mp4','.jpg')+'" autoplay muted playsinline controls preload="auto"></video>'+
+      '<img class="tuto" src="'+v+'" alt="'+T('Cómo se usa la vista en vivo','Como usar a visão ao vivo')+'" width="390" height="664" decoding="async">'+
       '<button class="cta" id="tutoOk">'+T('¡Listo, a usarla!','Pronto, vamos usar!')+'</button><span class="gtx">'+T('Lo volvés a ver desde la ayuda: el botón ? de arriba.','Você vê de novo no botão ? de cima.')+'</span>');
-    const visto=()=>LS('vista-tuto','1');$('tutoOk').onclick=()=>{visto();medir('vv_tuto_ok');$('hoja').hidden=true};document.querySelector('#hojaIn video.tuto').onended=visto;document.querySelector('#hojaIn [data-x]').addEventListener('click',visto)}
+    const visto=()=>LS('vista-tuto','1');$('tutoOk').onclick=()=>{visto();medir('vv_tuto_ok');$('hoja').hidden=true};document.querySelector('#hojaIn [data-x]').addEventListener('click',visto)}
   $('tuto').onclick=tutoHoja;
   if(LS('vista-tuto')!=='1'&&!new URLSearchParams(location.search).get('luna')&&!new URLSearchParams(location.search).get('auto')&&new URLSearchParams(location.search).get('src')!=='compartir')setTimeout(()=>{if(!$('hoja').hidden)return;tutoHoja()},3500);
 }
