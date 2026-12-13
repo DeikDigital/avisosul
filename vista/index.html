@@ -270,7 +270,7 @@ body.full .fresco{display:none}
 .acc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .acc button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 8px;border-radius:12px;border:1px solid var(--hair);background:rgba(14,21,40,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12px;line-height:1.15;text-align:left}
 .acc button span{font-size:16px;flex:none}.acc button b{font-weight:650}
-.acc button.alto{border-color:rgba(255,138,60,.8);background:rgba(255,138,60,.22);animation:late 1.6s infinite}
+.acc button.alto{border-color:rgba(255,138,60,.8);background:rgba(255,138,60,.22);animation:pulso 1.8s infinite}
 .tam{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.tam button{padding:10px 4px;border-radius:12px;border:1px solid var(--hair);background:rgba(233,241,248,.05);font-size:12.5px;font-weight:650;text-align:center}.tam button em{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
 .tam button.on{border-color:#7fb2ff;background:rgba(79,134,255,.25)}
 .techo{display:flex;flex-direction:column;gap:8px;margin-top:10px}.techo .it{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--hair);background:rgba(233,241,248,.04)}
@@ -296,6 +296,15 @@ body.full .fresco{display:none}
 .dhM{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.dhM b{font-size:32px;font-weight:700}.dhM s{text-decoration:none;font-size:32px;color:var(--mut)}.dhM em{font-style:normal;font-size:28px}
 .dhM span{margin-left:auto;font-size:13.5px;color:#9fd6ff;text-align:right}.dhM span b{font-size:13.5px;color:var(--hielo)}
 #dhS .ax{font-size:10.5px;fill:#8d97ba}#dhS .tl{font-size:12.5px;font-weight:700;fill:#cfd8f0}
+.of h3{font-size:21px}.ofM{margin:4px 0 8px;padding:9px 11px;border-radius:12px;background:rgba(255,138,60,.16);border:1px solid rgba(255,138,60,.5);font-size:13.5px;color:#ffd9b8}
+.ofS{margin:0 0 8px;font-size:13px;color:var(--bruma)}.ofS b{color:var(--hielo)}
+.ofL{display:flex;flex-direction:column;gap:7px;margin:8px 0}.ofL>div{display:flex;gap:10px;align-items:flex-start}.ofL span{font-size:20px;width:26px;text-align:center}.ofL b{display:block;font-size:14px}.ofL small{color:var(--bruma);font-size:12px}
+.ofP{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin:10px 0 4px}.ofP:empty{display:none}.ofA,.ofB{padding:10px 12px;border-radius:14px;border:1px solid var(--hair);background:rgba(233,241,248,.04)}
+.ofA small,.ofB small{display:block;font-size:11.5px;color:var(--mut)}.ofA s{font-size:17px;color:var(--mut)}.ofB{border-color:var(--amber);background:rgba(255,201,74,.1)}.ofB b{color:var(--amber)}.ofB strong{display:block;font-size:22px}.ofB em{font-style:normal;font-size:12px;color:var(--bruma)}
+.ofD{margin:8px 0 0;font-size:12.5px;color:var(--bruma)}
+.of .cta{position:sticky;bottom:0;box-shadow:0 -10px 20px #131c35}
+.waRow .wa.miedo{background:linear-gradient(135deg,#1fae5b,#e8772e);animation:pulso 1.8s infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 7px rgba(255,138,60,.28)}}
 .gtx{display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--mut)}
 .toast{position:fixed;z-index:1100;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,420px);padding:11px 14px;border-radius:14px;background:#f4f6fc;color:#18203a;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast[hidden]{display:none}
@@ -543,7 +552,8 @@ body.full .fresco{display:none}
     if(riesgo().rayo&&g.n===0)x=T('Sin señales de granizo en las próximas 24 h','Sem sinais de granizo nas próximas 24 h');
     $('gzX').innerHTML=x;$('gzX').hidden=!x;$('gzh').style.borderColor=g.n>=1?col+'99':'';
     $('aAu').classList.toggle('alto',g.n>=2||riesgo().n>=2)}
-  function pinta(){if(!C)return;const r=riesgo();gzPinta();reloj();$('riesgo').hidden=!r.rayo;$('riesgo').className='riesgo'+(r.n?' n'+r.n:'');$('rSem').textContent=r.ico;$('rNv').textContent=r.nv;$('rTit').textContent=r.tit;$('rSub').textContent=r.sub;
+  function pinta(){if(!C)return;const r=riesgo();gzPinta();reloj();$('riesgo').hidden=!r.rayo;
+    {const g=gzNivel(),miedo=g.n>=2||r.n>=2;$('waTx').textContent=miedo?T('Avisame a tiempo','Me avise a tempo'):T('Dame aviso','Me avise');$('waBtn').classList.toggle('miedo',miedo);if(miedo&&PLAN&&PLAN!=='premium')muestra(r,g)}$('riesgo').className='riesgo'+(r.n?' n'+r.n:'');$('rSem').textContent=r.ico;$('rNv').textContent=r.nv;$('rTit').textContent=r.tit;$('rSub').textContent=r.sub;
     nimbus();ubicar();fi=0;globo(frasesNimbus()[0]+(r.n>=2&&PA?'<button data-ia>'+T('Preguntale a Nimbus ›','Pergunte ao Nimbus ›')+'</button>':''),r.n>=3);pintaLista();dias();wx()}
 
   /* ---- tiempo de la ciudad (los mismos datos que usa la app) ---- */
@@ -686,7 +696,7 @@ body.full .fresco{display:none}
   function ponerPlan(p){const antes=PLAN;PLAN=p;document.querySelectorAll('.pr').forEach(x=>x.style.display=p==='premium'?'none':'');
     $('anual').hidden=p==='premium';anual();if(p!=='premium'&&MODO!=='ciudad')modo('ciudad');if(antes!==p&&P)pinta()}
   function anual(){const pr=PA?PA.prueba():true;$('anT').textContent=pr?T('Premium anual: 7 días gratis','Premium anual: 7 dias grátis'):T('Pasate a Premium anual','Assine o Premium anual');
-    $('anS').textContent=T('Te sigo por GPS, cuido 10 lugares y te aviso por WhatsApp','Te sigo pelo GPS, cuido de 10 lugares e aviso no WhatsApp');$('anB').textContent=pr?T('Probar gratis','Testar grátis'):T('Ver plan','Ver plano')}
+    $('anS').textContent=T('🔒 GPS que te sigue · aviso a 5 km · WhatsApp · informe para el seguro','🔒 GPS que te segue · aviso a 5 km · WhatsApp · relatório para o seguro');$('anB').textContent=pr?T('Probar gratis','Testar grátis'):T('Ver plan','Ver plano')}
   $('anual').onclick=()=>premiumHoja('banner');
   function detectarPlan(){if(PA){ponerPlan(PA.prem()?'premium':'gratis');setInterval(()=>{const p=PA.prem()?'premium':'gratis';if(p!==PLAN)ponerPlan(p);else if(p!=='premium')anual()},4000);return Promise.resolve()}
     const h=+LS('avisosul-planHasta')||0;if(LS('avisosul-plan')==='premium'&&(!h||h>Date.now())){ponerPlan('premium');return Promise.resolve()}   // lo que ya sabe la app (también Premium por código)
@@ -697,8 +707,27 @@ body.full .fresco{display:none}
   const hoja=h=>{$('hojaIn').classList.remove('ancha');$('hojaIn').innerHTML='<button class="x" data-x aria-label="'+T('Cerrar','Fechar')+'">×</button>'+h;$('hoja').hidden=false};
   $('hoja').onclick=e=>{if(e.target===$('hoja')||e.target.closest('[data-x]'))$('hoja').hidden=true};
   /* Premium: abre la hoja de la app con el plan anual elegido (y los 7 días gratis donde están) */
-  function premiumHoja(m){medir('vv_pm_'+m);$('hoja').hidden=true;if(PA){PA.premium();return}
-    toast(T('Esto es de Premium. Te llevo al plan anual…','Isso é do Premium. Vou te levar ao plano anual…'),2500);setTimeout(()=>location.href='/app/?plan=anual',1600)}
+  /* precios reales de /api/precios.php (los mismos de /admin/ → Precios y ofertas) */
+  let PRE=null;function precios(){if(PRE||!C)return Promise.resolve(PRE);return conTope('/api/precios.php?c='+encodeURIComponent(C.slug),{},6000).then(r=>r.json()).then(j=>{if(j&&j.ok)PRE=j;return PRE}).catch(()=>null)}
+  function irPremium(m){medir('vv_pm_ir');$('hoja').hidden=true;if(PA){PA.premium();return}location.href='/app/?plan=anual'}
+  function premiumHoja(m){medir('vv_pm_'+m);const pr=PA?PA.prueba():true,g=gzNivel(),r=riesgo(),miedo=g.n>=2||r.n>=2,vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=24*60);
+    const L=[['📍',T('GPS que te sigue','GPS que te segue'),T('El aviso es para donde estás, no para toda la ciudad.','O aviso é para onde você está, não para a cidade toda.')],
+      ['⚡',T('Aviso a 5 km','Aviso a 5 km'),T('Te escribo cuando la tormenta está por llegar a tu punto.','Escrevo quando a tempestade está para chegar no seu ponto.')],
+      ['💬',T('Avisos por WhatsApp','Avisos pelo WhatsApp'),T('Te llegan aunque no tengas la app abierta.','Chegam mesmo com o app fechado.')],
+      ['🧾',T('Informe para el seguro','Relatório para o seguro'),T('Rayos, avisos y reportes del día, con código verificable.','Raios, avisos e relatos do dia, com código verificável.')],
+      ['⭐',T('Hasta 10 lugares','Até 10 lugares'),T('Tu casa, el campo, el auto o la casa de tu mamá.','Sua casa, o sítio, o carro ou a casa da sua mãe.')]];
+    hoja('<div class="of"><h3>'+(miedo?T('Que la tormenta no te agarre desprevenido','Que a tempestade não te pegue desprevenido'):T('Premium anual','Premium anual'))+'</h3>'+
+      (miedo?'<p class="ofM">'+(g.n>=2?T('Hoy hay riesgo de granizo ','Hoje tem risco de granizo ')+GZ[g.n].toLowerCase():esc(r.tit))+T('. Con Premium te aviso por WhatsApp antes de que llegue.','. Com o Premium eu aviso pelo WhatsApp antes de chegar.')+'</p>':'')+
+      (vg.length>=5?'<p class="ofS">🧊 <b>'+vg.length+'</b>'+T(' vecinos reportaron granizo cerca en las últimas 24 h',' vizinhos relataram granizo perto nas últimas 24 h')+'</p>':'')+
+      '<div class="ofL">'+L.map(x=>'<div><span>'+x[0]+'</span><div><b>🔒 '+x[1]+'</b><small>'+x[2]+'</small></div></div>').join('')+'</div>'+
+      '<div class="ofP" id="ofP"></div>'+
+      '<p class="ofD">'+T('Arreglar un parabrisas o la chapa después de un granizo cuesta mucho más que un año de Premium.','Consertar um para-brisa ou a lataria depois de um granizo custa muito mais que um ano de Premium.')+'</p>'+
+      '<button class="cta prem" id="ofGo">'+(pr?T('Empezar mis 7 días gratis','Começar meus 7 dias grátis'):T('Quiero Premium anual','Quero o Premium anual'))+'</button>'+
+      '<span class="gtx">'+(pr?T('Plan anual ya elegido. Cancelás cuando quieras antes de que termine la prueba.','Plano anual já escolhido. Cancele quando quiser antes do fim do teste.'):T('Plan anual ya elegido.','Plano anual já escolhido.'))+'</span></div>');
+    $('ofGo').onclick=()=>irPremium(m);
+    precios().then(p=>{if(!p||!$('ofP'))return;const pa=C.pais==='ar'?'ar':C.pais==='br'?'br':'us',a=p[pa]&&p[pa].anual,me=p[pa]&&p[pa].mensal;if(!a||!me)return;
+      const doce=me.precio*12,ah=Math.round((1-a.precio/doce)*100),fdoce=pa==='ar'?'$ '+Math.round(doce).toLocaleString('es-AR'):pa==='br'?'R$ '+doce.toFixed(2).replace('.',','):'US$ '+doce.toFixed(2);
+      $('ofP').innerHTML='<div class="ofA"><small>'+T('Mensual × 12','Mensal × 12')+'</small><s>'+fdoce+'</s></div><div class="ofB"><small>'+T('Anual','Anual')+(ah>0?' · <b>'+T('ahorrás ','economiza ')+ah+'%</b>':'')+'</small><strong>'+esc(a.fprecio)+'</strong>'+(a.fmes?'<em>'+T('= ','= ')+esc(a.fmes)+T(' por mes',' por mês')+'</em>':'')+'</div>'})}
   const TIPOS=[['granizo','Granizo','Granizo'],['raios','Tormentas y rayos','Tempestades e raios'],['chuva','Lluvia fuerte','Chuva forte'],['vento','Viento fuerte','Vento forte'],['calor','Calor extremo','Calor extremo'],['frio','Frío y heladas','Frio e geada'],['neve','Nieve','Neve']];
   /* las preferencias son las mismas de Ajustes de la app (valen para notificaciones y WhatsApp) */
   function cfg(){if(PA){try{return PA.prefs()}catch(e){}}if(!CFG){try{CFG=JSON.parse(LS('vista-wa')||'null')}catch(e){}CFG=CFG||{f:['granizo','raios','chuva','vento'],km:20,n:2,noche:true}}return CFG}
@@ -721,6 +750,10 @@ body.full .fresco{display:none}
     if($('waAg'))$('waAg').onclick=()=>{guarda();waAgendar(c)};
     if($('waPm'))$('waPm').onclick=()=>{guarda();premiumHoja('wa')};
     $('waVer').onclick=waChat}
+  function muestra(r,g){const k='vista-muestra',hoy=hoyC();if(LS(k)===hoy||!$('hoja').hidden)return;LS(k,hoy);medir('vv_muestra');
+    setTimeout(()=>{if(!$('hoja').hidden)return;const lugar=MODO==='ciudad'?C.nombre:P.nombre,txt=r.n>=2?'⛈️ Aviso Sul · '+r.nv+'\n'+r.tit+'.\n'+r.sub:T('🧊 Aviso Sul · Granizo\nHoy hay riesgo de granizo ','🧊 Aviso Sul · Granizo\nHoje tem risco de granizo ')+GZ[g.n].toLowerCase()+T(' en ',' em ')+lugar+(g.hr?T(', más probable cerca de las ',', mais provável perto das ')+hm(g.hr).slice(0,2)+' h':'')+T('.\nGuardá el auto bajo techo.','.\nGuarde o carro na garagem.');
+      hoja('<h3>🔔 '+T('Este aviso te lo daría Premium','Este aviso o Premium te daria')+'</h3><p>'+T('Así te llega por WhatsApp, a tu punto exacto, aunque no tengas la app abierta:','Assim chega pelo WhatsApp, no seu ponto exato, mesmo com o app fechado:')+'</p><div class="wz"><div class="wzL"><div class="bu">'+esc(txt)+'<time>'+horaC()+'</time></div></div></div>'+
+        '<button class="cta prem" id="muGo">'+T('Seguilo 7 días gratis','Acompanhe 7 dias grátis')+'</button><span class="gtx">'+T('Es una muestra con los datos de ahora.','É uma amostra com os dados de agora.')+'</span>');$('muGo').onclick=()=>premiumHoja('muestra')},2500)}
   /* agendar el WhatsApp desde la vista: el mismo /api/whatsapp.php y las mismas claves que Ajustes de la app */
   const PH={ar:'351 555-1234',uy:'099 123 456',py:'0981 123456',bo:'71234567'};
   function waForm(){return '<div class="waF"><p class="lab">'+T('Tu WhatsApp (con código de área)','Seu WhatsApp (com DDD)')+'</p><input type="tel" id="waTelV" inputmode="tel" autocomplete="tel" placeholder="'+(PH[C.pais]||'(45) 99999-9999')+'" aria-label="WhatsApp">'+
