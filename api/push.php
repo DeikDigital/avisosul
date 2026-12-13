@@ -41,6 +41,7 @@ const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
 /* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
 /* luna: [tipo 'llena'|'nueva', id del evento] si la luna llena o nueva cae a menos de 12 h de esta noche, si no null */
 const SINODICO = 29.530588853;
+const NOVEDAD_ID = 'vista-2026-12';
 function luna_evento($t) {
     $e = fmod(($t / 86400 + 2440587.5 - 2451550.1) / SINODICO, 1); if ($e < 0) $e += 1;
     foreach (['nueva' => 0.0, 'llena' => 0.5] as $tipo => $fase) {
@@ -162,6 +163,8 @@ if (PHP_SAPI === 'cli') {
     $ia = json_decode(@file_get_contents(dir_privado() . '/anthropic.json') ?: '{}', true) ?: [];
     $nimbusOn = !empty($ia['api_key']) && !empty($ia['activo']);
     $lunaCfg = json_decode(@file_get_contents(dir_privado() . '/luna.json') ?: '{}', true) ?: [];
+    $novCfg = json_decode(@file_get_contents(dir_privado() . '/novedad.json') ?: '{}', true) ?: [];
+    $novOn = (($novCfg['activo'] ?? true) && time() < strtotime('2026-12-21 03:00 UTC')) || ($prueba && in_array('--novedad-ahora', $argv ?? [], true));
     $lunaOn = ($lunaCfg['activo'] ?? true) || ($prueba && in_array('--luna-ahora', $argv ?? [], true));
     $inestable = function ($slug) use ($avisos, $rayos, $ahora) {
         if ($avisos($slug) || $rayos($slug) >= rayo_min(RAYO_KM)) return true;
@@ -171,7 +174,7 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $argv, &$env, &$mal, &$borr) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
@@ -271,16 +274,30 @@ if (PHP_SAPI === 'cli') {
                 $slug = ($s['slugs'] ?? [])[0] ?? ''; $nom = $ciud[$slug]['nombre'] ?? ''; $en = ($s['lang'] ?? '') === 'en';
                 $msg = $ev[0] === 'llena'
                     ? ($en ? ['title' => '🌕 Full moon tonight', 'body' => 'Step outside and look east after sunset' . ($nom ? " in $nom" : '') . '. Tap to see the moon in Aviso Sul.']
-                        : ($es ? ['title' => '🌕 Esta noche hay luna llena', 'body' => 'Salí a mirarla: aparece por el este cuando se pone el sol' . ($nom ? " en $nom" : '') . '. Tocá para ver la luna en Aviso Sul.']
+                        : ($es ? ['title' => '🌕 Esta noche hay luna llena', 'body' => 'Salí a mirarla: aparece por el este cuando se pone el sol' . ($nom ? " en $nom" : '') . '. Tocá para ver la luna en Alerta Sur.']
                                : ['title' => '🌕 Hoje tem lua cheia', 'body' => 'Saia para olhar: ela nasce no leste quando o sol se põe' . ($nom ? " em $nom" : '') . '. Toque para ver a lua no Aviso Sul.']))
                     : ($en ? ['title' => '🌑 New moon: a night for stars', 'body' => 'The sky is at its darkest. Away from city lights you can see the Milky Way. Tap to see the moon in Aviso Sul.']
-                        : ($es ? ['title' => '🌑 Luna nueva: noche de estrellas', 'body' => 'El cielo está bien oscuro. Lejos de las luces se ve la Vía Láctea. Tocá para ver la luna en Aviso Sul.']
+                        : ($es ? ['title' => '🌑 Luna nueva: noche de estrellas', 'body' => 'El cielo está bien oscuro. Lejos de las luces se ve la Vía Láctea. Tocá para ver la luna en Alerta Sur.']
                                : ['title' => '🌑 Lua nova: noite de estrelas', 'body' => 'O céu está bem escuro. Longe das luzes dá para ver a Via Láctea. Toque para ver a lua no Aviso Sul.']));
                 $msg += ['url' => '/vista/?c=' . rawurlencode($slug) . '&luna=1', 'tag' => 'luna-' . $ev[1]];
                 $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 6 * 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['env']['luna-' . $ev[1]] = $ahora; $env++; } else $mal++;
+            }
+            /* novedad (13/12/2026, pedido de Deik): "conocé la vista en vivo", una sola vez por suscripción (campo 'nov', no en env que se borra),
+               de 10 a 21 h del teléfono y hasta el 20/12. No va a Hail Ahead (la vista no está en inglés). Apagar: datos_privados/novedad.json {"activo":false} */
+            if ($novOn && empty($s['_borrar']) && !$calla && $n < 3 && ($s['lang'] ?? '') !== 'en' && ($s['nov'] ?? '') !== NOVEDAD_ID
+                && (($hLoc >= 10 && $hLoc <= 21) || ($prueba && in_array('--novedad-ahora', $argv ?? [], true)))) {
+                $slug = ($s['slugs'] ?? [])[0] ?? ''; $esN = ($s['lang'] ?? '') === 'es';
+                $marca = $esN ? 'Alerta Sur' : 'Aviso Sul';
+                $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla: hay un video de 1 minuto.']
+                            : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver: tem um vídeo de 1 minuto.'];
+                $msg += ['url' => ($slug ? '/' . rawurlencode($slug) . '/' : '/app/') . '?vista=1', 'tag' => NOVEDAD_ID];
+                $code = $prueba ? 201 : push_enviar($s['sub'], $msg, 12 * 3600);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']} | {$msg['url']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
+                elseif ($code >= 200 && $code < 300) { $s['nov'] = NOVEDAD_ID; $env++; } else $mal++;
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
