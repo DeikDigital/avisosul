@@ -119,15 +119,18 @@ function mail_cupo() {
     return ['usados' => $usados, 'limite' => $lim, 'reserva' => $res, 'masivo' => max(0, $lim - $res - $usados),
             'ult_error' => $l['error'] ?? null];
 }
-function mail_masivo_ok() {
-    // con Brevo cargado, los masivos usan su cupo diario y frenan con 20 libres; después, el de Hostinger con su reserva
+function mail_masivo_ok($recupero = false) {
+    // con Brevo cargado, los masivos usan su cupo diario y frenan con 20 libres; después, el de Hostinger con su reserva.
+    // Deik 13/12: los recuperos de pago (mail_abandono, $recupero = true) tienen además una reserva propia del día
+    // ('reserva_recupero' en brevo.json, 30 por defecto) que los demás masivos no pueden usar.
     $fb = dir_privado() . '/brevo.json'; $b = file_exists($fb) ? (json_decode(file_get_contents($fb), true) ?: []) : [];
     if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa'])) {
         $u = json_decode((string)@file_get_contents(dir_privado() . '/brevo_uso.json'), true) ?: [];
         $n = (($u['dia'] ?? '') === gmdate('Y-m-d')) ? (int)($u['n'] ?? 0) : 0;
         $nm = (($u['mes'] ?? '') === brevo_ciclo()) ? (int)($u['nm'] ?? 0) : 0;
         [$td, $tm] = brevo_topes();
-        if ($n < $td - 20 && $nm < $tm - 50) return true;
+        $res = $recupero ? 0 : max(0, (int)($b['reserva_recupero'] ?? 30));
+        if ($n < $td - 20 - $res && $nm < $tm - 50) return true;
     }
     return mail_cupo()['masivo'] > 0;
 }
