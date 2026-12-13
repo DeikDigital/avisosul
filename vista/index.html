@@ -1202,7 +1202,7 @@ body.full .fresco{display:none}
   Promise.all([fetch('/ciudades.json').then(r=>r.json()),rayos(),lluvia(),pronostico()]).then(([l])=>{TODAS=l.filter(c=>!c.solo_sala);
     /* la ciudad es la misma que eligió en la app (avisosul-c); suelta, también */
     const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('avisosul-c')||LS('vista-ciudad');
-    CIU=TODAS.filter(c=>['ar','br','uy','py','bo'].indexOf(c.pais)>=0||c.slug===s);
+    CIU=TODAS.filter(c=>['ar','br','uy','py','bo','cl'].indexOf(c.pais)>=0||c.slug===s);
     C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];capasDefecto(C.lat);if(COMP&&!PA&&!sessionStorage.getItem('vv-comp')){sessionStorage.setItem('vv-comp','1');medir('vv_visita_comp')}
     detectarPlan().then(()=>{elegir(C.slug);
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */

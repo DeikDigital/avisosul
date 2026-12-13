@@ -44,10 +44,23 @@ function bv_campana($pais) {   // la de mayor descuento de ese país (o de todos
 }
 function bv_fecha($iso) { $p = explode('-', $iso); return count($p) === 3 ? ((int)$p[2] . '/' . (int)$p[1]) : $iso; }
 
+/* Chile (13/12/2026): mismos mails que Uruguay, Paraguay y Bolivia, con tú en lugar de vos. */
+function bv_tu($t) {
+    static $d = ['Tenés' => 'Tienes', 'tenés' => 'tienes', 'hacé' => 'haz', 'Elegí' => 'Elige', 'elegí' => 'elige', 'Activá' => 'Activa', 'activá' => 'activa',
+        'enterás' => 'enteras', 'Sumá' => 'Suma', 'sumá' => 'suma', 'trabajás' => 'trabajas', 'Entrá' => 'Entra', 'entrá' => 'entra', 'mirá' => 'mira', 'Mirá' => 'Mira',
+        'reportalo' => 'repórtalo', 'llamá' => 'llama', 'Probalo' => 'Pruébalo', 'cancelás' => 'cancelas', 'pagás' => 'pagas', 'Miralo' => 'Míralo',
+        'Activalo' => 'Actívalo', 'preferís' => 'prefieres', 'querés' => 'quieres', 'Podés' => 'Puedes', 'podés' => 'puedes', 'Usá' => 'Usa', 'usá' => 'usa',
+        'Tocá' => 'Toca', 'tocá' => 'toca', 'Revisá' => 'Revisa', 'revisá' => 'revisa', 'recibís' => 'recibes', 'vos' => 'ti', 'acá' => 'aquí', 'Acá' => 'Aquí'];
+    return preg_replace_callback('/(?<![\p{L}])(' . implode('|', array_keys($d)) . ')(?![\p{L}])/u', fn($m) => $d[$m[1]], $t);
+}
 function bv_mail($paso, $pais, $em) {
+    $r = bv_mail0($paso, $pais, $em);
+    return $pais === 'cl' ? [bv_tu($r[0]), bv_tu($r[1])] : $r;
+}
+function bv_mail0($paso, $pais, $em) {
     $baja = bv_link_baja($em);
-    if (in_array($pais, ['uy', 'py', 'bo'], true)) {   // Uruguay, Paraguay y Bolivia (7/12/2026): sin cobro todavía, Premium gratis por tiempo limitado
-        $org = ['uy' => 'INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI'][$pais]; $tel = ['uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)'][$pais];
+    if (in_array($pais, ['uy', 'py', 'bo', 'cl'], true)) {   // Chile desde el 13/12. Uruguay, Paraguay y Bolivia (7/12/2026): sin cobro todavía, Premium gratis por tiempo limitado
+        $org = ['uy' => 'INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI', 'cl' => 'la Dirección Meteorológica de Chile y SENAPRED'][$pais]; $tel = ['uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)', 'cl' => '133 (Carabineros), 132 (Bomberos) o 131 (Ambulancia)'][$pais];
         $pie = "\n\n—\nAlerta Sur · avisosul.com\nTe escribimos porque creaste una cuenta. Si no querés recibir más estos mails: $baja";
         if ($paso === 0) return ['Tu cuenta de Alerta Sur está lista: 3 pasos de 1 minuto',
 "Hola,
@@ -256,10 +269,10 @@ foreach ($cuentas as $em => $c) {
         if (in_array($paso, $hechos, true) || $ahora - $creado < $seg) continue;
         if ($paso === 2 && bv_premium($em)) { $hechos[] = 2; break; }   // ya es Premium: no le vendemos
         $pais = bv_pais($c['ajustes'] ?? []);
-        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'en', 'us', 'au', 'ca', 'za'], true)) break;
-        if (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true) && $creado < 1797003000) break;   // inglés: solo cuentas nuevas desde el 11/12/2026 (las viejas no reciben 3 mails seguidos)   // otro país (p. ej. Chile, solo sala): sin mails
+        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'cl', 'en', 'us', 'au', 'ca', 'za'], true)) break;
+        if (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true) && $creado < 1797003000) break;   // inglés: solo cuentas nuevas desde el 11/12/2026 (las viejas no reciben 3 mails seguidos)   // otro país: sin mails
         [$as, $tx] = bv_mail($paso, $pais, $em);
-        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo'], true) ? 'Alerta Sur' : ($pais === 'br' ? 'Aviso Sul' : 'Hail Ahead'));
+        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo', 'cl'], true) ? 'Alerta Sur' : ($pais === 'br' ? 'Aviso Sul' : 'Hail Ahead'));
         if ($ok) { $hechos[] = $paso; $env++; }
         break;   // un mail por cuenta por vuelta
     }
