@@ -788,6 +788,7 @@ if ($acao === 'oferta_mail') {   // oferta del anual AR por mail: {config:{activ
 }
 if ($acao === 'mail_abandono') {   // "plan tormenta próxima": quién recibiría qué ahora, enviados y textos de ejemplo (no manda nada)
     require_once __DIR__ . '/mail_abandono.php';
+    if (!empty($e['datos'])) salir(ab_datos_correr(!empty($e['enviar'])));   // {datos:true}: los que dejaron sus datos en Hotmart, sin esperar 7 días; {datos:true,enviar:true} manda (Deik 13/12)
     salir(ab_vista());
 }
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)

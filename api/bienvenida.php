@@ -28,6 +28,7 @@ function bv_valor($v) { return is_string($v) ? trim($v, "\" \t\n") : ''; }
 /* País e idioma de la cuenta: por la ciudad elegida; si no hay ciudad, por el idioma de la app. */
 function bv_pais($aj) {
     static $ciu = null;
+    if (!empty($aj['_pais']) && is_string($aj['_pais'])) return $aj['_pais'];   // país forzado (p. ej. el que cargó en Hotmart, sin cuenta)
     if ($ciu === null) { $ciu = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) ?: []) as $x) $ciu[$x['slug']] = $x['pais']; }
     $c = bv_valor($aj['c'] ?? ''); if ($c && isset($ciu[$c])) return $ciu[$c];
     $l = bv_valor($aj['lang'] ?? ''); return $l === 'es' ? 'ar' : ($l === 'en' ? 'en' : 'br');
