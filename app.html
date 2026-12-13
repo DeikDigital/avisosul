@@ -2967,7 +2967,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     window.__VV={lang:function(){return root.getAttribute('data-lang')==='es'?'es':'pt'},ciudad:function(){return cid},prem:esPremium,
       prueba:function(){var t=document.getElementById('pmoTr');return !!(t&&!t.hidden)},
       premium:function(){var a=document.querySelector('#pmo .pmp [data-p="anual"]');if(a)a.click();bloqueo()},
-      medir:function(n){var ok=['vv_clasica','vv_pm_banner','vv_pm_gps','vv_pm_buscar','vv_pm_wa','vv_pm_wa_chat','vv_pm_nimbus','vv_modo_gps','vv_modo_buscar','vv_wa','vv_wa_agendar','vv_lugar','vv_pron','vv_solo','vv_comp','vv_comp_foto','vv_comp_video','vv_comp_ok','vv_wa_ok','vv_rep','vv_rep_granizo','vv_rep_chuva','vv_rep_alagamento','vv_auto','vv_dia'];if(ok.indexOf(n)>=0&&window.medir)window.medir(n)},
+      medir:function(n){var ok=['vv_clasica','vv_pm_banner','vv_pm_gps','vv_pm_buscar','vv_pm_wa','vv_pm_wa_chat','vv_pm_nimbus','vv_modo_gps','vv_modo_buscar','vv_wa','vv_wa_agendar','vv_lugar','vv_pron','vv_solo','vv_comp','vv_comp_foto','vv_comp_video','vv_comp_ok','vv_wa_ok','vv_rep','vv_rep_granizo','vv_rep_chuva','vv_rep_alagamento','vv_auto','vv_dia','vv_muestra','vv_pm_muestra','vv_pm_ir'];if(ok.indexOf(n)>=0&&window.medir)window.medir(n)},
       lugares:function(){return LUG.filter(function(u){return u&&u.g})},
       lugar:function(n,lat,lon){if(LUG.length>=(esPremium()?10:1))return false;LUG.push({id:String(Date.now()),n:String(n||L2('Mi lugar','Meu lugar')).slice(0,40),g:[Math.round(lat*1e4)/1e4,Math.round(lon*1e4)/1e4]});lugGuardar();safe(lugPintar);safe(llCargar);safe(function(){pushSuscribir(true)});return true},
       prefs:function(){var p=avPrefs();return{f:p.f.slice(),km:p.km,n:p.n,noche:p.noche}},

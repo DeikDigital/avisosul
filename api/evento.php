@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     salir(['ok' => true, 'pixel' => $m['pixel'] ?? null]);
 }
 $e = entrada(); $ev = (string)($e['e'] ?? ''); $pa = strtolower((string)($e['pais'] ?? '')); if (!preg_match('/^[a-z]{2}$/', $pa)) $pa = 'br';   // ar, br, py, uy, us, au…
-$VV = ['vv_abrir', 'vv_clasica', 'vv_pm_banner', 'vv_pm_gps', 'vv_pm_buscar', 'vv_pm_wa', 'vv_pm_wa_chat', 'vv_pm_nimbus', 'vv_modo_gps', 'vv_modo_buscar', 'vv_wa', 'vv_wa_agendar', 'vv_lugar', 'vv_pron', 'vv_solo', 'vv_comp', 'vv_comp_foto', 'vv_comp_video', 'vv_comp_ok', 'vv_wa_ok', 'vv_rep', 'vv_rep_granizo', 'vv_rep_chuva', 'vv_rep_alagamento', 'vv_auto', 'vv_dia'];   // vista en vivo (13/12/2026)
+$VV = ['vv_abrir', 'vv_clasica', 'vv_pm_banner', 'vv_pm_gps', 'vv_pm_buscar', 'vv_pm_wa', 'vv_pm_wa_chat', 'vv_pm_nimbus', 'vv_modo_gps', 'vv_modo_buscar', 'vv_wa', 'vv_wa_agendar', 'vv_lugar', 'vv_pron', 'vv_solo', 'vv_comp', 'vv_comp_foto', 'vv_comp_video', 'vv_comp_ok', 'vv_wa_ok', 'vv_rep', 'vv_rep_granizo', 'vv_rep_chuva', 'vv_rep_alagamento', 'vv_auto', 'vv_dia', 'vv_muestra', 'vv_pm_muestra', 'vv_pm_ir'];   // vista en vivo (13/12/2026)
 if (!in_array($ev, PASOS, true) && !in_array($ev, $VV, true)) salir(['ok' => false], 400);
 $dia = (new DateTime('now', new DateTimeZone('America/Argentina/Cordoba')))->format('Y-m-d');
 con_archivo('embudo.json', function ($d) use ($dia, $ev, $pa) {
