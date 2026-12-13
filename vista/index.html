@@ -118,7 +118,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .buscar{margin-top:8px}.buscar[hidden]{display:none}
 .buscar input{width:100%;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--hair);background:#0f1830;color:var(--hielo);font:inherit;font-size:16px}
 .res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.res button{padding:6px 10px;border-radius:999px;background:rgba(233,241,248,.07);font-size:13px}
-.res button.lg{background:rgba(255,179,33,.14);color:#ffd27a}
+.res button small{opacity:.6;font-size:11.5px;margin-left:2px}.res button.geo{text-align:left}.res button.lg{background:rgba(255,179,33,.14);color:#ffd27a}
 .ayuda{font-size:12px;color:var(--mut);margin:6px 2px 0}
 .waRow{order:2;display:flex;gap:8px;margin-top:12px}.waRow .wa{flex:1;margin-top:0;order:0}.waRow .sh{order:1;white-space:nowrap}
 .sh{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:14px;background:rgba(233,241,248,.1);border:1px solid rgba(233,241,248,.22);color:#fff;font-weight:700;font-size:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.sh svg{width:18px;height:18px}
@@ -291,6 +291,7 @@ body.full .fresco{display:none}
 .techo .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(127,178,255,.18)}
 .techo b{display:block;font-size:14.5px}.techo small{color:var(--bruma);font-size:12px}.techo .km{font-weight:750;font-size:14px}
 .techo .bt{grid-column:1/-1;display:flex;gap:6px}.techo .bt a,.techo .bt button{flex:1;display:flex;align-items:center;justify-content:center;height:38px;border-radius:11px;background:rgba(233,241,248,.07);border:1px solid var(--hair);color:var(--hielo);font-size:13px;font-weight:650;text-decoration:none}
+.techo .vecT{font-style:normal;color:#ffd27a}.techo .tMarca{margin-top:4px;background:rgba(255,179,33,.14);color:#ffd27a;border:1px solid rgba(255,179,33,.45)}.tTipo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tTipo button{display:flex;align-items:center;gap:2px;padding:10px;border-radius:12px;border:1px solid var(--hair);background:rgba(233,241,248,.05);font-size:18px;color:var(--hielo);text-align:left}.tTipo button small{font-size:13px;margin-left:4px}.tTipo button.on{border-color:#ffb321;background:rgba(255,179,33,.14)}.campo{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--hair);background:rgba(233,241,248,.06);color:var(--hielo);padding:0 12px;font-size:15px;margin-bottom:4px}
 .techo .bt a.ir{flex:2;background:#a9d0f5;color:#10203a;border-color:#a9d0f5}
 .etqT{padding:3px 6px;border-radius:8px;background:#a9d0f5;color:#10203a;font-size:15px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.4);transform:translate(-50%,-50%);display:inline-block}
 .etqV{font-size:17px;transform:translate(-50%,-50%);display:inline-block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
@@ -418,7 +419,7 @@ body.full .fresco{display:none}
   document.documentElement.lang=ES?'es':'pt';
   if(!ES)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(!ES)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
-  const WEB_EV=['registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
+  const WEB_EV=['vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
   const medir=n=>{try{if(PA)PA.medir(n);else if(WEB_EV.includes(n))fetch('/api/evento.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:n,pais:(C&&C.pais)||'br'})}).catch(()=>{})}catch(e){}};
   const COMP=/[?&]src=compartir\b/.test(location.search),CUENTA=()=>LS('avisosul-cuenta');
   function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms||5000)}
@@ -549,7 +550,7 @@ body.full .fresco{display:none}
   /* riesgo de granizo de las próximas 24 h: el pronóstico de 3 modelos (ECMWF IFS, AIFS y GFS), subido por granizo en vivo o aviso oficial de granizo */
   const GZC=['#6fe3c1','#ffc94a','#ff8a3c','#ff4d5e'];
   function hace(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?T('recién','agora'):m<60?T('hace ','há ')+m+' min':T('hace ','há ')+Math.round(m/60)+' h'}
-  function gzNivel(){const i=paso(),pr=PR&&PR.ciudades[C.slug];let n=-1,hr=null;
+  function gzNivel(){if(C.virtual)return{n:TI&&TI.gz!=null?TI.gz:-1,hr:null,por:'pron',ag:null};const i=paso(),pr=PR&&PR.ciudades[C.slug];let n=-1,hr=null;
     if(pr)for(let k=i;k<=i+8&&k<pr.g.length;k++){const v=pr.g[k];if(v!=='-'&&+v>n){n=+v;hr=PR.pasos[k]}}
     let por='pron';const cr=cerca(),gv=cr&&cr.gv;if(gv&&gv.n>=2){const v=Math.min(3,gv.n>=3?3:2);if(v>=n){n=v;por='vivo'}}
     const ag=avisos().filter(a=>/granizo/i.test((a.titulo_es||'')+(a.titulo_pt||'')));const o={amarillo:1,naranja:2,rojo:3};ag.forEach(a=>{const v=o[a.nivel]||1;if(v>n){n=v;por='aviso'}});
@@ -558,7 +559,7 @@ body.full .fresco{display:none}
     $('gzN').textContent=g.n<0?'–':GZ[n];$('gzN').style.color=g.n<0?'':col;
     $('gzB').innerHTML=[0,1,2,3].map(k=>'<i style="'+(g.n>=0&&k<=n?'background:'+col:'')+'"></i>').join('');
     $('gzL').innerHTML=GZ.map((t,k)=>'<span class="'+(g.n>=0&&k===n?'on':'')+'">'+t+'</span>').join('');
-    $('gzF').innerHTML=PR?'<i></i>'+T('Pronóstico · 3 modelos · ','Previsão · 3 modelos · ')+hace(PR.t):'<i class="v"></i>'+T('Sin pronóstico por ahora','Sem previsão por enquanto');
+    $('gzF').innerHTML=C.virtual?'<i></i>'+T('Open-Meteo · sin avisos oficiales','Open-Meteo · sem avisos oficiais'):PR?'<i></i>'+T('Pronóstico · 3 modelos · ','Previsão · 3 modelos · ')+hace(PR.t):'<i class="v"></i>'+T('Sin pronóstico por ahora','Sem previsão por enquanto');
     /* una línea: el aviso oficial con su hora, o la hora más probable, o lo que reportan los vecinos */
     const a=avisos().slice().sort((x,y)=>({rojo:3,naranja:2,amarillo:1}[y.nivel]||0)-({rojo:3,naranja:2,amarillo:1}[x.nivel]||0))[0],org=AVF?String(AVF).split(/[ ,(]/)[0]:(C.pais==='br'?'INMET':C.pais==='ar'?'SMN':''),vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=180);
     let x='';
@@ -591,7 +592,18 @@ body.full .fresco{display:none}
     return l}
   function pintaHoras(){if(!TI)return;const l=horasHoy();
     $('horas').innerHTML=l.length?l.map((x,k)=>'<div><small>'+(k?p2(x.h)+' h':T('Ahora','Agora'))+'</small><em>'+esc(noche(x.i,x.h))+'</em><b class="num">'+(x.t!=null?Math.round(x.t)+'°':'')+'</b><span class="'+(x.p>=60||x.mm>=2?'al':'')+'">'+(x.p!=null?x.p+'% 💧':x.mm!=null?(x.mm>0?x.mm+' mm':'–')+' 💧':'')+'</span></div>').join(''):'<p class="gtx" style="margin:6px 0">'+T('Sin horas por ahora.','Sem horas por enquanto.')+'</p>'}
-  function tiempo(){TI=null;DJ('datos/'+C.slug+'_tiempo.json').then(j=>{TI=j;if(!j)return;wx();pintaHoras();dias()}).catch(()=>{});
+  /* pronóstico de cualquier punto del mundo (Open-Meteo, desde el navegador), con la misma forma que datos/<ciudad>_tiempo.json */
+  const WMO=[[[95,96,99],'⛈️','tormenta','Tormenta','Tempestade'],[[65,67,82],'🌧️','lluvia','Lluvia fuerte','Chuva forte'],[[61,63,66,80,81],'🌧️','lluvia','Lluvia','Chuva'],[[51,53,55,56,57],'🌦️','llovizna','Llovizna','Garoa'],[[71,73,75,77,85,86],'🌨️','nieve','Nieve','Neve'],[[45,48],'🌫️','niebla','Niebla','Neblina'],[[3],'☁️','nube','Nublado','Nublado'],[[2],'⛅','solnube','Parcialmente nublado','Parcialmente nublado'],[[1],'🌤️','solnube','Mayormente despejado','Predomínio de sol'],[[0],'☀️','sol','Despejado','Céu limpo']];
+  const wmo=c=>WMO.find(x=>x[0].indexOf(c)>=0)||WMO[6];
+  function puntoTI(c){const u='https://api.open-meteo.com/v1/forecast?latitude='+c.lat.toFixed(3)+'&longitude='+c.lon.toFixed(3)+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=7';
+    return conTope(u,{},12000).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{c.tz=j.timezone;const h=j.hourly,d=j.daily,w=wmo(j.current.weather_code),ahora=new Date().toLocaleString('sv-SE',{timeZone:j.timezone}).slice(0,13).replace(' ','T');
+      const h7=h.time.map((t,i)=>[t.slice(0,13),h.precipitation_probability[i],h.temperature_2m[i]==null?null:Math.round(h.temperature_2m[i]),wmo(h.weather_code[i])[1],Math.round((h.precipitation[i]||0)*10)/10]).filter(x=>x[0]>=ahora);
+      /* granizo en 24 h según el código del modelo: 99 tormenta con granizo fuerte, 96 con granizo, 95 tormenta */
+      let gz=0,gzH=null;h7.slice(0,24).forEach((x,i)=>{const c=h.weather_code[h.time.indexOf(x[0]+':00')],v=c===99?2:c===96?1:0;if(v>gz){gz=v;gzH=x[0]}});
+      return{gz:gz,gzH:gzH,actualizado:new Date().toISOString(),fuente:'Open-Meteo',temp:j.current.temperature_2m,humedad:Math.round(j.current.relative_humidity_2m),viento_kmh:Math.round(j.current.wind_speed_10m),
+        ahora:{es:w[3],pt:w[4],ico:w[1]},h7:h7,horas:[],dias:d.time.map((f,i)=>({f:f,k:wmo(d.weather_code[i])[2],mx:Math.round(d.temperature_2m_max[i]),mn:Math.round(d.temperature_2m_min[i]),mm:Math.round((d.precipitation_sum[i]||0)*10)/10}))}})}
+  function tiempo(){TI=null;if(C.virtual){const c=C;AV=[];AVF='';puntoTI(c).then(j=>{if(C!==c)return;TI=j;wx();pintaHoras();dias();pinta()}).catch(()=>{});return}
+    DJ('datos/'+C.slug+'_tiempo.json').then(j=>{TI=j;if(!j)return;wx();pintaHoras();dias()}).catch(()=>{});
     DJ('datos/'+C.slug+'.json').then(j=>{AV=j&&j.avisos||[];AVF=j&&j.fuente||'';pinta()}).catch(()=>{})}
 
   /* ---- próximos días: 7 días de MET Norway (temperaturas e ícono) + granizo, lluvia y viento del pronóstico propio ---- */
@@ -667,7 +679,7 @@ body.full .fresco{display:none}
       if(MODO==='ciudad')g.push(L.circle(ll,{radius:7000,color:'#ffd27a',weight:1.2,dashArray:'3 5',opacity:.7,fill:false,interactive:false}))}
     else if(mu){g.push(L.geoJSON(mu,{interactive:false,style:{color:'#ffd27a',weight:2.6,opacity:1,fillColor:'#ffb321',fillOpacity:.16}}));etq='<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(C.nombre)+' · '+T('límite oficial','limite oficial')}
     else if(MODO==='ciudad'){const pob=POB[C.slug];g.push(L.circle(ll,{radius:pob?Math.max(4,Math.min(16,.3*Math.sqrt(pob)))*1000:8000,color:'#ffd27a',weight:2.2,dashArray:'7 5',fillColor:'#ffb321',fillOpacity:.16,interactive:false}));etq='<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(C.nombre)+' · '+T('área aproximada','área aproximada')}
-    else{g.push(L.circle(ll,{radius:Math.max(P.prec||60,cf.km*1000*.12),color:'#4f86ff',weight:1.5,fillColor:'#4f86ff',fillOpacity:.13,interactive:false}));etq=MODO==='gps'?'<b>'+T('Tu aviso te sigue','Seu aviso te segue')+'</b> · GPS · '+cf.km+' km':'<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(P.nombre||'')+' · '+cf.km+' km'}
+    else{g.push(L.circle(ll,{radius:Math.max(P.prec||60,cf.km*1000*.12),color:'#4f86ff',weight:1.5,fillColor:'#4f86ff',fillOpacity:.13,interactive:false}));etq=MODO==='gps'?'<b>'+T('Tu aviso te sigue','Seu aviso te segue')+'</b> · GPS · '+cf.km+' km':(C&&C.virtual?'<b>'+esc(P.nombre||'')+'</b> · '+T('pronóstico del punto','previsão do ponto'):'<b>'+T('Tu aviso','Seu aviso')+'</b> · '+esc(P.nombre||'')+' · '+cf.km+' km')}
     g.push(L.marker(ll,{icon:L.divIcon({className:'',html:MODO==='ciudad'&&!prem?'<div class="pt"></div>':'<div class="yo'+(MODO==='gps'?' gp':'')+'"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}));
     if(etq){const m=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="cob'+(prem?' pm':'')+'">'+etq+'</div>',iconSize:[0,0],iconAnchor:[0,-16]}),interactive:!prem,keyboard:false,zIndexOffset:2000});if(!prem)m.on('click',()=>premiumHoja('mapa'));g.push(m)}
     capaYo=L.layerGroup(g).addTo(map)}
@@ -681,13 +693,15 @@ body.full .fresco{display:none}
   function elegir(s){C=CIU.filter(c=>c.slug===s)[0]||CIU[0];LS('vista-ciudad',C.slug);modo('ciudad')}
   /* el pronóstico y los avisos salen de la ciudad con datos más cercana al punto */
   function ponerP(lat,lon,nombre,extra){P=Object.assign({lat:lat,lon:lon,nombre:nombre},extra||{});const c0=C;
-    if(MODO!=='ciudad'){let m=1e9;CIU.forEach(c=>{const d=km(lat,lon,c.lat,c.lon);if(d<m){m=d;C=c}})}
+    if(MODO!=='ciudad'){let m=1e9;CIU.forEach(c=>{const d=km(lat,lon,c.lat,c.lon);if(d<m){m=d;C=c}});
+      /* lejos de nuestras ciudades (otro país, otro continente): pronóstico del punto mismo, sin avisos oficiales ni granizo propio */
+      if(m>80)C=(c0&&c0.virtual&&c0.lat===lat&&c0.lon===lon)?c0:{slug:'',nombre:nombre,lat:lat,lon:lon,pais:(extra&&extra.cc)||'',virtual:true}}
     $('ciudadN').textContent=MODO==='ciudad'?C.nombre:P.nombre;if(RY)LL=llegada(lat,lon,RY.tormentas);yo();contornos();
     if(C!==c0||!TI){AV=[];tiempo()}else pinta();capas();nombres();clearTimeout(ponerP.v);ponerP.v=setTimeout(vecinos,400)}
   function modo(m){if(m!=='ciudad'&&PLAN!=='premium'){premiumHoja(m);return}if(m!==MODO)medir('vv_modo_'+m);MODO=m;clearInterval(gpsT);if(GEO!=null){try{navigator.geolocation.clearWatch(GEO)}catch(e){}GEO=null}
     document.querySelectorAll('#modos button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-m')===m||(m==='punto'&&b.getAttribute('data-m')==='buscar')));
     $('buscar').hidden=!(m==='buscar'||m==='punto');
-    if(m==='ciudad'){ponerP(C.lat,C.lon,C.nombre);sitio()}
+    if(m==='ciudad'){if(C.virtual)C=CIU.find(c=>c.slug===LS('vista-ciudad'))||CIU.find(c=>c.slug===LS('avisosul-c'))||CIU[0];ponerP(C.lat,C.lon,C.nombre);sitio()}
     else if(m==='gps')gps();
     else{misLugares();if(P)lugInfo()}}
   /* Premium: ubicación precisa que te sigue mientras la vista está abierta */
@@ -699,16 +713,28 @@ body.full .fresco{display:none}
   function lugInfo(){if(!P)return;const pv=SEL.prov?SEL.prov.properties.n:'',ps=SEL.pais?PAIS[SEL.pais.properties.n]||SEL.pais.properties.n:'',zona=[pv,ps].filter(Boolean).join(', ');
     if(MODO==='gps'&&!P.t)return;
     let h=MODO==='gps'?'<i class="vivo"></i><b>'+T('Te sigo por GPS','Te sigo pelo GPS')+'</b> · ±'+P.prec+' m':MODO==='ciudad'?'<b>'+esc(C.nombre)+'</b>':'<b>'+esc(P.nombre)+'</b>';
-    h+=(zona?' · '+esc(zona):'')+(MODO!=='ciudad'?T(' · datos de ',' · dados de ')+esc(C.nombre):'');
+    h+=(zona?' · '+esc(zona):'')+(MODO!=='ciudad'?(C.virtual?T(' · pronóstico de este punto',' · previsão deste ponto'):T(' · datos de ',' · dados de ')+esc(C.nombre)):'');
     if(MODO==='punto'&&P.nombre&&!P.guardado)h+='<button id="guarda">★ '+T('Guardar en Mis lugares','Salvar em Meus lugares')+'</button>';$('lugInfo').innerHTML=h}
   /* buscador y Mis lugares (hasta 10, como en Premium) */
   const sinTilde=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const misL=()=>{if(PA){try{return PA.lugares().map(u=>({n:u.n,lat:u.g[0],lon:u.g[1]}))}catch(e){}}try{return JSON.parse(LS('vista-lugares')||'[]')}catch(e){return[]}};
-  function misLugares(){const q=sinTilde($('q').value.trim());
-    if(q){$('res').innerHTML=TODAS.filter(c=>sinTilde(c.nombre).indexOf(q)>=0).slice(0,8).map(c=>'<button data-la="'+c.lat+'" data-lo="'+c.lon+'" data-n="'+esc(c.nombre)+'">'+esc(c.nombre)+'</button>').join('')||'<span class="ayuda">'+T('No encontré ese lugar. Tocá el mapa para marcarlo.','Não encontrei esse lugar. Toque no mapa para marcá-lo.')+'</span>';return}
+  /* buscador: primero nuestras ciudades (al instante) y después cualquier lugar del mundo (OpenStreetMap, por nuestro servidor) */
+  const sinCiudad=q=>q.replace(/^(ciudad|cidade|municipio|city)( autonoma)? de /,'');
+  const bLug=(c,d,cl)=>'<button'+(cl?' class="'+cl+'"':'')+' data-la="'+c.lat+'" data-lo="'+c.lon+'" data-n="'+esc(c.nombre)+'"'+(c.cc?' data-cc="'+esc(c.cc)+'"':'')+'>'+esc(c.nombre)+(d?' <small>'+esc(d)+'</small>':'')+'</button>';
+  function geoBusca(q){const u='/api/lugares.php?lang='+(ES?'es':'pt')+'&q='+encodeURIComponent(q);
+    return conTope(u,{},8000).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;return j.lugares}).catch(()=>
+      conTope('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q),{},8000).then(r=>r.json()).then(j=>(j.features||[]).map(x=>{const p=x.properties||{},c=x.geometry.coordinates;return{n:p.name||p.city,d:[p.city,p.state,p.country].filter((v,i,a)=>v&&v!==p.name&&a.indexOf(v)===i).join(', '),la:c[1],lo:c[0],cc:(p.countrycode||'').toLowerCase()}}).filter(x=>x.n)))}
+  function misLugares(){const q0=$('q').value.trim(),q=sinTilde(q0),q2=sinCiudad(q);clearTimeout(misLugares.t);
+    if(q){const loc=TODAS.filter(c=>{const n=sinTilde(c.nombre);return n.indexOf(q)>=0||(q2.length>1&&n.indexOf(q2)>=0)}).slice(0,6);
+      const pinta=(geo,est)=>{if(sinTilde($('q').value.trim())!==q)return;
+        const g=(geo||[]).filter(x=>!loc.some(c=>km(c.lat,c.lon,x.la,x.lo)<8)).map(x=>bLug({nombre:x.n,lat:x.la,lon:x.lo,cc:x.cc},x.d,'geo'));
+        $('res').innerHTML=loc.map(c=>bLug(c)).join('')+g.join('')+(est?'<span class="ayuda">'+est+'</span>':'')};
+      pinta(null,q.length>1?T('Buscando en todo el mundo…','Procurando no mundo todo…'):'');
+      if(q.length>1)misLugares.t=setTimeout(()=>geoBusca(q0).then(l=>pinta(l,l.length||loc.length?'':T('No encontré ese lugar. Probá con otro nombre o tocá el mapa para marcarlo.','Não encontrei esse lugar. Tente outro nome ou toque no mapa para marcá-lo.'))).catch(()=>pinta(null,loc.length?'':T('No pude buscar ahora. Tocá el mapa para marcar el lugar.','Não consegui procurar agora. Toque no mapa para marcar o lugar.'))),350);
+      return}
     const l=misL();$('res').innerHTML=l.length?l.map(x=>'<button class="lg" data-la="'+x.lat+'" data-lo="'+x.lon+'" data-n="'+esc(x.n)+'">★ '+esc(x.n)+'</button>').join(''):''}
   $('q').oninput=misLugares;
-  $('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODO='punto';ponerP(+b.dataset.la,+b.dataset.lo,b.dataset.n,{guardado:b.classList.contains('lg')});sitio();$('q').value='';misLugares()};
+  $('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('geo'))medir('vv_buscar_mundo');MODO='punto';ponerP(+b.dataset.la,+b.dataset.lo,b.dataset.n,{guardado:b.classList.contains('lg'),cc:b.dataset.cc||''});sitio();$('q').value='';misLugares()};
   /* guardar: va a Mis lugares de la app (hasta 10 con Premium), así también llegan los avisos de ese punto */
   $('lugInfo').onclick=e=>{if(e.target.id!=='guarda')return;const nom=($('q').value.trim()||P.nombre).slice(0,40);let ok=true;
     if(PA)ok=PA.lugar(nom,P.lat,P.lon);else{const l=misL().filter(x=>x.n!==nom);l.unshift({n:nom,lat:P.lat,lon:P.lon});LS('vista-lugares',JSON.stringify(l.slice(0,10)))}
@@ -1003,22 +1029,44 @@ body.full .fresco{display:none}
   /* con tiempo máximo: el celular nunca se queda esperando */
   const conTope=(u,o,ms)=>{const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),ms);return fetch(u,Object.assign({},o||{},ac?{signal:ac.signal}:{})).finally(()=>clearTimeout(t))};
   const TNOM=t=>({mall:T('Shopping','Shopping'),fuel:T('Estación de servicio','Posto de combustível'),park:T('Estacionamiento cubierto','Estacionamento coberto')}[t]);
-  function techos(lat,lon){const k='vista-techo2-'+lat.toFixed(2)+','+lon.toFixed(2);try{const c=JSON.parse(sessionStorage.getItem(k)||'null');if(c)return Promise.resolve(c)}catch(e){}
-    const arma=l=>{const vis={},out=[];l.map(x=>({tipo:x.t,n:x.n||TNOM(x.t),lat:x.la,lon:x.lo,km:km(lat,lon,x.la,x.lo)})).sort((a,b)=>a.km-b.km).forEach(x=>{const kk=x.n+'|'+x.tipo;if(vis[kk]!=null&&x.km-vis[kk]<.3)return;vis[kk]=x.km;out.push(x)});const r=out.slice(0,12);try{sessionStorage.setItem(k,JSON.stringify(r))}catch(e){}return r};
-    /* 1) nuestro servidor (guarda los techos de cada zona); 2) si no responde, Overpass directo; 3) si nada, aviso */
-    return conTope('/api/techos.php?lat='+lat.toFixed(4)+'&lon='+lon.toFixed(4),{},15000).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;return arma(j.lugares)}).catch(()=>{
-      const q='[out:json][timeout:10];(nwr["amenity"="fuel"](around:4000,'+lat+','+lon+');nwr["shop"="mall"](around:6000,'+lat+','+lon+');nwr["amenity"="parking"]["parking"~"multi-storey|underground"](around:5000,'+lat+','+lon+');nwr["amenity"="parking"]["covered"="yes"](around:5000,'+lat+','+lon+'););out center tags 80;';
-      return conTope(OVP[0],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},10000).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>arma((j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);return la==null?null:{t:t.shop==='mall'?'mall':t.amenity==='fuel'?'fuel':'park',n:t.name||t.brand||'',la:la,lo:lo}}).filter(Boolean)))})}
+  const TECHADO=/cochera|garage|garaje|subsuelo|subterr|cubiert|coberto|techad|edificio|torre|shopping/i;
+  function techos(lat,lon,fresco){const k='vista-techo3-'+lat.toFixed(2)+','+lon.toFixed(2);if(!fresco)try{const c=JSON.parse(sessionStorage.getItem(k)||'null');if(c)return Promise.resolve(c)}catch(e){}
+    const arma=l=>{const vis={},out=[];l.map(x=>({tipo:x.t==='otro'?'park':x.t,n:x.n||(x.vec?T('Techo marcado por vecinos','Cobertura marcada por vizinhos'):TNOM(x.t)),lat:x.la,lon:x.lo,km:km(lat,lon,x.la,x.lo),vec:x.vec||0})).sort((a,b)=>a.km-b.km).forEach(x=>{const kk=x.n+'|'+x.tipo;if(vis[kk]!=null&&x.km-vis[kk]<.3)return;vis[kk]=x.km;out.push(x)});const r=out.slice(0,12);if(r.length)try{sessionStorage.setItem(k,JSON.stringify(r))}catch(e){}return r};
+    /* 1) nuestro servidor (techos guardados por zona + los que marcaron los vecinos); 2) Photon directo; 3) Overpass. Overpass suele estar saturado. */
+    const photon=()=>Promise.all([['fuel','amenity:fuel',5],['mall','shop:mall',7],['park','amenity:parking',6]].map(([t,tag,r])=>conTope('https://photon.komoot.io/reverse?lat='+lat.toFixed(4)+'&lon='+lon.toFixed(4)+'&radius='+r+'&limit=50&osm_tag='+tag,{},8000).then(x=>x.json()).then(j=>(j.features||[]).filter(f=>t!=='park'||TECHADO.test(f.properties.name||'')).map(f=>({t:t,n:f.properties.name||'',la:f.geometry.coordinates[1],lo:f.geometry.coordinates[0]}))).catch(()=>null)))
+      .then(ls=>{if(ls.every(x=>x===null))throw 0;return [].concat(...ls.filter(Boolean))});
+    const ovp=()=>{const q='[out:json][timeout:10];(nwr["amenity"="fuel"](around:4000,'+lat+','+lon+');nwr["shop"="mall"](around:6000,'+lat+','+lon+');nwr["amenity"="parking"]["parking"~"multi-storey|underground"](around:5000,'+lat+','+lon+');nwr["amenity"="parking"]["covered"="yes"](around:5000,'+lat+','+lon+'););out center tags 80;';
+      return conTope(OVP[0],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},9000).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>arma((j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);return la==null?null:{t:t.shop==='mall'?'mall':t.amenity==='fuel'?'fuel':'park',n:t.name||t.brand||'',la:la,lo:lo}}).filter(Boolean)))};
+    return conTope('/api/techos.php?lat='+lat.toFixed(4)+'&lon='+lon.toFixed(4)+(fresco?'&t='+Date.now():''),{},10000).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;return j.osm===false?photon().then(p=>arma(j.lugares.concat(p)),()=>arma(j.lugares)):arma(j.lugares)}).catch(()=>photon().then(arma).catch(ovp))}
   const TICO={fuel:'⛽',mall:'🛍️',park:'🅿️'};
-  function techoHoja(){medir('vv_auto');hoja('<h3>🚗 '+T('Dónde guardar el auto','Onde guardar o carro')+'</h3><p>'+T('Techos cerca de donde estás: estaciones de servicio, shoppings y cocheras cubiertas.','Coberturas perto de você: postos, shoppings e estacionamentos cobertos.')+'</p><div class="techo" id="tch"><span class="gtx">'+T('Buscando techos cerca…','Procurando coberturas perto…')+'</span></div>');
-    dondeEstoy().then(g=>{const pt=g||[P.lat,P.lon];return techos(pt[0],pt[1]).then(l=>{if(!$('tch'))return;
-      if(!l.length){$('tch').innerHTML='<span class="gtx">'+T('No encontré techos cargados en el mapa cerca de acá.','Não encontrei coberturas no mapa perto daqui.')+'</span>';return}
+  const marcaB=()=>'<button class="cta tMarca" id="tchM">📍 '+T('Marcar un techo donde estoy','Marcar uma cobertura onde estou')+'</button><span class="gtx">'+T('¿Conocés una cochera o un techo que no está en la lista? Marcalo y les sirve a todos los vecinos.','Conhece uma garagem ou cobertura que não está na lista? Marque e ajude todos os vizinhos.')+'</span>';
+  function techoHoja(fresco){if(fresco!==true){fresco=false;medir('vv_auto')}hoja('<h3>🚗 '+T('Dónde guardar el auto','Onde guardar o carro')+'</h3><p>'+T('Techos cerca de donde estás: estaciones de servicio, shoppings y cocheras cubiertas.','Coberturas perto de você: postos, shoppings e estacionamentos cobertos.')+'</p><div class="techo" id="tch"><span class="gtx">'+T('Buscando techos cerca…','Procurando coberturas perto…')+'</span></div>');
+    /* tope: pase lo que pase, a los 25 s la hoja deja de "buscar" */
+    let listo=false;const err=()=>{if(listo||!$('tch'))return;listo=true;$('tch').innerHTML='<span class="gtx">'+T('No pude buscar techos ahora (el mapa de OpenStreetMap no respondió). Probá de nuevo en un rato.','Não consegui procurar coberturas agora (o mapa do OpenStreetMap não respondeu). Tente de novo daqui a pouco.')+'</span><button class="cta" id="tchR">'+T('Probar de nuevo','Tentar de novo')+'</button>'+marcaB()};setTimeout(err,25000);
+    dondeEstoy().then(g=>{const pt=g||[P.lat,P.lon];return techos(pt[0],pt[1],fresco).then(l=>{if(listo||!$('tch'))return;listo=true;
+      if(!l.length){$('tch').innerHTML='<span class="gtx">'+T('No encontré techos cargados en el mapa cerca de acá.','Não encontrei coberturas no mapa perto daqui.')+'</span>'+marcaB();return}
       $('tch').innerHTML=l.map((x,i)=>{const kmTx=x.km<1?Math.round(x.km*1000/10)*10+' m':x.km.toFixed(1).replace('.',',')+' km',min=Math.max(1,Math.round(x.km*1.35/30*60));
-        return '<div class="it"><div class="ic">'+TICO[x.tipo]+'</div><div><b>'+esc(x.n)+'</b><small>~'+min+T(' min en auto',' min de carro')+' · '+({fuel:T('Estación de servicio','Posto'),mall:'Shopping',park:T('Cochera cubierta','Estacionamento coberto')}[x.tipo])+'</small></div><span class="km">'+kmTx+'</span>'+
+        return '<div class="it"><div class="ic">'+TICO[x.tipo]+'</div><div><b>'+esc(x.n)+'</b><small>~'+min+T(' min en auto',' min de carro')+' · '+({fuel:T('Estación de servicio','Posto'),mall:'Shopping',park:T('Cochera cubierta','Estacionamento coberto')}[x.tipo])+(x.vec?' · <i class="vecT">👥 '+T('marcado por vecinos','marcado por vizinhos')+'</i>':'')+'</small></div><span class="km">'+kmTx+'</span>'+
         (i<3?'<div class="bt"><a class="ir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&travelmode=driving">'+T('Cómo llegar','Como chegar')+'</a><a target="_blank" rel="noopener" href="https://waze.com/ul?ll='+x.lat.toFixed(5)+','+x.lon.toFixed(5)+'&navigate=yes">Waze</a><button data-v="'+i+'">'+T('Ver','Ver')+'</button></div>':'')+'</div>'}).join('')+
-        '<span class="gtx">'+T('En la estación, preguntá si podés dejarlo bajo el techo y no tapes los surtidores. Datos: © colaboradores de OpenStreetMap.','No posto, pergunte se pode deixar sob a cobertura e não bloqueie as bombas. Dados: © colaboradores do OpenStreetMap.')+'</span>';
+        '<span class="gtx">'+T('En la estación, preguntá si podés dejarlo bajo el techo y no tapes los surtidores. Datos: © colaboradores de OpenStreetMap y vecinos de Aviso Sul.','No posto, pergunte se pode deixar sob a cobertura e não bloqueie as bombas. Dados: © colaboradores do OpenStreetMap e vizinhos do Aviso Sul.')+'</span>'+marcaB();
       if(techoL)map.removeLayer(techoL);techoL=L.layerGroup(l.map(x=>L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:'<span class="etqT">'+TICO[x.tipo]+'</span>',iconSize:[0,0]})}).bindPopup('<b>'+esc(x.n)+'</b>'))).addTo(map);
-      $('tch').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const x=l[+b.dataset.v];$('hoja').hidden=true;map.setView([x.lat,x.lon],15)}})}).catch(()=>{if($('tch'))$('tch').innerHTML='<span class="gtx">'+T('No pude buscar techos ahora (el mapa de OpenStreetMap no respondió). Probá de nuevo en un rato.','Não consegui procurar coberturas agora (o mapa do OpenStreetMap não respondeu). Tente de novo daqui a pouco.')+'</span><button class="cta" id="tchR">'+T('Probar de nuevo','Tentar de novo')+'</button>';if($('tchR'))$('tchR').onclick=techoHoja})}
+      $('tch').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const x=l[+b.dataset.v];$('hoja').hidden=true;map.setView([x.lat,x.lon],15)}})}).catch(err)}
+  /* un vecino suma un techo que no está en el mapa: se guarda con su ubicación de ahora (refugios.json en el servidor) */
+  function marcaHoja(){medir('vv_techo_ver');let tipo='park';
+    hoja('<h3>📍 '+T('Marcar un techo','Marcar uma cobertura')+'</h3><p>'+T('Parate en el lugar (o lo más cerca posible) y marcalo. Va a aparecerles a los vecinos cuando busquen dónde guardar el auto.','Fique no lugar (ou o mais perto possível) e marque. Vai aparecer para os vizinhos quando procurarem onde guardar o carro.')+'</p>'+
+      '<div class="tTipo" id="mTi"><button data-t="park" class="on">🅿️ <small>'+T('Cochera cubierta','Estacionamento coberto')+'</small></button><button data-t="fuel">⛽ <small>'+T('Estación de servicio','Posto')+'</small></button><button data-t="mall">🛍️ <small>Shopping</small></button><button data-t="otro">🏠 <small>'+T('Otro techo','Outra cobertura')+'</small></button></div>'+
+      '<input id="mN" class="campo" maxlength="50" placeholder="'+T('Nombre (opcional): Cochera Sol, Súper Norte…','Nome (opcional): Garagem Sol, Mercado Norte…')+'"><p class="gtx" id="mG">'+T('Buscando tu ubicación…','Procurando sua localização…')+'</p><button class="cta" id="mOk" disabled>'+T('Marcar acá','Marcar aqui')+'</button>');
+    $('mTi').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;tipo=b.dataset.t;document.querySelectorAll('#mTi button').forEach(x=>x.classList.toggle('on',x===b))};
+    let pt=null;
+    if(!navigator.geolocation){$('mG').textContent=T('Tu teléfono no comparte la ubicación: no se puede marcar.','Seu telefone não compartilha a localização: não dá para marcar.');return}
+    navigator.geolocation.getCurrentPosition(p=>{if(!$('mG'))return;pt=[p.coords.latitude,p.coords.longitude];const pr=Math.round(p.coords.accuracy);
+      $('mG').textContent=pr>150?T('Tu ubicación es aproximada (±'+pr+' m). Si podés, salí a cielo abierto y probá de nuevo.','Sua localização é aproximada (±'+pr+' m). Se puder, vá a céu aberto e tente de novo.'):T('Ubicación lista (±'+pr+' m) · ','Localização pronta (±'+pr+' m) · ')+nombreCerca(pt[0],pt[1]);
+      $('mOk').disabled=pr>500},()=>{if($('mG'))$('mG').innerHTML=T('Necesito tu ubicación para marcar el techo. Permitila en el navegador y probá de nuevo.','Preciso da sua localização para marcar a cobertura. Permita no navegador e tente de novo.')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+    $('mOk').onclick=()=>{if(!pt)return;$('mOk').disabled=true;
+      conTope('/api/techos.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'marcar',lat:pt[0],lon:pt[1],tipo:tipo,n:$('mN').value.trim()})},10000).then(r=>r.json()).then(j=>{
+        if(!j.ok){toast(j.error==='tope'?T('Ya marcaste 5 techos hoy. ¡Gracias!','Você já marcou 5 coberturas hoje. Obrigado!'):T('No se pudo guardar. Probá de nuevo.','Não deu para salvar. Tente de novo.'));$('mOk').disabled=false;return}
+        medir('vv_techo_marca');toast(j.ya?T('Ese techo ya estaba: sumaste tu confirmación. ¡Gracias!','Essa cobertura já estava: você confirmou. Obrigado!'):T('🙌 Techo marcado. Ya les aparece a los vecinos.','🙌 Cobertura marcada. Já aparece para os vizinhos.'));techoHoja(true)}).catch(()=>{toast(T('No se pudo guardar. Probá de nuevo.','Não deu para salvar. Tente de novo.'));if($('mOk'))$('mOk').disabled=false})}}
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tchM,#tchR');if(!t)return;if(t.id==='tchM')marcaHoja();else techoHoja()});
   $('aAu').onclick=techoHoja;
 
   /* ---- tocar un día: una sola placa con los 7 días, temperatura y probabilidad de lluvia hora a hora; al deslizar, el cursor muestra hora, temperatura y lluvia ---- */
