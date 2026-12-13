@@ -2956,6 +2956,30 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     setInterval(function(){safe(aplicar)},60000);
     try{new MutationObserver(function(){safe(aplicar)}).observe(root,{attributes:true,attributeFilter:['data-plan']})}catch(e){}
   })();
+  /* ---- Vista en vivo (13/12/2026, vista/index.html): mapa con rayos, lluvia y granizo + riesgo + Nimbus, a pantalla completa en un marco.
+     Es la pantalla principal para quien tiene cuenta (Aviso Sul / Alerta Sur, no Hail Ahead). "Vista clásica" la cierra y queda recordado;
+     el botón "En vivo" de arriba la vuelve a abrir. La hoja de Premium (#pmo, z-index 80) y los avisos de la app quedan por encima. */
+  safe(function(){if(EN||!WEB)return;var bv=document.createElement('button'),fr=null;bv.type='button';bv.id='bVv';bv.hidden=true;bv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'+L2('Vista en vivo','Ao vivo');document.body.appendChild(bv);
+    var st=document.createElement('style');st.textContent='#vvF{position:fixed;inset:0;z-index:69;width:100%;height:100%;border:0;background:#101a2e}html.vvOn,html.vvOn body{overflow:hidden}html.vvOn .iaS{z-index:74}html.vvOn .iaP{z-index:75}#bVv{position:fixed;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:48;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,190,46,.6);background:#14202f;color:#ffd27a;font:700 13.5px/1 inherit;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer}#bVv svg{width:17px;height:17px}#bVv[hidden]{display:none}';document.head.appendChild(st);
+    function vvAbrir(auto){if(fr)return;fr=document.createElement('iframe');fr.id='vvF';fr.title=L2('Vista en vivo','Ao vivo');fr.setAttribute('allow','geolocation; fullscreen');fr.setAttribute('allowfullscreen','');
+      fr.src='/vista/?c='+encodeURIComponent(cid)+'&v=1';document.body.appendChild(fr);root.classList.add('vvOn');if(bv)bv.hidden=true;if(!auto)LS('vvClasica','0');window.medir&&window.medir('vv_abrir')}
+    function vvCerrar(recordar){if(!fr)return;fr.remove();fr=null;root.classList.remove('vvOn');if(bv)bv.hidden=false;if(recordar)LS('vvClasica','1')}
+    window.__VV={lang:function(){return root.getAttribute('data-lang')==='es'?'es':'pt'},ciudad:function(){return cid},prem:esPremium,
+      prueba:function(){var t=document.getElementById('pmoTr');return !!(t&&!t.hidden)},
+      premium:function(){var a=document.querySelector('#pmo .pmp [data-p="anual"]');if(a)a.click();bloqueo()},
+      medir:function(n){var ok=['vv_clasica','vv_pm_banner','vv_pm_gps','vv_pm_buscar','vv_pm_wa','vv_pm_wa_chat','vv_pm_nimbus','vv_modo_gps','vv_modo_buscar','vv_wa','vv_wa_agendar','vv_lugar'];if(ok.indexOf(n)>=0&&window.medir)window.medir(n)},
+      lugares:function(){return LUG.filter(function(u){return u&&u.g})},
+      lugar:function(n,lat,lon){if(LUG.length>=(esPremium()?10:1))return false;LUG.push({id:String(Date.now()),n:String(n||L2('Mi lugar','Meu lugar')).slice(0,40),g:[Math.round(lat*1e4)/1e4,Math.round(lon*1e4)/1e4]});lugGuardar();safe(lugPintar);safe(llCargar);safe(function(){pushSuscribir(true)});return true},
+      prefs:function(){var p=avPrefs();return{f:p.f.slice(),km:p.km,n:p.n,noche:p.noche}},
+      prefsSet:function(o){if(o.f)LS('avFen',o.f.join(','));if(o.km)LS('avKm',String(o.km));if(o.n)LS('avNivel',String(o.n));LS('avNoche',o.noche?'1':'0');safe(avWa);safe(function(){pushSuscribir(true)})},
+      waTiene:function(){return !!(LS('waTel')&&LS('waCod'))},
+      whatsapp:function(){vvCerrar(false);location.hash='#ajustes';setTimeout(function(){var x=document.getElementById('waBox');if(x){x.scrollIntoView({behavior:'smooth',block:'center'});var t=x.querySelector('input[type=tel]');if(t)t.focus()}},350)},
+      nimbus:function(){var f=document.querySelector('.iaF:not(.iaIn)')||document.querySelector('.iaF');if(f)f.click()},
+      cerrar:vvCerrar};
+    if(bv){bv.addEventListener('click',function(){vvAbrir(false)});bv.hidden=!LS('cuenta')}
+    /* se abre sola al entrar con cuenta, salvo que haya elegido la clásica o venga a algo puntual (#ajustes, ?plan=, ?modo=, ?vista=0) */
+    var q=location.search;if(LS('cuenta')&&LS('vvClasica')!=='1'&&!location.hash&&!/[?&](plan|modo|vista)=/.test(q))vvAbrir(true);
+    if(/[?&]vista=1\b/.test(q))vvAbrir(false)});
   /* ---- asistente del tiempo con IA (assets/asistente.js): lo que necesita de la app ---- */
   window.__IA={tok:function(){return LS('cuenta')},
     estado:function(){var ok=WX&&WX.ahora&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000);return {ra:window.__RA||{},code:ok?String(WX.ahora.code||''):'',temp:ok?WX.temp:null}},prem:esPremium,bloqueo:bloqueo,ciudad:function(){return cid},pais:function(){var z=CIUDAD[cid];return z&&z.pais?z.pais:(PAISM||'')},nombre:function(){return C&&C.nombre},
