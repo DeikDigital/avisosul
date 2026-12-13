@@ -170,6 +170,8 @@ body.full .nb.fijo .globo{top:auto;bottom:calc(100% + 2px);border-radius:16px 16
 @keyframes entra{from{opacity:0;transform:scale(.85)}}
 
 .yo{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #4f86ff;box-shadow:0 0 0 6px rgba(79,134,255,.25)}
+.int .nv{display:inline-block;font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3a2300;background:var(--amber);border-radius:999px;padding:3px 9px;margin-bottom:8px}.int ul{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:7px;font-size:14px}.int .sec{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);color:var(--hielo);font-weight:700;background:transparent}
+#clas.guia{box-shadow:0 0 0 3px var(--amber);animation:pulso 1s 3}
 .cob{position:absolute;transform:translateX(-50%);white-space:nowrap;font:600 11.5px system-ui,sans-serif;color:#eaf1ff;background:rgba(12,20,38,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,210,122,.55);border-radius:999px;padding:4px 10px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
 .cob b{color:#ffd27a}.cob u{text-decoration:none;color:#ffd27a;margin-left:4px}.cob.pm{cursor:default}
 .yo.gp{animation:pulsoG 1.6s ease-in-out infinite}@keyframes pulsoG{50%{box-shadow:0 0 0 12px rgba(79,134,255,.12)}}
@@ -715,6 +717,9 @@ body.full .fresco{display:none}
     return fetch('/api/cuenta.php?token='+encodeURIComponent(t)).then(r=>r.json()).then(j=>ponerPlan(j&&j.premium&&j.premium.hasta*1000>Date.now()?'premium':'gratis')).catch(()=>ponerPlan('gratis'))}
 
   /* ---- hoja: Premium y avisos por WhatsApp ---- */
+  /* dentro de la app: la primera vez que se abre sola, contar que es la vista nueva y cómo volver a la clásica */
+  function intro(){if(!PA||LS('vista-intro'))return;LS('vista-intro','1');medir('vv_intro');setTimeout(()=>{hoja('<div class="int"><span class="nv">'+T('Nuevo','Novo')+'</span><h3>'+T('Aviso Sul ahora es más simple','O Aviso Sul agora é mais simples')+'</h3><p>'+T('Todo en una pantalla: el mapa en vivo, el riesgo de granizo, los reportes de tus vecinos y el aviso por WhatsApp.','Tudo numa tela: o mapa ao vivo, o risco de granizo, os relatos dos vizinhos e o aviso pelo WhatsApp.')+'</p><ul><li>🧊 '+T('Riesgo de granizo de hoy','Risco de granizo de hoje')+'</li><li>📍 '+T('Reportá granizo o lluvia en un toque','Avise granizo ou chuva num toque')+'</li><li>🚗 '+T('Dónde guardar el auto','Onde guardar o carro')+'</li><li>📲 '+T('Compartí el pronóstico en foto o video','Compartilhe a previsão em foto ou vídeo')+'</li></ul><button class="cta" id="inOk">'+T('Probar la vista nueva','Testar a visão nova')+'</button><button class="sec" id="inCl">'+T('Prefiero la clásica','Prefiro a clássica')+'</button><span class="gtx">'+T('Podés cambiar cuando quieras con el botón «Vista clásica» de arriba.','Você pode trocar quando quiser no botão «Visão clássica» lá em cima.')+'</span></div>');
+    $('inOk').onclick=()=>{$('hoja').hidden=true;medir('vv_intro_ok');const b=$('clas');if(b){b.classList.add('guia');setTimeout(()=>b.classList.remove('guia'),4000)}};$('inCl').onclick=()=>{medir('vv_clasica');PA.cerrar(true)}},1200)}
   const hoja=h=>{$('hojaIn').classList.remove('ancha');$('hojaIn').innerHTML='<button class="x" data-x aria-label="'+T('Cerrar','Fechar')+'">×</button>'+h;$('hoja').hidden=false};
   $('hoja').onclick=e=>{if(e.target===$('hoja')||e.target.closest('[data-x]'))$('hoja').hidden=true};
   /* Premium: abre la hoja de la app con el plan anual elegido (y los 7 días gratis donde están) */
@@ -997,7 +1002,7 @@ body.full .fresco{display:none}
     /* la ciudad es la misma que eligió en la app (avisosul-c); suelta, también */
     const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('avisosul-c')||LS('vista-ciudad');
     CIU=TODAS.filter(c=>['ar','br','uy','py','bo'].indexOf(c.pais)>=0||c.slug===s);
-    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];detectarPlan().then(()=>{elegir(C.slug);
+    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];detectarPlan().then(()=>{elegir(C.slug);intro();
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */
       const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
   setInterval(()=>{Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()});vecinos()},3*60*1000);
