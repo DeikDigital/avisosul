@@ -720,6 +720,7 @@ body.full .fresco{display:none}
     const noche=new Date(Date.now()-6*3600e3).toISOString().slice(0,10);
     if(esp&&LS('vista-luna-aviso')!==noche){LS('vista-luna-aviso',noche);setTimeout(()=>toast(m.llena?T('🌕 Hoy hay luna llena. Salí a mirarla: tocá la luna para ver más.','🌕 Hoje tem lua cheia. Saia para olhar: toque na lua para ver mais.'):T('🌑 Luna nueva: cielo oscuro para ver estrellas. Tocá la luna para ver más.','🌑 Lua nova: céu escuro para ver estrelas. Toque na lua para ver mais.'),8000),4000)}}
   $('luna').onclick=lunaHoja;
+  if(new URLSearchParams(location.search).get('luna')==='1')setTimeout(()=>{medir('vv_luna_push');lunaHoja()},2500);
   /* ---- datos en vivo ---- */
   function rayos(){return fetch('/api/rayos.php').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.rayos)throw 0;return j}).catch(()=>fetch(RAMA+'rayos/rayos.json?t='+Date.now()).then(r=>r.json())).then(j=>{if(!j)return;RY=j;LL=P?llegada(P.lat,P.lon,j.tormentas):null;
       $('fresco').innerHTML='<i></i>'+T('En vivo · rayos de hace ','Ao vivo · raios de ')+Math.max(0,Math.round((Date.now()/1000-j.ultimo)/60))+T(' min',' min atrás')}).catch(()=>{})}
