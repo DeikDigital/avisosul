@@ -1,6 +1,6 @@
 <?php
 /* Aviso Sul — embudo propio (sin cookies ni datos personales): cuenta por día y país cuántos dispositivos llegan a cada paso.
-   POST {"e": visita|registro|premium_ver|pago_inicio|compra|push_ok, "pais": ar|br}   (la app manda cada paso una vez por día por dispositivo)
+   POST {"e": visita|registro|premium_ver|pago_inicio|compra|push_ok, "pais": código de 2 letras (ar, br, py, uy, us…)}   (la app manda cada paso una vez por día por dispositivo)
    GET  ?conf=1  -> {"pixel": ID del Píxel de Meta o null}   (público) */
 require __DIR__ . '/_comun.php';
 const PASOS = ['visita', 'registro', 'premium_ver', 'pago_inicio', 'compra', 'push_ok', 'visita_a', 'visita_b', 'registro_a', 'registro_b', 'cta_no', 'pago_clic', 'pago_codigo', 'nfb_ver', 'nfb_ok', 'pago_volvio'];   // _a/_b: prueba A/B del registro (1/12/2026)
@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     header('Cache-Control: public, max-age=300');
     salir(['ok' => true, 'pixel' => $m['pixel'] ?? null]);
 }
-$e = entrada(); $ev = (string)($e['e'] ?? ''); $pa = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
+$e = entrada(); $ev = (string)($e['e'] ?? ''); $pa = strtolower((string)($e['pais'] ?? '')); if (!preg_match('/^[a-z]{2}$/', $pa)) $pa = 'br';   // ar, br, py, uy, us, au…
 if (!in_array($ev, PASOS, true)) salir(['ok' => false], 400);
 $dia = (new DateTime('now', new DateTimeZone('America/Argentina/Cordoba')))->format('Y-m-d');
 con_archivo('embudo.json', function ($d) use ($dia, $ev, $pa) {

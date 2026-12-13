@@ -26,16 +26,20 @@ paso smn       120 2 python3 ../agente_smn.py nuevos
 paso nws        90 1 python3 ../agente_nws.py
 paso eccc       90 1 python3 ../agente_eccc.py
 paso inumet     60 1 python3 ../agente_inumet.py
+paso dmh        60 1 python3 ../agente_dmh.py
 paso tiempo    180 2 python3 ../agente_tiempo.py
+paso granizo    90 1 php ../api/granizo_vivo.php
 paso whatsapp  120 2 python3 ../agente_whatsapp.py
 paso seguimiento 90 1 php ../api/wa_seguir.php
 paso push      120 2 php ../api/push.php enviar
 paso anuncios   90 3 php ../api/anuncios_auto.php
 paso historial  60 1 php ../api/historial.php
 paso bienvenida 120 1 php ../api/bienvenida.php
+paso abandono   90 1 php ../api/mail_abandono.php
 paso mail7dias  90 1 php ../api/mail_7dias.php
 paso mailprem   90 1 php ../api/mail_premium.php
 paso disparo    60 1 php ../api/rayos_disparo.php
+paso techos     90 1 php ../api/techos.php --precalcular
 paso estaciones 300 3 python3 ../agente_estaciones.py
 paso respaldo  120 1 php ../api/respaldo.php
 php ../api/agentes_control.php 2>&1 | tail -2

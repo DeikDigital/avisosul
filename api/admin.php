@@ -427,8 +427,11 @@ if ($acao === 'bienvenida' || $acao === 'bv_prueba') {   // secuencia de bienven
     salir(['ok' => !in_array(false, $r, true), 'enviados' => $r]);
 }
 if ($acao === 'calendario') {   // países y temporadas (rotación para tener 1 o 2 campañas prendidas por día). Solo lectura.
-    require_once __DIR__ . '/anuncios_auto.php'; require_once __DIR__ . '/_calendario.php';
-    salir(['ok' => true] + calendario_paises());
+    require_once __DIR__ . '/anuncios_auto.php'; require_once __DIR__ . '/_calendario.php'; require_once __DIR__ . '/rayos.php'; require_once __DIR__ . '/_pauta_vivo.php';
+    $mca = null; try { $mca = meta_campanas_activas(); } catch (Throwable $x) { }
+    $real = $mca && !isset($mca['error']) ? $mca['lista'] : null;
+    $fu = []; try { $fu = ciudades_fuertes($mca['lista'] ?? []); } catch (Throwable $x) { }
+    salir(['ok' => true] + calendario_paises(null, $real) + ['campanas' => $mca, 'fuertes' => $fu]);
 }
 if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sala/): todo en un solo pedido. Solo lectura, salvo sala_cmd (orden del panel táctil a la pantalla grande)
     if ($acao === 'sala_cmd') {
@@ -542,11 +545,15 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         if (!empty($ag['parada'])) $sist[] = 'La tarea del servidor no corre hace más de 30 min';
         foreach ($ag['pasos'] as $q) if (!empty($q['mal'])) $sist[] = $q['nombre'] . ' sin funcionar desde ' . ($q['ok'] ? date('H:i', $q['ok'] - 3 * 3600) : 'hace rato');
     } catch (Throwable $x) { }
-    $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
+    // campañas ACTIVAS de verdad en Meta y ciudades con granizo en vivo o rayos fuertes encima (con o sin aviso oficial)
+    $mca = null; $fu = [];
+    try { require_once __DIR__ . '/rayos.php'; require_once __DIR__ . '/_pauta_vivo.php'; $mca = meta_campanas_activas(); $fu = ciudades_fuertes($mca['lista'] ?? []); }
+    catch (Throwable $x) { $mca = ['lista' => [], 'error' => mb_substr($x->getMessage(), 0, 160)]; }
+    $cal = null; try { require_once __DIR__ . '/_calendario.php'; $cal = calendario_paises($ahora, $mca && !isset($mca['error']) ? $mca['lista'] : null); } catch (Throwable $x) { $cal = ['error' => mb_substr($x->getMessage(), 0, 160)]; }
     salir(['ok' => true, 'ahora' => $ahora, 'calendario' => $cal, 'ciudades' => array_values($ciu),'tot' => $tot, 'paises' => $pp, 'horas' => $horas, 'altas' => array_slice($altas, 0, 25),
         'ventas' => array_slice($ventas, 0, 15), 'vecinos' => array_slice($vec, 0, 40), 'embudo' => $emb, 'historico' => $hist,
         'precio' => ['desc' => $ph['descuento'], 'campana' => $ph['campana']['es'] ?? null, 'relampago' => $relamp],
-        'ads' => $ads, 'gasto' => $gasto, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null, 'sistema' => $sist]);
+        'ads' => $ads, 'gasto' => $gasto, 'campanas' => $mca, 'fuertes' => $fu, 'tope' => 195000, 'seguimiento' => array_values(array_filter(leer('sala_seguimiento.json'), fn($x) => ($x['t'] ?? 0) > $ahora - 3 * 3600)), 'cmd' => leer('sala_cmd.json') ?: null, 'sistema' => $sist]);
 }
 if ($acao === 'sala_vivo') {   // transmisiones EN VIVO de YouTube para una búsqueda (canales locales y cámaras de la ciudad). Solo lectura, guardado 20 min.
     $canal = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($e['canal'] ?? ''));
@@ -670,7 +677,7 @@ if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, 
     }
     $uso = leer('brevo_uso.json');
     salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
-        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => BREVO_TOPE]);
+        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === gmdate('Y-m') ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
 }
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
     require_once __DIR__ . '/asistente.php';
@@ -779,6 +786,11 @@ if ($acao === 'oferta_mail') {   // oferta del anual AR por mail: {config:{activ
     salir(['ok' => true, 'oferta' => $c, 'activa' => (bool)mo_activa(), 'corto' => count(mo_destinos()), 'novedades_ar' => count($ar),
            'texto_corto' => mo_activa() ? mo_texto('ejemplo@correo.com') : null, 'texto_novedades' => mo_activa() ? mp_texto('ejemplo@correo.com', 'ar') : null]);
 }
+if ($acao === 'mail_abandono') {   // "plan tormenta próxima": quién recibiría qué ahora, enviados y textos de ejemplo (no manda nada)
+    require_once __DIR__ . '/mail_abandono.php';
+    if (!empty($e['datos'])) salir(ab_datos_correr(!empty($e['enviar'])));   // {datos:true}: los que dejaron sus datos en Hotmart, sin esperar 7 días; {datos:true,enviar:true} manda (Deik 13/12)
+    salir(ab_vista());
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
@@ -790,10 +802,11 @@ if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no
         $c = $cu > 1 ? " o en $cu cuotas sin interés de $ " . number_format(ceil(($a['precio'] ?? 0) / $cu), 0, ',', '.') : '';
         return ['Tu Premium de Alerta Sur quedó a un paso', "Hola,\nAyer empezaste a pasarte a Premium en Alerta Sur y el pago quedó sin terminar.\n\nSi querés retomarlo, el plan anual está a " . ($a['fprecio'] ?? '') . $c . ($rel ? " (oferta por el temporal en tu zona, vale mientras dure el aviso)" : '') . ": un año entero de alertas por WhatsApp, Nimbus, rayos cerca tuyo y hasta 10 lugares.\nSi preferís ir mes a mes, el mensual está a " . ($m['fprecio'] ?? '') . ".\n\nRetomar el pago: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=recupero#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
     };
+    if (!empty($e['oferta']) && mo_activa()) $texto = fn($em) => mo_texto($em);   // {oferta:true}: el mail de la oferta del anual (link personal) en vez del de recupero
     $ems = array_values(array_filter(array_map(fn($x) => strtolower(trim((string)$x)), (array)($e['emails'] ?? [])), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL)));
     if (empty($e['enviar'])) {   // vista: el texto de cada destino (sin mostrar el email entero)
         $vs = array_map(fn($em) => ['quien' => substr($em, 0, 3) . '…', 'texto' => $texto($em)[1]], $ems ?: ['ejemplo@correo.com']);
-        salir(['ok' => true, 'asunto' => 'Tu Premium de Alerta Sur quedó a un paso', 'textos' => $vs, 'n' => count($ems)]);
+        salir(['ok' => true, 'asunto' => $texto($ems[0] ?? 'ejemplo@correo.com')[0], 'textos' => $vs, 'n' => count($ems)]);
     }
     $reg = leer('mail_recuperar.json'); $out = [];
     foreach (array_slice($ems, 0, 20) as $em) {

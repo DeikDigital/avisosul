@@ -133,6 +133,25 @@ def enviar(cfg, para, params, lang, botones=None):
         return r.status
 
 
+def granizo_vivo():
+    """Avisos de granizo en vivo que arma api/granizo_vivo.php (satelite GOES-19, no oficiales; 12/12/2026).
+    Tienen la forma de un aviso oficial (contorno de 20 km alrededor de la ciudad), asi que salen por la misma plantilla,
+    una vez por episodio. Se apagan con "whatsapp": false o "activo": false en datos_privados/granizo_vivo.json."""
+    try:
+        c = json.load(open(os.path.join(PRIV, "granizo_vivo.json")))
+    except Exception:
+        c = {}
+    if c.get("activo") is False or c.get("whatsapp") is False:
+        return []
+    try:
+        j = json.load(open(os.path.join("datos", "granizo_vivo.json"), encoding="utf-8"))
+    except Exception:
+        return []
+    if time.time() - j.get("t", 0) > 30 * 60:                           # la tarea no corrio hace rato: nada viejo
+        return []
+    return [a for a in j.get("avisos", []) if a.get("poligonos") and datetime.fromisoformat(a["hasta"]).timestamp() > time.time()]
+
+
 def main():
     cfg_f = os.path.join(PRIV, "whatsapp.json")
     cfg = json.load(open(cfg_f)) if os.path.exists(cfg_f) else {}
@@ -142,6 +161,7 @@ def main():
     if not os.path.exists(zf):
         print("whatsapp: sin zonas"); return
     avisos = json.load(open(zf, encoding="utf-8")).get("avisos", [])
+    avisos = granizo_vivo() + avisos                                    # granizo en vivo del satelite, aunque no haya aviso oficial
     ins_f = os.path.join(PRIV, "whatsapp_inscritos.json")
     if not os.path.exists(ins_f):
         print("whatsapp: sin inscritos"); return
@@ -171,7 +191,7 @@ def main():
             TODAS = json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8"))
         except Exception:
             TODAS = []
-        CIUD = [c for c in TODAS if c.get("pais") in ("ar", "uy")]
+        CIUD = [c for c in TODAS if c.get("pais") in ("ar", "uy", "py")]
         NOMBRE = {c["slug"]: c.get("nombre") or c["slug"] for c in TODAS}
         def ciudades_cerca(la, lo, km):
             """Argentina: el SMN avisa por ciudad/zona; tomamos las ciudades cuyo centro esta a menos de km + 15 del punto."""
@@ -187,7 +207,7 @@ def main():
             if not pago:                                                 # Premium gratis (UY/PY/BO): solo alertas naranja y roja
                 pr["nivel"] = max(2, int(pr.get("nivel", 2)))
             km = float(pr.get("km", 5))
-            ar = tel.startswith(("54", "598"))                          # avisos por ciudad: SMN (Argentina) e INUMET (Uruguay)
+            ar = tel.startswith(("54", "598", "595"))                   # avisos por ciudad: SMN (Argentina), INUMET (Uruguay) y DMH (Paraguay)
             if (x.get("dia") or {}).get("f") != hoy:
                 x["dia"] = {"f": hoy, "n": 0, "lug": {}}
             dia = x["dia"]
@@ -217,7 +237,7 @@ def main():
                 hasta = datetime.fromisoformat(a["hasta"]).strftime("%d/%m %H:%M")
                 lugar = next((n for k, _, _, n in puntos if k == clave), "")
                 titulo = a["titulo_es" if es else "titulo_pt"] + ((" — " + lugar) if clave and lugar else "")
-                dest = a["id"].split(":")[1] if a["id"].startswith("c:") else (x.get("cidade") or "app")
+                dest = a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else (x.get("cidade") or "app")
                 params = [titulo, hasta, "https://avisosul.com/" + dest + "/"]
                 if PRUEBA:
                     print("PRUEBA ->", tel[:4] + "…" + tel[-2:], params)

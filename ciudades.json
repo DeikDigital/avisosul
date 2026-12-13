@@ -54,6 +54,15 @@
   "inmet": "Centro Goiano"
  },
  {
+  "slug": "campogrande",
+  "nombre": "Campo Grande",
+  "pais": "br",
+  "lang": "pt",
+  "lat": -20.4697,
+  "lon": -54.6201,
+  "inmet": "Centro Norte de Mato Grosso do Sul"
+ },
+ {
   "slug": "foz",
   "nombre": "Foz do Iguaçu",
   "pais": "br",
