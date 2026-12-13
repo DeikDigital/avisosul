@@ -24,6 +24,35 @@
   function cargarPixel(id){px=id;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fb('init',id);fb('track','PageView');cola.forEach(enviar);cola=[]}
-  function iniciar(){fetch('/api/evento.php?conf=1').then(function(r){return r.json()}).then(function(j){if(j&&j.pixel&&!LS('pxNo'))aviso(function(){if(!LS('pxNo'))cargarPixel(j.pixel)})}).catch(function(){});window.medir('visita')}
+  /* ---- uso de la app (13/12/2026): quién vuelve, por dónde entra (push, mail, WhatsApp, anuncio, ícono) y qué funciones usa.
+     Va a /api/uso.php. Con cuenta se guarda por cuenta (el servidor guarda un hash del email, no el email); sin cuenta, por un id al azar del dispositivo. ---- */
+  var Q=new URLSearchParams(location.search),REF=(function(){try{return document.referrer?new URL(document.referrer).hostname:''}catch(e){return''}})();
+  function usoId(){var i=LS('uid');if(!i||!/^[a-z0-9]{8,24}$/.test(i)){i=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);LS('uid',i)}return i}
+  function fuente(){var ab=(Q.get('ab')||'').toLowerCase(),s=(Q.get('utm_source')||'').toLowerCase(),m=(Q.get('utm_medium')||'').toLowerCase();
+    if(/^(push|mail|wa)$/.test(ab))return ab;
+    if(/mail|brevo/.test(s+' '+m))return 'mail';if(/whats/.test(s)||s==='wa'||m==='wa')return 'wa';
+    if(Q.has('fbclid')||/^(meta|facebook|fb|instagram|ig)$/.test(s))return 'meta';if(Q.has('gclid')||/google/.test(s))return 'google';
+    if(REF&&REF!==location.hostname&&!/(^|\.)(avisosul|hailahead)\.com$/.test(REF)){if(/(^|\.)google\.|bing\.|duckduckgo|yahoo\./.test(REF))return 'buscador';if(/facebook|instagram|fb\.|messenger/.test(REF))return 'meta';if(/whatsapp/.test(REF))return 'wa';return 'otro'}
+    try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return 'app'}catch(e){}
+    return 'directo'}
+  function ciudad(){var m=/^\/([a-z]+)(\/|$)/.exec(location.pathname),s=m&&!/^(app|planos|admin|instalar|privacidade|termos|reembolso|hail)$/.test(m[1])?m[1]:(LS('c')||'');return /^[a-z]{2,30}$/.test(s)?s:''}
+  function uso(x){try{var o=null;try{o=JSON.parse(LS('origen')||'null')}catch(e){}var p=o&&(o.pri||o.ult);
+    x.id=usoId();x.em=LS('cuentaEmail')||'';x.pais=pais();x.c=ciudad();x.pr=document.documentElement.getAttribute('data-plan')==='premium'?1:0;
+    if(p)x.o={src:p.src||'',camp:p.camp||'',ad:p.ad||'',pag:p.pag||''};
+    var b=new Blob([JSON.stringify(x)],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/uso.php',b)))fetch('/api/uso.php',{method:'POST',body:b,keepalive:true})}catch(e){}}
+  /* una apertura = entrar a la app; si entra por push/mail/WhatsApp/anuncio cuenta siempre, si no una vez cada 30 min */
+  function abrir(ab){var t=Date.now(),u=+LS('usoT')||0;LS('usoT',String(t));if((ab==='directo'||ab==='app')&&t-u<1800000)return;uso({k:'abrir',ab:ab})}
+  /* una función usada = una vez por día por dispositivo */
+  function funcion(f){var dia=new Date().toISOString().slice(0,10),k='usoF-'+f;if(!/^[a-z0-9_]{2,24}$/.test(f)||f==='visita'||LS(k)===dia)return;LS(k,dia);uso({k:'f',f:f})}
+  window.usoFuncion=funcion;
+  var _m=window.medir;window.medir=function(paso){if(paso)funcion(String(paso).replace(/_[ab]$/,''));return _m.apply(this,arguments)};
+  /* funciones que se ven en los pedidos al servidor (Nimbus, WhatsApp, reportes, informes, push) */
+  if(window.fetch){var _f=window.fetch;window.fetch=function(u,o){try{var s=typeof u==='string'?u:(u&&u.url)||'',post=o&&o.method&&String(o.method).toUpperCase()==='POST',f=null;
+    if(/\/api\/asistente\.php/.test(s))f='nimbus';else if(/\/api\/whatsapp\.php/.test(s)&&post)f='whatsapp';else if(/\/api\/reportes\.php/.test(s)&&post)f='reporte';
+    else if(/\/api\/historial\.php\?informe/.test(s))f='informe';else if(/\/api\/historial\.php\?temporada/.test(s))f='temporada';else if(/\/api\/push\.php$/.test(s)&&post)f='push_alta';
+    if(f)funcion(f)}catch(e){}return _f.apply(this,arguments)}}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)abrir('directo')});
+  function iniciar(){fetch('/api/evento.php?conf=1').then(function(r){return r.json()}).then(function(j){if(j&&j.pixel&&!LS('pxNo'))aviso(function(){if(!LS('pxNo'))cargarPixel(j.pixel)})}).catch(function(){});window.medir('visita');
+    setTimeout(function(){abrir(fuente())},1500)}   /* 1,5 s: da tiempo a que la app marque Premium y la cuenta */
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();
