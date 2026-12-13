@@ -128,7 +128,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .wa svg{width:20px;height:20px}.wa small{font-weight:500;opacity:.85;font-size:12px}
 .hoja{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .hoja[hidden]{display:none}
-.tuto{width:100%;max-height:58vh;max-height:58dvh;border-radius:14px;background:#000;display:block;margin:4px 0 12px;aspect-ratio:390/664;object-fit:contain}.tutoB{width:30px;height:30px;border-radius:50%;flex:0 0 30px;align-self:center;font-weight:800;font-size:15px;background:rgba(233,241,255,.1);border:1px solid rgba(233,241,255,.18);color:#e9f1ff}.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
+.tuto{width:auto;margin-left:auto!important;margin-right:auto!important;height:auto;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:14px;background:#000;display:block;margin:4px 0 12px;aspect-ratio:390/664;object-fit:contain}.tutoB{width:30px;height:30px;border-radius:50%;flex:0 0 30px;align-self:center;font-weight:800;font-size:15px;background:rgba(233,241,255,.1);border:1px solid rgba(233,241,255,.18);color:#e9f1ff}.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
 @keyframes sube{from{transform:translateY(30px);opacity:0}}
 .hojaIn h3{margin:0 0 4px;font-size:20px}.hojaC>p{margin:0 0 10px;color:var(--bruma);font-size:13.5px}
 .hojaC{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}.hojaC>h3:first-child{padding-right:44px}
@@ -1276,13 +1276,12 @@ body.full .fresco{display:none}
   setTimeout(luna,1500);setInterval(luna,10*60*1000);
   /* ?auto=1 (desde la vista clásica: "Dónde guardar el auto") abre la lista de techos */
   if(new URLSearchParams(location.search).get('auto')==='1')setTimeout(()=>{medir('vv_auto');techoHoja()},2500);
-  /* tutorial de la vista nueva: una vez, al abrir (video de ~12 s: dónde tocar, Premium y cómo volver a la clásica) */
-  function tutoHoja(){medir('vv_tuto');const v=ES?'/vista/tutorial-es.mp4?v=2':'/vista/tutorial-pt.mp4?v=2';
+  /* tutorial de la vista nueva: una vez, al abrir. Imagen animada (WebP) en bucle, como un GIF: arranca sola, sin botones del reproductor (Deik 13/12) */
+  function tutoHoja(){medir('vv_tuto');const v=ES?'/vista/tutorial-es.webp?v=3':'/vista/tutorial-pt.webp?v=3';
     hoja('<h3>'+T('👋 Esta es la vista nueva','👋 Esta é a visão nova')+'</h3><p>'+T('En 12 segundos: dónde tocar, qué suma Premium y cómo volver a la vista clásica.','Em 12 segundos: onde tocar, o que o Premium soma e como voltar à visão clássica.')+'</p>'+
-      '<video class="tuto" src="'+v+'" poster="'+v.replace('.mp4','.jpg')+'" autoplay muted playsinline controls preload="auto"></video>'+
+      '<img class="tuto" src="'+v+'" alt="'+T('Cómo se usa la vista en vivo','Como usar a visão ao vivo')+'" width="390" height="664" decoding="async">'+
       '<button class="cta" id="tutoOk">'+T('¡Listo, a usarla!','Pronto, vamos usar!')+'</button><span class="gtx">'+T('Lo volvés a ver desde la ayuda: el botón ? de arriba.','Você vê de novo no botão ? de cima.')+'</span>');
-    const vd=document.querySelector('#hojaIn video.tuto');vd.muted=true;vd.defaultMuted=true;const dale=()=>{const p=vd.play();if(p&&p.catch)p.catch(()=>{})};dale();vd.addEventListener('canplay',dale,{once:true});$('hoja').addEventListener('pointerdown',dale,{once:true});   /* arranca solo (Deik 13/12); si el teléfono lo frena, con el primer toque */
-    const visto=()=>LS('vista-tuto','1');$('tutoOk').onclick=()=>{visto();medir('vv_tuto_ok');$('hoja').hidden=true};document.querySelector('#hojaIn video.tuto').onended=visto;document.querySelector('#hojaIn [data-x]').addEventListener('click',visto)}
+    const visto=()=>LS('vista-tuto','1');$('tutoOk').onclick=()=>{visto();medir('vv_tuto_ok');$('hoja').hidden=true};document.querySelector('#hojaIn [data-x]').addEventListener('click',visto)}
   $('tuto').onclick=tutoHoja;
   if(LS('vista-tuto')!=='1'&&!new URLSearchParams(location.search).get('luna')&&!new URLSearchParams(location.search).get('auto')&&new URLSearchParams(location.search).get('src')!=='compartir')setTimeout(()=>{if(!$('hoja').hidden)return;tutoHoja()},3500);
 }
