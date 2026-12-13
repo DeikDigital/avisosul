@@ -104,7 +104,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .gz{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(111,227,193,.12);color:var(--ok)}
 .gz.n1{background:rgba(255,201,74,.15);color:var(--n1)}.gz.n2{background:rgba(255,138,60,.18);color:var(--n2)}.gz.n3{background:rgba(255,77,94,.2);color:var(--n3)}
 .stll{filter:blur(3px) saturate(.85)}
-.leaflet-gzP-pane canvas{filter:blur(3px)}
+.leaflet-gzP-pane canvas{filter:blur(var(--gzb,4px))}.leaflet-gzV-pane canvas{filter:blur(5px)}
 .ciudad small{display:none}
 /* lugar según el plan + WhatsApp */
 .lugar{margin-top:12px}
@@ -442,8 +442,8 @@ body.full .fresco{display:none}
 
   /* ---- mapa con el estilo de la sala ---- */
   const map=L.map('map',{zoomControl:false,zoomSnap:.25,renderer:L.canvas()}).setView([-25.5,-54.6],7);
-  [['gzP',405],['lluvia',410],['ryP',430]].forEach(p=>{const e=map.createPane(p[0]);e.style.zIndex=p[1];e.style.pointerEvents='none'});
-  const RYR=L.canvas({pane:'ryP'}),GZR=L.canvas({pane:'gzP'});
+  [['gzP',405],['gzV',407],['lluvia',410],['ryP',430]].forEach(p=>{const e=map.createPane(p[0]);e.style.zIndex=p[1];e.style.pointerEvents='none'});
+  const RYR=L.canvas({pane:'ryP'}),GZR=L.canvas({pane:'gzP'}),GVR=L.canvas({pane:'gzV'});
   map.attributionControl.setPrefix('').addAttribution('Mapa: Natural Earth · Municipios: IBGE');
   /* contornos: país y provincia/estado elegidos resaltados; las provincias se marcan más al acercar */
   const PAIS={Argentina:'Argentina',Brazil:'Brasil',Uruguay:'Uruguay',Paraguay:'Paraguay',Bolivia:'Bolivia',Chile:'Chile',Peru:'Perú'};
@@ -686,17 +686,26 @@ body.full .fresco{display:none}
   function capaLluvia(){if(LLU)L_.c=L.imageOverlay(LLU.src,LLU.b,{pane:'lluvia',opacity:.65,className:'stll',crossOrigin:'anonymous',attribution:'Lluvia: NOAA GOES-19'}).addTo(map)}
   /* granizo en el mapa: solo alto y muy alto (moderado pintaba medio continente). La grilla es de 1°, así que se suaviza
      en celdas de 1/5° (unos 20 km) con interpolación entre centros: queda la mancha donde de verdad está el riesgo */
-  function capaGranizo(){if(!PR)return;const g=L.layerGroup(),G=PR.grilla,i0=paso(),col=['','','#ff8a3c','#ff4d5e'],S=5,M=[];
+  function capaGranizo(){if(!PR)return;const g=L.layerGroup(),G=PR.grilla,i0=paso(),col=['','','#ff8a3c','#ff4d5e'],S=10,M=[];
     for(let a=0;a<G.nlat;a++)for(let o=0;o<G.nlon;o++){let m=0;for(let i=i0;i<=i0+8&&i<G.g.length;i++){const v=G.g[i][a*G.nlon+o];if(v!=='-')m=Math.max(m,+v)}M.push(m)}
     const v=(a,o)=>M[Math.max(0,Math.min(G.nlat-1,a))*G.nlon+Math.max(0,Math.min(G.nlon-1,o))],h=G.d/S;
     for(let a=0;a<G.nlat;a++)for(let o=0;o<G.nlon;o++){let hay=0;for(let da=-1;da<=1;da++)for(let dl=-1;dl<=1;dl++)if(v(a+da,o+dl)>=2)hay=1;if(!hay)continue;
-      for(let sa=0;sa<S;sa++)for(let so=0;so<S;so++){const y=a+(sa+.5)/S-.5,x=o+(so+.5)/S-.5,a0=Math.floor(y),o0=Math.floor(x),fy=y-a0,fx=x-o0,
-        w=(p,q)=>{const z=v(p,q);return z<2?z*.6:z},
-        z=w(a0,o0)*(1-fy)*(1-fx)+w(a0+1,o0)*fy*(1-fx)+w(a0,o0+1)*(1-fy)*fx+w(a0+1,o0+1)*fy*fx;
-        if(z<1.6)continue;const n=z>=2.6?3:2,la=G.lat0+a*G.d+sa*h,lo=G.lon0+o*G.d+so*h;
+      for(let sa=0;sa<S;sa++)for(let so=0;so<S;so++){const y=a+(sa+.5)/S-.5,x=o+(so+.5)/S-.5;let sw=0,sz=0;
+        for(let p=Math.floor(y)-1;p<=Math.ceil(y)+1;p++)for(let q=Math.floor(x)-1;q<=Math.ceil(x)+1;q++){const d2=(p-y)**2+(q-x)**2,w=Math.exp(-d2/.72),z0=v(p,q);sw+=w;sz+=w*(z0<2?z0*.5:z0)}
+        const z=sz/sw;
+        if(z<1.3)continue;const n=z>=2.3?3:2,la=G.lat0+a*G.d+sa*h,lo=G.lon0+o*G.d+so*h;
         L.rectangle([[la,lo],[la+h,lo+h]],{renderer:GZR,pane:'gzP',stroke:false,fillColor:col[n],fillOpacity:n===3?.55:.42,interactive:false}).addTo(g)}}
+    /* granizo en vivo: se pinta la tormenta misma (radio de sus rayos), con un halo, para que el riesgo de ahora se vea donde está */
+    (RY&&RY.tormentas||[]).filter(t=>t.gr>=2).forEach(t=>{const r=Math.max(10,t.radio||0)*1000,c=t.gr>=3?'#ff4d5e':'#ff8a3c';
+      L.circle([t.lat,t.lon],{renderer:GVR,pane:'gzV',radius:r*1.6,stroke:false,fillColor:c,fillOpacity:.25,interactive:false}).addTo(g);
+      L.circle([t.lat,t.lon],{renderer:GVR,pane:'gzV',radius:r,stroke:false,fillColor:c,fillOpacity:.55,interactive:false}).addTo(g);
+      L.circleMarker([t.lat,t.lon],{renderer:GVR,pane:'gzV',radius:22,stroke:false,fillColor:c,fillOpacity:.35,interactive:false}).addTo(g)});
+    gzBlur();
     (RY&&RY.tormentas||[]).filter(t=>t.gr>=2).forEach(t=>L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:'<div class="gzv"></div>',iconSize:[0,0]})}).bindPopup('<b>'+T('Granizo posible ahora','Granizo possível agora')+'</b><br>'+T('Nivel ','Nível ')+GZ[t.gr].toLowerCase()+' · '+t.n10+T(' rayos en 10 min',' raios em 10 min')).addTo(g));
     L_.c=g.addTo(map)}
+  /* el desenfoque sigue al tamaño de la celda en pantalla: con zoom no se ven escalones, de lejos no se borra todo */
+  function gzBlur(){const px=256*Math.pow(2,map.getZoom())/360*((PR?PR.grilla.d:1)/10);map.getPane('gzP').style.setProperty('--gzb',Math.max(2,Math.min(16,px*1.6)).toFixed(1)+'px')}
+  map.on('zoomend',gzBlur);
   function capaViento(){if(!PR)return;const g=L.layerGroup(),i=paso(),usados=[];
     TODAS.filter(c=>PR.ciudades[c.slug]).sort((a,b)=>(a===C?-1:b===C?1:0)).forEach(c=>{const k=PR.ciudades[c.slug].vk[i];if(k==null)return;const p=map.latLngToContainerPoint([c.lat,c.lon]);
       if(usados.some(q=>Math.abs(q.x-p.x)<58&&Math.abs(q.y-p.y)<24))return;usados.push(p);
