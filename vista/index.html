@@ -287,7 +287,7 @@ body.full .fresco{display:none}
   if(!ES)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
   const medir=n=>{try{PA&&PA.medir(n)}catch(e){}};
   function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms||5000)}
-  let PLAN='',MODO='ciudad',P=null,GEO=null,gpsT=0,SEL={},CFG=null,TODAS=[],CIU=[],C=null,RY=null,LL=null,TI=null,AV=[],PR=null,capa=LS('vista-capa')||'rayos',uni=LS('vista-uni')||'kmh';
+  let PLAN='',MODO='ciudad',P=null,GEO=null,gpsT=0,SEL={},CFG=null,TODAS=[],CIU=[],C=null,RY=null,LL=null,TI=null,AV=[],PR=null,capa='lluvia',uni=LS('vista-uni')||'kmh';
   const escritorio=()=>matchMedia('(min-width:900px)').matches;
 
   /* ---- unidades de viento ---- */
@@ -433,7 +433,7 @@ body.full .fresco{display:none}
   /* ---- capas del mapa: una sola prendida a la vez ---- */
   const CAPAS=[['rayos',T('Rayos','Raios'),'#ffe45c'],['lluvia',T('Lluvia','Chuva'),'#4f86ff'],['granizo','Granizo','#cfe6ff'],['viento',T('Viento','Vento'),'#6fe3c1'],['nieve',T('Nieve','Neve'),'#ffffff']];
   $('capas').innerHTML=CAPAS.map(c=>'<button class="vid" data-c="'+c[0]+'"><span style="background:'+c[2]+'"></span>'+c[1]+'</button>').join('');
-  $('capas').onclick=e=>{const b=e.target.closest('button');if(!b)return;capa=b.getAttribute('data-c');LS('vista-capa',capa);if(capa==='granizo'&&P)map.setView([P.lat,P.lon],escritorio()?5.75:5.25,{animate:false}),escritorio()&&map.panBy([-200,0],{animate:false});capas();pinta()};
+  $('capas').onclick=e=>{const b=e.target.closest('button');if(!b)return;capa=b.getAttribute('data-c');if(capa==='granizo'&&P)map.setView([P.lat,P.lon],escritorio()?5.75:5.25,{animate:false}),escritorio()&&map.panBy([-200,0],{animate:false});capas();pinta()};
   const vCol=k=>k>=70?'#ff4d5e':k>=50?'#ff8a3c':k>=30?'#ffc94a':'#6fe3c1';
   function leyenda(){const i=paso(),t=PR?hm(PR.pasos[i]):'';const L2={
       rayos:'<span><i style="background:#ffe45c"></i>'+T('rayo de los últimos 5 min','raio dos últimos 5 min')+'</span><span><i style="background:#b9a45a"></i>'+T('5 a 15 min','5 a 15 min')+'</span><span><i style="background:#ff8a3c;height:3px"></i>'+T('rumbo','rumo')+'</span>',
