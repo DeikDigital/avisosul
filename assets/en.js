@@ -55,7 +55,7 @@
     'Confirmando tu pago…': 'Confirming your payment…', 'Confirmá tu email': 'Confirm your email', 'Consultando avisos oficiales…': 'Checking warnings…',
     'Consultando…': 'Checking…', 'Consultar otro lugar': 'Check another place', 'Contá qué está pasando (opcional)': 'Say what is happening (optional)',
     'Copiar enlace': 'Copy link', 'Copiá el enlace con el botón de abajo y pegalo en Safari.': 'Copy the link with the button below and paste it into Safari.',
-    'Crear cuenta o entrar': 'Create account or sign in', 'Creá tu cuenta en Aviso Sul en un toque': 'Create your Hail Ahead account in one tap',
+    'Crear cuenta o entrar': 'Create account or sign in', 'Creá tu cuenta en Aviso Sul en un toque': 'Create your Hail Ahead account in one tap', 'Creá tu cuenta en Hail Ahead en un toque': 'Create your Hail Ahead account in one tap',
     'Cuenta eliminada.': 'Account deleted.', 'Cuenta: ': 'Account: ', 'Cuentas oficiales en X: Defensa Civil, meteorología, policía y municipio.': 'Official accounts on X: emergency services, weather bureau, police and council.',
     'Cuidá a tu familia y amigos': 'Look after family and friends', 'Código incorrecto o vencido.': 'Wrong or expired code.', 'Código no válido.': 'Invalid code.',
     'De noche': 'At night', 'Dejar de recibir': 'Stop receiving', 'Demasiados intentos. Probá en un rato.': 'Too many attempts. Try again later.',

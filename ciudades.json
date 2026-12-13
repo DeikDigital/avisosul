@@ -1789,5 +1789,113 @@
   "lat": -1.2491,
   "lon": -78.6168,
   "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "lusaka",
+  "nombre": "Lusaka",
+  "pais": "zm",
+  "lang": "en",
+  "lat": -15.4167,
+  "lon": 28.2833,
+  "tz": "Africa/Lusaka"
+ },
+ {
+  "slug": "ndola",
+  "nombre": "Ndola",
+  "pais": "zm",
+  "lang": "en",
+  "lat": -12.9587,
+  "lon": 28.6366,
+  "tz": "Africa/Lusaka"
+ },
+ {
+  "slug": "kitwe",
+  "nombre": "Kitwe",
+  "pais": "zm",
+  "lang": "en",
+  "lat": -12.8024,
+  "lon": 28.2132,
+  "tz": "Africa/Lusaka"
+ },
+ {
+  "slug": "livingstone",
+  "nombre": "Livingstone",
+  "pais": "zm",
+  "lang": "en",
+  "lat": -17.8419,
+  "lon": 25.8543,
+  "tz": "Africa/Lusaka"
+ },
+ {
+  "slug": "harare",
+  "nombre": "Harare",
+  "pais": "zw",
+  "lang": "en",
+  "lat": -17.8292,
+  "lon": 31.0522,
+  "tz": "Africa/Harare"
+ },
+ {
+  "slug": "bulawayo",
+  "nombre": "Bulawayo",
+  "pais": "zw",
+  "lang": "en",
+  "lat": -20.1325,
+  "lon": 28.6265,
+  "tz": "Africa/Harare"
+ },
+ {
+  "slug": "mutare",
+  "nombre": "Mutare",
+  "pais": "zw",
+  "lang": "en",
+  "lat": -18.9707,
+  "lon": 32.6709,
+  "tz": "Africa/Harare"
+ },
+ {
+  "slug": "gweru",
+  "nombre": "Gweru",
+  "pais": "zw",
+  "lang": "en",
+  "lat": -19.45,
+  "lon": 29.8167,
+  "tz": "Africa/Harare"
+ },
+ {
+  "slug": "lilongwe",
+  "nombre": "Lilongwe",
+  "pais": "mw",
+  "lang": "en",
+  "lat": -13.9626,
+  "lon": 33.7741,
+  "tz": "Africa/Blantyre"
+ },
+ {
+  "slug": "blantyre",
+  "nombre": "Blantyre",
+  "pais": "mw",
+  "lang": "en",
+  "lat": -15.7861,
+  "lon": 35.0058,
+  "tz": "Africa/Blantyre"
+ },
+ {
+  "slug": "mzuzu",
+  "nombre": "Mzuzu",
+  "pais": "mw",
+  "lang": "en",
+  "lat": -11.4656,
+  "lon": 34.0207,
+  "tz": "Africa/Blantyre"
+ },
+ {
+  "slug": "zomba",
+  "nombre": "Zomba",
+  "pais": "mw",
+  "lang": "en",
+  "lat": -15.386,
+  "lon": 35.3188,
+  "tz": "Africa/Blantyre"
  }
 ]

@@ -105,10 +105,10 @@ Activalo desde la app, en Premium: https://avisosul.com/app
 
 Antes de que empiece el cobro te avisamos con 7 días de anticipación. Si preferís seguir con la versión gratis, no tenés que hacer nada." . $pie];
     }
-    if (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true)) {   // Hail Ahead, en inglés (11/12/2026): cobra en dólares (Hotmart o Paddle)
+    if (in_array($pais, ['en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true)) {   // Hail Ahead, en inglés (11/12/2026): cobra en dólares (Hotmart o Paddle)
         $pie = "\n\n—\nHail Ahead · hailahead.com\nYou get this email because you created an account. To stop receiving them: $baja";
-        $sos = ['au' => 'call 000 for life-threatening emergencies, or the SES on 132 500 for storm and flood help', 'za' => 'call 112 from a mobile or 10177 for ambulance and fire', 'us' => 'call 911', 'ca' => 'call 911'][$pais] ?? 'call your local emergency number';
-        $org = ['au' => 'the Bureau of Meteorology', 'us' => 'the National Weather Service', 'ca' => 'Environment Canada', 'za' => 'the South African Weather Service'][$pais] ?? 'your national weather service';
+        $sos = ['au' => 'call 000 for life-threatening emergencies, or the SES on 132 500 for storm and flood help', 'za' => 'call 112 from a mobile or 10177 for ambulance and fire', 'zm' => 'call 991 (police), 992 (ambulance) or 993 (fire)', 'zw' => 'call 995 (police), 994 (ambulance), 993 (fire) or 112 from a mobile', 'mw' => 'call 997 (police), 998 (ambulance) or 999 (fire)', 'us' => 'call 911', 'ca' => 'call 911'][$pais] ?? 'call your local emergency number';
+        $org = ['au' => 'the Bureau of Meteorology', 'us' => 'the National Weather Service', 'ca' => 'Environment Canada', 'za' => 'the South African Weather Service', 'zm' => 'the Zambia Meteorological Department', 'zw' => 'the Meteorological Services Department', 'mw' => 'the Department of Climate Change and Meteorological Services'][$pais] ?? 'your national weather service';
         if ($paso === 0) return ['Your Hail Ahead account is ready: 3 one-minute steps',
 "Hi,
 
@@ -269,8 +269,8 @@ foreach ($cuentas as $em => $c) {
         if (in_array($paso, $hechos, true) || $ahora - $creado < $seg) continue;
         if ($paso === 2 && bv_premium($em)) { $hechos[] = 2; break; }   // ya es Premium: no le vendemos
         $pais = bv_pais($c['ajustes'] ?? []);
-        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'en', 'us', 'au', 'ca', 'za'], true)) break;
-        if (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true) && $creado < 1797003000) break;   // inglés: solo cuentas nuevas desde el 11/12/2026 (las viejas no reciben 3 mails seguidos)   // otro país: sin mails
+        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true)) break;
+        if (in_array($pais, ['en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true) && $creado < 1797003000) break;   // inglés: solo cuentas nuevas desde el 11/12/2026 (las viejas no reciben 3 mails seguidos)   // otro país: sin mails
         [$as, $tx] = bv_mail($paso, $pais, $em);
         $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? 'Alerta Sur' : ($pais === 'br' ? 'Aviso Sul' : 'Hail Ahead'));
         if ($ok) { $hechos[] = $paso; $env++; }

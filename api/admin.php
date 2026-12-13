@@ -469,9 +469,9 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     }
     // cuentas: totales, por ciudad y altas por hora (últimas 48 h). Sin emails.
     $prem = leer('premium.json'); $cu = leer('cuentas.json');
-    $tot = ['cuentas' => 0, 'hoy' => 0, 'h24' => 0, 'd7' => 0, 'premium' => 0, 'activos24' => 0, 'ar' => 0, 'br' => 0, 'au' => 0, 'us' => 0, 'ca' => 0, 'za' => 0, 'uy' => 0, 'py' => 0, 'bo' => 0, 'cl' => 0, 'pe' => 0, 'ec' => 0];
+    $tot = ['cuentas' => 0, 'hoy' => 0, 'h24' => 0, 'd7' => 0, 'premium' => 0, 'activos24' => 0, 'ar' => 0, 'br' => 0, 'au' => 0, 'us' => 0, 'ca' => 0, 'za' => 0, 'uy' => 0, 'py' => 0, 'bo' => 0, 'cl' => 0, 'pe' => 0, 'ec' => 0, 'zm' => 0, 'zw' => 0, 'mw' => 0];
     $pp = [];   // por país: cuentas, Premium, altas de hoy y de 24 h (gráfico comparativo de la sala)
-    foreach (['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'au', 'us', 'ca', 'za'] as $p0) $pp[$p0] = ['cuentas' => 0, 'premium' => 0, 'hoy' => 0, 'h24' => 0];
+    foreach (['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'au', 'us', 'ca', 'za', 'zm', 'zw', 'mw'] as $p0) $pp[$p0] = ['cuentas' => 0, 'premium' => 0, 'hoy' => 0, 'h24' => 0];
     $horas = array_fill(0, 48, 0); $altas = [];
     // Las cuentas creadas con email sin código viven en cuentas_nv.json (una entrada por dispositivo): se suman una vez por email.
     $tot['sinverif'] = 0;
@@ -636,7 +636,7 @@ if ($acao === 'sala_ciudad') {   // cuadros de una ciudad: pronóstico 7 días (
         }
         return $o;
     });
-    $br = $c['pais'] === 'br'; $en = in_array($c['pais'], ['au', 'us', 'ca', 'za'], true);
+    $br = $c['pais'] === 'br'; $en = in_array($c['pais'], ['au', 'us', 'ca', 'za', 'zm', 'zw', 'mw'], true);
     $not = $cache("not_$s", 1800, function () use ($c, $br, $en, $bajar) {
         $q = '"' . $c['nombre'] . '" ' . ($en ? '(storm OR hail OR flood)' : ($br ? '(temporal OR granizo OR tempestade OR vendaval)' : '(temporal OR granizo OR tormenta)'));
         $loc = $en ? (['au' => '&hl=en-AU&gl=AU&ceid=AU:en', 'ca' => '&hl=en-CA&gl=CA&ceid=CA:en', 'za' => '&hl=en-ZA&gl=ZA&ceid=ZA:en'][$c['pais']] ?? '&hl=en-US&gl=US&ceid=US:en') : ($br ? '&hl=pt-BR&gl=BR&ceid=BR:pt-419' : '&hl=es-419&gl=AR&ceid=AR:es-419');

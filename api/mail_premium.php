@@ -7,7 +7,7 @@
 defined('BV_LIB') || define('BV_LIB', 1);
 require_once __DIR__ . '/bienvenida.php';
 
-function mp_idioma($pais) { return $pais === 'br' ? 'pt' : (in_array($pais, ['en', 'us', 'au', 'ca', 'za'], true) ? 'en' : 'es'); }
+function mp_idioma($pais) { return $pais === 'br' ? 'pt' : (in_array($pais, ['en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true) ? 'en' : 'es'); }
 
 /* Precio del anual que se ofrece en el mail, según cómo se cobra en ese país hoy. null = todavía no se cobra ahí (Premium gratis). */
 function mp_oferta($pais) {
