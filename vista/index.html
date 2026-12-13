@@ -449,7 +449,7 @@ body.full .fresco{display:none}
   const PAIS={Argentina:'Argentina',Brazil:'Brasil',Uruguay:'Uruguay',Paraguay:'Paraguay',Bolivia:'Bolivia',Chile:'Chile',Peru:'Perú'};
   function estilo(f){const z=map.getZoom(),pr=f.properties,sel=f===SEL.pais||f===SEL.prov;
     if(f===SEL.prov&&PLAN!=='premium')return{color:'#ffd27a',weight:2.6,opacity:1,fill:true,fillColor:'#ffb321',fillOpacity:.14};
-    if(pr.k==='p')return sel?{color:'#9cc2ff',weight:2.4,opacity:1,fill:true,fillColor:'#1b3050',fillOpacity:1}:{color:'#2f4462',weight:1.1,opacity:1,fill:true,fillColor:'#15253b',fillOpacity:1};
+    if(pr.k==='p')return sel?{color:'#9cc2ff',weight:2.4,opacity:1,fill:true,fillColor:'#1b3050',fillOpacity:1}:{color:'#4d6d9a',weight:1.1,opacity:1,fill:true,fillColor:'#15253b',fillOpacity:1};
     return sel?{color:'#d6e4ff',weight:2.2,opacity:1,fill:true,fillColor:'#4f86ff',fillOpacity:.16}:{color:'#4a6690',weight:z>=7?1.3:.8,opacity:z>=7?.95:.6,fill:false}}
   function dentroPol(lat,lon,g){const rings=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];return rings.some(pol=>{let c=false;const r=pol[0];for(let i=0,j=r.length-1;i<r.length;j=i++){const yi=r[i][1],xi=r[i][0],yj=r[j][1],xj=r[j][0];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/((yj-yi)||1e-12)+xi)c=!c}return c})}
   let GEOJ=null,geoL=null;
@@ -457,7 +457,7 @@ body.full .fresco{display:none}
   const busca=k=>{for(const o of OFS){const f=GEOJ.features.find(f=>f.properties.k===k&&dentroPol(P.lat+o[0],P.lon+o[1],f.geometry));if(f)return f}return null};
   function contornos(){if(!GEOJ||!P)return;const pv=busca('e'),cn={br:'Brazil',ar:'Argentina',uy:'Uruguay',py:'Paraguay',bo:'Bolivia',cl:'Chile',pe:'Peru'}[pv&&pv.properties.c];SEL={prov:pv,pais:cn?GEOJ.features.find(f=>f.properties.k==='p'&&f.properties.n===cn):busca('p')};
     if(geoL){geoL.setStyle(estilo);geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()})}if(capaYo)yo();lugInfo()}
-  fetch('/vista/limites.json?v=1').then(r=>r.json()).then(g=>{GEOJ=g;g.features.sort((a,b)=>(a.properties.k==='p'?0:1)-(b.properties.k==='p'?0:1));geoL=L.geoJSON(g,{interactive:false,style:estilo}).addTo(map).bringToBack();contornos()});
+  fetch('/vista/limites.json?v=2').then(r=>r.json()).then(g=>{GEOJ=g;g.features.sort((a,b)=>(a.properties.k==='p'?0:1)-(b.properties.k==='p'?0:1));geoL=L.geoJSON(g,{interactive:false,style:estilo}).addTo(map).bringToBack();contornos()});
   map.on('zoomend',()=>{if(geoL)geoL.setStyle(estilo);if(SEL.prov&&geoL)geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()});nombres()});
   /* nombres de ciudades al acercar */
   let nomL=null;
@@ -1004,7 +1004,7 @@ body.full .fresco{display:none}
       cx=(b[0]+b[2])/2+(E.pc[0]-(b[0]+b[2])/2)*u,cy=(b[1]+b[3])/2+(E.pc[1]-(b[1]+b[3])/2)*u,X=q=>W/2+(q[0]-cx)/s,Y=q=>H*(.5+.15*z)+(q[1]-cy)/s;
     const path=pols=>{ctx.beginPath();pols.forEach(pol=>pol.forEach(r=>{r.forEach((q,i)=>i?ctx.lineTo(X(q),Y(q)):ctx.moveTo(X(q),Y(q)));ctx.closePath()}))};
     ctx.fillStyle='#0b1324';ctx.fillRect(0,0,W,H);
-    E.feats.filter(f=>f.k==='p').forEach(f=>{path(f.r);ctx.fillStyle=f.sel?'#16294a':'#121f36';ctx.fill();ctx.strokeStyle='#2f4462';ctx.lineWidth=1;ctx.stroke()});
+    E.feats.filter(f=>f.k==='p').forEach(f=>{path(f.r);ctx.fillStyle=f.sel?'#16294a':'#121f36';ctx.fill();ctx.strokeStyle='#4d6d9a';ctx.lineWidth=1;ctx.stroke()});
     E.feats.filter(f=>f.k!=='p').forEach(f=>{path(f.r);ctx.strokeStyle='rgba(120,150,200,.35)';ctx.lineWidth=.8;ctx.stroke()});
     if(E.prov){path(E.prov);ctx.fillStyle='rgba(255,179,33,.10)';ctx.fill()}
     if(E.ll){ctx.save();ctx.globalAlpha=.7;if('filter' in ctx)ctx.filter='blur(2px)';try{ctx.drawImage(E.ll.im,X(E.ll.a),Y(E.ll.a),X(E.ll.z)-X(E.ll.a),Y(E.ll.z)-Y(E.ll.a))}catch(e){}ctx.restore()}
