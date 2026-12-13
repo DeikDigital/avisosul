@@ -2437,7 +2437,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   function pmAuto(){if(window.__pmAuto||esPremium()||!WEB||!LS('cuenta')||root.hasAttribute('data-twa')||EN)return;var hoy=new Date().toISOString().slice(0,10);var reg=LS('pmReg')==='1';if(!reg&&LS('pmAuto')===hoy)return;
     /* Deik 13/12: además del aviso vigente, Premium (con la prueba de 7 días) se muestra una vez justo después de crear la cuenta. Se mide como pm_registro. */
     var ah=new Date(),av=(DATOS&&DATOS.avisos||[]).filter(function(x){return(!x.desde||new Date(x.desde)<=ah)&&(!x.hasta||new Date(x.hasta)>ah)});if(!av.length&&!reg)return;window.__pmAuto=true;
-    setTimeout(function(){var o=document.getElementById('pmo');if(!o||!o.hidden||esPremium()||location.hash||document.querySelector('.onb:not([hidden])')){window.__pmAuto=false;return}LS('pmAuto',hoy);if(reg)LS('pmReg','');window.medir&&window.medir(reg?'pm_registro':'pm_auto');o.hidden=false},reg?5000:12000)}
+    var nT=0;(function intento(){setTimeout(function(){var o=document.getElementById('pmo');if(!o||!o.hidden||esPremium())return;if(location.hash||document.querySelector('.onb:not([hidden])')){if(reg&&++nT<40)return intento();window.__pmAuto=false;return}LS('pmAuto',hoy);if(reg)LS('pmReg','');window.medir&&window.medir(reg?'pm_registro':'pm_auto');o.hidden=false},nT?3000:(reg?5000:12000))})()}
   function bloqueo(){var o=document.getElementById('pmo');if(o)o.hidden=false}
   /* ---- Modo Car (Premium): se carga aparte, recien al abrirlo ---- */
   window.__AS={LS:LS,L2:L2,esc:esc,hhmm:hhmm,getJ:getJ,ref:function(){return refPunto()},avisos:function(g){return lugAvisos(g)}};
