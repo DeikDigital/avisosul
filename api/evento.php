@@ -3,7 +3,7 @@
    POST {"e": visita|registro|premium_ver|pago_inicio|compra|push_ok, "pais": código de 2 letras (ar, br, py, uy, us…)}   (la app manda cada paso una vez por día por dispositivo)
    GET  ?conf=1  -> {"pixel": ID del Píxel de Meta o null}   (público) */
 require __DIR__ . '/_comun.php';
-const PASOS = ['visita', 'registro', 'premium_ver', 'pago_inicio', 'compra', 'push_ok', 'visita_a', 'visita_b', 'registro_a', 'registro_b', 'cta_no', 'pago_clic', 'pago_codigo', 'nfb_ver', 'nfb_ok', 'pago_volvio', 'vv_pm_registro'];   // _a/_b: prueba A/B del registro (1/12/2026); vv_pm_registro: oferta Premium en la vista tras registrarse (13/12/2026)
+const PASOS = ['visita', 'registro', 'premium_ver', 'pago_inicio', 'compra', 'push_ok', 'visita_a', 'visita_b', 'registro_a', 'registro_b', 'cta_no', 'pago_clic', 'pago_codigo', 'nfb_ver', 'nfb_ok', 'pago_volvio', 'vv_visita_comp', 'vv_reg_ver', 'vv_registro', 'vv_registro_comp', 'vv_instalar', 'vv_pm_registro'];   // vv_*: circuito de entrada de la vista en vivo (13/12/2026); _a/_b: prueba A/B del registro (1/12/2026)
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $f = dir_privado() . '/meta.json'; $m = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     header('Cache-Control: public, max-age=300');
