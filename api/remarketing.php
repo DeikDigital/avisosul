@@ -154,6 +154,7 @@ function rm_precio($pais, $slug) {
 /* ---------- textos ---------- */
 /* Devuelve [asunto, texto]. $x: ['pais','slug','ciudad','em','tormenta','v'] */
 function rm_mail($paso, $x) {
+    if (in_array($x['pais'], ['mz', 'ao'], true)) return null;   // Moçambique y Angola (13/12): solo los mails de bienvenida, el remarketing en portugués es de Brasil
     $m = rm_mail_base($paso, $x); if (!$m || rm_idioma($x['pais']) !== 'es') return $m;
     $f = fn($t) => str_replace([' de el ', 'De el ', ' a el '], [' del ', 'Del ', ' al '], $t);   // "de el SMN" -> "del SMN"
     if (in_array($x['pais'], ['cl', 'pe', 'ec'], true)) $f = fn($t) => bv_tu(str_replace([' de el ', 'De el ', ' a el '], [' del ', 'Del ', ' al '], $t));   // Chile, Perú y Ecuador: tú en vez de vos

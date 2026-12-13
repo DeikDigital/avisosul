@@ -59,6 +59,38 @@ function bv_mail($paso, $pais, $em) {
 }
 function bv_mail0($paso, $pais, $em) {
     $baja = bv_link_baja($em);
+    if (in_array($pais, ['mz', 'ao'], true)) {   // Moçambique e Angola (13/12/2026): Aviso Sul em português, alerta por previsão, Premium grátis por tempo limitado
+        $org = ['mz' => 'o INAM e o INGD', 'ao' => 'o INAMET e a Proteção Civil'][$pais]; $tel = ['mz' => '119 (Polícia), 198 (Bombeiros) ou 117 (Ambulância)', 'ao' => '113 (Polícia), 115 (Bombeiros) ou 112 (emergência médica)'][$pais];
+        $pie = "\n\n—\nAviso Sul · avisosul.com\nRecebe este e-mail porque criou uma conta. Se não quiser receber mais: $baja";
+        if ($paso === 0) return ['A sua conta do Aviso Sul está pronta: 3 passos de 1 minuto',
+"Olá,
+
+Já tem a sua conta no Aviso Sul. Para os alertas chegarem mesmo, faça hoje estas três coisas:
+
+1. Escolha a sua cidade. Mostramos o risco de tempestade, trovoada e granizo das próximas horas.
+2. Ative as notificações. Sem elas, o alerta fica na app e não fica a saber.
+3. Junte outros lugares: a casa da família, a machamba ou a fazenda, onde trabalha. Cada lugar tem os seus alertas.
+
+Entre aqui: https://avisosul.com/app" . $pie];
+        if ($paso === 1) return ['Quando vem tempestade: o que fazer',
+"Olá,
+
+O Aviso Sul avisa quando a previsão indica tempestade forte, trovoada ou granizo na sua zona. É o momento de guardar o carro, recolher o que está fora e avisar a família.
+
+Para os avisos oficiais do seu país, siga sempre $org: na app tem o link. Se vir granizo ou vento forte, reporte na app: ajuda os vizinhos.
+
+Em caso de emergência ligue $tel.
+
+https://avisosul.com/app" . $pie];
+        return ['Premium grátis por tempo limitado',
+"Olá,
+
+Enquanto abrimos o Aviso Sul no seu país, o Premium é grátis por tempo limitado: alertas para todos os seus lugares, o Nimbus (o assistente que explica o tempo) e sem publicidade.
+
+Ative na app, em Premium: https://avisosul.com/app
+
+Antes de começar a cobrança avisamos com 7 dias de antecedência. Se preferir continuar com a versão grátis, não precisa de fazer nada." . $pie];
+    }
     if (in_array($pais, ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true)) {   // Chile, Perú y Ecuador desde el 13/12. Uruguay, Paraguay y Bolivia (7/12/2026): sin cobro todavía, Premium gratis por tiempo limitado
         $org = ['uy' => 'INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI', 'cl' => 'la Dirección Meteorológica de Chile y SENAPRED', 'pe' => 'el SENAMHI y el INDECI', 'ec' => 'el INAMHI y la Secretaría de Gestión de Riesgos'][$pais]; $tel = ['uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)', 'cl' => '133 (Carabineros), 132 (Bomberos) o 131 (Ambulancia)', 'pe' => '105 (Policía), 116 (Bomberos) o 106 (SAMU)', 'ec' => '911'][$pais];
         $pie = "\n\n—\nAlerta Sur · avisosul.com\nTe escribimos porque creaste una cuenta. Si no querés recibir más estos mails: $baja";
@@ -269,10 +301,10 @@ foreach ($cuentas as $em => $c) {
         if (in_array($paso, $hechos, true) || $ahora - $creado < $seg) continue;
         if ($paso === 2 && bv_premium($em)) { $hechos[] = 2; break; }   // ya es Premium: no le vendemos
         $pais = bv_pais($c['ajustes'] ?? []);
-        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true)) break;
+        if (!in_array($pais, ['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'mz', 'ao', 'en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true)) break;
         if (in_array($pais, ['en', 'us', 'au', 'ca', 'za', 'zm', 'zw', 'mw'], true) && $creado < 1797003000) break;   // inglés: solo cuentas nuevas desde el 11/12/2026 (las viejas no reciben 3 mails seguidos)   // otro país: sin mails
         [$as, $tx] = bv_mail($paso, $pais, $em);
-        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? 'Alerta Sur' : ($pais === 'br' ? 'Aviso Sul' : 'Hail Ahead'));
+        $ok = enviar_mail($em, $as, $tx, in_array($pais, ['ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? 'Alerta Sur' : (in_array($pais, ['br', 'mz', 'ao'], true) ? 'Aviso Sul' : 'Hail Ahead'));
         if ($ok) { $hechos[] = $paso; $env++; }
         break;   // un mail por cuenta por vuelta
     }
