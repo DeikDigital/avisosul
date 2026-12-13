@@ -128,7 +128,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .wa svg{width:20px;height:20px}.wa small{font-weight:500;opacity:.85;font-size:12px}
 .hoja{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .hoja[hidden]{display:none}
-.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
+.tuto{width:100%;max-height:58vh;max-height:58dvh;border-radius:14px;background:#000;display:block;margin:4px 0 12px;aspect-ratio:390/664;object-fit:contain}.tutoB{width:30px;height:30px;border-radius:50%;flex:0 0 30px;align-self:center;font-weight:800;font-size:15px;background:rgba(233,241,255,.1);border:1px solid rgba(233,241,255,.18);color:#e9f1ff}.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
 @keyframes sube{from{transform:translateY(30px);opacity:0}}
 .hojaIn h3{margin:0 0 4px;font-size:20px}.hojaC>p{margin:0 0 10px;color:var(--bruma);font-size:13.5px}
 .hojaC{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}.hojaC>h3:first-child{padding-right:44px}
@@ -336,7 +336,7 @@ body.full .fresco{display:none}
       <img src="/assets/logo-nube-96.png" alt="Aviso Sul">
       <button class="ciudad" id="ciudadBtn" aria-expanded="false"><span id="ciudadN">…</span><small id="hora"></small></button>
       <button class="salta" id="salta" data-pt="Previsão ↓">Pronóstico ↓</button>
-      <button class="clas" id="clas" title="Volver a la vista clásica" data-pt="Vista|clássica">Vista<br>clásica</button>
+      <button class="tutoB" id="tuto" aria-label="Cómo se usa">?</button><button class="clas" id="clas" title="Volver a la vista clásica" data-pt="Vista|clássica">Vista<br>clásica</button>
       <button class="minim" id="minim" aria-label="Achicar la info">▴</button>
     </div>
     <div class="lista" id="lista"></div>
@@ -425,7 +425,7 @@ body.full .fresco{display:none}
   document.documentElement.lang=ES?'es':'pt';
   if(!ES)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(!ES)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
-  const WEB_EV=['vv_luna_on','vv_capas','vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
+  const WEB_EV=['vv_tuto','vv_tuto_ok','vv_clasica','vv_auto','vv_luna_on','vv_capas','vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
   /* uso de la app (api/uso.php, PR 63): aperturas y funciones de la vista suelta; dentro de la app lo hace assets/medir.js */
   const usoV=x=>{try{if(PA)return;let i=localStorage.getItem('avisosul-uid');if(!/^[a-z0-9]{8,24}$/.test(i||'')){i=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);localStorage.setItem('avisosul-uid',i)}x.id=i;x.em=localStorage.getItem('avisosul-cuentaEmail')||'';x.pais=(C&&C.pais)||'br';x.c=(C&&C.slug)||'';const b=new Blob([JSON.stringify(x)],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/uso.php',b)))fetch('/api/uso.php',{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch(e){}};
   const usoF=n=>{try{const f=String(n).slice(0,24),k='avisosul-usoF-'+f,d=new Date().toISOString().slice(0,10);if(!/^[a-z0-9_]{2,24}$/.test(f)||localStorage.getItem(k)===d)return;localStorage.setItem(k,d);usoV({k:'f',f})}catch(e){}};
@@ -1218,7 +1218,7 @@ body.full .fresco{display:none}
   map.on('click',()=>document.body.classList.remove('pron'));
   $('salta').onclick=()=>{if(!escritorio()){medir('vv_pron');document.body.classList.toggle('pron');$('pron').scrollTop=0;return}const p=$('pron');if(document.body.classList.contains('full'))$('lado').classList.remove('chico');p.scrollIntoView({behavior:'smooth',block:'start'})};
   $('ubic').onclick=sitio;
-  $('clas').onclick=()=>{medir('vv_clasica');if(PA)PA.cerrar(true);else location.href='/app/'};
+  $('clas').onclick=()=>{medir('vv_clasica');if(PA)PA.cerrar(true);else location.href=(C&&C.slug?'/'+C.slug+'/':'/app/')+'?vista=0'};
   $('full').title=$('full').getAttribute('aria-label');if(!ES){$('full').title='Tela cheia';$('ubic').title='Voltar ao meu lugar';$('minim').title='Recolher'}else{$('ubic').title='Volver a mi lugar';$('minim').title='Achicar la info'}
   $('minim').onclick=()=>{const l=$('lado');l.classList.toggle('chico');setTimeout(ubicar,50);$('minim').textContent=l.classList.contains('chico')?'▾':'▴'};
   $('full').onclick=()=>{const on=!document.body.classList.contains('full');document.body.classList.toggle('full',on);$('lado').classList.toggle('chico',on&&!escritorio());$('minim').textContent='▾';
@@ -1236,6 +1236,16 @@ body.full .fresco{display:none}
       const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
   setInterval(()=>{Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()});vecinos()},3*60*1000);
   setTimeout(luna,1500);setInterval(luna,10*60*1000);
+  /* ?auto=1 (desde la vista clásica: "Dónde guardar el auto") abre la lista de techos */
+  if(new URLSearchParams(location.search).get('auto')==='1')setTimeout(()=>{medir('vv_auto');techoHoja()},2500);
+  /* tutorial de la vista nueva: una vez, al abrir (video de ~1 min: dónde tocar, Premium y cómo volver a la clásica) */
+  function tutoHoja(){medir('vv_tuto');const v=ES?'/vista/tutorial-es.mp4':'/vista/tutorial-pt.mp4';
+    hoja('<h3>'+T('👋 Esta es la vista nueva','👋 Esta é a visão nova')+'</h3><p>'+T('En un minuto: dónde tocar, qué suma Premium y cómo volver a la vista clásica.','Em um minuto: onde tocar, o que o Premium soma e como voltar à visão clássica.')+'</p>'+
+      '<video class="tuto" src="'+v+'" poster="'+v.replace('.mp4','.jpg')+'" autoplay muted playsinline controls preload="auto"></video>'+
+      '<button class="cta" id="tutoOk">'+T('¡Listo, a usarla!','Pronto, vamos usar!')+'</button><span class="gtx">'+T('Lo volvés a ver desde la ayuda: el botón ? de arriba.','Você vê de novo no botão ? de cima.')+'</span>');
+    const visto=()=>LS('vista-tuto','1');$('tutoOk').onclick=()=>{visto();medir('vv_tuto_ok');$('hoja').hidden=true};document.querySelector('#hojaIn video.tuto').onended=visto;document.querySelector('#hojaIn [data-x]').addEventListener('click',visto)}
+  $('tuto').onclick=tutoHoja;
+  if(LS('vista-tuto')!=='1'&&!new URLSearchParams(location.search).get('luna')&&!new URLSearchParams(location.search).get('auto')&&new URLSearchParams(location.search).get('src')!=='compartir')setTimeout(()=>{if(!$('hoja').hidden)return;tutoHoja()},3500);
 }
 </script>
 </body>
