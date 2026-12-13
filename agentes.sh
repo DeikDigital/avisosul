@@ -39,6 +39,7 @@ paso abandono   90 1 php ../api/mail_abandono.php
 paso mail7dias  90 1 php ../api/mail_7dias.php
 paso mailprem   90 1 php ../api/mail_premium.php
 paso disparo    60 1 php ../api/rayos_disparo.php
+paso techos     90 1 php ../api/techos.php --precalcular
 paso estaciones 300 3 python3 ../agente_estaciones.py
 paso respaldo  120 1 php ../api/respaldo.php
 php ../api/agentes_control.php 2>&1 | tail -2
