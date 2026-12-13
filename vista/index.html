@@ -407,7 +407,7 @@ body.full .fresco{display:none}
   document.documentElement.lang=ES?'es':'pt';
   if(!ES)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(!ES)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
-  const medir=n=>{try{PA&&PA.medir(n)}catch(e){}};
+  const medir=n=>{try{if(PA)PA.medir(n);else if(n==='vv_pm_registro')fetch('/api/evento.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:n,pais:(C&&C.pais)||'br'})}).catch(()=>{})}catch(e){}};
   function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms||5000)}
   let AVF='',VEC=[],PLAN='',MODO='ciudad',P=null,GEO=null,gpsT=0,SEL={},CFG=null,TODAS=[],CIU=[],C=null,RY=null,LL=null,TI=null,AV=[],PR=null,capa='lluvia',uni=LS('vista-uni')||'kmh';
   /* hora de la ciudad (no la del celular): Bolivia va una hora atrás */
@@ -721,6 +721,8 @@ body.full .fresco{display:none}
   /* precios reales de /api/precios.php (los mismos de /admin/ → Precios y ofertas) */
   let PRE=null;function precios(){if(PRE||!C)return Promise.resolve(PRE);return conTope('/api/precios.php?c='+encodeURIComponent(C.slug),{},6000).then(r=>r.json()).then(j=>{if(j&&j.ok)PRE=j;return PRE}).catch(()=>null)}
   function irPremium(m){medir('vv_pm_ir');$('hoja').hidden=true;if(PA){PA.premium();return}location.href='/app/?plan=anual'}
+  /* Premium al registrarse: la app marca la cuenta nueva (avisosul-pmReg); acá se ofrece una sola vez, sin pisar otra hoja abierta */
+  function pmRegistro(){if(LS('avisosul-pmReg')!=='1'||PLAN==='premium')return;let n=0;const t=setInterval(()=>{if(PLAN==='premium'){clearInterval(t);localStorage.removeItem('avisosul-pmReg');return}if(++n<2||!$('hoja').hidden)return;clearInterval(t);localStorage.removeItem('avisosul-pmReg');premiumHoja('registro')},2000)}
   function premiumHoja(m){medir('vv_pm_'+m);const pr=PA?PA.prueba():true,g=gzNivel(),r=riesgo(),miedo=g.n>=2||r.n>=2,vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=24*60);
     const L=[['📍',T('GPS que te sigue','GPS que te segue'),T('El aviso es para donde estás, no para toda la ciudad.','O aviso é para onde você está, não para a cidade toda.')],
       ['⚡',T('Aviso a 5 km','Aviso a 5 km'),T('Te escribo cuando la tormenta está por llegar a tu punto.','Escrevo quando a tempestade está para chegar no seu ponto.')],
@@ -997,7 +999,7 @@ body.full .fresco{display:none}
     /* la ciudad es la misma que eligió en la app (avisosul-c); suelta, también */
     const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('avisosul-c')||LS('vista-ciudad');
     CIU=TODAS.filter(c=>['ar','br','uy','py','bo'].indexOf(c.pais)>=0||c.slug===s);
-    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];detectarPlan().then(()=>{elegir(C.slug);
+    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];detectarPlan().then(()=>{elegir(C.slug);pmRegistro();
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */
       const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
   setInterval(()=>{Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()});vecinos()},3*60*1000);
