@@ -15,7 +15,7 @@
     py:{n:'Paraguay',geo:'Paraguay',a3:'PRY',c:[-23.4,-58.4],b:[[-27.6,-62.7],[-19.3,-54.2]]},
     bo:{n:'Bolivia',geo:'Bolivia',a3:'BOL',c:[-16.5,-64.7],b:[[-22.9,-69.7],[-9.7,-57.5]]},
     cl:{n:'Chile',geo:'Chile',a3:'CHL',c:[-33.5,-70.7],b:[[-41.6,-74.5],[-18.3,-67]]}};   /* Chile (10/12/2026): solo monitoreo en la sala, sin campañas */
-  var ORD=['ar','br','uy','py','bo','cl','au','us','ca','za'];
+  var ORD=['ar','br','uy','py','bo','cl','pe','ec','au','us','ca','za'];
   var S=null,pais='todos',K=.74,MAPA=null,MUNDO=null,TZC={},US=[],hl=null,hlFoco=null,last=null,totV=0,usL=null;
   try{pais=localStorage.getItem('sala-pais')||'todos';var k0=parseFloat(localStorage.getItem('sala-escala'));if(k0>=.45&&k0<=1.3)K=k0}catch(e){}
   if(pais!=='todos'&&!P[pais])pais='todos';
@@ -31,6 +31,8 @@
     else if(p==='uy'){s+='<rect width="30" height="20" fill="#fff"/>';for(var u=1;u<9;u+=2)s+='<rect y="'+(u*20/9).toFixed(2)+'" width="30" height="'+(20/9).toFixed(2)+'" fill="#0038a8"/>';s+='<rect width="11" height="11.1" fill="#fff"/><circle cx="5.5" cy="5.5" r="2.6" fill="#fcd116"/>'}
     else if(p==='py')s+='<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#d52b1e"/><rect y="13.33" width="30" height="6.67" fill="#0038a8"/><circle cx="15" cy="10" r="2" fill="none" stroke="#333" stroke-width=".5"/>';
     else if(p==='cl')s+='<rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#d52b1e"/><rect width="10" height="10" fill="#0039a6"/><path d="M5 2.6l.9 2.6h2.7l-2.2 1.6.8 2.6L5 7.8 2.8 9.4l.8-2.6-2.2-1.6h2.7z" fill="#fff"/>';
+    else if(p==='pe')s+='<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#d91023"/><rect x="20" width="10" height="20" fill="#d91023"/>';
+    else if(p==='ec')s+='<rect width="30" height="20" fill="#034ea2"/><rect width="30" height="10" fill="#ffdd00"/><rect y="15" width="30" height="5" fill="#ed1c24"/><circle cx="15" cy="10" r="2.2" fill="#7a5c2e"/>';
     else if(p==='bo')s+='<rect width="30" height="20" fill="#007934"/><rect width="30" height="13.33" fill="#f9e300"/><rect width="30" height="6.67" fill="#d52b1e"/>';
     else if(p==='mx')s+='<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#006847"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.2" fill="#8c5a2b"/>';
     else if(p==='eu'){s+='<rect width="30" height="20" fill="#003399"/>';for(var k=0;k<12;k++)s+='<circle cx="'+(15+6*Math.cos(k*Math.PI/6)).toFixed(2)+'" cy="'+(10+6*Math.sin(k*Math.PI/6)).toFixed(2)+'" r=".9" fill="#ffcc00"/>'}
