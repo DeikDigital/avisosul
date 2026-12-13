@@ -28,8 +28,10 @@ function calendario_paises($ahora = null, $real = null) {   // $real: campañas 
          'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 1], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo; sin avisos oficiales automáticos (SENAMHI)'],
         ['c' => 'ec', 'n' => 'Ecuador', 'f' => '🇪🇨', 'app' => 'Alerta Sur', 'disp' => 'rayos', 'est' => 'abierto gratis',
          'm' => [0, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 1], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo; sin avisos oficiales automáticos (INAMHI)'],
-        ['c' => 'mz', 'n' => 'Mozambique y Angola', 'f' => '🇲🇿', 'app' => 'Aviso Sul (pt)', 'disp' => 'pronóstico', 'est' => 'a futuro',
-         'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'ciudades y campañas (ola 3)'],
+        ['c' => 'mz', 'n' => 'Mozambique', 'f' => '🇲🇿', 'app' => 'Aviso Sul (pt)', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo; sin avisos oficiales automáticos (INAM)'],
+        ['c' => 'ao', 'n' => 'Angola', 'f' => '🇦🇴', 'app' => 'Aviso Sul (pt)', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo; sin avisos oficiales automáticos (INAMET)'],
         // Zambia, Zimbabue y Malaui (13/12/2026): Hail Ahead en inglés, alerta por pronóstico (GOES-19 no llega a África), Premium gratis hasta que Paddle cobre.
         ['c' => 'zm', 'n' => 'Zambia', 'f' => '🇿🇲', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
          'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo; sin avisos oficiales automáticos (ZMD)'],
@@ -92,8 +94,8 @@ function calendario_paises($ahora = null, $real = null) {   // $real: campañas 
     foreach ($P as $x) {
         $t = $x['m'][$mes]; $prox = 0;
         for ($k = 1; $k <= 12 && !$prox; $k++) if ($x['m'][(($mes - 1 + $k) % 12) + 1] === 2) $prox = (($mes - 1 + $k) % 12) + 1;
-        $pago = in_array($x['c'], ['au', 'us', 'ca', 'za', 'zm', 'zw', 'mw', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
-        $cobra = in_array($x['c'], ['ar', 'br'], true) || ($usd && in_array($x['c'], ['au', 'us', 'ca', 'za', 'zm', 'zw', 'mw', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true)) || ($vivo && in_array(in_array($x['c'], ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? 'us' : $x['c'], (array)($pd['paises'] ?? []), true));   // UY, PY y BO pagan en dólares (cuenta 'us' de Paddle)
+        $pago = in_array($x['c'], ['au', 'us', 'ca', 'za', 'zm', 'zw', 'mw', 'mz', 'ao', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? $pd_txt : ($x['pago'] === 'Paddle' ? 'Paddle (cuando esté en vivo)' : $x['pago']);
+        $cobra = in_array($x['c'], ['ar', 'br'], true) || ($usd && in_array($x['c'], ['au', 'us', 'ca', 'za', 'zm', 'zw', 'mw', 'mz', 'ao', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true)) || ($vivo && in_array(in_array($x['c'], ['uy', 'py', 'bo', 'cl', 'pe', 'ec', 'mz', 'ao'], true) ? 'us' : $x['c'], (array)($pd['paises'] ?? []), true));   // UY, PY y BO pagan en dólares (cuenta 'us' de Paddle)
         if ($cobra && $x['est'] === 'abierto gratis') { $x['est'] = 'activo'; $x['falta'] = str_replace(['Paddle en vivo y campañas', 'Paddle en vivo y '], ['campañas', ''], $x['falta'] ?? ''); }
         $out[] = ['c' => $x['c'], 'n' => $x['n'], 'f' => $x['f'], 'app' => $x['app'], 'disp' => $x['disp'], 'est' => $x['est'], 'falta' => $x['falta'] ?? '',
                   'temporada' => $t, 'meses' => array_slice($x['m'], 1), 'proxima' => $t === 2 ? $mes : $prox, 'pago' => $pago, 'cobra' => $cobra,
