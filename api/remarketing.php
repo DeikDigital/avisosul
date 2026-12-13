@@ -120,17 +120,17 @@ function rm_hoy($slug, $id, $nombre) {
 }
 
 /* ---------- datos por país ---------- */
-function rm_idioma($pais) { return $pais === 'br' ? 'pt' : (in_array($pais, ['ar', 'uy', 'py', 'bo', 'cl'], true) ? 'es' : 'en'); }
+function rm_idioma($pais) { return $pais === 'br' ? 'pt' : (in_array($pais, ['ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) ? 'es' : 'en'); }
 function rm_marca($pais) { $i = rm_idioma($pais); return $i === 'pt' ? 'Aviso Sul' : ($i === 'en' ? 'Hail Ahead' : 'Alerta Sur'); }
 function rm_organismo($pais) {
-    return ['br' => 'INMET', 'ar' => 'el SMN', 'uy' => 'el INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI', 'cl' => 'la DMC',
+    return ['br' => 'INMET', 'ar' => 'el SMN', 'uy' => 'el INUMET', 'py' => 'la DMH', 'bo' => 'el SENAMHI', 'cl' => 'la DMC', 'pe' => 'el SENAMHI', 'ec' => 'el INAMHI',
             'au' => 'the Bureau of Meteorology', 'us' => 'the National Weather Service', 'ca' => 'Environment Canada', 'za' => 'the South African Weather Service'][$pais] ?? 'the national weather service';
 }
 function rm_emergencia($pais) {
-    return ['br' => '193 (Bombeiros) ou 199 (Defesa Civil)', 'ar' => '911. Defensa Civil: 103. Bomberos: 100', 'uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)', 'cl' => '133 (Carabineros) o 132 (Bomberos)',
+    return ['br' => '193 (Bombeiros) ou 199 (Defesa Civil)', 'ar' => '911. Defensa Civil: 103. Bomberos: 100', 'uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)', 'cl' => '133 (Carabineros) o 132 (Bomberos)', 'pe' => '105 (Policía) o 116 (Bomberos)', 'ec' => '911',
             'au' => '000', 'us' => '911', 'ca' => '911', 'za' => '10111 or 112 from a cell phone'][$pais] ?? '';
 }
-function rm_sin_cobro($pais) { return in_array($pais, ['uy', 'py', 'bo', 'cl'], true) || (rm_idioma($pais) === 'en' && !mp_oferta('en')); }
+function rm_sin_cobro($pais) { return in_array($pais, ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) || (rm_idioma($pais) === 'en' && !mp_oferta('en')); }
 function rm_web($pais) { return rm_idioma($pais) === 'en' ? 'hailahead.com' : 'avisosul.com'; }
 function rm_link($pais, $camp, $ancla = '') { return 'https://' . rm_web($pais) . "/app/?utm_source=mail&utm_medium=email&utm_campaign=$camp" . ($ancla ? "#$ancla" : ''); }
 function rm_pie($pais, $em) {
@@ -156,6 +156,7 @@ function rm_precio($pais, $slug) {
 function rm_mail($paso, $x) {
     $m = rm_mail_base($paso, $x); if (!$m || rm_idioma($x['pais']) !== 'es') return $m;
     $f = fn($t) => str_replace([' de el ', 'De el ', ' a el '], [' del ', 'Del ', ' al '], $t);   // "de el SMN" -> "del SMN"
+    if (in_array($x['pais'], ['cl', 'pe', 'ec'], true)) $f = fn($t) => bv_tu(str_replace([' de el ', 'De el ', ' a el '], [' del ', 'Del ', ' al '], $t));   // Chile, Perú y Ecuador: tú en vez de vos
     return [$f($m[0]), $f($m[1])];
 }
 function rm_mail_base($paso, $x) {
@@ -284,7 +285,7 @@ function rm_checkouts() {
 }
 /* Hora local aproximada de la cuenta (por país; fuera de Sudamérica, por la longitud de su ciudad; sin ciudad, -3). */
 function rm_hora_local($slug) {
-    $c = rm_ciudades()[$slug] ?? null; $fijo = ['br' => -3, 'ar' => -3, 'uy' => -3, 'py' => -3, 'bo' => -4, 'cl' => -3];
+    $c = rm_ciudades()[$slug] ?? null; $fijo = ['br' => -3, 'ar' => -3, 'uy' => -3, 'py' => -3, 'bo' => -4, 'cl' => -3, 'pe' => -5, 'ec' => -5];
     $off = $c ? ($fijo[$c['pais'] ?? ''] ?? (isset($c['lon']) ? (int)round(((float)$c['lon']) / 15) : -3)) : -3;
     return ((int)gmdate('G') + $off + 48) % 24;
 }

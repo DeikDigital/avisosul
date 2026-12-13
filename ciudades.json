@@ -1654,5 +1654,140 @@
   "lat": -22.4544,
   "lon": -68.9294,
   "tz": "America/Santiago"
+ },
+ {
+  "slug": "piura",
+  "nombre": "Piura",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -5.1945,
+  "lon": -80.6328,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "chiclayo",
+  "nombre": "Chiclayo",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -6.7714,
+  "lon": -79.8409,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "trujillo",
+  "nombre": "Trujillo",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -8.1116,
+  "lon": -79.0288,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "cajamarca",
+  "nombre": "Cajamarca",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -7.1638,
+  "lon": -78.5003,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "tumbes",
+  "nombre": "Tumbes",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -3.5669,
+  "lon": -80.4515,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "cusco",
+  "nombre": "Cusco",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -13.5319,
+  "lon": -71.9675,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "arequipa",
+  "nombre": "Arequipa",
+  "pais": "pe",
+  "lang": "es",
+  "lat": -16.409,
+  "lon": -71.5375,
+  "tz": "America/Lima"
+ },
+ {
+  "slug": "guayaquil",
+  "nombre": "Guayaquil",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -2.171,
+  "lon": -79.9224,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "quito",
+  "nombre": "Quito",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -0.1807,
+  "lon": -78.4678,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "cuenca",
+  "nombre": "Cuenca",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -2.9001,
+  "lon": -79.0059,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "machala",
+  "nombre": "Machala",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -3.2581,
+  "lon": -79.9554,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "manta",
+  "nombre": "Manta",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -0.9677,
+  "lon": -80.7089,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "portoviejo",
+  "nombre": "Portoviejo",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -1.0546,
+  "lon": -80.4545,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "santodomingo",
+  "nombre": "Santo Domingo",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -0.253,
+  "lon": -79.1754,
+  "tz": "America/Guayaquil"
+ },
+ {
+  "slug": "ambato",
+  "nombre": "Ambato",
+  "pais": "ec",
+  "lang": "es",
+  "lat": -1.2491,
+  "lon": -78.6168,
+  "tz": "America/Guayaquil"
  }
 ]

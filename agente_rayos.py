@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
 VENTANA_MIN = 15          # rayos que se muestran
 VENTANA_MOV = 30          # rayos que se usan para ver hacia dónde se mueve cada tormenta
-CAJA = (-56.0, 6.0, -75.0, -34.0)       # toda Argentina y todo Brasil: lat mín, lat máx, lon mín, lon máx
+CAJA = (-56.0, 6.0, -82.0, -34.0)       # toda Argentina y todo Brasil, más Perú y Ecuador (13/12/2026): lat mín, lat máx, lon mín, lon máx
 ZONA = (-42.0, -14.5, -74.0, -41.0)      # donde están las ciudades de la app y las de Chile de la sala: sus rayos y tormentas van primero en el archivo
 CAJA_US = (24.0, 60.0, -135.0, -52.0)   # Estados Unidos continental y el sur de Canadá (el oeste queda en el borde de lo que ve GOES-19)
 RADIO_KM = 40
@@ -68,8 +68,10 @@ def km(a1, o1, a2, o2):
     p = math.pi / 180; x = (o2 - o1) * p * math.cos((a1 + a2) / 2 * p); y = (a2 - a1) * p
     return 6371 * math.hypot(x, y)
 
+ZONA_NORTE = (-18.5, 1.6, -82.0, -71.0)  # ciudades de Perú y Ecuador: también van primero
+
 def en_zona(a, b):
-    return en_caja(a, b, ZONA)
+    return en_caja(a, b, ZONA) or en_caja(a, b, ZONA_NORTE)
 
 def agrupar(rayos, ahora):
     """Junta los rayos en tormentas (celdas de 0,2° pegadas entre sí) y calcula hacia dónde se mueve cada una:

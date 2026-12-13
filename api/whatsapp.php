@@ -20,7 +20,7 @@ function tel_ok($t, $pais = '') {
         if (preg_match('/^(\d{2,4})15(\d{6,8})$/', $t, $m) && strlen($m[1] . $m[2]) === 10) $t = $m[1] . $m[2];   // quita el 15 del celular
         return strlen($t) === 10 ? '549' . $t : null;
     }
-    $cc = ['uy' => ['598', 8], 'py' => ['595', 9], 'bo' => ['591', 8], 'cl' => ['56', 9]];   // Uruguay, Paraguay y Bolivia: codigo de pais + celular
+    $cc = ['uy' => ['598', 8], 'py' => ['595', 9], 'bo' => ['591', 8], 'cl' => ['56', 9], 'pe' => ['51', 9], 'ec' => ['593', 9]];   // Uruguay, Paraguay y Bolivia: codigo de pais + celular
     foreach ($cc as $pp => [$c, $n]) {
         if (strpos($t, $c) === 0 && strlen($t) === strlen($c) + $n) return $t;
         if ($pais === $pp) return strlen($t) === $n ? $c . $t : null;
@@ -47,7 +47,7 @@ function email_cuenta($tok) {
 }
 function pais_promo($cidade) {
     $l = json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [];
-    foreach ($l as $c) if (($c['slug'] ?? '') === $cidade) return in_array($c['pais'] ?? '', ['uy', 'py', 'bo', 'cl'], true);
+    foreach ($l as $c) if (($c['slug'] ?? '') === $cidade) return in_array($c['pais'] ?? '', ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true);
     return false;
 }
 $cfg = config_wa();

@@ -90,7 +90,7 @@ if (PHP_SAPI === 'cli') {
     if (!in_array('--precalcular', $argv)) exit;
     $hechas = 0;
     foreach (json_decode(file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) as $ci) {
-        if (!in_array($ci['pais'] ?? '', ['ar', 'br', 'uy', 'py', 'bo', 'cl'])) continue;
+        if (!in_array($ci['pais'] ?? '', ['ar', 'br', 'uy', 'py', 'bo', 'cl', 'pe', 'ec'])) continue;
         $c = celda($ci['lat'], $ci['lon']); $f = archivo($c);
         if (file_exists($f) && filemtime($f) > time() - (DIAS - 2) * 86400) continue;
         $l = lugares([$c[0], $c[1]], 20); if (file_exists($f)) touch($f);
