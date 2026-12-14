@@ -49,8 +49,8 @@ function calendario_paises($ahora = null, $real = null) {   // $real: campañas 
          'm' => [0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0], 'pago' => 'Mercado Pago o Paddle', 'falta' => 'ciudades, pago y campañas (para mayo)'],
         ['c' => 'eu', 'n' => 'Europa (IT, ES, FR, DE)', 'f' => '🇪🇺', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'a futuro',
          'm' => [0, 0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0], 'pago' => 'Paddle', 'falta' => 'idiomas, ciudades y campañas (para mayo)'],
-        ['c' => 'za', 'n' => 'Sudáfrica', 'f' => '🇿🇦', 'app' => 'Hail Ahead', 'disp' => 'pronóstico', 'est' => 'abierto gratis',
-         'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'Paddle en vivo y campañas en Meta'],
+        ['c' => 'za', 'n' => 'Sudáfrica', 'f' => '🇿🇦', 'app' => 'Hail Ahead', 'disp' => 'avisos SAWS', 'est' => 'abierto gratis',
+         'm' => [0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2], 'pago' => 'Paddle', 'falta' => 'videos y campañas en Meta (Johannesburg, Pretoria)'],
     ];
     // pagos: Paddle (Australia, EE.UU. y resto) depende de la aprobación de la cuenta en vivo
     $pd = leer('paddle.json'); $vivo = ($pd['entorno'] ?? 'sandbox') === 'live';
