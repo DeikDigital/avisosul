@@ -105,9 +105,30 @@ function uso_reporte($e) {
         $emb['activos']++; if ($u && !empty($u['f']['premium_ver'])) $emb['vio_premium']++;
         if (!empty($ini[$em])) $emb['abrio_pago']++; if ($pago($em)) $emb['pago']++;
     }
+    // ---- vista mini (vista en vivo) vs clásica (14/12): por día y por grupo de personas según qué vista usaron ----
+    $vd = [];
+    for ($i = 13; $i >= 0; $i--) {
+        $f = gmdate('Y-m-d', ($hoy - $i) * $D); $x = $dd[$f] ?? null; if (!$x) continue;
+        $sf = fn($k) => array_sum(array_map('intval', (array)($x['f'][$k] ?? [])));
+        $sv = fn($k) => array_sum(array_map('intval', (array)($x['v'][$k] ?? [])));
+        $vd[] = ['dia' => $f, 'mini' => $sf('vista_mini'), 'clasica' => $sf('vista_clasica'), 'pasaron_a_clasica' => $sf('vv_clasica'), 'aperturas_mini' => $sv('mini'), 'aperturas_clasica' => $sv('clasica')];
+    }
+    $MED = ['premium_ver', 'pago_inicio', 'push_ok', 'vv_ia_preg', 'nimbus', 'vv_rep', 'vv_comp', 'vv_wa', 'vv_clasica'];
+    $gr = [];
+    foreach ($uu as $k => $u) {
+        $fm = !empty($u['f']['vista_mini']); $fc = !empty($u['f']['vista_clasica']); if (!$fm && !$fc) continue;
+        $g = $fm && $fc ? 'ambas' : ($fm ? 'solo_mini' : 'solo_clasica');
+        $q = $gr[$g] ?? ['grupo' => $g, 'personas' => 0, 'con_cuenta' => 0, 'dias_activos' => 0, 'base_volvio' => 0, 'volvio' => 0, 'funciones' => array_fill_keys($MED, 0)];
+        $q['personas']++; if ($k[0] === 'e') $q['con_cuenta']++;
+        $nd = count((array)$u['d']); $q['dias_activos'] += $nd;
+        if ((int)($u['p'] ?? $hoy) < $hoy) { $q['base_volvio']++; if ($nd >= 2) $q['volvio']++; }
+        foreach ($MED as $m) if (!empty($u['f'][$m])) $q['funciones'][$m]++;
+        $gr[$g] = $q;
+    }
+    foreach ($gr as &$q) { $q['dias_promedio'] = $q['personas'] ? round($q['dias_activos'] / $q['personas'], 2) : null; $q['volvio_pct'] = $q['base_volvio'] ? round(100 * $q['volvio'] / $q['base_volvio'], 1) : null; } unset($q);
     return ['ok' => true, 'hoy' => gmdate('Y-m-d', $hoy * $D), 'seguimiento_desde' => isset($U['inicio']) ? gmdate('Y-m-d', $inicio * $D) : null,
         'total' => $pct($tot), 'segmentos' => $out,
         'seguimiento' => ['activos' => $act_n, 'dias' => $dias, 'funciones' => array_slice(array_values($fun), 0, 30),
             'retencion' => array_map(fn($x) => ['base' => $x[0], 'volvieron' => $x[1], 'pct' => $x[0] ? round(100 * $x[1] / $x[0], 1) : null], $ret)],
-        'embudo_30d' => $emb];
+        'embudo_30d' => $emb, 'vistas' => ['dias' => $vd, 'grupos' => array_values($gr)]];
 }

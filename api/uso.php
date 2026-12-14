@@ -1,7 +1,7 @@
 <?php
 /* Aviso Sul — uso de la app (13/12/2026): días activos por usuario, por dónde entra y qué funciones usa. Lo manda assets/medir.js.
    POST {"k":"abrir","ab":push|mail|wa|meta|google|buscador|otro|app|directo, "id", "em", "pais", "c", "pr", "o":{src,camp,ad,pag}}
-   POST {"k":"f","f":"nimbus"|"premium_ver"|…, …lo mismo}
+   POST {"k":"f","f":"nimbus"|"premium_ver"|…, …lo mismo}   ("abrir" lleva también "v": mini|clasica desde el 14/12)
    Con cuenta (em) se guarda bajo un hash del email (no el email); sin cuenta, bajo el id al azar del dispositivo.
    Cuando un dispositivo sin cuenta crea la cuenta, su historia se pasa a la cuenta.
    Registro: datos_privados/uso.json  {inicio, poda, u:{clave:{p,d[],pa,c,pr,o,ab{},f{}}}, dia:{fecha:{dau{pais:{c,a}}, ab{fuente:{pais:n}}, f{func:{pais:n}}}}
@@ -27,7 +27,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'uso.php') {
     $o = null; if (is_array($e['o'] ?? null)) { $o = []; foreach (['src', 'camp', 'ad', 'pag'] as $x) { $v = uso_txt($e['o'][$x] ?? '', 60); if ($v !== '') $o[$x] = $v; } $o = $o ?: null; }
     $hoy = uso_dia_n(); $fecha = gmdate('Y-m-d', $hoy * 86400);
     $clave = $em ? uso_clave_email($em) : 'd' . $id; $dev = $id ? 'd' . $id : '';
-    con_archivo('uso.json', function ($d) use ($k, $ab, $f, $clave, $dev, $pa, $c, $pr, $o, $hoy, $fecha) {
+    con_archivo('uso.json', function ($d) use ($e, $k, $ab, $f, $clave, $dev, $pa, $c, $pr, $o, $hoy, $fecha) {
         if (empty($d['inicio'])) $d['inicio'] = $hoy;
         $d['u'] = $d['u'] ?? [];
         $u = $d['u'][$clave] ?? ['p' => $hoy, 'd' => []];
@@ -49,6 +49,8 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'uso.php') {
         if ($k === 'abrir') {
             $u['ab'][$ab] = ($u['ab'][$ab] ?? 0) + 1;
             $dd['ab'][$ab][$pa] = ($dd['ab'][$ab][$pa] ?? 0) + 1;
+            $v = in_array($e['v'] ?? '', ['mini', 'clasica'], true) ? $e['v'] : null;   // 14/12: vista con la que abrió
+            if ($v) $dd['v'][$v][$pa] = ($dd['v'][$v][$pa] ?? 0) + 1;
         } else {
             $y = $u['f'][$f] ?? null;
             if (!$y && count($u['f'] ?? []) >= 40) { unset($dd); $d['u'][$clave] = $u; return [$d, true]; }
