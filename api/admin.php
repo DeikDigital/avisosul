@@ -809,6 +809,10 @@ if ($acao === 'mail_abandono') {   // "plan tormenta próxima": quién recibirí
     if (!empty($e['datos'])) salir(ab_datos_correr(!empty($e['enviar'])));   // {datos:true}: los que dejaron sus datos en Hotmart, sin esperar 7 días; {datos:true,enviar:true} manda (Deik 13/12)
     salir(ab_vista());
 }
+if ($acao === 'mail_retener') {   // mail a los que están en la prueba gratis, 2 días antes del cobro: {} quién está en prueba y su texto; {enviar:true} manda ahora a los que están en la ventana (Deik 14/12)
+    require_once __DIR__ . '/mail_retener.php';
+    salir(!empty($e['enviar']) ? rt_correr(true) : rt_vista());
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
