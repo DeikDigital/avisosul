@@ -62,15 +62,20 @@ function tormenta_manana($slug, $dia, $ahora) {
 /* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
 const FENS = ['granizo', 'chuva', 'vento', 'raios', 'calor', 'frio', 'neve'];
 function fen_de($a) {
-    $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '')); $f = [];
+    $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '') . ' ' . ($a['titulo_en'] ?? '')); $f = [];
     if (preg_match('/granizo/u', $t)) $f[] = 'granizo';
     if (preg_match('/chuva|lluvia|alag|inunda|acumulado/u', $t)) $f[] = 'chuva';
     if (preg_match('/vento|viento|vendaval|ventania|r[aá]faga/u', $t)) $f[] = 'vento';
     if (preg_match('/tempestade|tormenta|raio|rayo|el[eé]tric/u', $t)) $f[] = 'raios';
     if (preg_match('/calor|temperaturas? (muito )?altas?|temperaturas? extremas?/u', $t)) $f[] = 'calor';
-    if (preg_match('/fr[ií]o|geada|helada/u', $t)) $f[] = 'frio';
-    if (preg_match('/neve|nieve|nevada/u', $t)) $f[] = 'neve';
+    if (preg_match('/fr[ií]o|geada|helada|freeze|frost|cold|chill/u', $t)) $f[] = 'frio';
+    if (preg_match('/neve|nieve|nevada|nevasca|ventisca|snow|blizzard|winter storm|ice storm|freezing|hielo|gelo/u', $t)) $f[] = 'neve';
     return $f;
+}
+/* hora local de la ciudad para los avisos en inglés: "Dec 14, 6:00 PM" */
+function hora_en($iso, $tz) {
+    if (!($x = strtotime($iso ?? ''))) return '';
+    try { $d = new DateTime('@' . $x); $d->setTimezone(new DateTimeZone($tz)); return $d->format('M j, g:i A'); } catch (Exception $e) { return gmdate('M j, H:i', $x) . ' UTC'; }
 }
 function nivel_num($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (($a['nivel'] ?? '') === 'naranja' ? 2 : 1); }
 /* ¿Es horario de silencio para esta suscripción? (hora del teléfono, con su zona horaria) */
@@ -176,7 +181,9 @@ if (PHP_SAPI === 'cli') {
     };
     con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
-            $es = ($s['lang'] ?? 'pt') === 'es'; $n = 0;
+            $sl0 = array_slice($s['slugs'] ?? [], 0, 11);
+            $en = ($s['lang'] ?? '') === 'en' || ($sl0 && !array_filter($sl0, fn($x) => ($ciud[$x]['lang'] ?? '') !== 'en'));   // Hail Ahead (14/12/2026): avisos en inglés y con la hora de la ciudad
+            $es = !$en && ($s['lang'] ?? 'pt') === 'es'; $n = 0;
             /* todo lo de esta vuelta para esta persona se junta en UNA notificación (pedido de Deik 13/12): cada envío va a la cola,
                se da por bueno y al final sale uno solo; si falla, se deshacen las marcas (env, nimbus, nov) para reintentar en la próxima vuelta */
             $Q = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
@@ -188,15 +195,18 @@ if (PHP_SAPI === 'cli') {
                 $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
                 if (isset($s['env'][$k]) || $n >= 3) continue;
                 if (aviso_pasa($a, $pf, $esPrem, $ahora) !== 'si') { if ($prueba) echo "prueba → $id: filtrado " . ($a['nivel'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . "\n"; continue; }
-                $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? '');
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $en ? ($a['titulo_en'] ?? ($a['titulo_es'] ?? '')) : ($es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? ''));
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
-                $cuerpo = ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.');
+                $cuerpo = $en ? 'Until ' . hora_en($a['hasta'] ?? null, $ciud[$slug]['tz'] ?? 'America/New_York') . '. Tap to see the map and what to do.'
+                    : ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.');
                 $msg = ['title' => '⚠️ ' . $t . ' · ' . $nom, 'body' => $cuerpo, 'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
-                if (!empty($a['gv'])) $msg = ['title' => '🧊 ' . $t, 'body' => $es
+                if (!empty($a['gv'])) $msg = ['title' => '🧊 ' . $t, 'body' => $en
+                    ? 'The satellite sees it now. Park your car under cover and stay away from windows. Not an official warning. Tap to see the radar.'
+                    : ($es
                     ? 'Lo ve el satélite ahora. Guardá el auto y alejate de las ventanas. No es un aviso oficial. Tocá para ver el radar.'
-                    : 'O satélite está vendo agora. Guarde o carro e fique longe das janelas. Não é um aviso oficial. Toque para ver o radar.',
+                    : 'O satélite está vendo agora. Guarde o carro e fique longe das janelas. Não é um aviso oficial. Toque para ver o radar.'),
                     'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
-                if (!$esPrem && ($s['upsell'] ?? '') !== $hoy) {   // invitación a Premium: como mucho una vez por día
+                if (!$esPrem && !$en && ($s['upsell'] ?? '') !== $hoy) {   // en inglés no hay WhatsApp: sin esta invitación   // invitación a Premium: como mucho una vez por día
                     $msg['body'] .= $es ? ' Con Premium te llega también por WhatsApp.' : ' Com o Premium chega também pelo WhatsApp.';
                     $msg['premium'] = '/app/#premium'; $msg['accion'] = $es ? 'Ver Premium' : 'Ver Premium';
                     $s['upsell'] = $hoy;
@@ -211,9 +221,10 @@ if (PHP_SAPI === 'cli') {
                 $nr = $rayos($slug, $km); $k = 'r-' . $slug;
                 if ($nr < rayo_min($km) || $n >= 3 || (int)($s['env'][$k] ?? 0) > $ahora - 3 * 3600) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug;
-                $msg = $es
+                $msg = $en ? ['title' => '⚡ Lightning over ' . $nom, 'body' => "The satellite detected $nr lightning strikes within $km km in the last 10 minutes. Not an official warning. Tap to see the radar."]
+                    : ($es
                     ? ['title' => '⚡ Tormenta eléctrica sobre ' . $nom, 'body' => "El satélite detectó $nr rayos a menos de $km km en los últimos 10 minutos. No es un aviso oficial. Tocá para ver el radar."]
-                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de $km km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar."];
+                    : ['title' => '⚡ Tempestade com raios sobre ' . $nom, 'body' => "O satélite detectou $nr raios a menos de $km km nos últimos 10 minutos. Não é um aviso oficial. Toque para ver o radar."]);
                 $msg += ['url' => '/' . $slug . '/', 'tag' => 'rayos-' . $slug . '-' . $ahora];   // tag nuevo cada vez: en iPhone un tag repetido reemplaza el aviso viejo sin sonar
                 $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
@@ -230,7 +241,7 @@ if (PHP_SAPI === 'cli') {
                 foreach ($vg as $r) { $dk = hypot(($r[0] - $la) * 111, ($r[1] - $lo) * 111 * $kc);
                     if ($dk <= VEC_KM && (!$mejor || $dk < $mejor[0])) $mejor = [$dk, $r]; }
                 if (!$mejor) continue;
-                [$dk, $r] = $mejor; $nom = $ciud[$slug]['nombre'] ?? $slug; $en = ($s['lang'] ?? '') === 'en';
+                [$dk, $r] = $mejor; $nom = $ciud[$slug]['nombre'] ?? $slug;
                 $min = max(1, (int)round(($ahora - $r[2]) / 60)); $dist = $dk < 2 ? '' : (string)round($dk);
                 $tam = ['ervilha' => ['arveja', 'ervilha', 'pea'], 'gude' => ['bolita', 'bola de gude', 'marble'], 'noz' => ['nuez', 'noz', 'walnut'], 'ovo' => ['huevo', 'ovo', 'egg']][$r[3]] ?? null;
                 $msg = $en ? ['title' => '🧊 Neighbors report hail near ' . $nom, 'body' => "{$r[4]} people marked hail" . ($tam ? " ({$tam[2]} size)" : '') . ($dist ? " $dist km away" : ' right there') . " $min min ago. Not an official warning. Tap to see the map."]
@@ -244,7 +255,7 @@ if (PHP_SAPI === 'cli') {
             }
             if ($nimbusOn && empty($s['_borrar']) && !$calla && empty($s['nimbus']) && $n < 3) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
                 if (!$inestable($slug)) continue;
-                $nom = $ciud[$slug]['nombre'] ?? $slug; $en = ($s['lang'] ?? '') === 'en';
+                $nom = $ciud[$slug]['nombre'] ?? $slug;
                 $msg = $en ? ['title' => '☁️ Meet Nimbus, your weather buddy', 'body' => "Unsettled weather around $nom today. Ask Nimbus if it will rain, whether to head out, or how to use the app. Tap to chat."]
                     : ($es ? ['title' => '☁️ Conocé a Nimbus, tu asistente del tiempo', 'body' => "Hoy hay inestabilidad en $nom. Preguntale a Nimbus si va a llover, si conviene salir o cómo usar la app. Tocá para hablar con él."]
                            : ['title' => '☁️ Conheça o Nimbus, seu assistente do tempo', 'body' => "Hoje tem instabilidade em $nom. Pergunte ao Nimbus se vai chover, se dá para sair ou como usar o app. Toque para falar com ele."]);
@@ -262,9 +273,11 @@ if (PHP_SAPI === 'cli') {
                 if (isset($s['env'][$k]) || !($t = tormenta_manana($slug, $manana, $ahora))) continue;
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $f = substr($manana, 8, 2) . '/' . substr($manana, 5, 2);
                 $mm = (float)($t['mm'] ?? 0); $lluvia = $mm >= 1 ? ($es ? ", unos " : ", uns ") . round($mm) . ' mm' : '';
-                $msg = $es
+                $us = ($ciud[$slug]['pais'] ?? '') === 'us'; $g = fn($c) => $us ? round($c * 9 / 5 + 32) . '°F' : $c . '°C';
+                $msg = $en ? ['title' => '⛈️ Storms possible tomorrow in ' . $nom, 'body' => 'The forecast shows storms tomorrow (high ' . $g($t['mx']) . ', low ' . $g($t['mn']) . '). This is a forecast, not an official warning: if one is issued, we will let you know. Tap for details.']
+                    : ($es
                     ? ['title' => '⛈️ Mañana puede haber tormenta en ' . $nom, 'body' => "El pronóstico da tormenta para mañana $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). Es un pronóstico, no un aviso oficial: si sale uno, te avisamos. Tocá para ver el detalle."]
-                    : ['title' => '⛈️ Amanhã pode ter tempestade em ' . $nom, 'body' => "A previsão indica tempestade para amanhã $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). É uma previsão, não um aviso oficial: se sair um, avisamos. Toque para ver os detalhes."];
+                    : ['title' => '⛈️ Amanhã pode ter tempestade em ' . $nom, 'body' => "A previsão indica tempestade para amanhã $f (máx {$t['mx']}°, mín {$t['mn']}°$lluvia). É uma previsão, não um aviso oficial: se sair um, avisamos. Toque para ver os detalhes."]);
                 $msg += ['url' => '/' . $slug . '/', 'tag' => 'noche-' . $slug . '-' . $manana];
                 $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
@@ -275,7 +288,7 @@ if (PHP_SAPI === 'cli') {
             $tzm = isset($pf['tz']) ? (int)$pf['tz'] : -180; $hLoc = (int)gmdate('G', $ahora + $tzm * 60);
             if ($lunaOn && empty($s['_borrar']) && !$calla && ($s['luna'] ?? 1) && $n < 3 && ($hLoc === 20 || ($prueba && in_array('--luna-ahora', $argv ?? [], true)))
                 && ($ev = luna_evento($prueba && in_array('--luna-ahora', $argv ?? [], true) ? strtotime('2026-12-24 01:28 UTC') : $ahora)) && !isset($s['env']['luna-' . $ev[1]])) {
-                $slug = ($s['slugs'] ?? [])[0] ?? ''; $nom = $ciud[$slug]['nombre'] ?? ''; $en = ($s['lang'] ?? '') === 'en';
+                $slug = ($s['slugs'] ?? [])[0] ?? ''; $nom = $ciud[$slug]['nombre'] ?? '';
                 $msg = $ev[0] === 'llena'
                     ? ($en ? ['title' => '🌕 Full moon tonight', 'body' => 'Step outside and look east after sunset' . ($nom ? " in $nom" : '') . '. Tap to see the moon in Aviso Sul.']
                         : ($es ? ['title' => '🌕 Esta noche hay luna llena', 'body' => 'Salí a mirarla: aparece por el este cuando se pone el sol' . ($nom ? " en $nom" : '') . '. Tocá para ver la luna en Alerta Sur.']
@@ -293,8 +306,8 @@ if (PHP_SAPI === 'cli') {
                de 10 a 21 h del teléfono y hasta el 20/12. Desde el 13/12 también en inglés (Hail Ahead). Apagar: datos_privados/novedad.json {"activo":false} */
             if ($novOn && empty($s['_borrar']) && !$calla && $n < 3 && ($s['nov'] ?? '') !== NOVEDAD_ID
                 && (($hLoc >= 10 && $hLoc <= 21) || ($prueba && in_array('--novedad-ahora', $argv ?? [], true)))) {
-                $slug = ($s['slugs'] ?? [])[0] ?? ''; $esN = ($s['lang'] ?? '') === 'es';
-                $marca = $esN ? 'Alerta Sur' : 'Aviso Sul'; $enN = ($s['lang'] ?? '') === 'en';
+                $slug = ($s['slugs'] ?? [])[0] ?? ''; $esN = $es;
+                $marca = $esN ? 'Alerta Sur' : 'Aviso Sul'; $enN = $en;
                 $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla.']
                             : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver.'];
                 if ($enN) $msg = ['title' => '🗺️ Meet the Hail Ahead live view', 'body' => 'Radar, hail and lightning on one map, your risk today and where to park your car. Tap to see it.'];
@@ -308,7 +321,7 @@ if (PHP_SAPI === 'cli') {
                 $m = $Q[0][0]; $ttl = min(array_column($Q, 1));
                 if (count($Q) > 1) {   // el primero es el más importante (avisos oficiales y granizo van primero); los demás se nombran abajo
                     $otros = array_map(fn($q) => trim(preg_replace('/^\W+/u', '', $q[0]['title'] ?? '')), array_slice($Q, 1));
-                    $m['body'] = rtrim($m['body'] ?? '') . "\n" . ($es ? 'Además: ' : 'Também: ') . implode(' · ', array_filter($otros));
+                    $m['body'] = rtrim($m['body'] ?? '') . "\n" . ($en ? 'Also: ' : ($es ? 'Además: ' : 'Também: ')) . implode(' · ', array_filter($otros));
                     $m['tag'] = 'junto-' . substr(sha1(implode('|', array_map(fn($q) => $q[0]['tag'] ?? '', $Q))), 0, 12);
                 }
                 $code = $prueba ? 201 : push_enviar($s['sub'], $m, $ttl);
@@ -346,7 +359,7 @@ if ($acao === 'suscribir') {
         if (!isset($d[$id]) && count($d) > 200000) return [$d, false];
         $x = $d[$id] ?? ['env' => (object)[]];
         $x['sub'] = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']]];
-        $x['slugs'] = $slugs; $x['lang'] = ($e['lang'] ?? '') === 'es' ? 'es' : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
+        $x['slugs'] = $slugs; $x['lang'] = in_array($e['lang'] ?? '', ['es', 'en'], true) ? $e['lang'] : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
         $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
         if (array_key_exists('nant', $e) && $e['nant'] !== null && !$e['nant']) $x['nant'] = 0; else unset($x['nant']);   // aviso la noche anterior: prendido salvo que lo apague
