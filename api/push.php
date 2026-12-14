@@ -62,7 +62,7 @@ function tormenta_manana($slug, $dia, $ahora) {
 /* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
 const FENS = ['granizo', 'chuva', 'vento', 'raios', 'calor', 'frio', 'neve'];
 function fen_de($a) {
-    $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '') . ' ' . ($a['titulo_en'] ?? '')); $f = [];
+    $t = mb_strtolower(($a['titulo_pt'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . ' ' . ($a['evento'] ?? '') . ' ' . ($a['titulo_en'] ?? '') . ' ' . ($a['titulo_fr'] ?? '')); $f = [];
     if (preg_match('/granizo/u', $t)) $f[] = 'granizo';
     if (preg_match('/chuva|lluvia|alag|inunda|acumulado/u', $t)) $f[] = 'chuva';
     if (preg_match('/vento|viento|vendaval|ventania|r[aá]faga/u', $t)) $f[] = 'vento';
@@ -76,6 +76,12 @@ function fen_de($a) {
 function hora_en($iso, $tz) {
     if (!($x = strtotime($iso ?? ''))) return '';
     try { $d = new DateTime('@' . $x); $d->setTimezone(new DateTimeZone($tz)); return $d->format('M j, g:i A'); } catch (Exception $e) { return gmdate('M j, H:i', $x) . ' UTC'; }
+}
+const FR_CIUDADES = ['montreal', 'quebec'];   // ciudades donde la mayoría habla francés
+function hora_fr($iso, $tz) {   // "14 déc. à 18 h 00"
+    if (!($x = strtotime($iso ?? ''))) return '';
+    $m = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    try { $d = new DateTime('@' . $x); $d->setTimezone(new DateTimeZone($tz)); return $d->format('j') . ' ' . $m[(int)$d->format('n') - 1] . ' à ' . $d->format('G') . ' h ' . $d->format('i'); } catch (Exception $e) { return ''; }
 }
 function nivel_num($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (($a['nivel'] ?? '') === 'naranja' ? 2 : 1); }
 /* ¿Es horario de silencio para esta suscripción? (hora del teléfono, con su zona horaria) */
@@ -182,8 +188,11 @@ if (PHP_SAPI === 'cli') {
     con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr) {
         foreach ($d as $id => &$s) {
             $sl0 = array_slice($s['slugs'] ?? [], 0, 11);
-            $en = ($s['lang'] ?? '') === 'en' || ($sl0 && !array_filter($sl0, fn($x) => ($ciud[$x]['lang'] ?? '') !== 'en'));   // Hail Ahead (14/12/2026): avisos en inglés y con la hora de la ciudad
+            $en = in_array($s['lang'] ?? '', ['en', 'fr'], true) || ($sl0 && !array_filter($sl0, fn($x) => ($ciud[$x]['lang'] ?? '') !== 'en'));   // Hail Ahead (14/12/2026): avisos en inglés y con la hora de la ciudad
             $es = !$en && ($s['lang'] ?? 'pt') === 'es'; $n = 0;
+            /* francés (14/12/2026): teléfono en francés, o suscripción vieja con solo Montréal/Québec. Solo cambia el aviso oficial;
+               lo demás (rayos, Nimbus, luna) sigue en inglés hasta que la app tenga francés */
+            $fr = $en && (($s['lang'] ?? '') === 'fr' || (($s['lang'] ?? '') !== 'en' && !array_diff($sl0, FR_CIUDADES)));
             /* todo lo de esta vuelta para esta persona se junta en UNA notificación (pedido de Deik 13/12): cada envío va a la cola,
                se da por bueno y al final sale uno solo; si falla, se deshacen las marcas (env, nimbus, nov) para reintentar en la próxima vuelta */
             $Q = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
@@ -197,8 +206,11 @@ if (PHP_SAPI === 'cli') {
                 if (aviso_pasa($a, $pf, $esPrem, $ahora) !== 'si') { if ($prueba) echo "prueba → $id: filtrado " . ($a['nivel'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . "\n"; continue; }
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $en ? ($a['titulo_en'] ?? ($a['titulo_es'] ?? '')) : ($es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? ''));
                 $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
-                $cuerpo = $en ? 'Until ' . hora_en($a['hasta'] ?? null, $ciud[$slug]['tz'] ?? 'America/New_York') . '. Tap to see the map and what to do.'
-                    : ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.');
+                if ($fr && !empty($a['titulo_fr'])) $t = $a['titulo_fr'];
+                if ($fr) $nom = ['quebec' => 'Québec'][$slug] ?? $nom;
+                $cuerpo = $fr ? 'Jusqu’à ' . hora_fr($a['hasta'] ?? null, $ciud[$slug]['tz'] ?? 'America/Toronto') . '. Touchez pour voir la carte et quoi faire.'
+                    : ($en ? 'Until ' . hora_en($a['hasta'] ?? null, $ciud[$slug]['tz'] ?? 'America/New_York') . '. Tap to see the map and what to do.'
+                    : ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.'));
                 $msg = ['title' => '⚠️ ' . $t . ' · ' . $nom, 'body' => $cuerpo, 'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
                 if (!empty($a['gv'])) $msg = ['title' => '🧊 ' . $t, 'body' => $en
                     ? 'The satellite sees it now. Park your car under cover and stay away from windows. Not an official warning. Tap to see the radar.'
@@ -359,7 +371,7 @@ if ($acao === 'suscribir') {
         if (!isset($d[$id]) && count($d) > 200000) return [$d, false];
         $x = $d[$id] ?? ['env' => (object)[]];
         $x['sub'] = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']]];
-        $x['slugs'] = $slugs; $x['lang'] = in_array($e['lang'] ?? '', ['es', 'en'], true) ? $e['lang'] : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
+        $x['slugs'] = $slugs; $x['lang'] = in_array($e['lang'] ?? '', ['es', 'en', 'fr'], true) ? $e['lang'] : 'pt'; $x['pais'] = ($e['pais'] ?? '') === 'ar' ? 'ar' : 'br';
         $x['email'] = $em; $x['nv'] = $nv; $x['t'] = time();
         $rk = (int)($e['rkm'] ?? 0); if (in_array($rk, RAYO_KMS, true)) $x['rkm'] = $rk; else unset($x['rkm']);   // solo cuenta si es Premium (se revisa al enviar)
         if (array_key_exists('nant', $e) && $e['nant'] !== null && !$e['nant']) $x['nant'] = 0; else unset($x['nant']);   // aviso la noche anterior: prendido salvo que lo apague
