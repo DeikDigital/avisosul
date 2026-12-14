@@ -41,16 +41,19 @@
     if(p)x.o={src:p.src||'',camp:p.camp||'',ad:p.ad||'',pag:p.pag||''};
     var b=new Blob([JSON.stringify(x)],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/uso.php',b)))fetch('/api/uso.php',{method:'POST',body:b,keepalive:true})}catch(e){}}
   /* una apertura = entrar a la app; si entra por push/mail/WhatsApp/anuncio cuenta siempre, si no una vez cada 30 min */
-  function abrir(ab){var t=Date.now(),u=+LS('usoT')||0;LS('usoT',String(t));if((ab==='directo'||ab==='app')&&t-u<1800000)return;uso({k:'abrir',ab:ab})}
+  function abrir(ab){funcion('vista_'+vista());var t=Date.now(),u=+LS('usoT')||0;LS('usoT',String(t));if((ab==='directo'||ab==='app')&&t-u<1800000)return;uso({k:'abrir',ab:ab,v:vista()})}
   /* una función usada = una vez por día por dispositivo */
   function funcion(f){var dia=new Date().toISOString().slice(0,10),k='usoF-'+f;if(!/^[a-z0-9_]{2,24}$/.test(f)||f==='visita'||LS(k)===dia)return;LS(k,dia);uso({k:'f',f:f})}
   window.usoFuncion=funcion;
   var _m=window.medir;window.medir=function(paso){if(paso)funcion(String(paso).replace(/_[ab]$/,''));return _m.apply(this,arguments)};
   /* funciones que se ven en los pedidos al servidor (Nimbus, WhatsApp, reportes, informes, push) */
   if(window.fetch){var _f=window.fetch;window.fetch=function(u,o){try{var s=typeof u==='string'?u:(u&&u.url)||'',post=o&&o.method&&String(o.method).toUpperCase()==='POST',f=null;
-    if(/\/api\/asistente\.php/.test(s))f='nimbus';else if(/\/api\/whatsapp\.php/.test(s)&&post)f='whatsapp';else if(/\/api\/reportes\.php/.test(s)&&post)f='reporte';
+    if(/\/api\/asistente\.php/.test(s)&&post)f='nimbus';else if(/\/api\/whatsapp\.php/.test(s)&&post)f='whatsapp';else if(/\/api\/reportes\.php/.test(s)&&post)f='reporte';
     else if(/\/api\/historial\.php\?informe/.test(s))f='informe';else if(/\/api\/historial\.php\?temporada/.test(s))f='temporada';else if(/\/api\/push\.php$/.test(s)&&post)f='push_alta';
     if(f)funcion(f)}catch(e){}return _f.apply(this,arguments)}}
+  /* qué vista usa (14/12): la mini (vista en vivo, en un marco: html.vvOn) o la clásica. Una vez por día cada una, y cada vez que cambia. */
+  function vista(){return document.documentElement.classList.contains('vvOn')?'mini':'clasica'}
+  try{new MutationObserver(function(){funcion('vista_'+vista())}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
   document.addEventListener('visibilitychange',function(){if(!document.hidden)abrir('directo')});
   function iniciar(){fetch('/api/evento.php?conf=1').then(function(r){return r.json()}).then(function(j){if(j&&j.pixel&&!LS('pxNo'))aviso(function(){if(!LS('pxNo'))cargarPixel(j.pixel)})}).catch(function(){});window.medir('visita');
     setTimeout(function(){abrir(fuente())},1500)}   /* 1,5 s: da tiempo a que la app marque Premium y la cuenta */
