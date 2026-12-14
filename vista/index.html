@@ -128,7 +128,7 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .wa svg{width:20px;height:20px}.wa small{font-weight:500;opacity:.85;font-size:12px}
 .hoja{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,18,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .hoja[hidden]{display:none}
-.tuto{width:auto;margin-left:auto!important;margin-right:auto!important;height:auto;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:14px;background:#000;display:block;margin:4px 0 12px;aspect-ratio:390/664;object-fit:contain}.tutoB{width:30px;height:30px;border-radius:50%;flex:0 0 30px;align-self:center;font-weight:800;font-size:15px;background:rgba(233,241,255,.1);border:1px solid rgba(233,241,255,.18);color:#e9f1ff}.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
+.hojaIn{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;max-height:88vh;max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:22px 22px 0 0;background:#131c35;border:1px solid var(--hair);animation:sube .3s ease-out}
 @keyframes sube{from{transform:translateY(30px);opacity:0}}
 .hojaIn h3{margin:0 0 4px;font-size:20px}.hojaC>p{margin:0 0 10px;color:var(--bruma);font-size:13.5px}
 .hojaC{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}.hojaC>h3:first-child{padding-right:44px}
@@ -345,7 +345,7 @@ body.full .fresco{display:none}
       <img src="/assets/logo-nube-96.png" alt="Aviso Sul">
       <button class="ciudad" id="ciudadBtn" aria-expanded="false"><span id="ciudadN">…</span><small id="hora"></small></button>
       <button class="salta" id="salta" data-pt="Previsão ↓" data-en="Forecast ↓">Pronóstico ↓</button>
-      <button class="tutoB" id="tuto" aria-label="Cómo se usa">?</button><button class="clas" id="clas" title="Volver a la vista clásica" data-pt="Vista|clássica" data-en="Classic|view">Vista<br>clásica</button>
+      <button class="clas" id="clas" title="Volver a la vista clásica" data-pt="Vista|clássica" data-en="Classic|view">Vista<br>clásica</button>
       <button class="minim" id="minim" aria-label="Achicar la info">▴</button>
     </div>
     <div class="lista" id="lista"></div>
@@ -1294,14 +1294,7 @@ body.full .fresco{display:none}
   setTimeout(luna,1500);setInterval(luna,10*60*1000);
   /* ?auto=1 (desde la vista clásica: "Dónde guardar el auto") abre la lista de techos */
   if(new URLSearchParams(location.search).get('auto')==='1')setTimeout(()=>{medir('vv_auto');techoHoja()},2500);
-  /* tutorial de la vista nueva: una vez, al abrir. Imagen animada (WebP) en bucle, como un GIF: arranca sola, sin botones del reproductor (Deik 13/12) */
-  function tutoHoja(){medir('vv_tuto');const v='/vista/tutorial-'+LANG+'.webp?v=3';
-    hoja('<h3>'+T('👋 Esta es la vista nueva','👋 Esta é a visão nova','👋 This is the new view')+'</h3><p>'+T('En 12 segundos: dónde tocar, qué suma Premium y cómo volver a la vista clásica.','Em 12 segundos: onde tocar, o que o Premium soma e como voltar à visão clássica.','In 12 seconds: where to tap, what Premium adds and how to go back to the classic view.')+'</p>'+
-      '<img class="tuto" src="'+v+'" alt="'+T('Cómo se usa la vista en vivo','Como usar a visão ao vivo','How to use the live view')+'" width="390" height="664" decoding="async">'+
-      '<button class="cta" id="tutoOk">'+T('¡Listo, a usarla!','Pronto, vamos usar!','Done, let\'s go!')+'</button><span class="gtx">'+T('Lo volvés a ver desde la ayuda: el botón ? de arriba.','Você vê de novo no botão ? de cima.','Watch it again from help: the ? button at the top.')+'</span>');
-    const visto=()=>LS('vista-tuto','1');$('tutoOk').onclick=()=>{visto();medir('vv_tuto_ok');$('hoja').hidden=true};document.querySelector('#hojaIn [data-x]').addEventListener('click',visto)}
-  $('tuto').onclick=tutoHoja;
-  if(LS('vista-tuto')!=='1'&&!new URLSearchParams(location.search).get('luna')&&!new URLSearchParams(location.search).get('auto')&&new URLSearchParams(location.search).get('src')!=='compartir')setTimeout(()=>{if(!$('hoja').hidden)return;tutoHoja()},3500);
+  /* sin tutorial: Deik (14/12) lo sacó porque confundía */
 }
 </script>
 </body>

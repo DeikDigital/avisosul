@@ -295,9 +295,9 @@ if (PHP_SAPI === 'cli') {
                 && (($hLoc >= 10 && $hLoc <= 21) || ($prueba && in_array('--novedad-ahora', $argv ?? [], true)))) {
                 $slug = ($s['slugs'] ?? [])[0] ?? ''; $esN = ($s['lang'] ?? '') === 'es';
                 $marca = $esN ? 'Alerta Sur' : 'Aviso Sul'; $enN = ($s['lang'] ?? '') === 'en';
-                $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla: hay un video de 12 segundos.']
-                            : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver: tem um vídeo de 12 segundos.'];
-                if ($enN) $msg = ['title' => '🗺️ Meet the Hail Ahead live view', 'body' => 'Radar, hail and lightning on one map, your risk today and where to park your car. Tap to see it: there is a 12-second video.'];
+                $msg = $esN ? ['title' => "🗺️ Conocé la vista en vivo de $marca", 'body' => 'Radar, granizo y rayos en un solo mapa, tu riesgo de hoy y dónde guardar el auto. Tocá para verla.']
+                            : ['title' => "🗺️ Conheça a visão ao vivo do $marca", 'body' => 'Radar, granizo e raios num só mapa, seu risco de hoje e onde guardar o carro. Toque para ver.'];
+                if ($enN) $msg = ['title' => '🗺️ Meet the Hail Ahead live view', 'body' => 'Radar, hail and lightning on one map, your risk today and where to park your car. Tap to see it.'];
                 $msg += ['url' => ($slug ? '/' . rawurlencode($slug) . '/' : '/app/') . '?vista=1', 'tag' => NOVEDAD_ID];
                 $code = $cola($msg, 12 * 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']} | {$msg['url']}\n";
