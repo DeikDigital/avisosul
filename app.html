@@ -2469,7 +2469,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){if(s)return s;
       return fetch('/api/push.php?clave=1').then(function(r){return r.json()}).then(function(j){var b=j.key.replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b+'==='.slice((b.length+3)%4)),u=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
         return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u})})})}).then(function(s){
-      return fetch('/api/push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'suscribir',sub:s.toJSON(),slugs:sl,lang:root.hasAttribute('data-en')?'en':root.getAttribute('data-lang')==='es'?'es':'pt',pais:PAISM,token:LS('cuenta')||null,rkm:rkm||null,nant:nant,pf:pf})})}).then(function(r){if(r&&r.ok){LS('pushFirma',firma);window.medir&&window.medir('push_ok',null,null);}}).catch(function(){})}catch(e){}}
+      return fetch('/api/push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'suscribir',sub:s.toJSON(),slugs:sl,lang:root.hasAttribute('data-en')?(/^fr/i.test(navigator.language||'')?'fr':'en'):root.getAttribute('data-lang')==='es'?'es':'pt',pais:PAISM,token:LS('cuenta')||null,rkm:rkm||null,nant:nant,pf:pf})})}).then(function(r){if(r&&r.ok){LS('pushFirma',firma);window.medir&&window.medir('push_ok',null,null);}}).catch(function(){})}catch(e){}}
   setTimeout(function(){pushSuscribir(false)},2500);
   /* ---- funciones premium: en el plan gratis muestran un aviso en lugar de abrirse ---- */
   function esPremium(){return root.getAttribute('data-plan')==='premium'}

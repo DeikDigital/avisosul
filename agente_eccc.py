@@ -66,6 +66,10 @@ def avisos(geo, ahora):
              "nivel": niv, "desde": desde.isoformat(timespec="seconds"), "hasta": hasta.isoformat(timespec="seconds"),
              "url": "https://weather.gc.ca/warnings/index_e.html", "tipo": "alerta",
              "id": "eccc|" + str(p.get("id") or f.get("id") or nom), "descripcion": (p.get("alert_text_en") or "")[:300]}
+        fr = (p.get("alert_name_fr") or p.get("alert_short_name_fr") or "").strip()
+        if fr:   # Montréal y Québec (14/12/2026): avisos en francés para quien usa el teléfono en francés
+            x["titulo_fr"] = fr[:1].upper() + fr[1:]
+            x["descripcion_fr"] = (p.get("alert_text_fr") or "")[:300]
         if nom not in mejor or orden[niv] > orden[mejor[nom]["nivel"]]: mejor[nom] = x
     return sorted(mejor.values(), key=lambda x: -orden[x["nivel"]])
 
