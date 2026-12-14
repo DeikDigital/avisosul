@@ -223,7 +223,7 @@
     <section class="card">
       <h2>Notificaciones push</h2>
       <p class="mut">Los avisos oficiales llegan al celular aunque la app esté cerrada. Para probar: abrí la app en tu celular con tu cuenta (deikdigital@gmail.com), aceptá las notificaciones, cerrala y tocá el botón.</p>
-      <button id="gPush">Enviarme una notificación de prueba</button> <p id="pushSt" class="mut"></p>
+      <input id="pushPara" type="email" placeholder="otro mail tuyo (opcional)" style="max-width:240px"> <button id="gPush">Enviarme una notificación de prueba</button> <p id="pushSt" class="mut"></p>
     </section>
     <section class="card">
       <h2>Ingreso con Google <span class="est" id="eGo"></span></h2>
@@ -373,7 +373,7 @@
   $('gGo').onclick=function(){$('gSt').textContent='Guardando…';
     api('/api/admin.php',{acao:'google',token:tok,client_id:$('gCid').value.trim()}).then(function(j){
       $('gSt').innerHTML=j.ok?'<span class="ok">Guardado. La app ya muestra el botón de Google.</span>':'<span class="err">'+(j.error==='formato_google'?'Ese no parece un Client ID de Google (termina en .apps.googleusercontent.com).':'No se pudo guardar.')+'</span>';if(j.ok){$('gCid').value='';estado()}})};
-  $('gPush').onclick=function(){$('pushSt').textContent='Enviando…';api('/api/push.php',{acao:'prueba',token:tok}).then(function(j){
+  $('gPush').onclick=function(){$('pushSt').textContent='Enviando…';api('/api/push.php',{acao:'prueba',token:tok,para:($('pushPara')||{}).value||''}).then(function(j){
     $('pushSt').innerHTML=j.ok?(j.dispositivos?'<span class="ok">Enviada a '+j.enviadas+' de '+j.dispositivos+' dispositivos tuyos ('+(j.tipos||[]).join(', ')+').</span>':'<span class="err">Todavía no hay ningún dispositivo tuyo suscripto: abrí la app con tu cuenta y aceptá las notificaciones.</span>'):'<span class="err">No se pudo enviar.</span>'})};
   $('waEs').onclick=function(ev){$('waEsSt').textContent='Consultando…';api('/api/admin.php',{acao:'wa_estado',token:tok,suscribir:ev&&ev.shiftKey?1:0}).then(function(j){var n=j.numero||{},t='Número: '+(n.error?('error: '+n.error):[n.display_phone_number,n.verified_name,'estado '+n.status,'nombre '+n.name_status,'calidad '+n.quality_rating,'modo '+n.account_mode,n.messaging_limit_tier].join(' · '))+'\n'+'Apps conectadas a la cuenta de WhatsApp: '+(j.apps||'ninguna')+'\n';(j.estados||[]).forEach(function(e){t+=new Date(e.t*1000).toLocaleString()+' · …'+e.para+' · '+e.estado+(e.error?' · '+e.error:'')+'\n'});if(!(j.estados||[]).length)t+='Sin estados de entrega todavía.\n';(j.hits||[]).forEach(function(h){t+='Webhook '+new Date(h.t*1000).toLocaleString()+' · '+h.r+'\n'});if(!(j.hits||[]).length)t+='Meta todavía no llamó al webhook.';$('waEsSt').textContent=t})};
   var CMC={};function cmVer(x){api('/api/admin.php',Object.assign({acao:'camaras_mano',token:tok},x||{})).then(function(j){if(!j.ok){$('cmSt').textContent=j.error||'No se pudo guardar.';return}$('cmSt').textContent=x&&x.url?'Cámara agregada.':'';if(x&&x.url){$('cmU').value='';$('cmN').value=''}

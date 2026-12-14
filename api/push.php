@@ -358,6 +358,8 @@ if ($acao === 'suscribir') {
 if ($acao === 'prueba') {   // solo el administrador: manda una notificación de prueba a sus propios dispositivos
     [$em, $nv] = email_de_token($e['token'] ?? null);
     if (!$em || $nv || $em !== 'deikdigital@gmail.com') salir(['ok' => false, 'error' => 'sesion'], 401);
+    $para = strtolower(trim((string)($e['para'] ?? '')));   // el administrador puede probar en otra cuenta suya (p. ej. la de tester del iPhone)
+    if ($para !== '' && filter_var($para, FILTER_VALIDATE_EMAIL)) $em = $para;
     $f = dir_privado() . '/push.json'; $d = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     $n = 0; $r = []; $tipo = [];
     foreach ($d as $s) if (($s['email'] ?? '') === $em) { $c = push_enviar($s['sub'], ['title' => '⚠️ Prueba de aviso · ' . ($s['slugs'][0] ?? ''), 'body' => 'Si ves esto con la app cerrada, las notificaciones funcionan. Con Premium te llega también por WhatsApp.', 'url' => '/app/', 'tag' => 'prueba-' . time(), 'premium' => '/app/#premium', 'accion' => 'Ver Premium'], 600); $r[] = $c; $h = parse_url($s['sub']['endpoint'], PHP_URL_HOST); $tipo[] = strpos($h, 'apple') !== false ? 'iPhone/Safari' : (strpos($h, 'mozilla') !== false ? 'Firefox' : (strpos($h, 'windows') !== false || strpos($h, 'notify') !== false ? 'Edge' : 'Chrome (Android o PC)')); if ($c >= 200 && $c < 300) $n++; }
