@@ -330,7 +330,22 @@ if ($acao === 'wa_crear_botones') {   // crea en Meta la plantilla del aviso con
     $w = leer('whatsapp.json'); if (empty($w['token'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
     $waba = $w['waba_id'] ?? '2181588913236388'; $nom = $w['plantilla_botones'] ?? 'aviso_clima_botones'; $out = [];
     $txt = ['es' => ["⚠️ {{1}}\nVigente hasta {{2}}.\nMás info: {{3}}\n\n¿Querés que la sigamos de cerca? Tocá una opción.", ['Avisame a 5 km', 'Contame cada 20 min', 'Apagar este aviso'], ['Alerta naranja por tormentas fuertes', '10/12 21:00', 'https://avisosul.com/cordoba/']],
-            'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMais info: {{3}}\n\nQuer que a gente acompanhe de perto? Toque em uma opção.", ['Me avise a 5 km', 'Conte a cada 20 min', 'Desligar este aviso'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']]];
+            'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMais info: {{3}}\n\nQuer que a gente acompanhe de perto? Toque em uma opção.", ['Me avise a 5 km', 'Conte a cada 20 min', 'Desligar este aviso'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']],
+            // Hail Ahead (14/12): inglés para EE.UU., Canadá y Sudáfrica; francés para Montréal y Québec
+            'en' => ["⚠️ {{1}}\nIn effect until {{2}}.\nMore info: {{3}}\n\nWant us to keep a close eye on it? Tap an option.", ['Alert me within 5 km', 'Updates every 20 min', 'Turn off this alert'], ['Winter Storm Warning', 'Dec 15, 6:00 PM CST', 'https://hailahead.com/chicago/']],
+            'fr' => ["⚠️ {{1}}\nEn vigueur jusqu'au {{2}}.\nPlus d'infos : {{3}}\n\nVoulez-vous qu'on la suive de près ? Touchez une option.", ['Prévenez-moi à 5 km', 'Le point aux 20 min', 'Couper cette alerte'], ['Avertissement de neige', '15/12 09:00 EST', 'https://hailahead.com/montreal/']]];
+    // con {idiomas:['en','fr']} crea solo esos; además crea la plantilla simple (sin botones) en esos idiomas
+    $pide = array_values(array_intersect((array)($e['idiomas'] ?? []), array_keys($txt))); if ($pide) $txt = array_intersect_key($txt, array_flip($pide));
+    $simples = [];
+    foreach ($txt as $lg => [$body, $bs, $ej]) if (in_array($lg, ['en', 'fr'], true)) $simples[$lg] = [explode("\n\n", $body)[0] . "\n\nHail Ahead", $ej];   // Meta no acepta una variable al final
+    foreach ($simples as $lg => [$body, $ej]) {
+        $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['name' => $w['plantilla'] ?? 'aviso_clima', 'category' => 'UTILITY', 'language' => $lg, 'components' => [
+                ['type' => 'BODY', 'text' => $body, 'example' => ['body_text' => [$ej]]]]], JSON_UNESCAPED_UNICODE)]);
+        $j = json_decode((string)curl_exec($ch), true) ?: []; curl_close($ch);
+        $out['simple_' . $lg] = isset($j['error']) ? ['ok' => false, 'error' => $j['error']['error_user_msg'] ?? ($j['error']['message'] ?? 'error')] : ['ok' => true, 'estado' => $j['status'] ?? '', 'categoria' => $j['category'] ?? ''];
+    }
     foreach ($txt as $lg => [$body, $bs, $ej]) {
         $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],

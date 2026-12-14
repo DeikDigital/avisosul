@@ -292,7 +292,7 @@
     [/^Potencial de granizo, próximas 24 h: (.+)$/, 'Hail potential, next 24 h: $1'], [/^Lluvia prevista en 24 h: (.+)$/, 'Rain expected in 24 h: $1'],
     [/^Espacio disponible para comercios de (.+)$/, 'Space available for local businesses'],
     [/^.* reúne en un solo canal .*$/, 'Hail Ahead warns you before hail and severe storms reach your street, with time to move the car and get inside.'],
-    [/^Viento (\d+) km\/h · humedad (\d+)%$/, 'Wind $1 km/h · humidity $2%'],
+    [/^Viento (\d+ (?:km\/h|mph)) · humedad (\d+)%$/, 'Wind $1 · humidity $2%'],
     [/^Probá (\d+) días gratis$/, 'Try $1 days free'],
     [/^Probá (\d+) días gratis · después (.+)\/año$/, 'Try $1 days free · then $2/year'],
     [/^Probá (\d+) días gratis · después (.+)\/mes$/, 'Try $1 days free · then $2/month'],
