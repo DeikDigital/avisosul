@@ -476,7 +476,7 @@ body.full .fresco{display:none}
   const busca=k=>{for(const o of OFS){const f=GEOJ.features.find(f=>f.properties.k===k&&dentroPol(P.lat+o[0],P.lon+o[1],f.geometry));if(f)return f}return null};
   function contornos(){if(!GEOJ||!P)return;const pv=busca('e'),cn={br:'Brazil',ar:'Argentina',uy:'Uruguay',py:'Paraguay',bo:'Bolivia',cl:'Chile',pe:'Peru'}[pv&&pv.properties.c];SEL={prov:pv,pais:cn?GEOJ.features.find(f=>f.properties.k==='p'&&f.properties.n===cn):busca('p')};
     if(geoL){geoL.setStyle(estilo);geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()})}if(capaYo)yo();lugInfo()}
-  fetch('/vista/limites.json?v=2').then(r=>r.json()).then(g=>{GEOJ=g;g.features.sort((a,b)=>(a.properties.k==='p'?0:1)-(b.properties.k==='p'?0:1));geoL=L.geoJSON(g,{interactive:false,style:estilo}).addTo(map).bringToBack();contornos()});
+  fetch('/vista/limites.json?v=3').then(r=>r.json()).then(g=>{GEOJ=g;g.features.sort((a,b)=>(a.properties.k==='p'?0:1)-(b.properties.k==='p'?0:1));geoL=L.geoJSON(g,{interactive:false,style:estilo}).addTo(map).bringToBack();contornos()});
   map.on('zoomend',()=>{if(geoL)geoL.setStyle(estilo);if(SEL.prov&&geoL)geoL.eachLayer(l=>{if(l.feature===SEL.prov)l.bringToFront()});nombres()});
   /* nombres de ciudades al acercar */
   let nomL=null;
@@ -827,7 +827,11 @@ body.full .fresco{display:none}
     try{GEO=navigator.geolocation.watchPosition(p=>{if(MODO!=='gps')return;ponerP(p.coords.latitude,p.coords.longitude,nombreCerca(p.coords.latitude,p.coords.longitude),{prec:Math.round(p.coords.accuracy),t:Date.now()});if(primera){primera=false;sitio()}},e=>{if(primera)falla()},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}catch(e){falla()}}
   /* con GPS, arriba va el nombre de la ciudad o pueblo más cercano de nuestra lista (no "Tu ubicación") */
   function nombreCerca(lat,lon){let m=1e9,c=null;(TODAS.length?TODAS:CIU).forEach(x=>{const d=km(lat,lon,x.lat,x.lon);if(d<m){m=d;c=x}});if(!c)return T('Tu ubicación','Sua localização','Your location');const n=c.nombre.replace(/\s*\(.*\)$/,'');return m<=15?n:T('Cerca de ','Perto de ','Near ')+n}
-  function lugInfo(){if(!P)return;const pv=SEL.prov?SEL.prov.properties.n:'',ps0=SEL.pais?PAIS[SEL.pais.properties.n]||SEL.pais.properties.n:'',ps=EN&&{'Estados Unidos':'United States','Canadá':'Canada','Sudáfrica':'South Africa','Zimbabue':'Zimbabwe','Malaui':'Malawi','Brasil':'Brazil','México':'Mexico'}[ps0]||ps0,zona=[pv,ps].filter(Boolean).join(', ');
+  /* nombre del país en el idioma de quien mira (14/12/2026): portugués, inglés o español según la app;
+     francés en Montréal y Québec cuando la app está en inglés, o con el teléfono en francés (mismo criterio que api/push.php) */
+  const FR_CIUDADES=['montreal','quebec'];
+  function nomPais(pr){const l=EN&&(/^fr/i.test(navigator.language||'')||(C&&FR_CIUDADES.includes(C.slug)))?'fr':LANG;return pr[l]||PAIS[pr.n]||pr.n}
+  function lugInfo(){if(!P)return;const pv=SEL.prov?SEL.prov.properties.n:'',ps=SEL.pais?nomPais(SEL.pais.properties):'',zona=[pv,ps].filter(Boolean).join(', ');
     if(MODO==='gps'&&!P.t)return;
     let h=MODO==='gps'?'<i class="vivo"></i><b>'+T('Te sigo por GPS','Te sigo pelo GPS','Following you by GPS')+'</b> · ±'+P.prec+' m':MODO==='ciudad'?'<b>'+esc(C.nombre)+'</b>':'<b>'+esc(P.nombre)+'</b>';
     h+=(zona?' · '+esc(zona):'')+(MODO!=='ciudad'?(C.virtual?T(' · pronóstico de este punto',' · previsão deste ponto',' · forecast for this spot'):T(' · datos de ',' · dados de ',' · data from ')+esc(C.nombre)):'');
