@@ -131,7 +131,12 @@ function rm_emergencia($pais) {
     return ['br' => '193 (Bombeiros) ou 199 (Defesa Civil)', 'ar' => '911. Defensa Civil: 103. Bomberos: 100', 'uy' => '911', 'py' => '911', 'bo' => '110 (Policía) o 119 (Bomberos)', 'cl' => '133 (Carabineros) o 132 (Bomberos)', 'pe' => '105 (Policía) o 116 (Bomberos)', 'ec' => '911',
             'au' => '000', 'us' => '911', 'ca' => '911', 'za' => '10111 or 112 from a cell phone', 'zm' => '991 (police) or 993 (fire)', 'zw' => '995 (police) or 112 from a cell phone', 'mw' => '997 (police) or 999 (fire)'][$pais] ?? '';
 }
-function rm_sin_cobro($pais) { return in_array($pais, ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) || (rm_idioma($pais) === 'en' && !mp_oferta('en')); }
+function rm_usd_activo() {   // UY, PY, BO, CL, PE y EC ya cobran en dólares por Hotmart (10/12) o por Paddle: ya no es "gratis por tiempo limitado"
+    static $r = null; if ($r !== null) return $r;
+    $hm = json_decode(@file_get_contents(dir_privado() . '/hotmart.json') ?: '{}', true) ?: [];
+    return $r = paddle_activo('us') || count($hm['checkout_usd'] ?? []) === 3;
+}
+function rm_sin_cobro($pais) { return (in_array($pais, ['uy', 'py', 'bo', 'cl', 'pe', 'ec'], true) && !rm_usd_activo()) || (rm_idioma($pais) === 'en' && !mp_oferta('en')); }
 function rm_web($pais) { return rm_idioma($pais) === 'en' ? 'hailahead.com' : 'avisosul.com'; }
 function rm_link($pais, $camp, $ancla = '') { return 'https://' . rm_web($pais) . "/app/?utm_source=mail&utm_medium=email&utm_campaign=$camp" . ($ancla ? "#$ancla" : ''); }
 function rm_pie($pais, $em) {
@@ -147,6 +152,12 @@ function rm_precio($pais, $slug) {
         $p = precios_para((string)$slug)[$pais] ?? []; $a = $p['anual'] ?? null; $m = $p['mensal'] ?? null; if (!$a) return '';
         if ($i === 'pt') return "O plano anual fica {$a['fprecio']}" . (!empty($a['fmes']) ? " ({$a['fmes']} por mês)" : '') . ($m ? "; o mensal, {$m['fprecio']}." : '.');
         return "El plan anual queda en {$a['fprecio']}" . (!empty($a['fmes']) ? " ({$a['fmes']} por mes)" : '') . ($m ? "; el mensual, {$m['fprecio']}." : '.');
+    }
+    if ($i === 'es' && rm_usd_activo()) {   // dólares (UY, PY, BO, CL, PE, EC): precios de Hotmart; con tormenta, el mensual de tormenta
+        $p = precios_para((string)$slug)['us'] ?? []; $a = $p['anual'] ?? null; $m = $p['mensal'] ?? null; if (!$a) return '';
+        $tu = !empty($m['tormenta']);
+        return ($tu ? "Por la tormenta, Premium mensual está a {$m['fprecio']} mientras dure la alerta (después vuelve a {$m['fantes']}). " : '')
+             . "El plan anual queda en {$a['fprecio']}" . (!empty($a['fmes']) ? " ({$a['fmes']} por mes)" : '') . ", con 7 días gratis para probar" . ($m && !$tu ? "; el mensual, {$m['fprecio']}." : '.');
     }
     if ($i === 'en' && ($o = mp_oferta('en'))) return "The yearly plan is {$o['precio']} ({$o['mes']} a month).";
     return '';
@@ -231,6 +242,7 @@ function rm_mail_base($paso, $x) {
             return [$v === 'b' ? "Tu verano en $lugar, con el aviso en WhatsApp" : ($of ? 'Oferta de Navidad para tu Premium de Alerta Sur' : 'Premium de Alerta Sur: lo que te estás perdiendo'), "Hola,\n\nHace unos días que usás Alerta Sur para $lugar. Si querés que el aviso te llegue por WhatsApp aunque no mires el celular, este es un buen momento: la temporada de tormentas recién empieza.\n\n" . ($linea ? "$linea\n\n" : '') . "• Alertas por WhatsApp para hasta 10 lugares.\n• Nimbus, el asistente que te explica el tiempo de tu lugar.\n• Rayos cerca tuyo y aviso la noche anterior cuando viene tormenta.\n• Sin publicidad.\n\nVer Premium: $link\n\nEquipo Alerta Sur" . $pie];
         }
         if ($id === 'en') return [$v === 'b' ? "Storm season in $lugar: get warnings on WhatsApp" : 'Your Hail Ahead Premium', "Hi,\n\nYou have been using Hail Ahead for $lugar for a few days. If you want the warning to reach you on WhatsApp even when you are not looking at your phone, now is a good time: storm season is just starting.\n\n" . ($gratis ? "For a limited time Premium is free: turn it on from the app.\n\n" : ($precio ? "$precio\n\n" : '')) . "See Premium: $prem\n\nThe Hail Ahead team" . $pie];
+        if (!$gratis) return [$v === 'b' ? "Tu verano en $lugar, con el aviso en WhatsApp" : "Premium de $marca: el aviso de tormenta en tu WhatsApp", "Hola,\n\nHace unos días que usás $marca para $lugar. Si querés que el aviso te llegue por WhatsApp aunque no mires el celular, este es un buen momento: la temporada de tormentas recién empieza.\n\n" . ($precio ? "$precio\n\n" : '') . "• Alertas por WhatsApp para hasta 10 lugares.\n• Nimbus, el asistente que te explica el tiempo de tu lugar.\n• Sin publicidad.\n\nVer Premium: $prem\n\nSi preferís seguir con la versión gratis, está perfecto: los avisos en la app siguen siendo gratis.\n\nEquipo $marca" . $pie];
         return [$v === 'b' ? "Premium gratis en $lugar, por tiempo limitado" : 'Premium gratis por tiempo limitado', "Hola,\n\nHace unos días que usás $marca para $lugar. Mientras abrimos $marca en tu país, Premium es gratis por tiempo limitado: alertas por WhatsApp para todos tus lugares, Nimbus (el asistente que te explica el tiempo) y sin publicidad.\n\nActivalo desde la app, en Premium: $prem\n\nAntes de que empiece el cobro te avisamos con 7 días de anticipación. Si preferís seguir con la versión gratis, no tenés que hacer nada.\n\nEquipo $marca" . $pie];
     }
 

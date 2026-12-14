@@ -863,6 +863,22 @@ if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los paí
     escribir('hotmart.json', $hm);
     salir(['ok' => true, $clave => $hm[$clave] ?? null]);
 }
+if ($acao === 'hotmart_tormenta') {   // precio de tormenta en dólares (Deik, 14/12/2026): mensual barato por Hotmart solo mientras hay tormenta en la ciudad.
+    // {link:'https://pay.hotmart.com/…?off=…', precio:1.99, paises:['py','uy','bo']}; {activa:false} = apagar; sin datos = ver
+    $hm = leer('hotmart.json'); $t = (array)($hm['tormenta_usd'] ?? []);
+    if (array_key_exists('activa', $e)) $t['activa'] = !empty($e['activa']);
+    if (!empty($e['link'])) {
+        $u = trim((string)$e['link']);
+        if (!preg_match('#^https://pay\.hotmart\.com/[A-Za-z0-9]+\?off=([a-z0-9]+)$#', $u, $m)) salir(['ok' => false, 'error' => 'link'], 400);
+        $t['link'] = $u; $t['activa'] = $t['activa'] ?? true;
+        $base = null; foreach (($hm['planes'] ?? []) as $x) if (($x['plan'] ?? '') === 'mensal') { $base = $x; break; }
+        $hm['planes'][$m[1]] = $base ?: ['plan' => 'mensal', 'dias' => 31];   // el webhook reconoce la oferta
+    }
+    if (isset($e['precio'])) $t['precio'] = max(0.99, round((float)$e['precio'], 2));
+    if (isset($e['paises'])) $t['paises'] = array_values(array_filter(array_map(fn($p) => preg_replace('/[^a-z]/', '', strtolower((string)$p)), (array)$e['paises'])));
+    if (array_key_exists('activa', $e) || !empty($e['link']) || isset($e['precio']) || isset($e['paises'])) { $hm['tormenta_usd'] = $t; escribir('hotmart.json', $hm); }
+    salir(['ok' => true, 'tormenta_usd' => $t]);
+}
 if ($acao === 'ventas_nuevas') {   // compras pagadas que todavía no se avisaron a Deik, con ciudad y origen de la cuenta; {marcar:true} las da por avisadas
     $dir = dir_privado(); $av = leer('ventas_avisadas.json'); $nuevas = [];
     $cu = json_decode(@file_get_contents("$dir/cuentas.json") ?: '{}', true) ?: []; $nv = [];
