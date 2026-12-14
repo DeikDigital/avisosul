@@ -20,10 +20,12 @@
           - de 7 a 12 h: solo "vivo";  de 12 a 15 h: también solo "vivo";  desde las 15 h: "vivo" o "pronóstico";
           - de 0 a 1 h: no se prende nada nuevo; la que está prendida sigue si la alerta sigue;
           - a la 1 h se pausa sí o sí; de 1 a 7 h no se prende nada.
-     4. Plata (9/12 y 11/12; cuenta en ARS):
-          - cada campaña con tope de ARS 10.000 por día; si va sola y la ciudad tiene más de 1 millón de habitantes, 20.000;
-          - entre todas, como mucho ARS 20.000 por día (gasto real de la cuenta según Meta, cuenta todo lo prendido);
-          - antes de las 18 h, como mucho 10.000 entre todas, salvo granizo "vivo" (guardar el tope para 18–01 h);
+     4. Plata (regla CONSERVADORA que eligió Deik el 14/12, vigente hasta fin de febrero; cuenta en ARS):
+          - una sola alerta: ARS 7.000 por día (CBO 700.000); dos alertas: ARS 3.500 cada una (CBO 350.000);
+          - entre todas, como mucho ARS 7.000 por día (gasto real de la cuenta según Meta, cuenta todo lo prendido);
+          - antes de las 18 h, como mucho 3.500 entre todas, salvo granizo "vivo" (guardar el tope para 18–01 h);
+          - corte por costo: con ARS 1.000 o más gastados hoy, si el registro sale más de ARS 90 se pausa;
+            con ARS 800 gastados y cero registros, también. Una ciudad cortada por costo no se vuelve a prender ese día;
           - como mucho 2 ciudades prendidas a la vez. Si hay más candidatas: primero "vivo", después Asunción, Rosario y
             Londrina (11/12), después las más grandes.
           El presupuesto de cada campaña se ajusta para que la suma no pase el tope del día; al pausar vuelve a 10.000.
@@ -49,8 +51,10 @@ function cg_cfg() {
     $base = [
         'activo' => true, 'prueba' => false,
         'cuenta' => '1946856972962522',
-        'tope_campana' => 10000, 'tope_sola_grande' => 20000, 'tope_dia' => 20000, 'tope_antes_18' => 10000,
-        'min_para_prender' => 1500,          // con menos que esto libre en el día no vale la pena prender
+        'tope_campana' => 3500, 'tope_sola' => 7000, 'tope_dia' => 7000, 'tope_antes_18' => 3500,   // regla conservadora (14/12)
+        'base_pausada' => 3500,              // presupuesto que queda al pausar (el de dos alertas: nunca arranca más alto)
+        'costo_max_registro' => 90, 'costo_min_gasto' => 1000, 'cero_registros_gasto' => 800,
+        'min_para_prender' => 1000,          // con menos que esto libre en el día no vale la pena prender
         'max_prendidas' => 2,
         'vivo_km' => 15, 'llega_min' => 45, 'sigue_km' => 20, 'vueltas_calma' => 2,
         'respeto_manual_h' => 3,
@@ -169,10 +173,15 @@ function cg_permitida($cfg, $c) { return !empty($c['campana']) && !empty($c['vid
 
 /* Gasto de hoy (ARS) en la cuenta y por campaña, según Meta. */
 function cg_gasto($cfg) {
-    $tot = 0.0; $por = [];
-    $r = cg_graph($cfg, 'GET', 'act_' . $cfg['cuenta'] . '/insights', ['level' => 'campaign', 'fields' => 'campaign_id,spend', 'date_preset' => 'today', 'limit' => 200]);
-    foreach ((array)($r['data'] ?? []) as $x) { $v = (float)($x['spend'] ?? 0); $por[$x['campaign_id']] = $v; $tot += $v; }
-    return [$tot, $por];
+    $tot = 0.0; $por = []; $reg = [];
+    $r = cg_graph($cfg, 'GET', 'act_' . $cfg['cuenta'] . '/insights', ['level' => 'campaign', 'fields' => 'campaign_id,spend,actions', 'date_preset' => 'today', 'limit' => 200]);
+    foreach ((array)($r['data'] ?? []) as $x) {
+        $v = (float)($x['spend'] ?? 0); $por[$x['campaign_id']] = $v; $tot += $v; $n = 0;
+        foreach ((array)($x['actions'] ?? []) as $a)                         // registros del píxel (CompleteRegistration)
+            if (in_array($a['action_type'] ?? '', ['offsite_conversion.fb_pixel_complete_registration', 'complete_registration'], true)) $n = max($n, (int)$a['value']);
+        $reg[$x['campaign_id']] = $n;
+    }
+    return [$tot, $por, $reg];
 }
 function cg_estados_meta($cfg, $ids) {
     if (!$ids) return [];
@@ -192,9 +201,9 @@ function cg_vuelta($prueba = false) {
     $est += ['c' => []];
 
     // lo que dice Meta: gasto de hoy y estado real de cada campaña (si alguien la pausó a mano, se respeta)
-    $gasto = 0.0; $gpor = []; $meta = [];
+    $gasto = 0.0; $gpor = []; $greg = []; $meta = [];
     if (!$simular) {
-        try { [$gasto, $gpor] = cg_gasto($cfg); $meta = cg_estados_meta($cfg, array_values(array_filter(array_column($cfg['ciudades'], 'campana')))); }
+        try { [$gasto, $gpor, $greg] = cg_gasto($cfg); $meta = cg_estados_meta($cfg, array_values(array_filter(array_column($cfg['ciudades'], 'campana')))); }
         catch (Exception $x) { cg_log('ERROR campañas: no pude leer Meta: ' . $x->getMessage()); return ['ERROR leyendo Meta: ' . $x->getMessage()]; }
     }
     foreach ($est['c'] as $s => &$x) {
@@ -211,13 +220,13 @@ function cg_vuelta($prueba = false) {
     $tope = ($h_ar >= 7 && $h_ar < 18 && !$hay_vivo) ? (float)$cfg['tope_antes_18'] : (float)$cfg['tope_dia'];
     $libre = $tope - $gasto;
 
-    $pausar = function ($s, $porque) use (&$est, &$hechos, $cfg, $C, $simular) {
+    $pausar = function ($s, $porque, $bloquear = false) use (&$est, &$hechos, $cfg, $C, $simular, $ahora) {
         $id = $cfg['ciudades'][$s]['campana']; $txt = "PAUSAR {$C[$s]['nombre']}: $porque";
         if (!$simular) {
-            try { cg_graph($cfg, 'POST', $id, ['status' => 'PAUSED', 'daily_budget' => (int)$cfg['tope_campana'] * 100]); }
+            try { cg_graph($cfg, 'POST', $id, ['status' => 'PAUSED', 'daily_budget' => (int)$cfg['base_pausada'] * 100]); }
             catch (Exception $x) { $hechos[] = "ERROR $txt: " . $x->getMessage(); return; }   // se reintenta en la próxima vuelta
         }
-        $est['c'][$s] = ['on' => false, 'ult_pausa' => time()]; $hechos[] = ($simular ? '[prueba] ' : '') . $txt;
+        $est['c'][$s] = ['on' => false, 'ult_pausa' => time()] + ($bloquear ? ['corte_dia' => gmdate('Ymd', $ahora - 3 * 3600)] : []); $hechos[] = ($simular ? '[prueba] ' : '') . $txt;
     };
 
     // 1) pausas: horario, tope del día y fin de la tormenta
@@ -225,6 +234,10 @@ function cg_vuelta($prueba = false) {
         if (empty($x['on']) || !isset($C[$s])) continue; $e = $C[$s];
         if ($e['hora'] >= 1 && $e['hora'] < 7) { $pausar($s, 'es la 1 de la mañana o más tarde (hora local), de 1 a 7 no corre nada'); continue; }
         if (!$simular && $libre <= 0) { $pausar($s, 'se llegó al tope del día (ARS ' . number_format($gasto, 0, ',', '.') . ' de ' . number_format($tope, 0, ',', '.') . ')'); continue; }
+        $id = $cfg['ciudades'][$s]['campana']; $g = (float)($gpor[$id] ?? 0); $n = (int)($greg[$id] ?? 0);
+        if (!$simular && $n === 0 && $g >= (float)$cfg['cero_registros_gasto']) { $pausar($s, 'ARS ' . number_format($g, 0, ',', '.') . ' gastados hoy y ningún registro', true); continue; }
+        if (!$simular && $n > 0 && $g >= (float)$cfg['costo_min_gasto'] && $g / $n > (float)$cfg['costo_max_registro']) {
+            $pausar($s, 'el registro sale ARS ' . round($g / $n) . ' (más de ' . $cfg['costo_max_registro'] . "; $n registros con ARS " . number_format($g, 0, ',', '.') . ')', true); continue; }
         if (!$e['rayos_ok'] && $x['clase'] === 'vivo' && !$e['sigue']) continue;           // sin rayos frescos no se pausa por calma
         $calma = $e['sigue'] ? 0 : (int)($x['calma'] ?? 0) + 1; $est['c'][$s]['calma'] = $calma;
         if ($calma >= (int)$cfg['vueltas_calma']) $pausar($s, "terminó la alerta ($calma vueltas sin granizo ni tormenta a menos de {$cfg['sigue_km']} km)");
@@ -241,6 +254,7 @@ function cg_vuelta($prueba = false) {
         }
         if (!cg_horario_ok($e['clase'], $e['hora'])) continue;
         if ((int)($est['c'][$s]['manual_hasta'] ?? 0) > $ahora) continue;
+        if (($est['c'][$s]['corte_dia'] ?? '') === gmdate('Ymd', $ahora - 3 * 3600)) continue;   // cortada por costo hoy (día de Argentina)
         $p = array_search($s, $cfg['prioridad'], true);
         $cand[] = [$e['clase'] === 'vivo' ? 0 : 1, $p === false ? 99 : $p, -(int)$e['cfg']['hab'], $s];
     }
@@ -267,7 +281,7 @@ function cg_vuelta($prueba = false) {
     $n = count($on);
     foreach ($on as $s) {
         $c = $cfg['ciudades'][$s]; $id = $c['campana']; $x = $est['c'][$s];
-        $tc = ($n === 1 && (int)$c['hab'] > 1000000) ? (float)$cfg['tope_sola_grande'] : (float)$cfg['tope_campana'];
+        $tc = $n === 1 ? (float)$cfg['tope_sola'] : (float)$cfg['tope_campana'];
         $ya = (float)($gpor[$id] ?? 0);
         $pres = $simular ? $tc : min($tc, $ya + max(0, $libre) / max(1, $n));
         $pres = max(1000, round($pres / 100) * 100); $cent = (int)$pres * 100;
