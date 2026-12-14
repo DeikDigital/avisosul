@@ -104,7 +104,8 @@ function rm_tormenta($slug) {
     foreach (array_slice((array)($t['dias'] ?? []), 0, 2) as $i => $d) if (($d['k'] ?? '') === 'tormenta') return ['tipo' => $i ? 'manana' : 'hoy', 'mm' => (float)($d['mm'] ?? 0), 'mx' => $d['mx'] ?? null];
     return null;
 }
-/* Una línea con el tiempo de hoy en su ciudad, en su idioma. '' si no hay datos frescos. */
+function rm_pais_de($slug) { static $p = null; if ($p === null) { $p = []; foreach ((json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json'), true) ?: []) as $x) $p[$x['slug']] = $x['pais']; } return $p[$slug] ?? ''; }
+/* Una línea con el tiempo de hoy en su ciudad, en su idioma (°F en EE.UU.). '' si no hay datos frescos. */
 function rm_hoy($slug, $id, $nombre) {
     $t = rm_vivo($slug, '_tiempo'); if (!$t || empty($t['dias'][0])) return '';
     $d = $t['dias'][0]; $k = (string)($d['k'] ?? '');
@@ -115,7 +116,7 @@ function rm_hoy($slug, $id, $nombre) {
     $w = $pal[$k][$id] ?? ''; if ($w === '' || !isset($d['mx'])) return '';
     $mx = (int)$d['mx'];
     if ($id === 'pt') return "Hoje em $nombre: $w, máxima de {$mx}°.";
-    if ($id === 'en') return "Today in $nombre: $w, high of {$mx}°C.";
+    if ($id === 'en') { $us = rm_pais_de($slug) === 'us'; return "Today in $nombre: $w, high of " . ($us ? round($mx * 9 / 5 + 32) . '°F' : "{$mx}°C") . '.'; }
     return "Hoy en $nombre: $w, máxima de {$mx}°.";
 }
 

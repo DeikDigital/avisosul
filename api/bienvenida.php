@@ -154,7 +154,7 @@ Open the app: https://hailahead.com/app" . $pie];
         if ($paso === 1) return ['Lightning nearby: what to do',
 "Hi,
 
-Hail Ahead tells you when lightning is a few kilometres away and which way the storm is moving. That is the moment to get the car under cover, bring things inside and give your family a heads-up.
+Hail Ahead tells you when lightning is " . ($pais === 'us' ? 'a few miles' : 'a few kilometres') . " away and which way the storm is moving. That is the moment to get the car under cover, bring things inside and give your family a heads-up.
 
 For official warnings, always check $org; the app links to them. If you see hail or strong wind, report it in the app: it helps your neighbours.
 

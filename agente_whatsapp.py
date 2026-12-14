@@ -57,19 +57,61 @@ MAX_DIA_LUGAR = 1    # Argentina: un aviso por dia por cada lugar de familia (lo
 
 from datetime import timezone as _tz, timedelta as _td
 LOCAL = _tz(_td(hours=-3))
+try:                                                                    # hora de cada ciudad (EE.UU., Canadá, Sudáfrica)
+    from zoneinfo import ZoneInfo
+except Exception:
+    ZoneInfo = None
+
+
+def zona(tz):
+    try:
+        return ZoneInfo(tz) if (ZoneInfo and tz) else LOCAL
+    except Exception:
+        return LOCAL
+
+
+IDIOMA_META = {"es": "es", "pt": "pt_BR", "en": "en", "fr": "fr"}     # plantillas aprobadas por idioma (en/fr desde 14/12)
+PAISES_CIUDAD = ("ar", "uy", "py", "us", "ca", "za")                    # avisos que llegan por ciudad (sin contorno)
+
+
+def lang_de(x):
+    l = x.get("lang")
+    return l if l in IDIOMA_META else "pt"
+
+
+def titulo_de(a, lg):
+    if lg == "fr":
+        return a.get("titulo_fr") or a.get("titulo_en") or a.get("titulo_pt") or ""
+    if lg == "en":
+        return a.get("titulo_en") or a.get("titulo_pt") or ""
+    return a.get("titulo_es" if lg == "es" else "titulo_pt") or a.get("titulo_pt") or a.get("titulo_es") or ""
+
+
+def hora_fin(iso, tz, pais, lg):
+    """Hasta cuándo vale el aviso, en la hora de la ciudad. EE.UU.: 'Dec 14, 3:00 PM CST'."""
+    d = datetime.fromisoformat(iso)
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=LOCAL)
+    d = d.astimezone(zona(tz)) if tz else d
+    if pais == "us":
+        return d.strftime("%b %d, %I:%M %p ").replace(" 0", " ") + (d.tzname() or "")
+    if lg in ("en", "fr"):
+        return d.strftime("%d/%m %H:%M ") + (d.tzname() or "")
+    return d.strftime("%d/%m %H:%M")
 
 
 def fenomenos(a):
     t = (a.get("titulo_pt", "") + " " + a.get("titulo_es", "") + " " + a.get("evento", "")).lower()
     f = []
-    if "granizo" in t: f.append("granizo")
-    if any(k in t for k in ("chuva", "lluvia", "alag", "inunda", "acumulado")): f.append("chuva")
-    if any(k in t for k in ("vento", "viento", "vendaval", "ventania", "rafaga", "ráfaga")): f.append("vento")
-    if any(k in t for k in ("tempestade", "tormenta", "raio", "rayo", "eletric", "eléctric", "elétric")): f.append("raios")
+    t += " " + (a.get("titulo_en", "") + " " + a.get("titulo_fr", "")).lower()
+    if any(k in t for k in ("granizo", "hail", "grêle")): f.append("granizo")
+    if any(k in t for k in ("chuva", "lluvia", "alag", "inunda", "acumulado", "rain", "flood", "pluie")): f.append("chuva")
+    if any(k in t for k in ("vento", "viento", "vendaval", "ventania", "rafaga", "ráfaga", "wind", "vent")): f.append("vento")
+    if any(k in t for k in ("tempestade", "tormenta", "raio", "rayo", "eletric", "eléctric", "elétric", "thunder", "tornado", "orage")): f.append("raios")
     return f
 
 
-def pasa(a, pr):
+def pasa(a, pr, tz=None):
     """Preferencias de Ajustes: nivel minimo, fenomenos y silencio de noche (salvo nivel extremo).
     Si un aviso cae en el horario de silencio no se marca como enviado: sale a la mañana si sigue vigente."""
     pr = pr or {}
@@ -80,7 +122,7 @@ def pasa(a, pr):
     if f and not any(x in pr.get("fen", ["granizo", "chuva", "vento", "raios"]) for x in f):
         return False
     if pr.get("noche") and (n < 3 or pr.get("rj")):                    # rj: Premium silencia también los extremos
-        h = datetime.now(LOCAL).hour if LOCAL else datetime.now().hour
+        h = datetime.now(zona(tz)).hour                                  # hora de la ciudad de la persona
         d, hs = pr.get("desde", 23), pr.get("hasta", 7)
         if (h >= d or h < hs) if d > hs else (d <= h < hs):
             return False
@@ -99,7 +141,7 @@ def con_botones(cfg, tel):
     return bool(cfg.get("botones_todos")) or any(ultimos8(t) == ultimos8(tel) for t in cfg.get("botones_para") or [])
 
 
-def registrar_botones(tel, la, lo, lugar, titulo, hasta_ts, lang):
+def registrar_botones(tel, la, lo, lugar, titulo, hasta_ts, lang, tz=None):
     """Anota el aviso en whatsapp_botones.json (mismo formato y bloqueo que api/wa_seguir.php) y devuelve el id."""
     bid = os.urandom(5).hex()
     fd = os.open(os.path.join(PRIV, "whatsapp_botones.json"), os.O_RDWR | os.O_CREAT, 0o640)
@@ -111,7 +153,7 @@ def registrar_botones(tel, la, lo, lugar, titulo, hasta_ts, lang):
             d = {}
         d = {k: v for k, v in d.items() if v.get("t", 0) > time.time() - 2 * 86400}
         d[bid] = {"tel": tel, "lat": la, "lon": lo, "lugar": lugar, "titulo": titulo, "hasta": int(hasta_ts),
-                  "lang": "es" if lang == "es" else "pt", "t": int(time.time())}
+                  "lang": lang if lang in IDIOMA_META else "pt", "tz": tz, "t": int(time.time())}
         h.seek(0); h.truncate(); h.write(json.dumps(d, ensure_ascii=False))
         fcntl.flock(h, fcntl.LOCK_UN)
     return bid
@@ -125,7 +167,7 @@ def enviar(cfg, para, params, lang, botones=None):
         comp += [{"type": "button", "sub_type": "quick_reply", "index": str(i),
                   "parameters": [{"type": "payload", "payload": f"AS|{k}|{botones}"}]} for i, k in enumerate(("S5", "S20", "OFF"))]
     cuerpo = {"messaging_product": "whatsapp", "to": para, "type": "template",
-              "template": {"name": nombre, "language": {"code": "es" if lang == "es" else "pt_BR"}, "components": comp}}
+              "template": {"name": nombre, "language": {"code": IDIOMA_META.get(lang, "pt_BR")}, "components": comp}}
     req = urllib.request.Request(f"{GRAPH}{cfg['phone_number_id']}/messages",
                                  data=json.dumps(cuerpo).encode(), method="POST",
                                  headers={"Authorization": "Bearer " + cfg["token"], "Content-Type": "application/json"})
@@ -191,8 +233,10 @@ def main():
             TODAS = json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8"))
         except Exception:
             TODAS = []
-        CIUD = [c for c in TODAS if c.get("pais") in ("ar", "uy", "py")]
+        CIUD = [c for c in TODAS if c.get("pais") in PAISES_CIUDAD]
         NOMBRE = {c["slug"]: c.get("nombre") or c["slug"] for c in TODAS}
+        TZC = {c["slug"]: c.get("tz") for c in TODAS}
+        PAISC = {c["slug"]: c.get("pais") for c in TODAS}
         def ciudades_cerca(la, lo, km):
             """Argentina: el SMN avisa por ciudad/zona; tomamos las ciudades cuyo centro esta a menos de km + 15 del punto."""
             return [c["slug"] for c in CIUD if dist_km(la, lo, c["lat"], c["lon"]) <= km + 15]
@@ -207,7 +251,11 @@ def main():
             if not pago:                                                 # Premium gratis (UY/PY/BO): solo alertas naranja y roja
                 pr["nivel"] = max(2, int(pr.get("nivel", 2)))
             km = float(pr.get("km", 5))
-            ar = tel.startswith(("54", "598", "595"))                   # avisos por ciudad: SMN (Argentina), INUMET (Uruguay) y DMH (Paraguay)
+            pais_c = PAISC.get(x.get("cidade") or "")
+            # avisos por ciudad: SMN (Argentina), INUMET (Uruguay), DMH (Paraguay), NWS (EE.UU.), Environment Canada y SAWS (Sudáfrica)
+            ar = tel.startswith(("54", "598", "595")) or pais_c in ("us", "ca", "za")
+            tz_c = TZC.get(x.get("cidade") or "")
+            lg = lang_de(x)
             if (x.get("dia") or {}).get("f") != hoy:
                 x["dia"] = {"f": hoy, "n": 0, "lug": {}}
             dia = x["dia"]
@@ -226,19 +274,18 @@ def main():
             for a, clave in cand:
                 if a["id"] in x["enviados"] or enviados >= MAX_POR_CORRIDA:
                     continue
-                if not pasa(a, pr):
+                if not pasa(a, pr, tz_c):
                     continue
                 rojo = a.get("nivel") == "rojo"
                 if not rojo and dia["n"] >= MAX_DIA:
                     continue
                 if not rojo and ar and clave and dia["lug"].get(clave, 0) >= MAX_DIA_LUGAR:
                     continue
-                es = x.get("lang") == "es"
-                hasta = datetime.fromisoformat(a["hasta"]).strftime("%d/%m %H:%M")
+                hasta = hora_fin(a["hasta"], tz_c, pais_c, lg)
                 lugar = next((n for k, _, _, n in puntos if k == clave), "")
-                titulo = a["titulo_es" if es else "titulo_pt"] + ((" — " + lugar) if clave and lugar else "")
+                titulo = titulo_de(a, lg) + ((" — " + lugar) if clave and lugar else "")
                 dest = a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else (x.get("cidade") or "app")
-                params = [titulo, hasta, "https://avisosul.com/" + dest + "/"]
+                params = [titulo, hasta, ("https://hailahead.com/" if lg in ("en", "fr") else "https://avisosul.com/") + dest + "/"]
                 if PRUEBA:
                     print("PRUEBA ->", tel[:4] + "…" + tel[-2:], params)
                 else:
@@ -246,8 +293,8 @@ def main():
                     if con_botones(cfg, tel):
                         la, lo = next(((pla, plo) for k, pla, plo, _ in puntos if k == clave), (x["lat"], x["lon"]))
                         try:
-                            bid = registrar_botones(tel, la, lo, lugar if clave else NOMBRE.get(x.get("cidade") or "", "tu zona" if x.get("lang") == "es" else "sua região"), titulo,
-                                                    datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"))
+                            bid = registrar_botones(tel, la, lo, lugar if clave else NOMBRE.get(x.get("cidade") or "", {"es": "tu zona", "en": "your area", "fr": "votre secteur"}.get(lg, "sua região")), titulo,
+                                                    datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"), tz_c if pais_c in ("us", "ca", "za") else None)
                             enviar(cfg, tel, params, x.get("lang"), bid)
                         except Exception as e:                           # plantilla con botones sin aprobar: sale la comun
                             print("whatsapp: sin botones para", tel[-2:], type(e).__name__); bid = None
