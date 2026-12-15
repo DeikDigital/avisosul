@@ -34,6 +34,7 @@ paso seguimiento 90 1 php ../api/wa_seguir.php
 paso push      120 2 php ../api/push.php enviar
 paso anuncios   90 3 php ../api/anuncios_auto.php
 paso historial  60 1 php ../api/historial.php
+paso empresas   30 1 php ../api/empresas.php sincronizar
 paso bienvenida 120 1 php ../api/bienvenida.php
 paso abandono   90 1 php ../api/mail_abandono.php
 paso mail7dias  90 1 php ../api/mail_7dias.php
