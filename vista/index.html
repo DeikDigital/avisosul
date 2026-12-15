@@ -385,6 +385,9 @@ body.full .fresco{display:none}
   @media (min-width:381px){.waRow .wa,.waRow .sh{font-size:13.5px}}
   @media (max-width:360px){.capas{gap:3px}.capas button{letter-spacing:-.2px}}
 }
+.mnu{display:grid;gap:8px;margin-top:6px}.mnu button,.mnu a{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--g-br,rgba(233,241,248,.14));background:rgba(233,241,248,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:15.5px;font-weight:650;color:var(--hielo);text-decoration:none;text-align:left}
+.mnu span{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(233,241,248,.08);font-size:16px}.mnu small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+#menuP svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -448,7 +451,7 @@ body.full .fresco{display:none}
     <div class="fresco vid" id="fresco"><i></i></div>
     <div class="herr">
       <button class="vid" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="vid" id="ubic" aria-label="Volver a mi lugar">◎</button>
+      <button class="vid" id="menuP" aria-label="Menú"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button class="vid" id="ubic" aria-label="Volver a mi lugar">◎</button>
       <button class="vid luna" id="luna" hidden aria-label="Luna"></button>
       <button class="vid" id="solo" aria-label="Solo el mapa"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="vid" id="comp" aria-label="Compartir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
@@ -489,7 +492,7 @@ body.full .fresco{display:none}
   if(!ES&&!EN)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(EN)document.querySelectorAll('[data-enp]').forEach(e=>e.placeholder=e.getAttribute('data-enp'));
   if(!ES&&!EN)document.querySelectorAll('[data-ptp]').forEach(e=>e.placeholder=e.getAttribute('data-ptp'));
-  const WEB_EV=['vv_ia','vv_ia_preg','vv_tuto','vv_tuto_ok','vv_clasica','vv_auto','vv_luna_on','vv_capas','vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
+  const WEB_EV=['vv_menu','vv_menu_back','vv_menu_rec','vv_menu_nav','vv_menu_link','vv_menu_clas','vv_menu_ini','vv_ia','vv_ia_preg','vv_tuto','vv_tuto_ok','vv_clasica','vv_auto','vv_luna_on','vv_capas','vv_techo_marca','vv_buscar_mundo','registro','vv_visita_comp','vv_registro','vv_registro_comp','vv_reg_ver','vv_instalar'];
   /* uso de la app (api/uso.php, PR 63): aperturas y funciones de la vista suelta; dentro de la app lo hace assets/medir.js */
   const usoV=x=>{try{if(PA)return;let i=localStorage.getItem('avisosul-uid');if(!/^[a-z0-9]{8,24}$/.test(i||'')){i=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);localStorage.setItem('avisosul-uid',i)}x.id=i;x.em=localStorage.getItem('avisosul-cuentaEmail')||'';x.pais=(C&&C.pais)||'br';x.c=(C&&C.slug)||'';const b=new Blob([JSON.stringify(x)],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/uso.php',b)))fetch('/api/uso.php',{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch(e){}};
   const usoF=n=>{try{const f=String(n).slice(0,24),k='avisosul-usoF-'+f,d=new Date().toISOString().slice(0,10);if(!/^[a-z0-9_]{2,24}$/.test(f)||localStorage.getItem(k)===d)return;localStorage.setItem(k,d);usoV({k:'f',f})}catch(e){}};
@@ -1339,6 +1342,33 @@ body.full .fresco{display:none}
   map.on('click',()=>document.body.classList.remove('pron'));
   $('salta').onclick=()=>{if(!escritorio()){medir('vv_pron');document.body.classList.toggle('pron');$('pron').scrollTop=0;return}const p=$('pron');if(document.body.classList.contains('full'))$('lado').classList.remove('chico');p.scrollIntoView({behavior:'smooth',block:'start'})};
   $('ubic').onclick=sitio;
+
+  /* ---- menú de página (Deik 15/12: "no están los comandos de página ni cómo volver"): atrás, recargar, abrir en el navegador, compartir link, clásica, inicio.
+     Y el gesto o botón Atrás del teléfono cierra la hoja abierta en vez de salir de la página ---- */
+  const TOPW=(()=>{try{return PA?window.parent:window}catch(e){return window}})();
+  const SOLA=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!!navigator.standalone||!!(TOPW.navigator&&TOPW.navigator.standalone)}catch(e){return false}};
+  const URLP=()=>{try{return TOPW.location.href}catch(e){return location.href}};
+  function menuHoja(){medir('vv_menu');const it=[];
+    if(TOPW.history.length>1)it.push(['back','←',T('Volver atrás','Voltar','Go back'),'']);
+    it.push(['rec','↻',T('Recargar','Recarregar','Reload'),T('Trae los datos más nuevos','Traz os dados mais novos','Get the latest data')]);
+    if(SOLA())it.push(['nav','🧭',T('Abrir en el navegador','Abrir no navegador','Open in browser'),'Safari / Chrome']);
+    it.push(['link','🔗',T('Compartir el link','Compartilhar o link','Share the link'),'']);
+    it.push(['clas','🗂️',T('Vista clásica','Visão clássica','Classic view'),T('La app con todas las secciones','O app com todas as seções','The app with every section')]);
+    it.push(['ini','🏠',T('Ir al inicio de ','Ir para o início do ','Go to the ')+MARCA()+(EN?' home page':''),'avisosul.com']);
+    hoja('<h3>'+T('Menú','Menu','Menu')+'</h3><div class="mnu">'+it.map(x=>'<button type="button" data-m="'+x[0]+'"><span>'+x[1]+'</span><div>'+x[2]+(x[3]?'<small>'+x[3]+'</small>':'')+'</div></button>').join('')+'</div>');
+    $('hojaIn').querySelector('.mnu').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;medir('vv_menu_'+m);
+      if(m==='back'){HST=0;$('hoja').hidden=true;TOPW.history.go(-2)}
+      else if(m==='rec')TOPW.location.reload();
+      else if(m==='nav')window.open(URLP(),'_blank');
+      else if(m==='link'){const u=URLP(),t=MARCA()+' · '+T('Vista en vivo','Visão ao vivo','Live view');if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast(T('Link copiado','Link copiado','Link copied'))}catch(e){}}}
+      else if(m==='clas'){$('hoja').hidden=true;$('clas').click()}
+      else if(m==='ini')TOPW.location.href='/'}}
+  $('menuP').onclick=menuHoja;
+  let HST=0;
+  const abierto=()=>!$('hoja').hidden||document.body.classList.contains('pron')||!!document.querySelector('.lista.on');
+  const mira=()=>{const a=abierto();if(a&&!HST){HST=1;try{history.pushState({vvH:1},'')}catch(e){}}else if(!a&&HST){HST=0;try{if(history.state&&history.state.vvH)history.back()}catch(e){}}};
+  try{const mo=new MutationObserver(mira);mo.observe($('hoja'),{attributes:true,attributeFilter:['hidden']});mo.observe(document.body,{attributes:true,attributeFilter:['class']});document.querySelectorAll('.lista').forEach(l=>mo.observe(l,{attributes:true,attributeFilter:['class']}))}catch(e){}
+  addEventListener('popstate',()=>{if(!HST)return;HST=0;$('hoja').hidden=true;document.body.classList.remove('pron');document.querySelectorAll('.lista.on').forEach(l=>l.classList.remove('on'))});
   $('clas').onclick=()=>{medir('vv_clasica');if(PA)PA.cerrar(true);else location.href=(C&&C.slug?'/'+C.slug+'/':'/app/')+'?vista=0'};
   $('full').title=$('full').getAttribute('aria-label');if(!ES){$('full').title='Tela cheia';$('ubic').title='Voltar ao meu lugar';$('minim').title='Recolher'}else{$('ubic').title='Volver a mi lugar';$('minim').title='Achicar la info'}
   $('minim').onclick=()=>{const l=$('lado');l.classList.toggle('chico');setTimeout(ubicar,50);$('minim').textContent=l.classList.contains('chico')?'▾':'▴'};
