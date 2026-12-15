@@ -33,6 +33,7 @@ paso whatsapp  120 2 python3 ../agente_whatsapp.py
 paso seguimiento 90 1 php ../api/wa_seguir.php
 paso push      120 2 php ../api/push.php enviar
 paso anuncios   90 3 php ../api/anuncios_auto.php
+paso campanas   90 4 php ../api/campanas_granizo.php
 paso historial  60 1 php ../api/historial.php
 paso bienvenida 120 1 php ../api/bienvenida.php
 paso abandono   90 1 php ../api/mail_abandono.php
