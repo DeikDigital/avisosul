@@ -4,3 +4,4 @@ Disallow: /api/
 Disallow: /datos_privados/
 
 Sitemap: https://avisosul.com/sitemap.xml
+Sitemap: https://hailahead.com/sitemap.xml

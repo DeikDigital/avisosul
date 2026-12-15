@@ -16,6 +16,9 @@ RewriteRule ^refunds/?$ /reembolso/index.html [L]
 # paginas publicas por ciudad (para buscadores) y mapa del sitio
 RewriteRule ^granizo/?$ /granizo.php [L]
 RewriteRule ^granizo/([a-z0-9]+)/?$ /granizo.php?c=$1 [L]
+# Hail Ahead (inglés): índice y una página por ciudad
+RewriteRule ^cities/?$ /granizo.php?en=1 [L]
+RewriteRule ^hail/([a-z0-9]+)/?$ /granizo.php?c=$1&en=1 [L]
 RewriteRule ^sitemap\.xml$ /granizo.php?sitemap=1 [L]
 RewriteRule ^ads\.txt$ /api/ads_txt.php [L]
 # la app: /app/ y una pagina por ciudad (las ciudades viejas siguen abriendo la app)
