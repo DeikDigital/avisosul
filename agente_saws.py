@@ -23,6 +23,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 RSS = "https://caps.weathersa.co.za/Home/RssFeed"
+# Hostinger no llega a weathersa (se corta a los 30 s): GitHub Actions (saws.yml) baja el RSS y los CAP, guarda los avisos
+# ya leídos en la rama saws-datos y el servidor los toma de ahí. Si el RSS anda directo, se usa directo.
+ESPEJO = "https://raw.githubusercontent.com/DeikDigital/avisosul/saws-datos/saws.json"
+ESPEJO_MAX_H = 3                          # un espejo más viejo que esto no se usa
 UA = "HailAhead/1.0 (https://hailahead.com)"
 NS = {"c": "urn:oasis:names:tc:emergency:cap:1.2"}
 CACHE = os.path.join("cache_saws")       # los CAP ya bajados no cambian: se guardan para no pedirlos cada 10 min
@@ -40,8 +44,8 @@ def ciudades():
     return [c for c in m["ciudades"] if c.get("pais") == "za"]
 
 
-def bajar(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+def bajar(url, t=30):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=t) as r:
         return r.read()
 
 
@@ -125,12 +129,47 @@ def historial(slug, vigentes, ahora):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rss"); ap.add_argument("--cap"); ap.add_argument("--ahora", help="AAAA-MM-DD HH:MM en UTC")
+    ap.add_argument("--espejo-salida", help="solo bajar y guardar los avisos leídos en este JSON (lo usa saws.yml)")
     a = ap.parse_args()
     ahora = dt.datetime.strptime(a.ahora, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc) if a.ahora else dt.datetime.now(dt.timezone.utc)
+    todos = None
     try:
-        rss = open(a.rss, encoding="utf-8", errors="replace").read() if a.rss else bajar(RSS).decode("utf-8", "replace")
-    except Exception as x:   # sin RSS no se escribe nada: la app sigue con lo último
-        print(f"SAWS: sin datos ({x})"); return 0
+        rss = open(a.rss, encoding="utf-8", errors="replace").read() if a.rss else bajar(RSS, 10).decode("utf-8", "replace")
+    except Exception as x:
+        if a.espejo_salida: print(f"SAWS: sin RSS ({x})"); return 1
+        todos = del_espejo(ahora, x)
+        if todos is None: return 0   # sin RSS ni espejo no se escribe nada: la app sigue con lo último
+    if todos is None:
+        todos = de_rss(rss, ahora, a)
+    if a.espejo_salida:
+        json.dump(a_espejo(todos, ahora), open(a.espejo_salida, "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"SAWS: espejo con {len(todos)} CAP, {sum(len(l) for _, l in todos)} avisos"); return 0
+    escribir(todos, ahora)
+    return 0
+
+
+def a_espejo(todos, ahora):
+    iso = lambda d: d.isoformat(timespec="seconds")
+    return {"generado": iso(ahora), "caps": [{"url": u, "avisos": [dict(x, desde=iso(x["desde"]), hasta=iso(x["hasta"])) for x in l]}
+                                            for u, l in todos]}
+
+
+def del_espejo(ahora, motivo):
+    try:
+        e = json.loads(bajar(ESPEJO).decode("utf-8"))
+        gen = dt.datetime.fromisoformat(e["generado"])
+        if gen < ahora - dt.timedelta(hours=ESPEJO_MAX_H):
+            print(f"SAWS: sin RSS ({motivo}) y el espejo es viejo ({e['generado']})"); return None
+        f = dt.datetime.fromisoformat
+        todos = [(c["url"], [dict(x, desde=f(x["desde"]), hasta=f(x["hasta"]), polis=[[tuple(q) for q in p] for p in x["polis"]])
+                             for x in c["avisos"]]) for c in e["caps"]]
+        print(f"SAWS: RSS directo no anda ({motivo}); uso el espejo de {e['generado']}")
+        return todos
+    except Exception as x:
+        print(f"SAWS: sin RSS ({motivo}) ni espejo ({x})"); return None
+
+
+def de_rss(rss, ahora, a):
     links = ultimos_caps(rss, ahora)
     cache = a.cap or CACHE
     os.makedirs(cache, exist_ok=True)
@@ -152,6 +191,10 @@ def main():
             m = re.search(r"_(\d{8})_\d{6}\.xml$", f)
             if m and dt.datetime.strptime(m[1], "%Y%m%d").replace(tzinfo=dt.timezone.utc) < ahora - dt.timedelta(days=DIAS + 1):
                 os.remove(os.path.join(cache, f))
+    return todos
+
+
+def escribir(todos, ahora):
     os.makedirs("datos", exist_ok=True)
     cs = ciudades(); con = 0
     for c in cs:
@@ -161,8 +204,7 @@ def main():
         historial(c["slug"], pub, ahora)
         if pub:
             con += 1; print(f"{c['nombre']}: " + "; ".join(f"{x['titulo_en']} ({x['nivel']}) hasta {x['hasta']}" for x in pub))
-    print(f"SAWS: {len(links)} CAP leídos, {len(cs)} ciudades, {con} con aviso")
-    return 0
+    print(f"SAWS: {len(todos)} CAP leídos, {len(cs)} ciudades, {con} con aviso")
 
 
 if __name__ == "__main__":

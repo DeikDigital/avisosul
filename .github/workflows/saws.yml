@@ -1,0 +1,32 @@
+name: Hail Ahead - avisos del SAWS (Sudafrica)
+# Hostinger no llega a caps.weathersa.co.za (se corta). Aca se bajan el RSS y los CAP, se guardan los avisos ya
+# leidos en la rama "saws-datos" (un solo archivo, sin historial) y agente_saws.py del servidor los toma de ahi.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-0kva6r]
+    paths: [agente_saws.py, .github/workflows/saws.yml]
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: saws
+  cancel-in-progress: false
+jobs:
+  saws:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bajar RSS y CAP del SAWS
+        run: python3 agente_saws.py --espejo-salida /tmp/saws.json
+      - name: Publicar en la rama "saws-datos"
+        run: |
+          cd /tmp && rm -rf pub && mkdir pub && cd pub
+          git init -q -b saws-datos
+          cp /tmp/saws.json .
+          git config user.name "avisosul-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add saws.json && git commit -q -m "saws"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" saws-datos
