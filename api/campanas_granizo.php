@@ -189,8 +189,9 @@ function cg_gasto($cfg) {
 }
 function cg_estados_meta($cfg, $ids) {
     if (!$ids) return [];
-    $r = cg_graph($cfg, 'GET', '', ['ids' => implode(',', $ids), 'fields' => 'status,effective_status,daily_budget']);
-    $o = []; foreach ($r as $id => $x) $o[$id] = ['status' => $x['status'] ?? '', 'budget' => (int)($x['daily_budget'] ?? 0)];
+    // ?ids= ya no existe desde la v26 de la API (15/12: "The ids query parameter is deprecated"): se piden las campañas de la cuenta
+    $r = cg_graph($cfg, 'GET', 'act_' . $cfg['cuenta'] . '/campaigns', ['fields' => 'id,status,effective_status,daily_budget', 'limit' => 500]);
+    $o = []; foreach ((array)($r['data'] ?? []) as $x) if (in_array($x['id'] ?? '', $ids, true)) $o[$x['id']] = ['status' => $x['status'] ?? '', 'budget' => (int)($x['daily_budget'] ?? 0)];
     return $o;
 }
 
