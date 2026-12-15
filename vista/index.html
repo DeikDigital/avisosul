@@ -296,6 +296,7 @@ body.full .fresco{display:none}
 .gzC{flex:1;min-width:0}
 .gzB{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.gzB i{height:6px;border-radius:3px;background:rgba(233,241,248,.13)}
 .gzL{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;font-size:10.5px;color:var(--mut)}.gzL span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gzL span.on{color:var(--hielo);font-weight:700}
+.gzFam[hidden]{display:none!important}.gzFam{margin:7px 0 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(111,227,193,.45);background:rgba(37,211,102,.14);color:var(--hielo);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .gzX{margin:5px 0 0;font-size:12px;color:var(--bruma);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gzX b{color:var(--hielo)}
 /* acciones: reportar granizo, lluvia y dónde guardar el auto */
 .acc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
@@ -413,6 +414,7 @@ body.full .fresco{display:none}
       <div class="gzT"><span data-pt="Risco de granizo" data-en="Hail risk">Riesgo de granizo</span><small id="gzF"></small></div>
       <div class="gzR"><div class="gzN" id="gzN">–</div><div class="gzC"><div class="gzB" id="gzB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="gzL"></div></div></div>
       <p class="gzX" id="gzX" hidden></p>
+      <button class="gzFam" id="gzFam" hidden>📲 <span data-pt="Avise sua família" data-en="Warn your family">Avisale a tu familia</span></button>
     </div>
 
     <div class="riesgo" id="riesgo">
@@ -656,7 +658,13 @@ body.full .fresco{display:none}
     else if(g.n===0)x=T('Sin señales de granizo en 24 h · sin rayos a 40 km','Sem sinais de granizo em 24 h · sem raios a 40 km','No signs of hail in 24 h · no lightning within '+EK('40 km','25 miles'));
     if(riesgo().rayo&&g.n===0)x=T('Sin señales de granizo en las próximas 24 h','Sem sinais de granizo nas próximas 24 h','No signs of hail in the next 24 h');
     $('gzX').innerHTML=x;$('gzX').hidden=!x;$('gzh').style.borderColor=g.n>=1?col+'99':'';
-    $('aAu').classList.toggle('alto',g.n>=2||riesgo().n>=2)}
+    $('aAu').classList.toggle('alto',g.n>=2||riesgo().n>=2);
+    /* "Avisale a tu familia" (15/12/2026): con riesgo alto, comparte por WhatsApp el aviso con el link de la página de la ciudad */
+    $('gzFam').hidden=C.virtual||!(g.n>=2||riesgo().n>=2)}
+  $('gzFam').onclick=()=>{const g=gzNivel(),en=EN,dom='https://avisosul.com/',u=dom+C.slug+'?utm_source=compartir&utm_medium=whatsapp&utm_campaign=familia';
+    const q=g.n>=2?(g.por!=='pron'?T('Está cayendo granizo cerca de ','Está caindo granizo perto de ','Hail is falling near '):T('Hay riesgo ','Tem risco ','There is a ')+GZ[g.n].toLowerCase()+T(' de granizo en ',' de granizo em ',' hail risk in ')):T('Viene tormenta fuerte en ','Vem tempestade forte em ','A strong storm is coming to ');
+    const tx='⚠️ '+q+C.nombre+(g.n>=2&&g.hr&&g.por==='pron'?T(' cerca de las ',' perto das ',' around ')+hm(g.hr).slice(0,2)+' h':'')+'. '+T('Guardá el auto bajo techo. Mirá el radar y activá el aviso gratis: ','Guarde o carro na garagem. Veja o radar e ative o aviso grátis: ','Put the car under cover. See the radar and get the free alert: ')+u;
+    medir('vv_familia');window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')};
   function pinta(){if(!C)return;document.title=MARCA()+' · '+(C.nombre||'');const r=riesgo();gzPinta();reloj();$('riesgo').hidden=!r.rayo;
     {const g=gzNivel(),miedo=g.n>=2||r.n>=2;$('waTx').textContent=miedo?T('Avisame a tiempo','Me avise a tempo','Alert me in time'):T('Dame aviso','Me avise','Alert me');$('waBtn').classList.toggle('miedo',miedo);if(miedo&&PLAN&&PLAN!=='premium')muestra(r,g)}$('riesgo').className='riesgo'+(r.n?' n'+r.n:'');$('rSem').textContent=r.ico;$('rNv').textContent=r.nv;$('rTit').textContent=r.tit;$('rSub').textContent=r.sub;
     nimbus();ubicar();fi=-1;$('globo').classList.add('fuera');   /* sin globo automático (Deik 13/12): Nimbus habla solo si lo tocás */
@@ -952,21 +960,26 @@ body.full .fresco{display:none}
   /* precios reales de /api/precios.php (los mismos de /admin/ → Precios y ofertas) */
   let PRE=null;function precios(){if(PRE||!C)return Promise.resolve(PRE);return conTope('/api/precios.php?c='+encodeURIComponent(C.slug),{},6000).then(r=>r.json()).then(j=>{if(j&&j.ok)PRE=j;return PRE}).catch(()=>null)}
   function irPremium(m){medir('vv_pm_ir');$('hoja').hidden=true;if(PA){PA.premium();return}location.href='/app/?plan=anual'}
-  function premiumHoja(m){medir('vv_pm_'+m);const pr=PA?PA.prueba():true,g=gzNivel(),r=riesgo(),miedo=g.n>=2||r.n>=2,vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=24*60);
+  /* Prueba A/B de la hoja Premium (15/12/2026): A = como estaba; B = abre con WhatsApp + Nimbus (lo que se cobra, Deik 15/12) y, con riesgo, la hora.
+     La variante queda fija por teléfono. Se mide en el embudo: vv_pm_ver_a/b (vio) y vv_pm_ir_a/b (tocó el botón). */
+  function pmAB(){let v=LS('vista-pmab');if(v!=='a'&&v!=='b'){v=Math.random()<.5?'a':'b';try{localStorage.setItem('vista-pmab',v)}catch(e){}}return v}
+  function premiumHoja(m){medir('vv_pm_'+m);const ab=pmAB();medir('vv_pm_ver_'+ab);const pr=PA?PA.prueba():true,g=gzNivel(),r=riesgo(),miedo=g.n>=2||r.n>=2,vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=24*60);
     const L=[['📍',T('GPS que te sigue','GPS que te segue','GPS that follows you'),T('El aviso es para donde estás, no para toda la ciudad.','O aviso é para onde você está, não para a cidade toda.','The alert is for where you are, not the whole city.')],
       ['⚡',T('Aviso a 5 km','Aviso a 5 km',EK('5 km','3-mile')+' alert'),T('Te escribo cuando la tormenta está por llegar a tu punto.','Escrevo quando a tempestade está para chegar no seu ponto.','I message you when the storm is about to reach your spot.')],
       ['💬',T('Avisos por WhatsApp','Avisos pelo WhatsApp','WhatsApp alerts'),T('Te llegan aunque no tengas la app abierta.','Chegam mesmo com o app fechado.','They reach you even when the app is closed.')],
       ['🧾',T('Informe para el seguro','Relatório para o seguro','Insurance report'),T('Rayos, avisos y reportes del día, con código verificable.','Raios, avisos e relatos do dia, com código verificável.','Lightning, warnings and reports for the day, with a verifiable code.')],
       ['⭐',T('Hasta 10 lugares','Até 10 lugares','Up to 10 places'),T('Tu casa, el campo, el auto o la casa de tu mamá.','Sua casa, o sítio, o carro ou a casa da sua mãe.','Your home, the farm, the car or your mom\'s house.')]];
-    hoja('<div class="of"><h3>'+(miedo?T('Que la tormenta no te agarre desprevenido','Que a tempestade não te pegue desprevenido','Don\'t let the storm catch you off guard'):T('Premium anual','Premium anual','Premium yearly'))+'</h3>'+
-      (miedo?'<p class="ofM">'+(g.n>=2?T('Hoy hay riesgo de granizo ','Hoje tem risco de granizo ','Today there is a hail risk: ')+GZ[g.n].toLowerCase():esc(r.tit))+T('. Con Premium te aviso por WhatsApp antes de que llegue.','. Com o Premium eu aviso pelo WhatsApp antes de chegar.','. With Premium I alert you on WhatsApp before it arrives.')+'</p>':'')+
+    if(ab==='b'){L.splice(2,1);L.unshift(['💬',T('El aviso te llega por WhatsApp','O aviso chega pelo WhatsApp','Alerts on WhatsApp'),T('Aunque no abras la app. Con la hora y qué hacer.','Mesmo sem abrir o app. Com a hora e o que fazer.','Even if you never open the app. With the time and what to do.')],['☁️',T('Nimbus, tu asistente del tiempo','Nimbus, seu assistente do tempo','Nimbus, your weather assistant'),T('Preguntale si sacás el auto, si llueve en la ruta o a qué hora llega.','Pergunte se pode tirar o carro, se chove na estrada ou que horas chega.','Ask if you can take the car out, if it rains on the road or when it arrives.')]);L.length=5}
+    const hrB=ab!=='b'||g.n<2?'':g.por!=='pron'?T(' ahora',' agora',' now'):g.hr?T(' cerca de las ',' perto das ',' around ')+hm(g.hr).slice(0,2)+' h':'';
+    hoja('<div class="of"><h3>'+(ab==='b'&&!miedo?T('Que el aviso te llegue por WhatsApp','Que o aviso chegue no seu WhatsApp','Get the alert on WhatsApp'):miedo?T('Que la tormenta no te agarre desprevenido','Que a tempestade não te pegue desprevenido','Don\'t let the storm catch you off guard'):T('Premium anual','Premium anual','Premium yearly'))+'</h3>'+
+      (miedo?'<p class="ofM">'+(g.n>=2?T('Hoy hay riesgo de granizo ','Hoje tem risco de granizo ','Today there is a hail risk: ')+GZ[g.n].toLowerCase()+hrB:esc(r.tit))+T('. Con Premium te aviso por WhatsApp antes de que llegue.','. Com o Premium eu aviso pelo WhatsApp antes de chegar.','. With Premium I alert you on WhatsApp before it arrives.')+'</p>':'')+
       (vg.length>=5?'<p class="ofS">🧊 <b>'+vg.length+'</b>'+T(' vecinos reportaron granizo cerca en las últimas 24 h',' vizinhos relataram granizo perto nas últimas 24 h',' neighbors reported hail nearby in the last 24 h')+'</p>':'')+
       '<div class="ofL">'+L.map(x=>'<div><span>'+x[0]+'</span><div><b>🔒 '+x[1]+'</b><small>'+x[2]+'</small></div></div>').join('')+'</div>'+
       '<div class="ofP" id="ofP"></div>'+
       '<p class="ofD">'+T('Arreglar un parabrisas o la chapa después de un granizo cuesta mucho más que un año de Premium.','Consertar um para-brisa ou a lataria depois de um granizo custa muito mais que um ano de Premium.','Fixing a windshield or body panels after hail costs far more than a year of Premium.')+'</p>'+
       '<button class="cta prem" id="ofGo">'+(pr?T('Empezar mis 7 días gratis','Começar meus 7 dias grátis','Start my 7 free days'):T('Quiero Premium anual','Quero o Premium anual','I want Premium yearly'))+'</button>'+
       '<span class="gtx">'+(pr?T('Plan anual ya elegido. Cancelás cuando quieras antes de que termine la prueba.','Plano anual já escolhido. Cancele quando quiser antes do fim do teste.','Yearly plan selected. Cancel anytime before the trial ends.'):T('Plan anual ya elegido.','Plano anual já escolhido.','Yearly plan selected.'))+'</span></div>');
-    $('ofGo').onclick=()=>irPremium(m);
+    $('ofGo').onclick=()=>{medir('vv_pm_ir_'+ab);irPremium(m)};
     precios().then(p=>{if(!p||!$('ofP'))return;const pa=C.pais==='ar'?'ar':C.pais==='br'?'br':'us',a=p[pa]&&p[pa].anual,me=p[pa]&&p[pa].mensal;if(!a||!me)return;
       const doce=me.precio*12,ah=Math.round((1-a.precio/doce)*100),fdoce=pa==='ar'?'$ '+Math.round(doce).toLocaleString('es-AR'):pa==='br'?'R$ '+doce.toFixed(2).replace('.',','):'US$ '+doce.toFixed(2);
       $('ofP').innerHTML='<div class="ofA"><small>'+T('Mensual × 12','Mensal × 12','Monthly × 12')+'</small><s>'+fdoce+'</s></div><div class="ofB"><small>'+T('Anual','Anual','Yearly')+(ah>0?' · <b>'+T('ahorrás ','economiza ','you save ')+ah+'%</b>':'')+'</small><strong>'+esc(a.fprecio)+'</strong>'+(a.fmes?'<em>'+T('= ','= ','= ')+esc(a.fmes)+T(' por mes',' por mês',' per month')+'</em>':'')+'</div>'})}
