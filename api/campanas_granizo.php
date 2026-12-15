@@ -32,6 +32,10 @@
      5. Se pausa cuando pasan 2 vueltas seguidas (unos 20 min) sin la alerta y sin tormenta con granizo a menos de 20 km.
         Si alguien la pausa a mano en Meta, el servidor la respeta: no la vuelve a prender en las próximas 3 horas.
      6. Curitiba solo con granizo "vivo" o aviso oficial de viento/granizo (11/12), nunca solo por pronóstico propio.
+     7. Ciudades caras apagadas (13/12, "solo seguir con las acciones de los costos más bajos"): Belo Horizonte, Curitiba,
+        São Paulo, Campo Grande y Goiânia no se prenden nunca ('apagada'). Para volver a usarlas, Deik tiene que decidirlo.
+     8. Meta puede gastar hasta un 25 % más que el presupuesto diario y el gasto de "hoy" llega con atraso: cuando lo que
+        queda del día manda, el presupuesto se pone en lo que queda dividido por 1,25.
    La exclusión de registrados ya está en cada conjunto de anuncios (6/12): este archivo no crea campañas ni toca públicos,
    solo prende, pausa y mueve el presupuesto diario de campañas que ya existen.
 
@@ -67,12 +71,12 @@ function cg_cfg() {
             'cordoba'       => ['campana' => '120250914639890513', 'pais' => 'ar', 'hab' => 1500000, 'video' => true],
             'santafe'       => ['campana' => '120250917787070513', 'pais' => 'ar', 'hab' => 550000,  'video' => true],
             'montevideo'    => ['campana' => '120250837968020513', 'pais' => 'uy', 'hab' => 1400000, 'video' => true, 'tz' => 'America/Montevideo'],
-            'belohorizonte' => ['campana' => '120250907146550513', 'pais' => 'br', 'hab' => 2500000, 'video' => true],
-            'curitiba'      => ['campana' => '120250757646370513', 'pais' => 'br', 'hab' => 1800000, 'video' => true, 'solo_vivo' => true],
-            'saopaulo'      => ['campana' => '120250752620810513', 'pais' => 'br', 'hab' => 12000000, 'video' => true],
+            'belohorizonte' => ['campana' => '120250907146550513', 'pais' => 'br', 'hab' => 2500000, 'video' => true, 'apagada' => true],
+            'curitiba'      => ['campana' => '120250757646370513', 'pais' => 'br', 'hab' => 1800000, 'video' => true, 'apagada' => true, 'solo_vivo' => true],
+            'saopaulo'      => ['campana' => '120250752620810513', 'pais' => 'br', 'hab' => 12000000, 'video' => true, 'apagada' => true],
             'portoalegre'   => ['campana' => '120250874982270513', 'pais' => 'br', 'hab' => 1300000, 'video' => true],
-            'campogrande'   => ['campana' => '120250821449070513', 'pais' => 'br', 'hab' => 900000,  'video' => true, 'tz' => 'America/Campo_Grande', 'nombre' => 'Campo Grande', 'lat' => -20.4697, 'lon' => -54.6201],
-            'goiania'       => ['campana' => '120250869312260513', 'pais' => 'br', 'hab' => 1400000, 'video' => true],
+            'campogrande'   => ['campana' => '120250821449070513', 'pais' => 'br', 'hab' => 900000,  'video' => true, 'apagada' => true, 'tz' => 'America/Campo_Grande', 'nombre' => 'Campo Grande', 'lat' => -20.4697, 'lon' => -54.6201],
+            'goiania'       => ['campana' => '120250869312260513', 'pais' => 'br', 'hab' => 1400000, 'video' => true, 'apagada' => true],
         ],
         'paises_solos' => ['ar', 'br', 'uy', 'py'],   // fuera de estos, siempre propuesta para Deik (9/12)
     ];
@@ -246,7 +250,7 @@ function cg_vuelta($prueba = false) {
     // 2) candidatas a prender, en orden de prioridad
     $cand = [];
     foreach ($C as $s => $e) {
-        if ($e['clase'] === '' || !empty($est['c'][$s]['on'])) continue;
+        if ($e['clase'] === '' || !empty($est['c'][$s]['on']) || !empty($e['cfg']['apagada'])) continue;   // apagada: ni propuesta
         if (!cg_permitida($cfg, $e['cfg'])) {
             $k = 'prop:' . $s . ':' . gmdate('Ymd', $ahora);
             if (empty($est['avisado'][$k])) { $hechos[] = "PROPUESTA para Deik (no se prende sola: " . (empty($e['cfg']['video']) ? 'sin video' : 'fuera de la regla') . "): {$e['nombre']}, {$e['motivo']}"; $est['avisado'][$k] = 1; }
@@ -283,7 +287,7 @@ function cg_vuelta($prueba = false) {
         $c = $cfg['ciudades'][$s]; $id = $c['campana']; $x = $est['c'][$s];
         $tc = $n === 1 ? (float)$cfg['tope_sola'] : (float)$cfg['tope_campana'];
         $ya = (float)($gpor[$id] ?? 0);
-        $pres = $simular ? $tc : min($tc, $ya + max(0, $libre) / max(1, $n));
+        $pres = $simular ? $tc : min($tc, $ya + max(0, $libre) / max(1, $n) / 1.25);   // margen por el 25 % de más que puede gastar Meta
         $pres = max(1000, round($pres / 100) * 100); $cent = (int)$pres * 100;
         $nuevo = !empty($x['nuevo']); $cambia = $nuevo || abs(($meta[$id]['budget'] ?? 0) - $cent) > 0.05 * $cent;
         if (!$cambia) continue;
