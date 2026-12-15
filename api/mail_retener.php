@@ -2,7 +2,7 @@
 /* Aviso Sul / Alerta Sur — mail a quien está en la prueba gratis de Premium, unos 2 días antes del primer cobro
    (Deik, 14/12/2026, "dale a todo"): qué le dio la app de verdad en esos días (tormentas, avisos y alertas que le mandamos)
    y cuándo y cómo se cobra o se cancela, con un solo botón para abrir la app.
-   Pruebas: premium.json con 'prueba' (inicio, lo escribe hotmart.php) y estado activa. Cobro = inicio + prueba_dias de hotmart.json.
+   Pruebas: premium.json con 'prueba' (inicio, lo escribe hotmart.php) y estado activa. Cobro = inicio + prueba_dias de hotmart.json (o de mercadopago.json si la fuente es Mercado Pago).
    Una vez por prueba (registro en datos_privados/mail_retener.json). Solo de 9 a 21 h de Argentina.
    CLI   php api/mail_retener.php            manda a los que están en la ventana (agentes.sh, paso "retener")
          php api/mail_retener.php vista      muestra quién está en prueba y el texto que recibiría, sin mandar nada
@@ -18,12 +18,12 @@ function rt_dias_prueba() { return max(1, (int)(rt_leer('hotmart.json')['prueba_
 
 /* Pruebas en curso: [email => ['inicio','cobro','plan']] */
 function rt_pruebas() {
-    $out = []; $d = rt_dias_prueba(); $ahora = time();
+    $out = []; $ahora = time(); $dmp = max(1, (int)(rt_leer('mercadopago.json')['prueba_dias'] ?? 7));
     foreach (rt_leer('premium.json') as $em => $x) {
         $ini = (int)($x['prueba'] ?? 0); if (!$ini || ($x['estado'] ?? '') !== 'activa') continue;
-        $cobro = $ini + $d * 86400;
+        $mp = ($x['fuente'] ?? '') === 'mercadopago'; $cobro = $ini + ($mp ? $dmp : rt_dias_prueba()) * 86400;
         if ($cobro < $ahora || (int)($x['hasta'] ?? 0) > $cobro + 3 * 86400) continue;   // ya pasó el cobro, o ya se cobró (Premium extendido)
-        $out[strtolower($em)] = ['inicio' => $ini, 'cobro' => $cobro, 'plan' => (string)($x['plan'] ?? '')];
+        $out[strtolower($em)] = ['inicio' => $ini, 'cobro' => $cobro, 'plan' => (string)($x['plan'] ?? ''), 'mp' => $mp];
     }
     return $out;
 }
@@ -102,7 +102,9 @@ function rt_texto($em, $p) {
     }
     $intro = $lin ? "En estos días de prueba de Premium, $marca siguió $nom por vos:\n\n" . implode("\n", $lin)
                   : ($nom ? "En estos días de prueba el tiempo estuvo tranquilo en $nom. La temporada de tormentas sigue hasta marzo, y ahí es donde Premium hace la diferencia: el aviso te llega antes del granizo." : "La temporada de tormentas sigue hasta marzo, y ahí es donde Premium hace la diferencia: el aviso te llega antes del granizo.");
-    $cobro = "Tu prueba termina el $cuando. Si no hacés nada, la suscripción " . ($anual ? 'anual' : 'mensual') . " sigue sola y Hotmart cobra en tu tarjeta el monto que figura en tu pedido. Si no querés seguir, cancelala antes en Hotmart: https://help.hotmart.com/es/article/115002183968";
+    $cobro = !empty($p['mp'])
+        ? "Tu prueba termina el $cuando. Si no hacés nada, la suscripción " . ($anual ? 'anual' : 'mensual') . " sigue sola y Mercado Pago cobra en tu tarjeta el monto que aceptaste al suscribirte. Si no querés seguir, cancelala antes en Mercado Pago, en Suscripciones: https://www.mercadopago.com.ar/subscriptions"
+        : "Tu prueba termina el $cuando. Si no hacés nada, la suscripción " . ($anual ? 'anual' : 'mensual') . " sigue sola y Hotmart cobra en tu tarjeta el monto que figura en tu pedido. Si no querés seguir, cancelala antes en Hotmart: https://help.hotmart.com/es/article/115002183968";
     $as = $lin ? "Tu prueba de Premium: lo que $marca vio en $nom" : "Tu prueba de Premium termina el $cuando";
     return [$as, "Hola,\n\n$intro\n\n$bt: $link\n\n$cobro\n\nCualquier duda, respondé este mail.\n\nEquipo $marca\n\n—\n$marca · avisosul.com\nRecibís este mail porque estás en la prueba de Premium. Para no recibir más: $baja", $bt];
 }
