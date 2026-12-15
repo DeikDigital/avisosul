@@ -35,8 +35,8 @@ button:focus-visible{outline:2px solid var(--rayo);outline-offset:2px}
 .ciudad small{font-weight:400;color:var(--mut);font-size:13px;margin-left:auto}
 .ciudad::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-3px);margin-left:4px}
 .salta{flex:none;display:flex;align-items:center;gap:6px;height:42px;padding:0 8px 0 7px;border-radius:12px;border:1px solid rgba(127,178,255,.55);background:linear-gradient(135deg,rgba(79,134,255,.32),rgba(111,227,193,.16));font-size:12.5px;font-weight:700;color:var(--hielo);box-shadow:0 4px 14px rgba(79,134,255,.22);text-align:left;line-height:1.05}
-.salta em{font-style:normal;font-size:21px}.salta small{display:block;font-size:10.5px;font-weight:600;color:#bcd2ff;letter-spacing:.02em}.salta b{font-size:14px;font-weight:750}.salta b s{text-decoration:none;font-weight:500;color:#9fb0d6;font-size:12px}
-.salta i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(233,241,248,.16);font-size:11px;animation:baja 2.4s ease-in-out infinite}
+.salta em{font-style:normal;font-size:20px}.salta small{display:block;font-size:10px;font-weight:800;color:#8fe3c8;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}.salta b{font-size:15px;font-weight:800;white-space:nowrap}.salta b s{text-decoration:none;font-weight:500;color:#9fb0d6;font-size:12px}
+.salta i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(143,227,200,.22);color:#fff;line-height:0;animation:abre 2.4s ease-in-out infinite}@keyframes abre{0%,70%,100%{transform:none}80%{transform:translateX(3px)}90%{transform:translateX(-1px)}}
 @keyframes baja{0%,70%,100%{transform:none}80%{transform:translateY(3px)}90%{transform:translateY(-1px)}}
 .minim{display:none}
 .lista{display:none;margin-top:8px;padding:6px;border-radius:14px;border:1px solid var(--hair);background:#141f38;max-height:260px;overflow:auto}
@@ -344,7 +344,7 @@ body.full .fresco{display:none}
     <div class="top">
       <img src="/assets/logo-nube-96.png" alt="Aviso Sul">
       <button class="ciudad" id="ciudadBtn" aria-expanded="false"><span id="ciudadN">…</span><small id="hora"></small></button>
-      <button class="salta" id="salta" data-pt="Previsão ↓" data-en="Forecast ↓">Pronóstico ↓</button>
+      <button class="salta" id="salta" data-pt="Previsão 7 dias ›" data-en="7-day forecast ›">Pronóstico 7 días ›</button>
       <button class="clas" id="clas" title="Volver a la vista clásica" data-pt="Vista|clássica" data-en="Classic|view">Vista<br>clásica</button>
       <button class="minim" id="minim" aria-label="Achicar la info">▴</button>
     </div>
@@ -651,7 +651,7 @@ body.full .fresco{display:none}
     /* el botón de arriba adelanta mañana: ícono y máxima/mínima, invita a bajar al pronóstico */
     {const fm=fs.filter(f=>f>hoy)[0],m=fm&&met.filter(d=>d.f===fm)[0],x=fm&&por[fm];
       const ico=m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'📅';
-      $('salta').innerHTML='<em>'+ico+'</em><span><small>'+T('Mañana','Amanhã','Tomorrow')+'</small><b>'+(m?DG(m.mx)+'° <s>'+DG(m.mn)+'°</s>':T('7 días','7 dias','7 days'))+'</b></span><i>↓</i>';
+      $('salta').innerHTML='<em>'+ico+'</em><span><small>'+T('Pronóstico','Previsão','Forecast')+'</small><b>'+T('7 días','7 dias','7 days')+'</b></span><i><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3.5 1.5L7 5l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
       $('salta').setAttribute('aria-label',T('Ver pronóstico de 7 días','Ver previsão de 7 dias','See the 7-day forecast'))}
     $('diasTit').textContent=T('Próximos ','Próximos ','Next ')+(fs.length||7)+T(' días',' dias',' days');
     DIAS=fs.slice(0,4).map(f=>{const m=met.filter(d=>d.f===f)[0],x=por[f],d=new Date(f+'T12:00:00');return{l:f===hoy?T('Hoy','Hoje','Today'):DS[d.getDay()],i:m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'⛅',mx:m?m.mx:null,mn:m?m.mn:null,g:x&&x.g>=0?x.g:-1}});
