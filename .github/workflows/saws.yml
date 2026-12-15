@@ -3,9 +3,6 @@ name: Hail Ahead - avisos del SAWS (Sudafrica)
 # leidos en la rama "saws-datos" (un solo archivo, sin historial) y agente_saws.py del servidor los toma de ahi.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-0kva6r]
-    paths: [agente_saws.py, .github/workflows/saws.yml]
   schedule:
     - cron: "4,14,24,34,44,54 * * * *"
 permissions:
