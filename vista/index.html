@@ -861,7 +861,8 @@ body.full .fresco{display:none}
   if(new URLSearchParams(location.search).get('luna')==='1')setTimeout(()=>{medir('vv_luna_push');lunaHoja()},2500);
   /* ---- datos en vivo ---- */
   const ZUS=()=>C?['us','ca'].includes(C.pais):EN;   /* EE.UU. y Canadá: rayos de GOES-19 en rayos_us.json */
-  function rayos(){return fetch('/api/rayos.php'+(ZUS()?'?z=us':'')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.rayos)throw 0;return j}).catch(()=>fetch(RAMA+'rayos/'+(ZUS()?'rayos_us':'rayos')+'.json?t='+Date.now()).then(r=>r.json())).then(j=>{if(!j)return;RY=j;LL=P?llegada(P.lat,P.lon,j.tormentas):null;
+  const ZR=()=>C&&C.pais==='za'?'za':ZUS()?'us':'';   /* Sudáfrica: rayos del satélite europeo MTG en rayos_za.json */
+  function rayos(){return fetch('/api/rayos.php'+(ZR()?'?z='+ZR():'')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.rayos)throw 0;return j}).catch(()=>fetch(RAMA+'rayos/'+(ZR()?'rayos_'+ZR():'rayos')+'.json?t='+Date.now()).then(r=>r.json())).then(j=>{if(!j)return;RY=j;LL=P?llegada(P.lat,P.lon,j.tormentas):null;
       $('fresco').innerHTML='<i></i>'+T('En vivo · rayos de hace ','Ao vivo · raios de ','Live · lightning from ')+Math.max(0,Math.round((Date.now()/1000-j.ultimo)/60))+T(' min',' min atrás',' min ago')}).catch(()=>{})}
   function lluvia(){return fetch(RAMA+'rayos/lluvia.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.b)LLU={src:RAMA+'rayos/lluvia.png?t='+j.t,b:j.b}}).catch(()=>{})}
   function pronostico(){return fetch(RAMA+'pronostico-datos/pronostico.json').then(r=>r.ok?r.json():null).then(j=>{PR=j}).catch(()=>{})}
