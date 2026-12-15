@@ -35,7 +35,8 @@ function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }  
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
-require_once __DIR__ . '/granizo_vivo.php';   // granizo en vivo del satélite, aunque no haya aviso oficial (12/12/2026)
+require_once __DIR__ . '/granizo_vivo.php';
+require_once __DIR__ . '/pronostico.php';   // riesgo de granizo de mañana por franja de 3 h, gratis para todos (15/12/2026)   // granizo en vivo del satélite, aunque no haya aviso oficial (12/12/2026)
 const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
 
 /* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
@@ -57,6 +58,21 @@ function tormenta_manana($slug, $dia, $ahora) {
     $d = json_decode(@file_get_contents($f), true) ?: [];
     foreach ($d['dias'] ?? [] as $x) if (($x['f'] ?? '') === $dia) return ($x['k'] ?? '') === 'tormenta' ? $x : null;
     return null;
+}
+
+/* Riesgo de granizo de mañana según el pronóstico propio (3 modelos, pasos de 3 h). Devuelve ['n'=>nivel máx, 'd'=>hora desde, 'h'=>hora hasta]
+   si algún paso de ese día local llega a nivel 2 (alto) o más; si no, null. Gratis para todos (Deik 15/12/2026). */
+function granizo_manana($slug, $dia, $c) {
+    static $p = false; if ($p === false) $p = pronostico_datos();
+    if (!$p || empty($p['ciudades'][$slug]['g']) || ($p['t'] ?? 0) < time() - 18 * 3600) return null;
+    $tz = new DateTimeZone($c['tz'] ?? (($c['pais'] ?? '') === 'ar' ? 'America/Argentina/Buenos_Aires' : 'America/Sao_Paulo'));
+    $g = $p['ciudades'][$slug]['g']; $n = 0; $d = null; $h = null;
+    foreach ($p['pasos'] as $k => $t) {
+        $v = $g[$k] ?? '-'; if ($v === '-' || (int)$v < 2) continue;
+        $lo = (new DateTime('@' . $t))->setTimezone($tz); if ($lo->format('Y-m-d') !== $dia) continue;
+        $n = max($n, (int)$v); $hh = (int)$lo->format('G'); if ($d === null || $hh < $d) $d = $hh; $h = max($h ?? 0, min(24, $hh + 3));
+    }
+    return $n >= 2 ? ['n' => $n, 'd' => $d, 'h' => $h] : null;
 }
 
 /* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
@@ -278,6 +294,23 @@ if (PHP_SAPI === 'cli') {
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['nimbus'] = $ahora; $env++; $n++; } else $mal++;
                 break;
+            }
+            /* Todos (gratis y Premium): mañana riesgo alto de granizo según el pronóstico, con la franja horaria (15/12/2026).
+               Uno por lugar y fecha; gratis solo su primer lugar. Si sale, el de "tormenta mañana" de Premium no se repite. */
+            if ($esNoche && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, $esPrem ? 11 : 1) as $slug) {
+                $k = 'g-' . $slug . '-' . $manana;
+                if (isset($s['env'][$k]) || !isset($ciud[$slug]) || !($t = granizo_manana($slug, $manana, $ciud[$slug]))) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $fj = sprintf('%02d', $t['d']) . ' a ' . sprintf('%02d', $t['h']) . ' h';
+                $nv = $t['n'] >= 3 ? ($en ? 'very high' : ($es ? 'muy alto' : 'muito alto')) : ($en ? 'high' : 'alto');
+                $msg = $en ? ['title' => '🧊 Hail risk ' . $nv . ' tomorrow in ' . $nom, 'body' => 'Most likely from ' . sprintf('%02d', $t['d']) . ':00 to ' . sprintf('%02d', $t['h']) . ':00. Forecast, not an official warning: keep the car under cover. Tap for details.']
+                    : ($es ? ['title' => '🧊 Mañana riesgo ' . $nv . ' de granizo en ' . $nom, 'body' => "Más probable de $fj. Es pronóstico, no aviso oficial: dejá el auto bajo techo." . ($esPrem ? ' Tocá para ver el detalle.' : ' Con Premium te llega también por WhatsApp.')]
+                           : ['title' => '🧊 Amanhã risco ' . $nv . ' de granizo em ' . $nom, 'body' => "Mais provável das " . str_replace(' a ', ' às ', $fj) . ". É previsão, não aviso oficial: deixe o carro coberto." . ($esPrem ? ' Toque para ver os detalhes.' : ' Com o Premium chega também pelo WhatsApp.')]);
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'gzm-' . $slug . '-' . $manana];
+                if (!$esPrem && !$en) { $msg['premium'] = '/app/#premium'; $msg['accion'] = 'Ver Premium'; }
+                $code = $cola($msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $s['env']['n-' . $slug . '-' . $manana] = $ahora; $env++; } else $mal++;
             }
             /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
             if ($esNoche && $esPrem && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {

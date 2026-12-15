@@ -629,11 +629,16 @@ body.full .fresco{display:none}
   /* riesgo de granizo de las próximas 24 h: el pronóstico de 3 modelos (ECMWF IFS, AIFS y GFS), subido por granizo en vivo o aviso oficial de granizo */
   const GZC=['#6fe3c1','#ffc94a','#ff8a3c','#ff4d5e'];
   function hace(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?T('recién','agora','just now'):m<60?T('hace ','há ','')+m+' min':T('hace ','há ','')+Math.round(m/60)+' h'}
-  function gzNivel(){if(C.virtual)return{n:TI&&TI.gz!=null?TI.gz:-1,hr:null,por:'pron',ag:null};const i=paso(),pr=PR&&PR.ciudades[C.slug];let n=-1,hr=null;
-    if(pr)for(let k=i;k<=i+8&&k<pr.g.length;k++){const v=pr.g[k];if(v!=='-'&&+v>n){n=+v;hr=PR.pasos[k]}}
-    let por='pron';const cr=cerca(),gv=cr&&cr.gv;if(gv&&gv.n>=2){const v=Math.min(3,gv.n>=3?3:2);if(v>=n){n=v;por='vivo'}}
-    const ag=avisos().filter(a=>/granizo/i.test((a.titulo_es||'')+(a.titulo_pt||'')));const o={amarillo:1,naranja:2,rojo:3};ag.forEach(a=>{const v=o[a.nivel]||1;if(v>n){n=v;por='aviso'}});
-    return{n:n,hr:hr,por:por,ag:ag[0]||null}}
+  /* Ahora (0-3 h) = lo que pasa en vivo: granizo por satélite, vecinos que reportan granizo, aviso oficial y el paso actual del
+     pronóstico. Más tarde = los pasos siguientes del pronóstico (24 h). El nivel que se muestra es el mayor de los dos (Deik 15/12). */
+  function gzVec(){const v=VEC.filter(x=>x.tipo==='granizo'&&x.min<=45&&x.km<=20);return{n:v.length,conf:v.reduce((a,x)=>a+(x.conf||0),0),km:v.length?Math.min(...v.map(x=>x.km)):null}}
+  function gzNivel(){if(C.virtual)return{n:TI&&TI.gz!=null?TI.gz:-1,hr:null,por:'pron',ag:null,ahora:-1,luego:-1};const i=paso(),pr=PR&&PR.ciudades[C.slug];let ahora=-1,luego=-1,hr=null,por='pron';
+    if(pr){const v0=pr.g[i];if(v0!=null&&v0!=='-')ahora=+v0;for(let k=i+1;k<=i+8&&k<pr.g.length;k++){const v=pr.g[k];if(v!=='-'&&+v>luego){luego=+v;hr=PR.pasos[k]}}}
+    const cr=cerca(),gv=cr&&cr.gv;if(gv&&gv.n>=2){const v=gv.n>=3?3:2;if(v>=ahora){ahora=v;por='vivo'}}
+    const vc=gzVec();if(vc.n){const v=vc.n>=2||vc.conf>=1?3:Math.min(3,Math.max(ahora,0)+1);if(v>=ahora){ahora=v;por=vc.n>=2||vc.conf>=1?'vecinos':'vecino'}}
+    const ag=avisos().filter(a=>/granizo/i.test((a.titulo_es||'')+(a.titulo_pt||'')));const o={amarillo:1,naranja:2,rojo:3};ag.forEach(a=>{const v=o[a.nivel]||1;if(v>ahora){ahora=v;por='aviso'}});
+    const n=Math.max(ahora,luego);
+    return{n:n,hr:luego>=1?hr:(ahora>=1?PR&&PR.pasos[i]:hr),por:por,ag:ag[0]||null,ahora:ahora,luego:luego,vc:vc}}
   function gzPinta(){const g=gzNivel(),n=Math.max(0,g.n),col=GZC[n];
     $('gzN').textContent=g.n<0?'–':GZ[n];$('gzN').style.color=g.n<0?'':col;
     $('gzB').innerHTML=[0,1,2,3].map(k=>'<i style="'+(g.n>=0&&k<=n?'background:'+col:'')+'"></i>').join('');
@@ -644,6 +649,8 @@ body.full .fresco{display:none}
     let x='';
     if(a){const nv={amarillo:T('amarilla','amarelo','yellow'),naranja:T('naranja','laranja','orange'),rojo:T('roja','vermelho','red')}[a.nivel]||a.nivel,ha=a.hasta?new Date(a.hasta):null;
       x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+(org?' '+T('del ','do ','from ')+esc(org):'')+'</b>: '+esc(((EN&&a.titulo_en?a.titulo_en:ES?a.titulo_es||a.titulo_pt:a.titulo_pt||a.titulo_es)||'').split(/ [—-] /)[0])+(ha?T(' hasta las ',' até as ',' until ')+p2(ha.getHours())+' h':'')}
+    else if(g.por==='vecinos'||g.por==='vecino'||g.por==='vivo'){const qu=g.por==='vecinos'?T('granizo confirmado por vecinos','granizo confirmado por vizinhos','hail confirmed by neighbors'):g.por==='vecino'?T('1 vecino reporta granizo (sin confirmar)','1 vizinho relata granizo (sem confirmar)','1 neighbor reports hail (unconfirmed)'):T('granizo en vivo cerca','granizo ao vivo perto','live hail nearby');
+      x='🧊 <b>'+T('Ahora: ','Agora: ','Now: ')+qu+'</b>'+(g.luego>=1&&g.hr?' · '+T('Más tarde: ','Depois: ','Later: ')+GZ[g.luego].toLowerCase()+' ~'+hm(g.hr).slice(0,2)+' h':'')}
     else if(vg.length)x='🧊 <b>'+vg.length+(vg.length>1?T(' vecinos reportaron granizo',' vizinhos relataram granizo',' neighbors reported hail'):T(' vecino reportó granizo',' vizinho relatou granizo',' neighbor reported hail'))+'</b> '+T('a ','a ','within ')+DK(Math.min(...vg.map(v=>v.km)));
     else if(g.n>=1&&g.hr)x=T('Más probable cerca de las ','Mais provável perto das ','Most likely around ')+hm(g.hr).slice(0,2)+' h';
     else if(g.n===0)x=T('Sin señales de granizo en 24 h · sin rayos a 40 km','Sem sinais de granizo em 24 h · sem raios a 40 km','No signs of hail in 24 h · no lightning within '+EK('40 km','25 miles'));
