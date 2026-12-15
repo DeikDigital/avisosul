@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(data:font/woff2;base64,%FONT%) format('woff2');font-weight:200 800;font-stretch:75% 100%}
+html,body{margin:0;background:#0d1626}canvas{display:block}
+</style><canvas id="c" width="1080" height="1920"></canvas><img id="nube" src="data:image/png;base64,%NUBE%" hidden>
+<script>
+/* Video "tormenta en vivo" (15 s, 9:16) para publicar en redes mientras dura la tormenta.
+   Todo sale de datos reales: rayos de los últimos 15 min (GOES-19 GLM), tormentas con su rumbo,
+   riesgo de granizo estimado y reportes de vecinos. Lo arma build.py; render.js saca los cuadros. */
+const G=%GEO%,C=%CFG%,T=C.dur;
+const c=document.getElementById('c'),x=c.getContext('2d');
+const CX=540,CY=1010,K0=C.k0,K1=C.k1;
+let K=K0;
+const P=(lon,lat)=>[CX+(lon-C.clon)*K,CY-(lat-C.clat)*K/Math.cos(C.clat*Math.PI/180)];
+function tx(t,px,py,size,w,st,col,al,maxw){x.font=w+' '+size+'px B';x.fontStretch=st||'normal';if(maxw){while(x.measureText(t).width>maxw&&size>30){size-=3;x.font=w+' '+size+'px B';x.fontStretch=st||'normal'}}x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,px,py);return size}
+function ease(u){u=Math.max(0,Math.min(1,u));return 1-Math.pow(1-u,3)}
+function path(geom){x.beginPath();const polys=geom.type==='Polygon'?[geom.coordinates]:geom.type==='MultiPolygon'?geom.coordinates:geom.coordinates.map(l=>[l]);
+ for(const pol of polys)for(const ring of pol){ring.forEach((q,i)=>{const[a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});if(geom.type!=='MultiLineString'&&geom.type!=='LineString')x.closePath()}}
+const GRC=['#3fbf6f','#f2c230','#f5781e','#e0283c'];
+function rr(px,py,w,h,r,fill){x.beginPath();x.roundRect(px,py,w,h,r);x.fillStyle=fill;x.fill()}
+// mapa base: se dibuja una vez por escala en un canvas aparte (cambia poco entre cuadros)
+const base=document.createElement('canvas');base.width=1080;base.height=1920;let baseK=-1;
+function drawBase(){const y=base.getContext('2d');const s=x;
+  y.fillStyle='#0d1626';y.fillRect(0,0,1080,1920);
+  const sw=(g,fill,stroke,lw)=>{y.beginPath();const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:g.coordinates.map(l=>[l]);
+    for(const pol of polys)for(const ring of pol){ring.forEach((q,i)=>{const[a,b]=P(q[0],q[1]);i?y.lineTo(a,b):y.moveTo(a,b)});if(g.type!=='MultiLineString'&&g.type!=='LineString')y.closePath()}
+    if(fill){y.fillStyle=fill;y.fill('evenodd')}if(stroke){y.strokeStyle=stroke;y.lineWidth=lw;y.stroke()}};
+  for(const f of G.a1)sw(f.geometry,f.properties.c===C.pc?'#1d2e47':'#16233a','#2f4567',1.2);
+  for(const f of G.a0)sw(f.geometry,null,'#7f9cc9',2.2);
+  for(const f of G.rv){const g=f.geometry;if(g.type!=='MultiLineString'&&g.type!=='LineString')continue;sw(g.type==='LineString'?{type:'MultiLineString',coordinates:[g.coordinates]}:g,null,'#2c6ea8',3)}
+  baseK=K}
+window.draw=function(s){
+  // zoom suave de la vista regional a la ciudad
+  K=K0+(K1-K0)*ease((s-0.3)/5.5);
+  if(Math.abs(K-baseK)>0.4)drawBase();
+  x.drawImage(base,0,0);
+  // tormentas: mancha por nivel de granizo, con flecha de rumbo
+  const ap=ease((s-0.6)/1.2);
+  for(const t of C.torm){const[a,b]=P(t.lon,t.lat);const R=Math.max(26,Math.min(130,t.radio)/111*K*0.9);const col=GRC[t.gr||0];
+    const g=x.createRadialGradient(a,b,0,a,b,R);g.addColorStop(0,col+'88');g.addColorStop(0.55,col+'44');g.addColorStop(1,col+'00');
+    x.globalAlpha=ap*(0.85+0.15*Math.sin(s*2.2+a));x.fillStyle=g;x.beginPath();x.arc(a,b,R,0,7);x.fill();x.globalAlpha=1;
+    if(t.vel&&t.main){const[a2,b2]=P(t.lon+t.dlon*0.7,t.lat+t.dlat*0.7);const e=ease((s-2.2)/1.2);if(e>0){const ex=a+(a2-a)*e,ey=b+(b2-b)*e;
+      x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.lineCap='round';x.setLineDash([18,14]);x.lineDashOffset=-s*40;x.beginPath();x.moveTo(a,b);x.lineTo(ex,ey);x.stroke();x.setLineDash([]);
+      const an=Math.atan2(ey-b,ex-a);x.fillStyle='#fff';x.beginPath();x.moveTo(ex+Math.cos(an)*22,ey+Math.sin(an)*22);x.lineTo(ex+Math.cos(an+2.4)*20,ey+Math.sin(an+2.4)*20);x.lineTo(ex+Math.cos(an-2.4)*20,ey+Math.sin(an-2.4)*20);x.closePath();x.fill()}}}
+  // rayos reales: los 15 minutos pasan en ~9 s, cada uno destella y queda como punto
+  const M=C.rmax||15,now=M-Math.min(M,Math.max(0,(s-0.8))*M/8);   // minutos "hacia atrás" que ya se mostraron
+  x.globalCompositeOperation='lighter';
+  for(const r of C.rayos){if(r[2]<now-0.0001&&now>0)continue;const[a,b]=P(r[1],r[0]);if(a<-20||a>1100||b<-20||b>1940)continue;
+    const age=(r[2]-now)*8/M;const nv=Math.max(0,1-age/0.5);
+    x.fillStyle='rgba(255,214,70,'+(0.45+0.4*nv)+')';x.beginPath();x.arc(a,b,4.5+12*nv,0,7);x.fill();
+    if(nv>0){x.fillStyle='rgba(255,250,220,'+nv+')';x.beginPath();x.arc(a,b,3,0,7);x.fill()}}
+  x.globalCompositeOperation='source-over';
+  // reportes de vecinos
+  for(const q of C.rep){const[a,b]=P(q.lon,q.lat);const e=ease((s-3)/0.6);if(e<=0)continue;x.globalAlpha=e;x.fillStyle='#fff';x.beginPath();x.arc(a,b,15,0,7);x.fill();x.fillStyle='#4aa3ff';x.beginPath();x.arc(a,b,10,0,7);x.fill();x.globalAlpha=1}
+  // otras ciudades
+  for(const q of C.cs){const[a,b]=P(q[1],q[2]);if(a<40||a>1040||b<760||b>1320)continue;x.fillStyle='#c5cfe6';x.beginPath();x.arc(a,b,7,0,7);x.fill();x.save();x.shadowColor='#0d1626';x.shadowBlur=10;tx(q[0],a+(q[3]==='right'?-16:16),b+10,30,500,'normal','#eef1fb',q[3]);x.restore()}
+  // la ciudad
+  const[ax,ay]=P(C.lon,C.lat);const pu=(s%1.6)/1.6;
+  x.strokeStyle='rgba(255,138,60,'+(1-pu)+')';x.lineWidth=5;x.beginPath();x.arc(ax,ay,16+80*pu,0,7);x.stroke();
+  x.fillStyle='#ff8a3c';x.beginPath();x.arc(ax,ay,14,0,7);x.fill();x.strokeStyle='#0d1626';x.lineWidth=4;x.stroke();
+  x.save();x.shadowColor='#0d1626';x.shadowBlur=16;tx(C.nombre,ax+(C.labr?-26:26),ay-22,46,700,'semi-condensed','#fff',C.labr?'right':'left');x.restore();
+  // degradés arriba y abajo
+  let g=x.createLinearGradient(0,0,0,780);g.addColorStop(0,'rgba(13,22,38,.97)');g.addColorStop(.7,'rgba(13,22,38,.85)');g.addColorStop(1,'rgba(13,22,38,0)');x.fillStyle=g;x.fillRect(0,0,1080,780);
+  g=x.createLinearGradient(0,1260,0,1920);g.addColorStop(0,'rgba(13,22,38,0)');g.addColorStop(.28,'rgba(13,22,38,.93)');g.addColorStop(1,'rgba(13,22,38,1)');x.fillStyle=g;x.fillRect(0,1260,1080,660);
+  // cabecera: EN VIVO + hora, ciudad en grande, titular
+  const e1=ease(s/0.6),e2=ease((s-0.35)/0.7),e2b=ease((s-0.8)/0.7);
+  x.globalAlpha=e1;rr(70,226,(C.vivoW||330),64,32,'#e0283c');const bl=0.55+0.45*Math.sin(s*7);x.fillStyle='rgba(255,255,255,'+bl+')';x.beginPath();x.arc(106,258,11,0,7);x.fill();
+  tx(C.vivo,130,272,38,750,'semi-condensed','#fff');tx(C.hora,(C.vivoW||330)+96,272,38,500,'normal','#c5cfe6');
+  x.globalAlpha=e2;tx(C.nombre,66,440-(1-e2)*30,C.ns,800,'condensed','#fff',950);
+  x.globalAlpha=e2b;tx(C.tit,70,560-(1-e2b)*24,C.ts||96,800,'condensed','#ffe45c',950);
+  tx(C.sub,72,640,38,400,'normal','#c5cfe6',940);
+  x.globalAlpha=1;
+  // tarjetas con el dato del momento
+  const out=ease((s-(T-4.7))/0.5);
+  C.cards.forEach((cd,i)=>{const e=ease((s-(2.6+i*1.25))/0.6)*(1-out);if(e<=0)return;x.globalAlpha=e;const y=1340+i*118+(1-e)*24;
+    rr(70,y,940,104,[10,10,34,10],'rgba(26,40,64,.94)');x.fillStyle=cd.c;x.fillRect(70,y,12,104);
+    tx(cd.a,108,y+50,46,750,'semi-condensed','#fff',cd.bar?560:870);tx(cd.b,108,y+88,30,400,'normal','#c5cfe6',870);
+    if(cd.bar){for(let k=0;k<4;k++){x.fillStyle=k<=cd.bar-0?GRC[k]:'#2a3b58';x.globalAlpha=e*(k<=cd.bar?1:0.8);x.beginPath();x.roundRect(700+k*72,y+28,62,24,6);x.fill()}x.globalAlpha=e}});
+  x.globalAlpha=1;
+  x.globalAlpha=ease((s-2.4)/0.6)*(1-out);tx(C.fuente,70,1318,24,400,'normal','#7f90b2');x.globalAlpha=1;
+  // cierre
+  const e4=ease((s-(T-4.3))/0.8);
+  if(e4>0){x.globalAlpha=e4;rr(70,1400,940,290,[12,12,48,12],'#ffe45c');
+    x.drawImage(document.getElementById('nube'),96,1440,150,150);
+    tx(C.c1,272,1488,50,800,'semi-condensed','#0d1626',710);tx(C.c2,272,1548,40,500,'normal','#0d1626',710);
+    rr(272,1584,(C.urlW||560),74,37,'#0d1626');tx(C.url,302,1634,38,700,'semi-condensed','#ffe45c',C.urlW?C.urlW-50:520);
+    x.globalAlpha=1}
+};
+document.fonts.load('800 150px B').then(()=>document.fonts.load('400 38px B')).then(()=>{
+  x.font='750 38px B';x.fontStretch='semi-condensed';C.vivoW=Math.ceil(x.measureText(C.vivo).width)+90;
+  x.font='700 38px B';C.urlW=Math.min(720,Math.ceil(x.measureText(C.url).width)+64);
+  draw(T*0.6);document.title='ok'});
+</script>
