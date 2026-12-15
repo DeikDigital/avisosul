@@ -809,6 +809,10 @@ if ($acao === 'mail_abandono') {   // "plan tormenta próxima": quién recibirí
     if (!empty($e['datos'])) salir(ab_datos_correr(!empty($e['enviar'])));   // {datos:true}: los que dejaron sus datos en Hotmart, sin esperar 7 días; {datos:true,enviar:true} manda (Deik 13/12)
     salir(ab_vista());
 }
+if ($acao === 'mail_retener') {   // mail a los que están en la prueba gratis, 2 días antes del cobro: {} quién está en prueba y su texto; {enviar:true} manda ahora a los que están en la ventana (Deik 14/12)
+    require_once __DIR__ . '/mail_retener.php';
+    salir(!empty($e['enviar']) ? rt_correr(true) : rt_vista());
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
@@ -848,8 +852,8 @@ if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Bra
     require_once __DIR__ . '/mail_7dias.php';
     salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));
 }
-if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los países que esperan a Paddle (UY, PY, BO, Hail Ahead…): {links:{mensal,temporada,anual}}; vacío = quitar. Cuando Paddle cobra en 'us', Paddle tiene prioridad
-    $hm = leer('hotmart.json'); $ln = (array)($e['links'] ?? []); $out = [];
+if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los países que esperan a Paddle (UY, PY, BO, Hail Ahead…): {links:{mensal,temporada,anual}}; vacío = quitar. Cuando Paddle cobra en 'us', Paddle tiene prioridad. {en:true}: ofertas en inglés solo para Hail Ahead (checkout_usd_en)
+    $hm = leer('hotmart.json'); $ln = (array)($e['links'] ?? []); $out = []; $clave = !empty($e['en']) ? 'checkout_usd_en' : 'checkout_usd';
     foreach (['mensal', 'temporada', 'anual'] as $p) {
         $u = trim((string)($ln[$p] ?? ''));
         if ($u === '') continue;
@@ -859,9 +863,25 @@ if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los paí
         if (!$base) $base = ['plan' => $p] + ($p === 'temporada' ? ['hasta' => '03-31'] : ['dias' => $p === 'anual' ? 365 : 31]);
         $hm['planes'][$m[1]] = $base;   // el webhook reconoce la oferta
     }
-    if (count($out) === 3) $hm['checkout_usd'] = $out; elseif (!$out) unset($hm['checkout_usd']); else salir(['ok' => false, 'error' => 'faltan_planes'], 400);
+    if (count($out) === 3) $hm[$clave] = $out; elseif (!$out) unset($hm[$clave]); else salir(['ok' => false, 'error' => 'faltan_planes'], 400);
     escribir('hotmart.json', $hm);
-    salir(['ok' => true, 'checkout_usd' => $hm['checkout_usd'] ?? null]);
+    salir(['ok' => true, $clave => $hm[$clave] ?? null]);
+}
+if ($acao === 'hotmart_tormenta') {   // precio de tormenta en dólares (Deik, 14/12/2026): mensual barato por Hotmart solo mientras hay tormenta en la ciudad.
+    // {link:'https://pay.hotmart.com/…?off=…', precio:1.99, paises:['py','uy','bo']}; {activa:false} = apagar; sin datos = ver
+    $hm = leer('hotmart.json'); $t = (array)($hm['tormenta_usd'] ?? []);
+    if (array_key_exists('activa', $e)) $t['activa'] = !empty($e['activa']);
+    if (!empty($e['link'])) {
+        $u = trim((string)$e['link']);
+        if (!preg_match('#^https://pay\.hotmart\.com/[A-Za-z0-9]+\?off=([a-z0-9]+)$#', $u, $m)) salir(['ok' => false, 'error' => 'link'], 400);
+        $t['link'] = $u; $t['activa'] = $t['activa'] ?? true;
+        $base = null; foreach (($hm['planes'] ?? []) as $x) if (($x['plan'] ?? '') === 'mensal') { $base = $x; break; }
+        $hm['planes'][$m[1]] = $base ?: ['plan' => 'mensal', 'dias' => 31];   // el webhook reconoce la oferta
+    }
+    if (isset($e['precio'])) $t['precio'] = max(0.99, round((float)$e['precio'], 2));
+    if (isset($e['paises'])) $t['paises'] = array_values(array_filter(array_map(fn($p) => preg_replace('/[^a-z]/', '', strtolower((string)$p)), (array)$e['paises'])));
+    if (array_key_exists('activa', $e) || !empty($e['link']) || isset($e['precio']) || isset($e['paises'])) { $hm['tormenta_usd'] = $t; escribir('hotmart.json', $hm); }
+    salir(['ok' => true, 'tormenta_usd' => $t]);
 }
 if ($acao === 'ventas_nuevas') {   // compras pagadas que todavía no se avisaron a Deik, con ciudad y origen de la cuenta; {marcar:true} las da por avisadas
     $dir = dir_privado(); $av = leer('ventas_avisadas.json'); $nuevas = [];

@@ -198,3 +198,13 @@ function ms_preparar($texto, $camp, $em) {
           . nl2br($h) . '<img src="' . "$B?o=$camp&amp;k=$k" . '" width="1" height="1" alt="" style="display:block;border:0"></body></html>';
     return [$tx, $html];
 }
+/* Convierte en botón la línea "Etiqueta: https://..." del html que arma ms_preparar (el texto plano queda igual).
+   Mails de venta cortos con un solo botón (Deik, 14/12/2026): con el link suelto al final no hacía clic nadie. */
+function ms_boton($html, $etiqueta, $color = '#e8590c') {
+    $q = preg_quote(htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8'), '#');
+    return preg_replace_callback("#$q: <a href=\"([^\"]+)\">[^<]*</a>(?:<br />)?#u", function ($m) use ($etiqueta, $color) {
+        return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0"><tr><td style="border-radius:10px;background:' . $color . '">'
+             . '<a href="' . $m[1] . '" style="display:inline-block;padding:14px 26px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">'
+             . htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') . ' →</a></td></tr></table>';
+    }, $html, 1);
+}
