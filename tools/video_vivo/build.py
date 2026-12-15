@@ -74,7 +74,7 @@ rayos = [r for r in R.get("rayos", []) if abs(r[0] - clat) < 3.2 and abs(r[1] - 
 cs, puestos = [], [(c["lat"], c["lon"])]
 for o in sorted(CIU.values(), key=lambda o: km(c["lat"], c["lon"], o["lat"], o["lon"])):
     d = km(c["lat"], c["lon"], o["lat"], o["lon"])
-    if o["slug"] == V or d > 170: continue
+    if o["slug"] == V or d > 230: continue
     if any(km(a, b, o["lat"], o["lon"]) < 45 for a, b in puestos): continue
     puestos.append((o["lat"], o["lon"]))
     cs.append([o["nombre"], o["lon"], o["lat"], "right" if o["lon"] < c["lon"] else "left"])

@@ -35,7 +35,7 @@ window.draw=function(s){
   x.drawImage(base,0,0);
   // tormentas: mancha por nivel de granizo, con flecha de rumbo
   const ap=ease((s-0.6)/1.2);
-  for(const t of C.torm){const[a,b]=P(t.lon,t.lat);const R=Math.max(26,t.radio/111*K*0.9);const col=GRC[t.gr||0];
+  for(const t of C.torm){const[a,b]=P(t.lon,t.lat);const R=Math.max(26,Math.min(130,t.radio)/111*K*0.9);const col=GRC[t.gr||0];
     const g=x.createRadialGradient(a,b,0,a,b,R);g.addColorStop(0,col+'88');g.addColorStop(0.55,col+'44');g.addColorStop(1,col+'00');
     x.globalAlpha=ap*(0.85+0.15*Math.sin(s*2.2+a));x.fillStyle=g;x.beginPath();x.arc(a,b,R,0,7);x.fill();x.globalAlpha=1;
     if(t.vel&&t.main){const[a2,b2]=P(t.lon+t.dlon*0.7,t.lat+t.dlat*0.7);const e=ease((s-2.2)/1.2);if(e>0){const ex=a+(a2-a)*e,ey=b+(b2-b)*e;
@@ -46,7 +46,7 @@ window.draw=function(s){
   x.globalCompositeOperation='lighter';
   for(const r of C.rayos){if(r[2]<now-0.0001&&now>0)continue;const[a,b]=P(r[1],r[0]);if(a<-20||a>1100||b<-20||b>1940)continue;
     const age=(r[2]-now)*9/15;const nv=Math.max(0,1-age/0.5);
-    x.fillStyle='rgba(255,214,70,'+(0.16+0.6*nv)+')';x.beginPath();x.arc(a,b,3.2+11*nv,0,7);x.fill();
+    x.fillStyle='rgba(255,214,70,'+(0.45+0.4*nv)+')';x.beginPath();x.arc(a,b,4.5+12*nv,0,7);x.fill();
     if(nv>0){x.fillStyle='rgba(255,250,220,'+nv+')';x.beginPath();x.arc(a,b,3,0,7);x.fill()}}
   x.globalCompositeOperation='source-over';
   // reportes de vecinos
