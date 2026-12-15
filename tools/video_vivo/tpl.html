@@ -42,10 +42,10 @@ window.draw=function(s){
       x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.lineCap='round';x.setLineDash([18,14]);x.lineDashOffset=-s*40;x.beginPath();x.moveTo(a,b);x.lineTo(ex,ey);x.stroke();x.setLineDash([]);
       const an=Math.atan2(ey-b,ex-a);x.fillStyle='#fff';x.beginPath();x.moveTo(ex+Math.cos(an)*22,ey+Math.sin(an)*22);x.lineTo(ex+Math.cos(an+2.4)*20,ey+Math.sin(an+2.4)*20);x.lineTo(ex+Math.cos(an-2.4)*20,ey+Math.sin(an-2.4)*20);x.closePath();x.fill()}}}
   // rayos reales: los 15 minutos pasan en ~9 s, cada uno destella y queda como punto
-  const now=15-Math.min(15,Math.max(0,(s-0.8))*15/9);   // minutos "hacia atrás" que ya se mostraron
+  const M=C.rmax||15,now=M-Math.min(M,Math.max(0,(s-0.8))*M/8);   // minutos "hacia atrás" que ya se mostraron
   x.globalCompositeOperation='lighter';
   for(const r of C.rayos){if(r[2]<now-0.0001&&now>0)continue;const[a,b]=P(r[1],r[0]);if(a<-20||a>1100||b<-20||b>1940)continue;
-    const age=(r[2]-now)*9/15;const nv=Math.max(0,1-age/0.5);
+    const age=(r[2]-now)*8/M;const nv=Math.max(0,1-age/0.5);
     x.fillStyle='rgba(255,214,70,'+(0.45+0.4*nv)+')';x.beginPath();x.arc(a,b,4.5+12*nv,0,7);x.fill();
     if(nv>0){x.fillStyle='rgba(255,250,220,'+nv+')';x.beginPath();x.arc(a,b,3,0,7);x.fill()}}
   x.globalCompositeOperation='source-over';

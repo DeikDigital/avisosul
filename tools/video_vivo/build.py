@@ -122,7 +122,7 @@ ns = 190 if len(nombre) <= 8 else 160 if len(nombre) <= 12 else 130 if len(nombr
 
 cfg = dict(T, dur=DUR, nombre=nombre, ns=ns, lat=c["lat"], lon=c["lon"], clat=clat, clon=clon, k0=k0, k1=k1, pc=PAIS3.get(c["pais"], ""),
            hora=hora + (" h" if lang == "es" else ""), torm=torm, rayos=rayos, cs=cs, labr=bool(main and main["lon"] > c["lon"]),
-           rep=[{"lat": q["lat"], "lon": q["lon"]} for q in gr_rep], cards=cards, url=url)
+           rmax=max([r[2] for r in rayos] or [15]) + 1, rep=[{"lat": q["lat"], "lon": q["lon"]} for q in gr_rep], cards=cards, url=url)
 
 geo = json.load(open("geo2.json"))
 font = base64.b64encode(open("font.woff2", "rb").read()).decode()
