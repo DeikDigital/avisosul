@@ -1842,7 +1842,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         .catch(function(){R.innerHTML='<p>'+L2('No se pudo buscar. Revisá la conexión.','Não foi possível buscar. Confira a conexão.')+'</p>'})});
     function consultar(lg){ult=lg;LS('cqUlt',JSON.stringify(lg));M.hidden=true;P.hidden=false;var box=document.getElementById('cqB');
       box.innerHTML='<h3>'+esc(lg.n)+'</h3><p class="cqsub">'+L2('Consultando…','Consultando…')+'</p>';
-      fetch('https://api.open-meteo.com/v1/forecast?latitude='+lg.lat.toFixed(3)+'&longitude='+lg.lon.toFixed(3)+'&current=temperature_2m,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&forecast_days=7&timezone=auto')
+      fetch('/api/om.php?latitude='+lg.lat.toFixed(3)+'&longitude='+lg.lon.toFixed(3)+'&current=temperature_2m,weather_code,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&forecast_days=7&timezone=auto')
         .then(function(r){return r.json()}).then(function(w){pintar(lg,w)}).catch(function(){pintar(lg,null)})}
     function pintar(lg,w){var l=root.getAttribute('data-lang')==='es'?'es':'pt',li=l==='es'?2:1,box=document.getElementById('cqB'),r={},up=function(k,n){if(!(r[k]>=n))r[k]=n},h='',now='',sem='';
       if(w&&w.hourly){var H=w.hourly,pm=0,gm=0;for(var i=0;i<H.time.length;i++){var c=H.weather_code[i];pm=Math.max(pm,H.precipitation_probability[i]||0);gm=Math.max(gm,H.wind_gusts_10m[i]||0);
@@ -1865,7 +1865,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
         '<p class="cqsub" style="margin:0 0 6px"><svg aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px"><use href="#i-'+(hay?'riesgo':'ok')+'"/></svg> '+L2('Riesgo climatológico · 12 h','Risco climatológico · 12 h')+'</p>'+
         '<div class="cqk">'+FEN.map(function(f){var n=r[f[0]]||0;return '<div class="n'+n+'"><svg aria-hidden="true"><use href="#i-'+f[0]+'"/></svg>'+esc(l==='es'?f[2]:f[1])+'<em>'+NV[l][n]+'</em></div>'}).join('')+'</div>'+
         (av.length?av.map(function(a){return '<div class="cqav '+esc(a.nivel)+'"><b>'+esc(l==='es'?a.titulo_es:a.titulo_pt)+'</b></div>'}).join(''):'<p class="cqsub">'+(cqZona(lg)?L2('Sin avisos oficiales del INMET ni del SMN para este punto ahora.','Sem avisos oficiais do INMET nem do SMN para este ponto agora.'):L2('Este lugar está fuera de las ciudades donde seguimos los avisos oficiales: mostramos solo el pronóstico.','Este lugar está fora ddas cidades onde acompanhamos os avisos oficiais: mostramos só a previsão.'))+'</p>')+
-        '<p class="cqsub" style="margin-top:8px">'+L2('Pronóstico: Open-Meteo. Avisos: INMET y SMN. Estimación propia, no reemplaza a los avisos oficiales.','Previsão: Open-Meteo. Avisos: INMET e SMN. Estimativa própria, não substitui os avisos oficiais.')+'</p>'+
+        '<p class="cqsub" style="margin-top:8px">'+L2('Pronóstico: MET Norway. Avisos: INMET y SMN. Estimación propia, no reemplaza a los avisos oficiales.','Previsão: MET Norway. Avisos: INMET e SMN. Estimativa própria, não substitui os avisos oficiais.')+'</p>'+
         (cqZona(lg)?'<button type="button" class="cqwa" id="cqApp" aria-pressed="false">🔔 <span>'+L2('Avisame de este lugar en la app','Me avise deste lugar no app')+'</span><i><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></i></button>':'<p class="cqsub">'+L2('Los avisos por la app y por WhatsApp están disponibles para los lugares cerca de nuestras ciudades.','Os avisos pelo app e pelo WhatsApp estão disponíveis para os lugares perto das nossas cidades.')+'</p>')+
         (cqZona(lg)?'<button type="button" class="cqwa" id="cqWa" aria-pressed="false">📲 <span>'+L2('Avisame de riesgos aquí por WhatsApp','Me avise dos riscos aqui pelo WhatsApp')+'</span><i><svg class="crw" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#5a3d00" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19h14" stroke="#5a3d00" stroke-width="1.6"/></svg></i></button><p class="cqwast" id="cqWaSt"></p>':'')+
         '<button type="button" class="cqotro" id="cqOtro">🔎 '+L2('Consultar otro lugar','Consultar outro lugar')+'</button>';
@@ -2182,7 +2182,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   /* pt: el punto pedido. gps=true solo si es la posición real de la persona: el resultado se usa solo si ese punto sigue vigente,
      así una respuesta vieja (o la de la ciudad) nunca pisa a la del GPS ni al revés. */
   function precCargar(pt,gps){if(!pt)return;
-    fetch('https://api.open-meteo.com/v1/forecast?latitude='+pt[0]+'&longitude='+pt[1]+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,wind_gusts_10m,weather_code&forecast_hours=13&timezone=auto').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    fetch('/api/om.php?latitude='+pt[0]+'&longitude='+pt[1]+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,wind_gusts_10m,weather_code&forecast_hours=13&timezone=auto').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
       if(gps?PREC!==pt:!!PREC)return;if(gps){window.__RF7=null;window.rfDias&&rfDias(null)}var c=j.current,h=j.hourly,w=wmo(c.weather_code),w1=wmo(h.weather_code[1]);
       WX={actualizado:new Date().toISOString(),fuente:'Open-Meteo',gps:!!gps,temp:Math.round(c.temperature_2m),humedad:Math.round(c.relative_humidity_2m),viento_kmh:Math.round(c.wind_speed_10m),
         ahora:{pt:w[1],es:w[2],ico:w[3]},prox:{pt:w1[1],es:w1[2],ico:w1[3],mm:h.precipitation[1],temp:Math.round(h.temperature_2m[1])},
@@ -2196,7 +2196,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var gps=PREC&&WX&&WX.gps,n=document.querySelector('.now [data-k=now]'),c=document.querySelector('.now .wxc');
     if(c&&WXC0===null)WXC0=c.innerHTML;
     if(n)n.textContent=gps?L2('Ahora en tu ubicación','Agora na sua localização'):((C[root.getAttribute('data-lang')==='es'?'es':'pt']||{}).now||n.textContent);
-    if(c){if(gps){var d=PREC?precDist(PREC):null;c.textContent=L2('Tu punto exacto por GPS. Pronóstico: Open-Meteo. Los avisos oficiales son los de ','Seu ponto exato por GPS. Previsão: Open-Meteo. Os avisos oficiais são os de ')+C.nombre+(d&&d[1]>40?' ('+L2('a ','a ')+Math.round(d[1])+' km)':'')+'.'}else if(WXC0!==null)c.innerHTML=WXC0}}
+    if(c){if(gps){var d=PREC?precDist(PREC):null;c.textContent=L2('Tu punto exacto por GPS. Pronóstico: MET Norway. Los avisos oficiales son los de ','Seu ponto exato por GPS. Previsão: MET Norway. Os avisos oficiais são os de ')+C.nombre+(d&&d[1]>40?' ('+L2('a ','a ')+Math.round(d[1])+' km)':'')+'.'}else if(WXC0!==null)c.innerHTML=WXC0}}
   /* ciudad con avisos más cercana a un punto: [id, km] */
   function precDist(g){var m=null,dm=1e9;for(var k in CIUDAD){var q=CIUDAD[k].geo,dy=(q[0]-g[0])*111,dx=(q[1]-g[1])*111*Math.cos(g[0]*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<dm){dm=d;m=k}}return[m,dm]}
   var precFin=function(){};
@@ -2698,7 +2698,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       o+='<div class="hyt"><h4>'+T('PRESIÓN','PRESSÃO')+'</h4><svg width="92" height="80" viewBox="0 0 100 86" aria-hidden="true"><path d="M21.7 78.3 A40 40 0 1 1 78.3 78.3" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="7" stroke-dasharray="1 3.2"/><g transform="rotate('+pa.toFixed(0)+' 50 50)"><rect x="48" y="6" width="4" height="13" rx="2" fill="currentColor"/></g><text x="50" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">'+pr.toLocaleString(es()?'es-AR':'pt-BR')+'</text><text x="50" y="64" text-anchor="middle" font-size="8" fill="currentColor">hPa</text><text x="26" y="86" text-anchor="middle" font-size="8" fill="currentColor">'+T('Baja','Baixa')+'</text><text x="74" y="86" text-anchor="middle" font-size="8" fill="currentColor">Alta</text></svg></div>';
       var lu=luna(new Date());
       o+='<div class="hyt"><h4>'+T('LUNA','LUA')+'</h4><span class="s">'+lu.n+'</span>'+lu.svg+'<p>'+T('Iluminada: ','Iluminada: ')+Math.round(lu.f*100)+'%</p></div>';
-      o+='</div><p class="hysrc">'+T('Pronóstico: ','Previsão: ')+'Open-Meteo · '+T('Datos actualizados: ','Dados atualizados: ')+hh(c.time)+'</p>';
+      o+='</div><p class="hysrc">'+T('Pronóstico: ','Previsão: ')+'MET Norway · '+T('Datos actualizados: ','Dados atualizados: ')+hh(c.time)+'</p>';
       B.innerHTML=o;J=j;dia(0);
       B.querySelectorAll('.hyd').forEach(function(r){function go(){dia(+r.getAttribute('data-d'));document.getElementById('hyDia').scrollIntoView({behavior:'smooth',block:'start'})}
         r.addEventListener('click',go);r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
@@ -2752,7 +2752,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       if(cache&&Date.now()-cacheT<15*60000){pintar(cache);return}
       B.innerHTML='<p style="text-align:center;margin:40px 0">'+T('Cargando el pronóstico…','Carregando a previsão…')+'</p>';
       var g=(C&&C.geo)||[0,0];
-      fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset&forecast_days=10&timezone=auto')
+      fetch('/api/om.php?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset&forecast_days=10&timezone=auto')
         .then(function(r){return r.json()}).then(function(j){if(!j||!j.current)throw 0;cache=j;cacheT=Date.now();if(!S.hidden)pintar(j)})
         .catch(function(){B.innerHTML='<p style="text-align:center;margin:40px 0">'+T('No pudimos cargar el pronóstico. Probá de nuevo en un rato.','Não conseguimos carregar a previsão. Tente de novo daqui a pouco.')+'</p>'})}
     function cerrar(){S.hidden=true;document.body.style.overflow='';card.focus()}
@@ -2780,7 +2780,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     var RY=null,RYT=0,HG=null,HGT=0;
     function datosRayos(){if(RY&&Date.now()-RYT<120000)return Promise.resolve(RY);return fetch('/api/rayos.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){RY=j;RYT=Date.now();return j}).catch(function(){return null})}
     function datosGranizo(){if(HG&&Date.now()-HGT<15*60000)return Promise.resolve(HG);var g=C.geo;
-      return fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&hourly=cape,freezing_level_height,weather_code&forecast_hours=12&timezone=auto').then(function(r){return r.json()}).then(function(j){if(!j||!j.hourly)throw 0;HG=j;HGT=Date.now();return j}).catch(function(){return null})}
+      return fetch('/api/om.php?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&hourly=cape,freezing_level_height,weather_code&forecast_hours=12&timezone=auto').then(function(r){return r.json()}).then(function(j){if(!j||!j.hourly)throw 0;HG=j;HGT=Date.now();return j}).catch(function(){return null})}
     function nivGr(cape,fl,wc){var n=cape<500?0:cape<1500?1:cape<2500?2:3;if(fl>4800&&n>0)n--;if(wc===96||wc===99)n=Math.max(n,2);return n}
     function pintar(){var r=window.__RIESGO||{},av=avisos(),o='',k;
       var h12=FEN.map(function(f){return [f,r[f[0]]||0]});
@@ -2875,7 +2875,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     function cargar(){var rv=fetch('/api/rayos.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){return j&&j.ok&&!j.viejo&&j.ciudad&&j.ciudad.gv?j.ciudad.gv:null}).catch(function(){return null});
       var pr=(D&&D.fuente&&Date.now()-DT<30*60000)?Promise.resolve(null):fetch('/api/pronostico.php?c='+encodeURIComponent(cid)).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;
         return{fuente:'3m',corridas:j.corridas,serie:{t:j.pasos,n:j.g.split('').map(Number),i:j.i,a:j.a,f:j.f,mm:j.mm,vk:j.vk}}}).catch(function(){var g=C.geo;
-        return fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&hourly=cape,freezing_level_height,weather_code&forecast_days=7&timezone=UTC')
+        return fetch('/api/om.php?latitude='+(+g[0]).toFixed(3)+'&longitude='+(+g[1]).toFixed(3)+'&hourly=cape,freezing_level_height,weather_code&forecast_days=7&timezone=UTC')
           .then(function(r){return r.json()}).then(function(h){h=h.hourly;return{fuente:'om',serie:{t:h.time.map(function(x){return Date.parse(x+'Z')/1000}),n:h.time.map(function(_,k){return niv(h.cape[k]||0,h.freezing_level_height[k]||9999,h.weather_code[k])})}}}).catch(function(){return null})});
       Promise.all([pr,rv]).then(function(x){if(x[0]){D=x[0];DT=Date.now()}if(D){D.vivo=x[1];window.__GRD=D;pintar()}})}
     setTimeout(cargar,1200);setInterval(cargar,5*60000);
@@ -2909,7 +2909,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     function mmPintar(cl,ic,tit,sub){var e=document.getElementById('mmE');if(!e)return;e.className='mmd '+cl;e.innerHTML='<div class="ic">'+ic+'</div><b>'+tit+'</b><p>'+sub+'</p><p class="hynt">'+T('Actualiza cada 2 minutos con tu ubicación. Funciona solo con la app abierta en pantalla.','Atualiza a cada 2 minutos com sua localização. Funciona só com o app aberto na tela.')+'</p>'}
     function mmChequear(){var p=MM.pos;if(!p)return;
       var cerca=null,dc=1e9;for(var id in CIUDAD){var g=CIUDAD[id].geo,d=kmD(p[0],p[1],g[0],g[1]);if(d<dc){dc=d;cerca=id}}
-      Promise.all([fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0].toFixed(3)+'&longitude='+p[1].toFixed(3)+'&minutely_15=precipitation&forecast_minutely_15=3&past_minutely_15=1&timezone=auto').then(function(r){return r.json()}).catch(function(){return null}),
+      Promise.all([fetch('/api/om.php?latitude='+p[0].toFixed(3)+'&longitude='+p[1].toFixed(3)+'&minutely_15=precipitation&forecast_minutely_15=3&past_minutely_15=1&timezone=auto').then(function(r){return r.json()}).catch(function(){return null}),
         fetch('/api/rayos.php?c='+encodeURIComponent(cerca||cid)).then(function(r){return r.json()}).catch(function(){return null})]).then(function(rs){
         var m=rs[0],ry=rs[1],ahora=0,pronto=0,ray=0,rk=1e9;
         if(m&&m.minutely_15){var pr=m.minutely_15.precipitation||[];ahora=Math.max(pr[0]||0,pr[1]||0);pronto=Math.max(pr[2]||0,pr[3]||0)}
