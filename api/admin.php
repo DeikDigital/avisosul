@@ -330,7 +330,22 @@ if ($acao === 'wa_crear_botones') {   // crea en Meta la plantilla del aviso con
     $w = leer('whatsapp.json'); if (empty($w['token'])) salir(['ok' => false, 'error' => 'falta_config'], 400);
     $waba = $w['waba_id'] ?? '2181588913236388'; $nom = $w['plantilla_botones'] ?? 'aviso_clima_botones'; $out = [];
     $txt = ['es' => ["⚠️ {{1}}\nVigente hasta {{2}}.\nMás info: {{3}}\n\n¿Querés que la sigamos de cerca? Tocá una opción.", ['Avisame a 5 km', 'Contame cada 20 min', 'Apagar este aviso'], ['Alerta naranja por tormentas fuertes', '10/12 21:00', 'https://avisosul.com/cordoba/']],
-            'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMais info: {{3}}\n\nQuer que a gente acompanhe de perto? Toque em uma opção.", ['Me avise a 5 km', 'Conte a cada 20 min', 'Desligar este aviso'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']]];
+            'pt_BR' => ["⚠️ {{1}}\nVálido até {{2}}.\nMais info: {{3}}\n\nQuer que a gente acompanhe de perto? Toque em uma opção.", ['Me avise a 5 km', 'Conte a cada 20 min', 'Desligar este aviso'], ['Alerta laranja de tempestades', '10/12 21:00', 'https://avisosul.com/portoalegre/']],
+            // Hail Ahead (14/12): inglés para EE.UU., Canadá y Sudáfrica; francés para Montréal y Québec
+            'en' => ["⚠️ {{1}}\nIn effect until {{2}}.\nMore info: {{3}}\n\nWant us to keep a close eye on it? Tap an option.", ['Alert me within 5 km', 'Updates every 20 min', 'Turn off this alert'], ['Winter Storm Warning', 'Dec 15, 6:00 PM CST', 'https://hailahead.com/chicago/']],
+            'fr' => ["⚠️ {{1}}\nEn vigueur jusqu'au {{2}}.\nPlus d'infos : {{3}}\n\nVoulez-vous qu'on la suive de près ? Touchez une option.", ['Prévenez-moi à 5 km', 'Le point aux 20 min', 'Couper cette alerte'], ['Avertissement de neige', '15/12 09:00 EST', 'https://hailahead.com/montreal/']]];
+    // con {idiomas:['en','fr']} crea solo esos; además crea la plantilla simple (sin botones) en esos idiomas
+    $pide = array_values(array_intersect((array)($e['idiomas'] ?? []), array_keys($txt))); if ($pide) $txt = array_intersect_key($txt, array_flip($pide));
+    $simples = [];
+    foreach ($txt as $lg => [$body, $bs, $ej]) if (in_array($lg, ['en', 'fr'], true)) $simples[$lg] = [explode("\n\n", $body)[0] . "\n\nHail Ahead", $ej];   // Meta no acepta una variable al final
+    foreach ($simples as $lg => [$body, $ej]) {
+        $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['name' => $w['plantilla'] ?? 'aviso_clima', 'category' => 'UTILITY', 'language' => $lg, 'components' => [
+                ['type' => 'BODY', 'text' => $body, 'example' => ['body_text' => [$ej]]]]], JSON_UNESCAPED_UNICODE)]);
+        $j = json_decode((string)curl_exec($ch), true) ?: []; curl_close($ch);
+        $out['simple_' . $lg] = isset($j['error']) ? ['ok' => false, 'error' => $j['error']['error_user_msg'] ?? ($j['error']['message'] ?? 'error')] : ['ok' => true, 'estado' => $j['status'] ?? '', 'categoria' => $j['category'] ?? ''];
+    }
     foreach ($txt as $lg => [$body, $bs, $ej]) {
         $ch = curl_init('https://graph.facebook.com/v21.0/' . $waba . '/message_templates');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $w['token'], 'Content-Type: application/json'],
@@ -680,7 +695,7 @@ if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, 
     }
     $uso = leer('brevo_uso.json');
     salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
-        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === gmdate('Y-m') ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
+        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === brevo_ciclo() ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
 }
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
     require_once __DIR__ . '/asistente.php';
@@ -794,6 +809,10 @@ if ($acao === 'mail_abandono') {   // "plan tormenta próxima": quién recibirí
     if (!empty($e['datos'])) salir(ab_datos_correr(!empty($e['enviar'])));   // {datos:true}: los que dejaron sus datos en Hotmart, sin esperar 7 días; {datos:true,enviar:true} manda (Deik 13/12)
     salir(ab_vista());
 }
+if ($acao === 'mail_retener') {   // mail a los que están en la prueba gratis, 2 días antes del cobro: {} quién está en prueba y su texto; {enviar:true} manda ahora a los que están en la ventana (Deik 14/12)
+    require_once __DIR__ . '/mail_retener.php';
+    salir(!empty($e['enviar']) ? rt_correr(true) : rt_vista());
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
@@ -829,12 +848,21 @@ if ($acao === 'mail_premium') {   // mail "lo nuevo de Premium" a registrados: {
 if ($acao === 'mail_stats') {   // aperturas y clics de los mails masivos con seguimiento (desde el 10/12/2026), por campaña
     salir(['ok' => true, 'campanas' => ms_resumen(), 'nota' => 'Las aperturas cuentan de más (Apple Mail precarga las imágenes) o de menos (Gmail a veces las bloquea); los clics son el dato firme.']);
 }
+if ($acao === 'alertas_registro') {   // cuántos push, mails y WhatsApp salieron por cada alerta (últimos 7 días), más nuevos primero (15/12/2026)
+    $r = leer('alertas_registro.json'); $l = [];
+    foreach ($r as $id => $x) $l[] = ['id' => $id] + $x;
+    usort($l, fn($a, $b) => ($b['desde'] ?? 0) <=> ($a['desde'] ?? 0));
+    $cola = leer('alertas_cola.json'); [$ra, $ram] = mail_reserva_alertas();
+    salir(['ok' => true, 'lista' => array_slice($l, 0, 200), 'mails_en_espera' => (int)($cola['n'] ?? 0),
+           'reserva_alertas_dia' => $ra, 'reserva_alertas_mes' => $ram,
+           'nota' => 'seguidores = suscripciones push que siguen esa ciudad; cuentas = cuentas con esa ciudad; wa_candidatos = Premium con WhatsApp en la zona.']);
+}
 if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Brasil: {enviar:false} cuenta, {enviar:true,max} manda tanda
     require_once __DIR__ . '/mail_7dias.php';
     salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));
 }
-if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los países que esperan a Paddle (UY, PY, BO, Hail Ahead…): {links:{mensal,temporada,anual}}; vacío = quitar. Cuando Paddle cobra en 'us', Paddle tiene prioridad
-    $hm = leer('hotmart.json'); $ln = (array)($e['links'] ?? []); $out = [];
+if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los países que esperan a Paddle (UY, PY, BO, Hail Ahead…): {links:{mensal,temporada,anual}}; vacío = quitar. Cuando Paddle cobra en 'us', Paddle tiene prioridad. {en:true}: ofertas en inglés solo para Hail Ahead (checkout_usd_en)
+    $hm = leer('hotmart.json'); $ln = (array)($e['links'] ?? []); $out = []; $clave = !empty($e['en']) ? 'checkout_usd_en' : 'checkout_usd';
     foreach (['mensal', 'temporada', 'anual'] as $p) {
         $u = trim((string)($ln[$p] ?? ''));
         if ($u === '') continue;
@@ -844,9 +872,25 @@ if ($acao === 'hotmart_usd') {   // enlaces de Hotmart en dólares para los paí
         if (!$base) $base = ['plan' => $p] + ($p === 'temporada' ? ['hasta' => '03-31'] : ['dias' => $p === 'anual' ? 365 : 31]);
         $hm['planes'][$m[1]] = $base;   // el webhook reconoce la oferta
     }
-    if (count($out) === 3) $hm['checkout_usd'] = $out; elseif (!$out) unset($hm['checkout_usd']); else salir(['ok' => false, 'error' => 'faltan_planes'], 400);
+    if (count($out) === 3) $hm[$clave] = $out; elseif (!$out) unset($hm[$clave]); else salir(['ok' => false, 'error' => 'faltan_planes'], 400);
     escribir('hotmart.json', $hm);
-    salir(['ok' => true, 'checkout_usd' => $hm['checkout_usd'] ?? null]);
+    salir(['ok' => true, $clave => $hm[$clave] ?? null]);
+}
+if ($acao === 'hotmart_tormenta') {   // precio de tormenta en dólares (Deik, 14/12/2026): mensual barato por Hotmart solo mientras hay tormenta en la ciudad.
+    // {link:'https://pay.hotmart.com/…?off=…', precio:1.99, paises:['py','uy','bo']}; {activa:false} = apagar; sin datos = ver
+    $hm = leer('hotmart.json'); $t = (array)($hm['tormenta_usd'] ?? []);
+    if (array_key_exists('activa', $e)) $t['activa'] = !empty($e['activa']);
+    if (!empty($e['link'])) {
+        $u = trim((string)$e['link']);
+        if (!preg_match('#^https://pay\.hotmart\.com/[A-Za-z0-9]+\?off=([a-z0-9]+)$#', $u, $m)) salir(['ok' => false, 'error' => 'link'], 400);
+        $t['link'] = $u; $t['activa'] = $t['activa'] ?? true;
+        $base = null; foreach (($hm['planes'] ?? []) as $x) if (($x['plan'] ?? '') === 'mensal') { $base = $x; break; }
+        $hm['planes'][$m[1]] = $base ?: ['plan' => 'mensal', 'dias' => 31];   // el webhook reconoce la oferta
+    }
+    if (isset($e['precio'])) $t['precio'] = max(0.99, round((float)$e['precio'], 2));
+    if (isset($e['paises'])) $t['paises'] = array_values(array_filter(array_map(fn($p) => preg_replace('/[^a-z]/', '', strtolower((string)$p)), (array)$e['paises'])));
+    if (array_key_exists('activa', $e) || !empty($e['link']) || isset($e['precio']) || isset($e['paises'])) { $hm['tormenta_usd'] = $t; escribir('hotmart.json', $hm); }
+    salir(['ok' => true, 'tormenta_usd' => $t]);
 }
 if ($acao === 'ventas_nuevas') {   // compras pagadas que todavía no se avisaron a Deik, con ciudad y origen de la cuenta; {marcar:true} las da por avisadas
     $dir = dir_privado(); $av = leer('ventas_avisadas.json'); $nuevas = [];

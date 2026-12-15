@@ -35,7 +35,8 @@ function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }  
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
-require_once __DIR__ . '/granizo_vivo.php';   // granizo en vivo del satélite, aunque no haya aviso oficial (12/12/2026)
+require_once __DIR__ . '/granizo_vivo.php';
+require_once __DIR__ . '/pronostico.php';   // riesgo de granizo de mañana por franja de 3 h, gratis para todos (15/12/2026)   // granizo en vivo del satélite, aunque no haya aviso oficial (12/12/2026)
 const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
 
 /* Pronóstico de mañana de un lugar si trae tormenta (null si no, o si el archivo es viejo). $dia = fecha de mañana Y-m-d. */
@@ -57,6 +58,21 @@ function tormenta_manana($slug, $dia, $ahora) {
     $d = json_decode(@file_get_contents($f), true) ?: [];
     foreach ($d['dias'] ?? [] as $x) if (($x['f'] ?? '') === $dia) return ($x['k'] ?? '') === 'tormenta' ? $x : null;
     return null;
+}
+
+/* Riesgo de granizo de mañana según el pronóstico propio (3 modelos, pasos de 3 h). Devuelve ['n'=>nivel máx, 'd'=>hora desde, 'h'=>hora hasta]
+   si algún paso de ese día local llega a nivel 2 (alto) o más; si no, null. Gratis para todos (Deik 15/12/2026). */
+function granizo_manana($slug, $dia, $c) {
+    static $p = false; if ($p === false) $p = pronostico_datos();
+    if (!$p || empty($p['ciudades'][$slug]['g']) || ($p['t'] ?? 0) < time() - 18 * 3600) return null;
+    $tz = new DateTimeZone($c['tz'] ?? (($c['pais'] ?? '') === 'ar' ? 'America/Argentina/Buenos_Aires' : 'America/Sao_Paulo'));
+    $g = $p['ciudades'][$slug]['g']; $n = 0; $d = null; $h = null;
+    foreach ($p['pasos'] as $k => $t) {
+        $v = $g[$k] ?? '-'; if ($v === '-' || (int)$v < 2) continue;
+        $lo = (new DateTime('@' . $t))->setTimezone($tz); if ($lo->format('Y-m-d') !== $dia) continue;
+        $n = max($n, (int)$v); $hh = (int)$lo->format('G'); if ($d === null || $hh < $d) $d = $hh; $h = max($h ?? 0, min(24, $hh + 3));
+    }
+    return $n >= 2 ? ['n' => $n, 'd' => $d, 'h' => $h] : null;
 }
 
 /* ---- alarmas y silencio (mismo criterio que avisoPasa() de app.html y pasa() de agente_whatsapp.py) ---- */
@@ -185,7 +201,8 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr) {
+    $reg = [];   // registro por episodio de alerta (alertas_registro.json, 15/12/2026): push que salieron y cuántos siguen la ciudad
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr, &$reg) {
         foreach ($d as $id => &$s) {
             $sl0 = array_slice($s['slugs'] ?? [], 0, 11);
             $en = in_array($s['lang'] ?? '', ['en', 'fr'], true) || ($sl0 && !array_filter($sl0, fn($x) => ($ciud[$x]['lang'] ?? '') !== 'en'));   // Hail Ahead (14/12/2026): avisos en inglés y con la hora de la ciudad
@@ -195,13 +212,16 @@ if (PHP_SAPI === 'cli') {
             $fr = $en && (($s['lang'] ?? '') === 'fr' || (($s['lang'] ?? '') !== 'en' && !array_diff($sl0, FR_CIUDADES)));
             /* todo lo de esta vuelta para esta persona se junta en UNA notificación (pedido de Deik 13/12): cada envío va a la cola,
                se da por bueno y al final sale uno solo; si falla, se deshacen las marcas (env, nimbus, nov) para reintentar en la próxima vuelta */
-            $Q = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
+            $Q = []; $tom = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
             $cola = function (array $m, $ttl = 21600) use (&$Q) { $Q[] = [$m, $ttl]; return 201; };
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
             $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora);   // rayos y noche anterior no son oficiales: se callan en el silencio
             $quiereRayos = !$pf || in_array('raios', $pf['f'] ?? FENS, true);
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
                 $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
+                $rk = $a['id'] ?? ('of:' . $slug . ':' . $k);
+                if (!isset($reg[$rk])) $reg[$rk] = ['slug' => $slug, 'titulo' => $a['titulo_es'] ?? ($a['titulo_pt'] ?? ''), 'nivel' => $a['nivel'] ?? '', 'push' => 0, 'seguidores' => 0];
+                $reg[$rk]['seguidores']++;
                 if (isset($s['env'][$k]) || $n >= 3) continue;
                 if (aviso_pasa($a, $pf, $esPrem, $ahora) !== 'si') { if ($prueba) echo "prueba → $id: filtrado " . ($a['nivel'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . "\n"; continue; }
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $en ? ($a['titulo_en'] ?? ($a['titulo_es'] ?? '')) : ($es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? ''));
@@ -226,7 +246,7 @@ if (PHP_SAPI === 'cli') {
                 $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break 2; }
-                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; $tom[] = $rk; } else $mal++;
             }
             $km = ($esPrem && in_array((int)($s['rkm'] ?? 0), RAYO_KMS, true)) ? (int)$s['rkm'] : RAYO_KM;
             if (empty($s['_borrar']) && !$calla && $quiereRayos) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
@@ -278,6 +298,23 @@ if (PHP_SAPI === 'cli') {
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['nimbus'] = $ahora; $env++; $n++; } else $mal++;
                 break;
+            }
+            /* Todos (gratis y Premium): mañana riesgo alto de granizo según el pronóstico, con la franja horaria (15/12/2026).
+               Uno por lugar y fecha; gratis solo su primer lugar. Si sale, el de "tormenta mañana" de Premium no se repite. */
+            if ($esNoche && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, $esPrem ? 11 : 1) as $slug) {
+                $k = 'g-' . $slug . '-' . $manana;
+                if (isset($s['env'][$k]) || !isset($ciud[$slug]) || !($t = granizo_manana($slug, $manana, $ciud[$slug]))) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $fj = sprintf('%02d', $t['d']) . ' a ' . sprintf('%02d', $t['h']) . ' h';
+                $nv = $t['n'] >= 3 ? ($en ? 'very high' : ($es ? 'muy alto' : 'muito alto')) : ($en ? 'high' : 'alto');
+                $msg = $en ? ['title' => '🧊 Hail risk ' . $nv . ' tomorrow in ' . $nom, 'body' => 'Most likely from ' . sprintf('%02d', $t['d']) . ':00 to ' . sprintf('%02d', $t['h']) . ':00. Forecast, not an official warning: keep the car under cover. Tap for details.']
+                    : ($es ? ['title' => '🧊 Mañana riesgo ' . $nv . ' de granizo en ' . $nom, 'body' => "Más probable de $fj. Es pronóstico, no aviso oficial: dejá el auto bajo techo." . ($esPrem ? ' Tocá para ver el detalle.' : ' Con Premium te llega también por WhatsApp.')]
+                           : ['title' => '🧊 Amanhã risco ' . $nv . ' de granizo em ' . $nom, 'body' => "Mais provável das " . str_replace(' a ', ' às ', $fj) . ". É previsão, não aviso oficial: deixe o carro coberto." . ($esPrem ? ' Toque para ver os detalhes.' : ' Com o Premium chega também pelo WhatsApp.')]);
+                $msg += ['url' => '/' . $slug . '/', 'tag' => 'gzm-' . $slug . '-' . $manana];
+                if (!$esPrem && !$en) { $msg['premium'] = '/app/#premium'; $msg['accion'] = 'Ver Premium'; }
+                $code = $cola($msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $s['env']['n-' . $slug . '-' . $manana] = $ahora; $env++; } else $mal++;
             }
             /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
             if ($esNoche && $esPrem && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
@@ -342,7 +379,7 @@ if (PHP_SAPI === 'cli') {
                     foreach ($antes as $kk => $vv) { if ($vv === null) unset($s[$kk]); else $s[$kk] = $vv; }
                     $env = $envAntes; $mal++;
                     if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; $mal--; }
-                } else $env = $envAntes + 1;
+                } else { $env = $envAntes + 1; foreach ($tom as $rk) $reg[$rk]['push']++; }
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
@@ -350,7 +387,9 @@ if (PHP_SAPI === 'cli') {
         foreach ($d as $id => $s) if (!empty($s['_borrar']) || ($s['t'] ?? 0) < $ahora - 120 * 86400) unset($d[$id]);
         return [$d, true];
     });
-    echo "push: $env enviados, $mal con error, $borr suscripciones vencidas\n";
+    if (!$prueba) alertas_registrar(array_filter($reg, fn($x, $k) => $x['push'] > 0 || strpos((string)$k, 'gv:') === 0, ARRAY_FILTER_USE_BOTH));
+    $rs = array_filter($reg, fn($x) => $x['push'] > 0);
+    echo "push: $env enviados, $mal con error, $borr suscripciones vencidas" . ($rs ? ' · alertas: ' . implode(', ', array_map(fn($x) => $x['slug'] . ' ' . $x['push'] . '/' . $x['seguidores'], $rs)) : '') . "\n";
     exit(0);
 }
 

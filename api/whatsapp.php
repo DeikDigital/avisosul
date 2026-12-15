@@ -20,6 +20,10 @@ function tel_ok($t, $pais = '') {
         if (preg_match('/^(\d{2,4})15(\d{6,8})$/', $t, $m) && strlen($m[1] . $m[2]) === 10) $t = $m[1] . $m[2];   // quita el 15 del celular
         return strlen($t) === 10 ? '549' . $t : null;
     }
+    // EE.UU. y Canadá (+1, 10 cifras) y Sudáfrica (+27, 9 cifras): solo cuando la ciudad es de ahí, porque un
+    // celular brasileño de São Paulo (11…) se confundiría con un +1 (14/12)
+    if ($pais === 'us' || $pais === 'ca') { if (strlen($t) === 11 && $t[0] === '1') $t = substr($t, 1); return preg_match('/^[2-9]\d{9}$/', $t) ? '1' . $t : null; }
+    if ($pais === 'za') { if (strlen($t) === 11 && strpos($t, '27') === 0) $t = substr($t, 2); return preg_match('/^[6-8]\d{8}$/', $t) ? '27' . $t : null; }
     $cc = ['uy' => ['598', 8], 'py' => ['595', 9], 'bo' => ['591', 8], 'cl' => ['56', 9], 'pe' => ['51', 9], 'ec' => ['593', 9], 'mz' => ['258', 9], 'ao' => ['244', 9]];   // Uruguay, Paraguay y Bolivia: codigo de pais + celular
     foreach ($cc as $pp => [$c, $n]) {
         if (strpos($t, $c) === 0 && strlen($t) === strlen($c) + $n) return $t;
@@ -76,8 +80,9 @@ if ($acao === 'inscrever') {
     }
     if (!$email) salir(['ok' => false, 'error' => 'premium'], 403);
     $lat = round((float)($e['lat'] ?? 0), 2); $lon = round((float)($e['lon'] ?? 0), 2);
-    if ($lat < -56 || $lat > 6 || $lon < -75 || $lon > -30) salir(['ok' => false, 'error' => 'local'], 400);
-    $lang = ($e['lang'] ?? 'pt') === 'es' ? 'es' : 'pt';
+    if ($lat < -60 || $lat > 72 || $lon < -170 || $lon > 60 || (!$lat && !$lon)) salir(['ok' => false, 'error' => 'local'], 400);   // Sudamérica, África, EE.UU. y Canadá
+    $lang = in_array($e['lang'] ?? '', ['es', 'pt', 'en'], true) ? $e['lang'] : 'pt';
+    if ($lang === 'en' && in_array($cidade, ['montreal', 'quebec'], true)) $lang = 'fr';   // Hail Ahead en Québec: avisos en francés (como el push, PR 108)
     $vis = visitante();
     $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $lat, $lon, $cidade, $lang, $vis, $email, $promo) {
         $n = 0; foreach ($d as $x) if (($x['vis'] ?? '') === $vis && time() - ($x['criado'] ?? 0) < 86400) $n++;

@@ -20,7 +20,7 @@ CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/B
             for c in json.load(open(_RUTA, encoding="utf-8"))}
 # Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
-OM = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
+OM = ("https://avisosul.com/api/om.php?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
       "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=168&timezone={tz}")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]

@@ -70,10 +70,11 @@ foreach (($j['entry'] ?? []) as $en) foreach (($en['changes'] ?? []) as $ch) for
         return [$d, 'nada'];
     });
     if (strpos($res, 'ia:') === 0) { $IA[] = ['de' => $de, 'k' => substr($res, 3), 'q' => mb_substr($orig, 0, 500)]; continue; }
-    $es = substr($res, -2) === 'es';
-    if (strpos($res, 'ativo') === 0) responder($cfg, $de, $es ? "✅ Listo. Vas a recibir aquí los avisos oficiales para tu zona. Para dejar de recibirlos, escribí PARAR." : "✅ Pronto! Você vai receber aqui os avisos oficiais da sua região. Para parar, escreva PARAR.");
+    $es = substr($res, -2) === 'es'; $lg = strpos($res, 'ativo:') === 0 ? substr($res, 6) : '';
+    if (strpos($res, 'ativo') === 0) responder($cfg, $de, ['en' => "✅ Done. You will get official warnings for your area here. To stop them, write STOP.",
+        'fr' => "✅ C'est fait. Vous recevrez ici les alertes officielles pour votre secteur. Pour arrêter, écrivez STOP."][$lg] ?? ($es ? "✅ Listo. Vas a recibir aquí los avisos oficiales para tu zona. Para dejar de recibirlos, escribí PARAR." : "✅ Pronto! Você vai receber aqui os avisos oficiais da sua região. Para parar, escreva PARAR."));
     elseif ($res === 'parou') { require_once __DIR__ . '/wa_seguir.php'; ws_cortar_todo($de); }
-    if ($res === 'parou') responder($cfg, $de, "Feito: você não vai mais receber avisos do Aviso Sul. / Listo: no vas a recibir más avisos.");
+    if ($res === 'parou') responder($cfg, $de, strpos($de, '1') === 0 || strpos($de, '27') === 0 ? "Done: you will not get any more alerts. / C'est fait : vous ne recevrez plus d'alertes." : "Feito: você não vai mais receber avisos do Aviso Sul. / Listo: no vas a recibir más avisos.");
     elseif ($res === 'codigo') responder($cfg, $de, "Código não encontrado. Abra o Aviso Sul, toque em Ajustes > WhatsApp e tente de novo.");
 }
 if (!$IA) salir(['ok' => true]);
@@ -92,6 +93,7 @@ foreach ($IA as $p) {
     if (!$x) { foreach ($ins as $k => $y) if ($k === $p['de'] || substr($k, -8) === substr($p['de'], -8)) { $x = $y; break; } }
     if (!$x || ($x['estado'] ?? '') !== 'ativo') continue;   // números que no están inscriptos: no se contesta
     $es = ($x['lang'] ?? 'pt') === 'es';
+    if ($p['q'] === null && in_array($x['lang'] ?? '', ['en', 'fr'], true)) { responder($cfg, $p['de'], 'For now I only read text messages. Write me your weather question 🙂'); continue; }
     if ($p['q'] === null) { responder($cfg, $p['de'], $es ? 'Por ahora solo leo mensajes de texto. Escribime tu pregunta sobre el tiempo 🙂' : 'Por enquanto só leio mensagens de texto. Escreva sua pergunta sobre o tempo 🙂'); continue; }
     $em = (string)($x['email'] ?? '');
     if (!$em || (int)($prem[$em]['hasta'] ?? 0) <= time()) { responder($cfg, $p['de'], $es ? 'El asistente del tiempo con IA es parte de Premium. Lo activás desde la app: https://avisosul.com/app/#premium' : 'O assistente do tempo com IA faz parte do Premium. Ative pelo app: https://avisosul.com/app/#premium'); continue; }

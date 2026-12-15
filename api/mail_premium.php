@@ -23,83 +23,71 @@ function mp_oferta($pais) {
     return ['precio' => $a['fprecio'], 'mes' => $a['fmes'], 'max' => $a['fmax'], 'desc' => $a['desc'], 'prueba' => $k !== 'ar' && !empty($hm['prueba_dias']) ? (int)$hm['prueba_dias'] : 0];
 }
 
+/* Mail corto con un solo botón y el anual primero (Deik, 13-14/12/2026: el primer texto, largo y con el link al final,
+   tuvo ~40 % de apertura y 0 clics). Devuelve [asunto, texto, etiqueta del botón]. */
 function mp_texto($em, $pais) {
     $id = mp_idioma($pais); $o = mp_oferta($pais); $baja = bv_link_baja($em);
-    $utm = 'utm_source=mail&utm_medium=email&utm_campaign=premium_dic';
+    $utm = 'utm_source=mail&utm_medium=email&utm_campaign=premium_dic2';
     if ($id === 'pt') {
         $link = "https://avisosul.com/app/?$utm#premium";
-        $of = $o ? ($o['prueba'] ? "Teste {$o['prueba']} dias grátis no plano anual. Depois fica {$o['precio']} por ano (" . $o['mes'] . " por mês, {$o['desc']}% off). Se cancelar antes do " . ($o['prueba'] + 1) . "º dia, não paga nada." : "Plano anual: {$o['precio']} ({$o['mes']} por mês, {$o['desc']}% off).") : '';
-        return ['O que o Premium do Aviso Sul tem de novo',
+        $d = (int)($o['prueba'] ?? 0);
+        $of = $o ? ($d ? "Teste $d dias grátis no plano anual. Depois fica {$o['precio']} por ano ({$o['mes']} por mês). Se cancelar antes, não paga nada." : "Plano anual: {$o['precio']} ({$o['mes']} por mês).") : '';
+        $bt = $d ? "Testar $d dias grátis" : 'Ver o Premium';
+        return [$d ? "Teste $d dias grátis: o aviso de temporal no seu WhatsApp" : 'O aviso de temporal no seu WhatsApp',
 "Olá,
-Com o Premium do Aviso Sul, o aviso de temporal chega no seu WhatsApp, mesmo com o app fechado. Assim você e a sua família ficam tranquilos: dá para receber o aviso da sua casa, da casa dos seus pais ou do sítio, e compartilhar com eles em 1 toque.
 
-Em dezembro o Premium ganhou também novidades para você se antecipar ao temporal:
-
-• Nimbus, seu assistente do tempo: pergunte \"vai chover granizo hoje?\" ou \"posso viajar amanhã?\" e ele responde sobre o seu lugar.
-• Raios perto de você, na distância que você escolher.
-• Aviso na noite anterior quando a previsão de amanhã traz tempestade.
-• Hora estimada em que a tempestade chega em cada lugar.
-• Alertas no WhatsApp para até 10 lugares.
-• Localização precisa pelo GPS, alarmes próprios e horário de silêncio, e o histórico da temporada.
+Com o Aviso Sul Premium, o aviso de temporal e granizo chega no seu WhatsApp, mesmo com o app fechado. Para a sua casa e para até 10 lugares da família.
 
 $of
-Ver o Premium: $link
+
+$bt: $link
 
 Equipe Aviso Sul
 
 —
 Aviso Sul · avisosul.com
-Você recebe este e-mail porque criou uma conta. Para não receber mais: $baja"];
+Você recebe este e-mail porque criou uma conta. Para não receber mais: $baja", $bt];
     }
     if ($id === 'en') {
         $link = "https://hailahead.com/app/?$utm#premium";
-        $of = $o ? ($o['prueba'] ? "Try the yearly plan free for {$o['prueba']} days. Then it is {$o['precio']} a year ({$o['mes']} a month, {$o['desc']}% off). Cancel before day " . ($o['prueba'] + 1) . " and you pay nothing." : "Yearly plan: {$o['precio']} ({$o['mes']} a month, {$o['desc']}% off).") : "For a limited time Premium is free: turn it on from the app.";
-        return ['What is new in Hail Ahead Premium',
+        $d = (int)($o['prueba'] ?? 0);
+        $of = $o ? ($d ? "Try the yearly plan free for $d days. Then it is {$o['precio']} a year ({$o['mes']} a month). Cancel before and you pay nothing." : "Yearly plan: {$o['precio']} ({$o['mes']} a month).") : 'For a limited time Premium is free.';
+        $bt = !$o ? 'Turn on Premium' : ($d ? "Try $d days free" : 'See Premium');
+        return [$d ? "Try Premium free for $d days" : 'Storm warnings before they hit, with Premium',
 "Hi,
-This summer Hail Ahead Premium has new tools to help you get ahead of the storm:
 
-• Nimbus, your weather assistant: ask \"will it hail today?\" or \"can I drive tomorrow?\" and it answers for your place.
-• Lightning near you, at the distance you choose.
-• A heads-up the night before when tomorrow's forecast brings storms.
-• Estimated time the storm reaches each of your places.
-• Up to 10 extra places: home, work, your parents' house, the farm.
-• Precise GPS location, your own alarms and quiet hours, and the season history.
-• No ads.
+With Hail Ahead Premium you get a heads-up before hail and storms reach your place, at the distance you choose, for up to 10 places.
 
 $of
-See Premium: $link
+
+$bt: $link
 
 The Hail Ahead team
 
 —
 Hail Ahead · hailahead.com
-You get this email because you created an account. To stop receiving them: $baja"];
+You get this email because you created an account. To stop receiving them: $baja", $bt];
     }
     $marca = 'Alerta Sur'; $link = "https://avisosul.com/app/?$utm#premium";
-    $of = $o ? ($o['prueba'] ? "Probá el plan anual {$o['prueba']} días gratis. Después queda en {$o['precio']} por año ({$o['mes']} por mes, {$o['desc']} % off). Si cancelás antes del día " . ($o['prueba'] + 1) . ", no pagás nada." : "Plan anual: {$o['precio']} ({$o['mes']} por mes, {$o['desc']} % off).") : "Por tiempo limitado Premium es gratis: activalo desde la app.";
-    if ($pais === 'ar' && ($ofp = mo_parrafo($em))) { $of = $ofp[0]; $link = $ofp[1]; }
-    return ["Lo nuevo de Premium en $marca",
+    $d = (int)($o['prueba'] ?? 0);
+    $of = $o ? ($d ? "Probá el plan anual $d días gratis. Después queda en {$o['precio']} por año ({$o['mes']} por mes). Si cancelás antes, no pagás nada." : "Plan anual: {$o['precio']} ({$o['mes']} por mes).") : 'Por tiempo limitado Premium es gratis.';
+    $bt = !$o ? 'Activar Premium gratis' : ($d ? "Probar $d días gratis" : 'Quiero Premium anual');
+    $as = $d ? "Probá Premium $d días gratis: el aviso de tormenta en tu WhatsApp" : ($o ? 'El aviso de tormenta en tu WhatsApp, con Premium' : 'Premium gratis por tiempo limitado');
+    if ($pais === 'ar' && ($n = mo_numeros())) { $of = mo_linea($n); $link = mo_link($em); $bt = 'Quiero el anual a ' . $n['precio']; $as = "Premium anual a {$n['precio']} hasta el {$n['hasta']}"; }
+    return [$as,
 "Hola,
-Con Premium de $marca, el aviso de tormenta te llega al WhatsApp aunque no abras la app. Así estás tranquilo vos y los tuyos: lo podés recibir para tu casa, la de tu familia o el campo, y compartirlo con ellos en un toque.
 
-En diciembre Premium sumó además novedades para que te adelantes al temporal:
-
-• Nimbus, tu asistente del tiempo: preguntale \"¿va a caer granizo hoy?\" o \"¿puedo viajar mañana?\" y te responde sobre tu lugar.
-• Rayos cerca tuyo, a la distancia que elijas.
-• Aviso la noche anterior cuando el pronóstico de mañana trae tormenta.
-• Hora estimada en que la tormenta llega a cada lugar.
-• Alertas por WhatsApp para hasta 10 lugares.
-• Ubicación precisa por GPS, alarmas propias y horario de silencio, y el historial de la temporada.
-• Sin publicidad.
+Con $marca Premium, el aviso de tormenta y granizo te llega al WhatsApp aunque no abras la app. Para tu casa y hasta 10 lugares de tu familia.
 
 $of
-Ver Premium: $link
+
+$bt: $link
 
 Equipo $marca
 
 —
 $marca · avisosul.com
-Recibís este mail porque creaste una cuenta. Para no recibir más: $baja"];
+Recibís este mail porque creaste una cuenta. Para no recibir más: $baja", $bt];
 }
 
 /* ---- Oferta del mail para Argentina (Deik, 9/12/2026): anual a precio especial con link personal (?of=) ----
@@ -121,26 +109,23 @@ function mo_parrafo($em) {
     $n = mo_numeros(); if (!$n) return null;
     return ["Oferta de Navidad para vos, hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes por todo el año.", mo_link($em)];
 }
+function mo_linea($n) { return "Oferta de Navidad hasta el {$n['hasta']}: el plan anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? " (o {$n['cuotas']})" : '') . ". Son {$n['mes']} por mes."; }
 function mo_texto($em) {
-    $n = mo_numeros(); $baja = bv_link_baja($em); $link = mo_link($em);
-    return ["Oferta de Navidad: Premium anual a {$n['precio']} hasta el {$n['hasta']}",
+    $n = mo_numeros(); $baja = bv_link_baja($em); $link = mo_link($em); $bt = 'Quiero el anual a ' . $n['precio'];
+    return ["Premium anual a {$n['precio']} hasta el {$n['hasta']}",
 "Hola,
-Hace poco creaste tu cuenta en Alerta Sur. Lo que más valoran los que ya tienen Premium es que el aviso de tormenta les llega al WhatsApp, aunque no abran la app. Así estás tranquilo vos y los tuyos: tu casa, la de tu familia, el campo.
 
-Para que pases el verano cubierto, te guardamos la oferta de Navidad: Premium anual a {$n['precio']} en vez de {$n['luego']}" . ($n['cuotas'] ? ", o {$n['cuotas']}" : '') . ". Son {$n['mes']} por mes.
+Con Alerta Sur Premium, el aviso de tormenta y granizo te llega al WhatsApp aunque no abras la app. Para tu casa y hasta 10 lugares de tu familia.
 
-• Alertas por WhatsApp para hasta 10 lugares, aunque no abras la app.
-• Nimbus, tu asistente del tiempo, que te responde sobre tu lugar.
-• Rayos cerca tuyo y aviso la noche anterior cuando viene tormenta.
-• Sin publicidad.
+" . mo_linea($n) . "
 
-La oferta vale hasta el {$n['hasta']} y solo con este link: $link
+$bt: $link
 
 Equipo Alerta Sur
 
 —
 Alerta Sur · avisosul.com
-Recibís este mail porque creaste una cuenta. Para no recibir más: $baja"];
+Recibís este mail porque creaste una cuenta. Para no recibir más: $baja", $bt];
 }
 function mo_destinos() {   // Argentina, cuenta creada el 'dia' de la oferta, ya recibió "Lo nuevo de Premium" y todavía no la oferta
     $c = mo_activa(); if (!$c || empty($c['dia'])) return [];
@@ -161,7 +146,7 @@ function mo_correr($max) {
     $ok = 0; $fallo = 0;
     foreach (array_slice(mo_destinos(), 0, max(1, min(40, (int)$max))) as $em) {
         if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
-        [$as, $tx] = mo_texto($em); [$tx, $ht] = ms_preparar($tx, 'oferta_ar', $em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur', $ht); if ($r) ms_enviado('oferta_ar');
+        [$as, $tx, $bt] = mo_texto($em); [$tx, $ht] = ms_preparar($tx, 'oferta2_ar', $em); $ht = ms_boton($ht, $bt); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur', $ht); if ($r) ms_enviado('oferta2_ar');
         con_archivo('mail_oferta.json', function ($d) use ($em, $r) { $d[$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
         $r ? $ok++ : $fallo++; if ($fallo >= 3 && !$ok) break;
     }
@@ -198,10 +183,10 @@ function mp_correr($enviar, $max) {
     foreach (array_slice($dest, 0, max(1, min(40, (int)$max)), true) as $em => $pa) {
         if (!mail_masivo_ok()) break;   // sin cupo del buzón: sigue en la próxima vuelta
         if (!empty(mp_estado()['enviados'][$em]['ok'])) continue;
-        [$as, $tx] = mp_texto($em, $pa);
-        [$tx, $ht] = ms_preparar($tx, 'premium_' . preg_replace('/[^a-z]/', '', $pa), $em);
+        [$as, $tx, $bt] = mp_texto($em, $pa);
+        [$tx, $ht] = ms_preparar($tx, 'premium2_' . preg_replace('/[^a-z]/', '', $pa), $em); $ht = ms_boton($ht, $bt);   // premium2_*: el texto corto, para comparar con el primero
         $r = (bool)enviar_mail($em, $as, $tx, $pa === 'br' ? 'Aviso Sul' : (mp_idioma($pa) === 'en' ? 'Hail Ahead' : 'Alerta Sur'), $ht);
-        if ($r) ms_enviado('premium_' . preg_replace('/[^a-z]/', '', $pa));
+        if ($r) ms_enviado('premium2_' . preg_replace('/[^a-z]/', '', $pa));
         con_archivo('mail_premium.json', function ($d) use ($em, $r) { $d['enviados'][$em] = ['t' => time(), 'ok' => $r]; return [$d, true]; });
         $r ? $ok++ : $fallo++;
         if ($fallo >= 3 && !$ok) break;

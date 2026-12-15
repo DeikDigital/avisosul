@@ -130,9 +130,58 @@ function mail_masivo_ok($recupero = false) {
         $nm = (($u['mes'] ?? '') === brevo_ciclo()) ? (int)($u['nm'] ?? 0) : 0;
         [$td, $tm] = brevo_topes();
         $res = $recupero ? 0 : max(0, (int)($b['reserva_recupero'] ?? 30));
-        if ($n < $td - 20 - $res && $nm < $tm - 50) return true;
+        if (alerta_mail_esperando()) return false;   // hay alertas de granizo esperando: primero ellas
+        [$ra, $ram] = mail_reserva_alertas($b);
+        if ($n < $td - 20 - $res - $ra && $nm < $tm - 50 - $ram) return true;
+        // Ojo: enviar_mail() usa Brevo mientras le quede cupo del día, así que caer al cupo de Hostinger acá se comía las
+        // reservas de Brevo (lo que pasó el 14/12). Con Brevo cargado y cupo propio, el masivo espera.
+        if ($n < $td && $nm < $tm) return false;
     }
-    return mail_cupo()['masivo'] > 0;
+    return !alerta_mail_esperando() && mail_cupo()['masivo'] > 0;
+}
+/* Prioridad de las alertas sobre el marketing (Deik, 15/12/2026: el 14/12 quedaron 30 cuentas sin el mail de granizo en vivo
+   porque los mails de venta ya se habían comido el cupo del día). Tres reglas:
+   1. Los masivos (ventas, remarketing, recuperos) no tocan una reserva del día ('reserva_alertas' en brevo.json, 60 por defecto)
+      ni una del mes ('reserva_alertas_mes', 600 por defecto): eso queda para las alertas.
+   2. Mientras granizo_vivo.php tenga mails de alerta en espera (alertas_cola.json de menos de 15 min), los masivos esperan.
+   3. Las alertas usan todo el cupo de Brevo salvo 10 del día y 20 del mes, que quedan para los códigos de ingreso. */
+function mail_reserva_alertas($b = null) {
+    if ($b === null) $b = json_decode((string)@file_get_contents(dir_privado() . '/brevo.json'), true) ?: [];
+    return [max(0, (int)($b['reserva_alertas'] ?? 60)), max(0, (int)($b['reserva_alertas_mes'] ?? 600))];
+}
+function alerta_mail_esperando() {
+    $c = json_decode((string)@file_get_contents(dir_privado() . '/alertas_cola.json'), true) ?: [];
+    return (int)($c['n'] ?? 0) > 0 && (int)($c['t'] ?? 0) > time() - 15 * 60;
+}
+function mail_alerta_ok() {
+    $fb = dir_privado() . '/brevo.json'; $b = file_exists($fb) ? (json_decode(file_get_contents($fb), true) ?: []) : [];
+    if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa'])) {
+        $u = json_decode((string)@file_get_contents(dir_privado() . '/brevo_uso.json'), true) ?: [];
+        $n = (($u['dia'] ?? '') === gmdate('Y-m-d')) ? (int)($u['n'] ?? 0) : 0;
+        $nm = (($u['mes'] ?? '') === brevo_ciclo()) ? (int)($u['nm'] ?? 0) : 0;
+        [$td, $tm] = brevo_topes();
+        if ($n < $td - 10 && $nm < $tm - 20) return true;
+    }
+    $q = mail_cupo(); return $q['usados'] < $q['limite'] - 5;
+}
+/* Registro por episodio de alerta (Deik, 15/12/2026: "no queda registro de cuántos salieron"): cuántos push, mails y WhatsApp
+   salieron por cada aviso (granizo en vivo u oficial), más los que quedaron esperando. datos_privados/alertas_registro.json,
+   7 días. Lo escriben granizo_vivo.php (mail), push.php (push) y agente_whatsapp.py (WhatsApp); se ve en /admin/ (alertas_registro). */
+function alertas_registrar(array $sumas) {   // [clave => ['slug'=>, 'titulo'=>, 'nivel'=>, 'push'=>n, 'mail'=>n, 'wa'=>n, 'mail_espera'=>n (se pisa)]]
+    if (!$sumas) return;
+    con_archivo('alertas_registro.json', function ($d) use ($sumas) {
+        $ahora = time();
+        foreach ($sumas as $k => $x) {
+            $e = $d[$k] ?? ['slug' => $x['slug'] ?? '', 'titulo' => $x['titulo'] ?? '', 'nivel' => $x['nivel'] ?? '', 'desde' => $ahora, 'push' => 0, 'mail' => 0, 'wa' => 0];
+            foreach (['push', 'mail', 'wa'] as $c) $e[$c] = (int)($e[$c] ?? 0) + (int)($x[$c] ?? 0);
+            if (isset($x['mail_espera'])) $e['mail_espera'] = (int)$x['mail_espera'];
+            foreach (['seguidores', 'cuentas'] as $c) if (isset($x[$c])) $e[$c] = max((int)($e[$c] ?? 0), (int)$x[$c]);
+            if (!empty($x['nivel'])) $e['nivel'] = $x['nivel'];
+            $e['ult'] = $ahora; $d[$k] = $e;
+        }
+        foreach ($d as $k => $e) if ((int)($e['ult'] ?? 0) < $ahora - 7 * 86400) unset($d[$k]);
+        return [$d, true];
+    });
 }
 function mail_anotar($ok, $err) {
     con_archivo('smtp_envios.json', function ($l) use ($ok, $err) {
@@ -197,4 +246,14 @@ function ms_preparar($texto, $camp, $em) {
     $html = '<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1b2430">'
           . nl2br($h) . '<img src="' . "$B?o=$camp&amp;k=$k" . '" width="1" height="1" alt="" style="display:block;border:0"></body></html>';
     return [$tx, $html];
+}
+/* Convierte en botón la línea "Etiqueta: https://..." del html que arma ms_preparar (el texto plano queda igual).
+   Mails de venta cortos con un solo botón (Deik, 14/12/2026): con el link suelto al final no hacía clic nadie. */
+function ms_boton($html, $etiqueta, $color = '#e8590c') {
+    $q = preg_quote(htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8'), '#');
+    return preg_replace_callback("#$q: <a href=\"([^\"]+)\">[^<]*</a>(?:<br />)?#u", function ($m) use ($etiqueta, $color) {
+        return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0"><tr><td style="border-radius:10px;background:' . $color . '">'
+             . '<a href="' . $m[1] . '" style="display:inline-block;padding:14px 26px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">'
+             . htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') . ' →</a></td></tr></table>';
+    }, $html, 1);
 }

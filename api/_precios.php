@@ -90,6 +90,24 @@ function br_ofertas($cfg) {
     return $o;
 }
 
+/* Precio de tormenta en dólares (Deik, 14/12/2026): en los países que cobran por Hotmart en USD (PY, UY, BO), mientras hay
+   tormenta en la ciudad el mensual baja a un precio fijo con su propia oferta de Hotmart (hotmart.json 'tormenta_usd':
+   {activa, link, precio, paises}). Tormenta = aviso oficial o vecinos (hay_temporal) o nuestro pronóstico de granizo >= 2
+   entre 3 h antes y 6 h después de ahora. Devuelve la config o null. */
+function tormenta_usd($slug) {
+    $slug = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)$slug)); if (!$slug) return null;
+    static $memo = []; if (array_key_exists($slug, $memo)) return $memo[$slug];
+    $hm = json_decode(@file_get_contents(dir_privado() . '/hotmart.json') ?: '{}', true) ?: [];
+    $t = $hm['tormenta_usd'] ?? null;
+    if (empty($t['activa']) || empty($t['link']) || empty($t['precio']) || paddle_activo('us') || count($hm['checkout_usd'] ?? []) !== 3) return $memo[$slug] = null;
+    $pais = ''; foreach ((@json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: []) as $c) if (($c['slug'] ?? '') === $slug) $pais = $c['pais'] ?? '';
+    if (!in_array($pais, (array)($t['paises'] ?? ['py', 'uy', 'bo']), true)) return $memo[$slug] = null;
+    if (hay_temporal($slug, precios_cfg())) return $memo[$slug] = $t;
+    require_once __DIR__ . '/pronostico.php';
+    $p = function_exists('pronostico_datos') ? pronostico_datos() : null; $g = (string)($p['ciudades'][$slug]['g'] ?? '');
+    foreach (($p['pasos'] ?? []) as $i => $ts) if ($ts >= time() - 3 * 3600 && $ts <= time() + 6 * 3600 && (int)($g[$i] ?? 0) >= 2 && ($g[$i] ?? '-') !== '-') return $memo[$slug] = $t;
+    return $memo[$slug] = null;
+}
 /* Precios para una ciudad (slug). Devuelve lo que se muestra y lo que se cobra, por país y plan. */
 /* Oferta por mail (Deik, 9/12/2026): el anual de Argentina a un precio especial para quien tenga el código de su mail,
    aunque no haya temporal. datos_privados/oferta_mail.json: {activa, precio, hasta (ts), clave}. El código es una firma
@@ -143,6 +161,14 @@ function precios_para($slug = '', $of = '') {
             $out['us'][$p] = ['precio' => $pr, 'desc' => $pr < $u['max'] ? (int)round((1 - $pr / $u['max']) * 100) : 0, 'fprecio' => fmt_precio('us', $pr), 'fmes' => $p === 'anual' ? fmt_precio('us', floor($pr / 12 * 100) / 100) : null] + $u; }
         $out['por_pais']['us']['relampago'] = false;
         if (($out['por_pais']['us']['campana']['id'] ?? '') === 'relampago') $out['por_pais']['us']['campana'] = null;
+        $tu = tormenta_usd($slug);
+        if ($tu && isset($out['us']['mensal']) && (float)$tu['precio'] < $out['us']['mensal']['precio']) {   // precio de tormenta: solo el mensual
+            $u = $out['us']['mensal']; $pr = (float)$tu['precio'];
+            $out['us']['mensal'] = ['precio' => $pr, 'desc' => (int)round((1 - $pr / $u['max']) * 100), 'fprecio' => fmt_precio('us', $pr), 'tormenta' => true, 'fantes' => $u['fprecio']] + $u;
+            $out['por_pais']['us']['relampago'] = true;
+            $out['por_pais']['us']['campana'] = ['id' => 'tormenta', 'es' => 'Precio de tormenta: Premium mensual a ' . fmt_precio('us', $pr) . ' mientras dure la alerta', 'pt' => 'Preço de tempestade: Premium mensal por ' . fmt_precio('us', $pr) . ' enquanto durar o alerta', 'hasta' => null];
+            $out['tormenta_usd'] = ['precio' => $pr, 'fprecio' => fmt_precio('us', $pr)];
+        }
     }
     $o = $of ? oferta_vigente($of) : null; $a = $out['ar']['anual'] ?? null;
     if ($o && $a && $o['precio'] < $a['precio']) {   // oferta del mail: solo el anual de Argentina
