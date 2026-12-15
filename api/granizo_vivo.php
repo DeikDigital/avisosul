@@ -13,9 +13,14 @@
           - agente_whatsapp.py los manda por WhatsApp a Premium (plantilla de siempre), una vez por episodio.
         Los dos respetan las alarmas y el silencio de cada uno, igual que con los avisos oficiales. El texto dice que no es oficial.
      3. Correo a las cuentas cuya ciudad es esa (salvo Premium con WhatsApp activo, a quien ya le llegó por ahí, y quien se dio
-        de baja de los mails). Una vez por episodio y persona, como mucho 2 por día. Primero las rojas. Usa el cupo de Brevo
-        sin comerse la reserva para códigos (mail_masivo_ok) y tiene tope diario propio.
-   Configuración (opcional): datos_privados/granizo_vivo.json {"activo":true,"push":true,"whatsapp":true,"mail":true,"mail_tope_dia":100}.
+        de baja de los mails). Una vez por episodio y persona, como mucho 2 por día. Primero las rojas.
+        Desde el 15/12/2026 las alertas van ANTES que el marketing: usan mail_alerta_ok (todo el cupo de Brevo salvo lo de los
+        códigos) y, mientras haya alertas en espera, los mails de venta frenan (alertas_cola.json, ver mail_masivo_ok).
+        El tope diario propio no baja de GV_MAIL_TOPE_MIN aunque la configuración diga menos (el 14/12 estaba en 100 y quedaron
+        30 cuentas sin aviso en plena tormenta). El mail cierra con UN botón al Premium anual (el momento de la alerta es
+        cuando más sentido tiene comprarlo).
+     4. Anota en alertas_registro.json cuántos mails salieron por episodio y cuántos quedaron esperando.
+   Configuración (opcional): datos_privados/granizo_vivo.json {"activo":true,"push":true,"whatsapp":true,"mail":true,"mail_tope_dia":250}.
    Todo prendido por defecto. Estado: datos_privados/granizo_vivo_estado.json.
    php api/granizo_vivo.php --prueba   muestra qué detecta y a quién le escribiría, sin escribir ni mandar nada. */
 require_once __DIR__ . '/_comun.php';
@@ -25,12 +30,15 @@ require_once __DIR__ . '/bienvenida.php';   // solo funciones: link de baja, pa�
 
 const GV_RESTO = 90 * 60;   // el episodio sigue vigente 90 min después de la última detección
 const GV_KM = 20;           // radio del contorno alrededor de la ciudad
-const GV_MAIL_CORRIDA = 25; // correos por vuelta (cada envío tarda ~1 s; el paso tiene 90 s)
+const GV_MAIL_CORRIDA = 40; // correos por vuelta (cada envío tarda ~1 s; el paso tiene 120 s en agentes.sh)
+const GV_MAIL_TOPE_MIN = 250; // el tope diario de mails de granizo no baja de esto (alertas antes que marketing, 15/12/2026)
 const GV_MAIL_PERSONA = 2;  // correos de granizo por persona por día
 
 function gv_cfg() {
     $f = dir_privado() . '/granizo_vivo.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
-    return $c + ['activo' => true, 'push' => true, 'whatsapp' => true, 'mail' => true, 'mail_tope_dia' => 100];
+    $c = $c + ['activo' => true, 'push' => true, 'whatsapp' => true, 'mail' => true, 'mail_tope_dia' => GV_MAIL_TOPE_MIN];
+    $c['mail_tope_dia'] = max(GV_MAIL_TOPE_MIN, (int)$c['mail_tope_dia']);
+    return $c;
 }
 function gv_dir_datos() { $r = dirname(__DIR__); return getenv('AVISOSUL_VIVO') ? getenv('AVISOSUL_VIVO') . '/datos' : (is_dir("$r/vivo/datos") ? "$r/vivo/datos" : "$r/datos"); }
 function gv_ciudades() {
@@ -107,24 +115,27 @@ function gv_avisos_de($slug) {
 function gv_correo($em, $pais, $a, $c) {
     $es = $pais !== 'br'; $marca = $es ? 'Alerta Sur' : 'Aviso Sul'; $n = $c['nombre']; $link = 'https://avisosul.com/' . $a['slug'] . '/';
     $rojo = $a['nivel'] === 'rojo'; $encima = $a['tipo'] === 'encima';
+    $pm = 'https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=granizo_vivo&utm_content=' . $a['slug'] . '#premium';
+    $bt = $es ? 'Quiero Premium anual' : 'Quero o Premium anual';
     $as = ($rojo ? '🔴 ' : '🟠 ') . ($es ? ($encima ? "Granizo ahora sobre $n" : "Se acerca una tormenta con granizo a $n")
                                           : ($encima ? "Granizo agora sobre $n" : "Uma tempestade com granizo está chegando a $n"));
     $tx = $es
         ? "Hola,\n\nEl satélite está viendo " . ($encima ? "una tormenta con granizo sobre $n ahora." : "una tormenta con granizo que va hacia $n.") . "\n\n"
           . "• Guardá el auto bajo techo si podés.\n• Alejate de las ventanas y no salgas mientras pase.\n• Entrá plantas y objetos sueltos.\n\n"
           . "Mirá el radar en vivo: $link\n\nEs una detección del satélite (GOES-19), no un aviso oficial del servicio meteorológico.\n\n"
-          . "Con Premium te avisamos por WhatsApp, también para otros lugares y cuando la tormenta está a pocos kilómetros: https://avisosul.com/app/#premium\n\n"
+          . "Con Premium anual te avisamos por WhatsApp en la próxima, aunque no abras la app, también para tu familia y cuando la tormenta está a pocos kilómetros.\n$bt: $pm\n\n"
           . "Servicio independiente y no oficial: no reemplaza a Defensa Civil. Emergencias: 911.\n\n—\n$marca · avisosul.com\nTe escribimos porque tenés una cuenta con $n como ciudad. Para no recibir más mails: " . bv_link_baja($em)
         : "Olá,\n\nO satélite está vendo " . ($encima ? "uma tempestade com granizo sobre $n agora." : "uma tempestade com granizo indo para $n.") . "\n\n"
           . "• Guarde o carro na garagem se puder.\n• Fique longe das janelas e não saia enquanto passa.\n• Recolha plantas e objetos soltos.\n\n"
           . "Veja o radar ao vivo: $link\n\nÉ uma detecção do satélite (GOES-19), não um aviso oficial.\n\n"
-          . "Com o Premium avisamos pelo WhatsApp, também em outros lugares e quando a tempestade está a poucos quilômetros: https://avisosul.com/app/#premium\n\n"
+          . "Com o Premium anual avisamos pelo WhatsApp na próxima, mesmo sem abrir o app, também para a sua família e quando a tempestade está a poucos quilômetros.\n$bt: $pm\n\n"
           . "Serviço independente e não oficial: não substitui a Defesa Civil (199) nem os Bombeiros (193).\n\n—\n$marca · avisosul.com\nVocê recebe este e-mail porque tem uma conta com $n como cidade. Para não receber mais e-mails: " . bv_link_baja($em);
-    return [$as, $tx, $marca];
+    return [$as, $tx, $marca, $bt];
 }
+function gv_cola($n) { @file_put_contents(dir_privado() . '/alertas_cola.json', json_encode(['n' => (int)$n, 't' => time()])); }
 function gv_mails($av, $prueba, $ahora) {
-    $cfg = gv_cfg(); if (empty($cfg['mail']) || !$av) return 'mail apagado o sin granizo';
-    if (!$prueba && !mail_masivo_ok()) return 'mail: sin cupo libre (queda la reserva para códigos)';
+    $cfg = gv_cfg(); if (empty($cfg['mail']) || !$av) { if (!$prueba) gv_cola(0); return 'mail apagado o sin granizo'; }
+    if (!$prueba && !mail_alerta_ok()) { gv_cola(0); return 'mail: sin cupo de Brevo (solo queda la reserva para códigos)'; }
     $C = gv_ciudades(); $P = dir_privado(); $leer = fn($n) => json_decode(@file_get_contents("$P/$n") ?: '{}', true) ?: [];
     $prem = $leer('premium.json'); $bv = $leer('bienvenida.json'); $wa = [];
     foreach ($leer('whatsapp_inscritos.json') as $x) if (($x['estado'] ?? '') === 'ativo' && !empty($x['email'])) $wa[strtolower($x['email'])] = 1;
@@ -134,23 +145,28 @@ function gv_mails($av, $prueba, $ahora) {
     foreach ($leer('cuentas_nv.json') as $x) { $em = strtolower((string)($x['email'] ?? '')); if ($em && !isset($ctas[$em])) $ctas[$em] = (array)($x['ajustes'] ?? []); }
     $est = $leer('granizo_vivo_estado.json'); $hoy = gmdate('Y-m-d', $ahora - 3 * 3600);
     $usados = (($est['mdia'] ?? '') === $hoy) ? (int)($est['mn'] ?? 0) : 0; $tope = max(0, (int)$cfg['mail_tope_dia']);
-    $cola = [];
+    $cola = []; $ncta = [];
     foreach ($ctas as $em => $aj) {
         if (!filter_var($em, FILTER_VALIDATE_EMAIL) || !empty($bv['cuentas'][$em]['baja'])) continue;
         $s = bv_valor($aj['c'] ?? ''); if (!isset($por[$s])) continue;
+        $ncta[$s] = ($ncta[$s] ?? 0) + 1;
         if ((int)($prem[$em]['hasta'] ?? 0) > $ahora && !empty($wa[$em])) continue;   // Premium con WhatsApp: ya le llegó por ahí
         $p = $est['m'][$em] ?? []; if (($p['dia'] ?? '') === $hoy && (int)($p['n'] ?? 0) >= GV_MAIL_PERSONA) continue;
         foreach ($por[$s] as $a) if (empty($p['ids'][$a['id']])) { $cola[] = [$a['nivel'] === 'rojo' ? 3 : 2, $em, $a, bv_pais($aj)]; break; }
     }
     usort($cola, fn($x, $y) => $y[0] <=> $x[0]);
     $ok = 0; $mal = 0; $salen = array_slice($cola, 0, max(0, min(GV_MAIL_CORRIDA, $tope - $usados)));
+    if (!$prueba) gv_cola($usados < $tope ? count($cola) : 0);   // los mails de venta esperan mientras haya alertas por salir
+    $reg = []; foreach ($av as $a) $reg[$a['id']] = ['slug' => $a['slug'], 'titulo' => $a['titulo_es'], 'nivel' => $a['nivel'], 'mail' => 0, 'mail_espera' => 0, 'cuentas' => 0];
+    foreach ($cola as [, , $a]) $reg[$a['id']]['mail_espera']++;
+    foreach ($reg as $id => $x) $reg[$id]['cuentas'] = $ncta[$x['slug']] ?? 0;
     foreach ($salen as [$niv, $em, $a, $pais]) {
-        [$as, $tx, $marca] = gv_correo($em, $pais, $a, $C[$a['slug']]);
+        [$as, $tx, $marca, $bt] = gv_correo($em, $pais, $a, $C[$a['slug']]);
         if ($prueba) { echo "prueba mail → " . substr($em, 0, 3) . "…: $as\n"; $ok++; continue; }
-        if (!mail_masivo_ok()) break;
-        [$t2, $ht] = ms_preparar($tx, 'granizo_vivo', $em);
+        if (!mail_alerta_ok()) break;
+        [$t2, $ht] = ms_preparar($tx, 'granizo_vivo', $em); $ht = ms_boton($ht, $bt);
         $r = (bool)enviar_mail($em, $as, $t2, $marca, $ht);
-        if ($r) ms_enviado('granizo_vivo');
+        if ($r) { ms_enviado('granizo_vivo'); $reg[$a['id']]['mail']++; $reg[$a['id']]['mail_espera']--; }
         con_archivo('granizo_vivo_estado.json', function ($d) use ($em, $a, $hoy, $r) {
             if (($d['mdia'] ?? '') !== $hoy) { $d['mdia'] = $hoy; $d['mn'] = 0; }
             $p = $d['m'][$em] ?? []; if (($p['dia'] ?? '') !== $hoy) $p = ['dia' => $hoy, 'n' => 0, 'ids' => []];
@@ -160,6 +176,7 @@ function gv_mails($av, $prueba, $ahora) {
         $r ? $ok++ : $mal++;
         if ($mal >= 3 && !$ok) break;
     }
+    if (!$prueba) { alertas_registrar($reg); gv_cola(($usados + $ok < $tope) ? max(0, count($cola) - $ok) : 0); }
     return "mail: $ok enviados, $mal fallidos, " . max(0, count($cola) - $ok - $mal) . ' en espera';
 }
 
