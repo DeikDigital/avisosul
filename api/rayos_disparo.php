@@ -36,8 +36,8 @@ function rd_disparar($tok) {
     return [$ok, $c];
 }
 /* Las tareas programadas de GitHub casi nunca arrancan a horario (el pronóstico "cada hora" corría 2 veces por día):
-   el servidor también lanza el pronóstico cada hora y la agenda cada 12 h. Devuelve texto para el registro. */
-const RD_OTRAS = ['pronostico.yml' => 3300, 'agenda.yml' => 41400];   // segundos mínimos entre lanzamientos (55 min y 11,5 h)
+   el servidor también lanza el pronóstico cada hora, la agenda cada 12 h y los avisos del SAWS cada 10 min. Devuelve texto para el registro. */
+const RD_OTRAS = ['pronostico.yml' => 3300, 'agenda.yml' => 41400, 'saws.yml' => 540];   // segundos mínimos entre lanzamientos (55 min, 11,5 h y 9 min: avisos SAWS de Sudáfrica)
 function rd_otras($tok) {
     $est = rd_leer('rayos_disparo.json'); $o = $est['otras'] ?? []; $txt = [];
     foreach (RD_OTRAS as $wf => $cada) {
