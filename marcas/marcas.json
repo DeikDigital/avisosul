@@ -1,0 +1,4 @@
+{
+  "_leeme": "Marcas de clientes empresa (asociaciones, aseguradoras, cooperativas). Clave = slug del link: avisosul.com/vista/?marca=<slug>. Campos: nome, cor (hex), logo (ruta), site, whats (link wa.me), lang (pt/es/en). 'demo' es una marca ficticia para mostrar el producto.",
+  "demo": {"nome": "Associação Exemplo", "cor": "#0b6e4f", "logo": "/marcas/demo.svg", "site": "", "whats": "", "lang": "pt"}
+}
