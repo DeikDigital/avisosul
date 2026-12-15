@@ -194,6 +194,35 @@ def granizo_vivo():
     return [a for a in j.get("avisos", []) if a.get("poligonos") and datetime.fromisoformat(a["hasta"]).timestamp() > time.time()]
 
 
+def registrar(sumas):
+    """Suma los WhatsApp que salieron por episodio en datos_privados/alertas_registro.json (mismo archivo y bloqueo que
+    alertas_registrar() en api/_comun.php; 15/12/2026: "no queda registro de cuantos salieron")."""
+    if not sumas or PRUEBA:
+        return
+    f = os.path.join(PRIV, "alertas_registro.json")
+    try:
+        with open(f, "a+") as h:
+            fcntl.flock(h, fcntl.LOCK_EX)
+            h.seek(0); txt = h.read()
+            try:
+                d = json.loads(txt) if txt.strip() else {}
+            except Exception:
+                d = {}
+            if not isinstance(d, dict):
+                d = {}
+            ahora = int(time.time())
+            for k, x in sumas.items():
+                e = d.get(k) or {"slug": x.get("slug", ""), "titulo": x.get("titulo", ""), "nivel": x.get("nivel", ""), "desde": ahora, "push": 0, "mail": 0, "wa": 0}
+                e["wa"] = int(e.get("wa", 0)) + int(x.get("wa", 0))
+                e["wa_candidatos"] = max(int(e.get("wa_candidatos", 0)), int(x.get("wa_candidatos", 0)))
+                e["ult"] = ahora
+                d[k] = e
+            h.seek(0); h.truncate(); h.write(json.dumps(d, ensure_ascii=False))
+            fcntl.flock(h, fcntl.LOCK_UN)
+    except Exception as e:
+        print("whatsapp: no pude anotar el registro", type(e).__name__)
+
+
 def main():
     cfg_f = os.path.join(PRIV, "whatsapp.json")
     cfg = json.load(open(cfg_f)) if os.path.exists(cfg_f) else {}
@@ -208,6 +237,8 @@ def main():
     if not os.path.exists(ins_f):
         print("whatsapp: sin inscritos"); return
     enviados = 0
+    reg = {}                                                             # por aviso: WhatsApp que salieron y Premium que lo tenian
+    cuenta = {"activos": 0, "premium": 0, "con_aviso": 0}                # por que da 0: diagnostico en la salida de la tarea
     with open(ins_f, "r+") as h:                                         # mismo bloqueo que usa la API en PHP
         fcntl.flock(h, fcntl.LOCK_EX)
         txt = h.read()
@@ -244,9 +275,11 @@ def main():
         for tel, x in ins.items():
             if x.get("estado") != "ativo":
                 continue
+            cuenta["activos"] += 1
             pago = int((prem.get(x.get("email") or "") or {}).get("hasta", 0)) >= ahora_ts
             if not pago and not x.get("promo"):                          # solo Premium vigente (cada mensaje cuesta)
                 continue
+            cuenta["premium"] += 1
             pr = dict(x.get("prefs") or {})
             if not pago:                                                 # Premium gratis (UY/PY/BO): solo alertas naranja y roja
                 pr["nivel"] = max(2, int(pr.get("nivel", 2)))
@@ -270,6 +303,12 @@ def main():
                         cand += [(a, clave) for a in de_ciudad(s)]
                 cand += [(a, clave) for a in avisos if a.get("poligonos") and toca(la, lo, a, km)]
             ids_vivos = {a["id"] for a, _ in cand}
+            if cand:
+                cuenta["con_aviso"] += 1
+            for a, _ in cand:
+                r = reg.setdefault(a["id"], {"slug": a.get("slug") or (a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else ""),
+                                             "titulo": a.get("titulo_es") or a.get("titulo") or "", "nivel": a.get("nivel", ""), "wa": 0, "wa_candidatos": 0})
+                r["wa_candidatos"] += 1
             x["enviados"] = [i for i in x.get("enviados", []) if i in vigentes or i in ids_vivos]   # olvida los vencidos
             for a, clave in cand:
                 if a["id"] in x["enviados"] or enviados >= MAX_POR_CORRIDA:
@@ -304,6 +343,7 @@ def main():
                         except Exception as e:                           # un envio fallido no frena al resto
                             print("whatsapp: error con", tel[-2:], type(e).__name__); continue
                 x["enviados"].append(a["id"]); enviados += 1
+                reg[a["id"]]["wa"] += 1
                 if not rojo:
                     dia["n"] += 1
                     if clave:
@@ -311,7 +351,9 @@ def main():
         if not PRUEBA:
             h.seek(0); h.truncate(); h.write(json.dumps(ins, ensure_ascii=False))
         fcntl.flock(h, fcntl.LOCK_UN)
-    print(f"whatsapp: {enviados} avisos {'simulados' if PRUEBA else 'enviados'}")
+    registrar(reg)
+    print(f"whatsapp: {enviados} avisos {'simulados' if PRUEBA else 'enviados'} · inscriptos activos {cuenta['activos']}, "
+          f"con Premium {cuenta['premium']}, con un aviso en su zona {cuenta['con_aviso']}")
 
 
 if __name__ == "__main__":

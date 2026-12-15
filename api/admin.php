@@ -695,7 +695,7 @@ if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, 
     }
     $uso = leer('brevo_uso.json');
     salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
-        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === gmdate('Y-m') ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
+        'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === brevo_ciclo() ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
 }
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
     require_once __DIR__ . '/asistente.php';
@@ -847,6 +847,15 @@ if ($acao === 'mail_premium') {   // mail "lo nuevo de Premium" a registrados: {
 }
 if ($acao === 'mail_stats') {   // aperturas y clics de los mails masivos con seguimiento (desde el 10/12/2026), por campaña
     salir(['ok' => true, 'campanas' => ms_resumen(), 'nota' => 'Las aperturas cuentan de más (Apple Mail precarga las imágenes) o de menos (Gmail a veces las bloquea); los clics son el dato firme.']);
+}
+if ($acao === 'alertas_registro') {   // cuántos push, mails y WhatsApp salieron por cada alerta (últimos 7 días), más nuevos primero (15/12/2026)
+    $r = leer('alertas_registro.json'); $l = [];
+    foreach ($r as $id => $x) $l[] = ['id' => $id] + $x;
+    usort($l, fn($a, $b) => ($b['desde'] ?? 0) <=> ($a['desde'] ?? 0));
+    $cola = leer('alertas_cola.json'); [$ra, $ram] = mail_reserva_alertas();
+    salir(['ok' => true, 'lista' => array_slice($l, 0, 200), 'mails_en_espera' => (int)($cola['n'] ?? 0),
+           'reserva_alertas_dia' => $ra, 'reserva_alertas_mes' => $ram,
+           'nota' => 'seguidores = suscripciones push que siguen esa ciudad; cuentas = cuentas con esa ciudad; wa_candidatos = Premium con WhatsApp en la zona.']);
 }
 if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Brasil: {enviar:false} cuenta, {enviar:true,max} manda tanda
     require_once __DIR__ . '/mail_7dias.php';

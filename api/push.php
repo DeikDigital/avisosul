@@ -185,7 +185,8 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr) {
+    $reg = [];   // registro por episodio de alerta (alertas_registro.json, 15/12/2026): push que salieron y cuántos siguen la ciudad
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr, &$reg) {
         foreach ($d as $id => &$s) {
             $sl0 = array_slice($s['slugs'] ?? [], 0, 11);
             $en = in_array($s['lang'] ?? '', ['en', 'fr'], true) || ($sl0 && !array_filter($sl0, fn($x) => ($ciud[$x]['lang'] ?? '') !== 'en'));   // Hail Ahead (14/12/2026): avisos en inglés y con la hora de la ciudad
@@ -195,13 +196,16 @@ if (PHP_SAPI === 'cli') {
             $fr = $en && (($s['lang'] ?? '') === 'fr' || (($s['lang'] ?? '') !== 'en' && !array_diff($sl0, FR_CIUDADES)));
             /* todo lo de esta vuelta para esta persona se junta en UNA notificación (pedido de Deik 13/12): cada envío va a la cola,
                se da por bueno y al final sale uno solo; si falla, se deshacen las marcas (env, nimbus, nov) para reintentar en la próxima vuelta */
-            $Q = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
+            $Q = []; $tom = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
             $cola = function (array $m, $ttl = 21600) use (&$Q) { $Q[] = [$m, $ttl]; return 201; };
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
             $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora);   // rayos y noche anterior no son oficiales: se callan en el silencio
             $quiereRayos = !$pf || in_array('raios', $pf['f'] ?? FENS, true);
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
                 $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
+                $rk = $a['id'] ?? ('of:' . $slug . ':' . $k);
+                if (!isset($reg[$rk])) $reg[$rk] = ['slug' => $slug, 'titulo' => $a['titulo_es'] ?? ($a['titulo_pt'] ?? ''), 'nivel' => $a['nivel'] ?? '', 'push' => 0, 'seguidores' => 0];
+                $reg[$rk]['seguidores']++;
                 if (isset($s['env'][$k]) || $n >= 3) continue;
                 if (aviso_pasa($a, $pf, $esPrem, $ahora) !== 'si') { if ($prueba) echo "prueba → $id: filtrado " . ($a['nivel'] ?? '') . ' ' . ($a['titulo_es'] ?? '') . "\n"; continue; }
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $en ? ($a['titulo_en'] ?? ($a['titulo_es'] ?? '')) : ($es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? ''));
@@ -226,7 +230,7 @@ if (PHP_SAPI === 'cli') {
                 $code = $cola($msg);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break 2; }
-                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; $tom[] = $rk; } else $mal++;
             }
             $km = ($esPrem && in_array((int)($s['rkm'] ?? 0), RAYO_KMS, true)) ? (int)$s['rkm'] : RAYO_KM;
             if (empty($s['_borrar']) && !$calla && $quiereRayos) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
@@ -342,7 +346,7 @@ if (PHP_SAPI === 'cli') {
                     foreach ($antes as $kk => $vv) { if ($vv === null) unset($s[$kk]); else $s[$kk] = $vv; }
                     $env = $envAntes; $mal++;
                     if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; $mal--; }
-                } else $env = $envAntes + 1;
+                } else { $env = $envAntes + 1; foreach ($tom as $rk) $reg[$rk]['push']++; }
             }
             foreach (($s['env'] ?? []) as $k => $t) if ($t < $ahora - 5 * 86400) unset($s['env'][$k]);
         }
@@ -350,7 +354,9 @@ if (PHP_SAPI === 'cli') {
         foreach ($d as $id => $s) if (!empty($s['_borrar']) || ($s['t'] ?? 0) < $ahora - 120 * 86400) unset($d[$id]);
         return [$d, true];
     });
-    echo "push: $env enviados, $mal con error, $borr suscripciones vencidas\n";
+    if (!$prueba) alertas_registrar(array_filter($reg, fn($x, $k) => $x['push'] > 0 || strpos((string)$k, 'gv:') === 0, ARRAY_FILTER_USE_BOTH));
+    $rs = array_filter($reg, fn($x) => $x['push'] > 0);
+    echo "push: $env enviados, $mal con error, $borr suscripciones vencidas" . ($rs ? ' · alertas: ' . implode(', ', array_map(fn($x) => $x['slug'] . ' ' . $x['push'] . '/' . $x['seguidores'], $rs)) : '') . "\n";
     exit(0);
 }
 
