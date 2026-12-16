@@ -15,7 +15,7 @@ DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 15.0
 CIU = {c["slug"]: c for c in json.load(open("ciudades.json", encoding="utf-8"))}
 c = CIU[V]
 R = json.load(open("rayos.json", encoding="utf-8"))
-info = R["ciudades"].get(V, {})
+info = (R["ciudades"] or {}).get(V, {})
 try:
     REP = json.load(open(f"rep_{V}.json", encoding="utf-8")).get("reportes", [])
 except Exception:

@@ -59,7 +59,7 @@ except Exception:
 cand = []
 for c in json.load(open("ciudades.json", encoding="utf-8")):
     if c["pais"] not in PAISES or c["slug"] in ya: continue
-    i = R["ciudades"].get(c["slug"])
+    i = (R["ciudades"] or {}).get(c["slug"])
     if not i: continue
     tz = c.get("tz") or TZ_UF.get(c.get("uf", "")) or TZ[c["pais"]]
     h = datetime.fromtimestamp(ahora, ZoneInfo(tz)).hour
