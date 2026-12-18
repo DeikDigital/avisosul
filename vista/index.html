@@ -1015,7 +1015,8 @@ body.full .fresco{display:none}
   $('anual').onclick=()=>premiumHoja('banner');
   function detectarPlan(){if(PA){ponerPlan(PA.prem()?'premium':'gratis');setInterval(()=>{const p=PA.prem()?'premium':'gratis';if(p!==PLAN)ponerPlan(p);else if(p!=='premium')anual()},4000);return Promise.resolve()}
     const h=+LS('avisosul-planHasta')||0;if(LS('avisosul-plan')==='premium'&&(!h||h>Date.now())){ponerPlan('premium');return Promise.resolve()}   // lo que ya sabe la app (también Premium por código)
-    const t=LS('avisosul-cuenta');if(!t){ponerPlan('gratis');return Promise.resolve()}
+    const t=LS('avisosul-cuenta');if(!t){ponerPlan('gratis');   // el navegador borró la cuenta guardada: se vuelve a entrar con la cookie del servidor (18/12/2026)
+      return fetch('/api/cuenta.php?sesion=1',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!j.token||LS('avisosul-cuenta'))return;LS('avisosul-cuenta',j.token);LS('avisosul-cuentaEmail',j.email);LS('avisosul-cuentaUlt',j.email);LS('avisosul-cuentaNv',j.nv?'1':'');medir('sesion_recuperada');return fetch('/api/cuenta.php?token='+encodeURIComponent(j.token)).then(r=>r.json()).then(k=>ponerPlan(k&&k.premium&&k.premium.hasta*1000>Date.now()?'premium':'gratis'))}).catch(()=>{})}
     return fetch('/api/cuenta.php?token='+encodeURIComponent(t)).then(r=>r.json()).then(j=>ponerPlan(j&&j.premium&&j.premium.hasta*1000>Date.now()?'premium':'gratis')).catch(()=>ponerPlan('gratis'))}
 
   /* ---- hoja: Premium y avisos por WhatsApp ---- */
