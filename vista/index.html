@@ -295,9 +295,9 @@ body.full .fresco{display:none}
 .gzN{min-width:96px;font-size:27px;font-weight:800;line-height:1;letter-spacing:-.01em}
 .gzC{flex:1;min-width:0}
 .gzB{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.gzB i{height:6px;border-radius:3px;background:rgba(233,241,248,.13)}
-.gzL{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;font-size:10.5px;color:var(--mut)}.gzL span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gzL span.on{color:var(--hielo);font-weight:700}
+.gzL{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;font-size:10px;letter-spacing:-.15px;color:var(--mut)}.gzL span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gzL span.on{color:var(--hielo);font-weight:700}
 .gzFam[hidden]{display:none!important}.gzFam{margin:7px 0 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(111,227,193,.45);background:rgba(37,211,102,.14);color:var(--hielo);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.gzX{margin:5px 0 0;font-size:12px;color:var(--bruma);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* granizo y lluvia en el mismo recuadro, uno encima del otro: alternan cada 5 s sin mover el resto */
+.gzX{margin:5px 0 0;font-size:12px;line-height:1.35;color:var(--bruma);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}/* granizo y lluvia en el mismo recuadro, uno encima del otro: alternan cada 5 s sin mover el resto */
 .gzS{display:grid}.gzS>.gzP{grid-area:1/1;min-width:0;transition:opacity .5s ease,visibility .5s}
 .gzh{cursor:pointer}.gzh.ll .gzG,.gzh:not(.ll) .gzLl{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){.gzS>.gzP{transition:none}}
@@ -652,6 +652,8 @@ body.full .fresco{display:none}
     const ag=avisos().filter(a=>/granizo/i.test((a.titulo_es||'')+(a.titulo_pt||'')));const o={amarillo:1,naranja:2,rojo:3};ag.forEach(a=>{const v=o[a.nivel]||1;if(v>ahora){ahora=v;por='aviso'}});
     const n=Math.max(ahora,luego);
     return{n:n,hr:luego>=1?hr:(ahora>=1?PR&&PR.pasos[i]:hr),por:por,ag:ag[0]||null,ahora:ahora,luego:luego,vc:vc}}
+  /* el título del aviso suele repetir "Alerta amarilla por…": se saca para que entre completo (Deik 18/12) */
+  const sinNivel=t=>{const x=String(t||'').replace(/^(alerta|aviso|warning)\s+(amarill[ao]|naranja|roj[ao]|amarelo|laranja|vermelh[ao]|yellow|orange|red)\s*(por|de|para|for|of)?\s*/i,'');return x?x.charAt(0).toUpperCase()+x.slice(1):t};
   function gzPinta(){const g=gzNivel(),n=Math.max(0,g.n),col=GZC[n];
     $('gzN').textContent=g.n<0?'–':GZ[n];$('gzN').style.color=g.n<0?'':col;
     $('gzB').innerHTML=[0,1,2,3].map(k=>'<i style="'+(g.n>=0&&k<=n?'background:'+col:'')+'"></i>').join('');
@@ -661,7 +663,7 @@ body.full .fresco{display:none}
     const a=avisos().slice().sort((x,y)=>({rojo:3,naranja:2,amarillo:1}[y.nivel]||0)-({rojo:3,naranja:2,amarillo:1}[x.nivel]||0))[0],org=AVF?String(AVF).split(/[ ,(]/)[0]:(C.pais==='br'?'INMET':C.pais==='ar'?'SMN':''),vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=180);
     let x='';
     if(a){const nv={amarillo:T('amarilla','amarelo','yellow'),naranja:T('naranja','laranja','orange'),rojo:T('roja','vermelho','red')}[a.nivel]||a.nivel,ha=a.hasta?new Date(a.hasta):null;
-      x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+(org?' '+T('del ','do ','from ')+esc(org):'')+'</b>: '+esc(((EN&&a.titulo_en?a.titulo_en:ES?a.titulo_es||a.titulo_pt:a.titulo_pt||a.titulo_es)||'').split(/ [—-] /)[0])+(ha?T(' hasta las ',' até as ',' until ')+p2(ha.getHours())+' h':'')}
+      x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+(org?' '+T('del ','do ','from ')+esc(org):'')+'</b>: '+esc(sinNivel(((EN&&a.titulo_en?a.titulo_en:ES?a.titulo_es||a.titulo_pt:a.titulo_pt||a.titulo_es)||'').split(/ [—-] /)[0]))+(ha?T(' hasta las ',' até as ',' until ')+p2(ha.getHours())+' h':'')}
     else if(g.por==='vecinos'||g.por==='vecino'||g.por==='vivo'){const qu=g.por==='vecinos'?T('granizo confirmado por vecinos','granizo confirmado por vizinhos','hail confirmed by neighbors'):g.por==='vecino'?T('1 vecino reporta granizo (sin confirmar)','1 vizinho relata granizo (sem confirmar)','1 neighbor reports hail (unconfirmed)'):T('granizo en vivo cerca','granizo ao vivo perto','live hail nearby');
       x='🧊 <b>'+T('Ahora: ','Agora: ','Now: ')+qu+'</b>'+(g.luego>=1&&g.hr?' · '+T('Más tarde: ','Depois: ','Later: ')+GZ[g.luego].toLowerCase()+' ~'+hm(g.hr).slice(0,2)+' h':'')}
     else if(vg.length)x='🧊 <b>'+vg.length+(vg.length>1?T(' vecinos reportaron granizo',' vizinhos relataram granizo',' neighbors reported hail'):T(' vecino reportó granizo',' vizinho relatou granizo',' neighbor reported hail'))+'</b> '+T('a ','a ','within ')+DK(Math.min(...vg.map(v=>v.km)));
@@ -708,7 +710,8 @@ body.full .fresco{display:none}
     $('llF').innerHTML=g.n<0?'<i class="v"></i>'+T('Sin pronóstico por ahora','Sem previsão por enquanto','No forecast for now'):'<i style="background:#7cc8ff"></i>'+T('Próximas 24 h','Próximas 24 h','Next 24 h')+(TI&&TI.actualizado?' · '+hace(Date.parse(TI.actualizado)/1000):'');
     let x='';
     if(g.ag){const nv={amarillo:T('amarilla','amarelo','yellow'),naranja:T('naranja','laranja','orange'),rojo:T('roja','vermelho','red')}[g.ag.nivel]||g.ag.nivel;
-      x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+'</b>: '+esc(((EN&&g.ag.titulo_en?g.ag.titulo_en:ES?g.ag.titulo_es||g.ag.titulo_pt:g.ag.titulo_pt||g.ag.titulo_es)||'').split(/ [—-] /)[0])}
+      const org=AVF?String(AVF).split(/[ ,(]/)[0]:(C.pais==='br'?'INMET':C.pais==='ar'?'SMN':'');
+      x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+(org?' '+T('del ','do ','from ')+esc(org):'')+'</b>: '+esc(sinNivel(((EN&&g.ag.titulo_en?g.ag.titulo_en:ES?g.ag.titulo_es||g.ag.titulo_pt:g.ag.titulo_pt||g.ag.titulo_es)||'').split(/ [—-] /)[0]))}
     else if(g.vec&&g.vec.length)x='🌊 <b>'+(g.vec.some(v=>v.tipo==='alagamento')?T('Vecinos reportan calles inundadas','Vizinhos relatam ruas alagadas','Neighbors report flooded streets'):T('Vecinos reportan lluvia','Vizinhos relatam chuva','Neighbors report rain'))+'</b> '+T('a ','a ','within ')+DK(Math.min(...g.vec.map(v=>v.km)));
     else if(g.ya)x='🌧️ <b>'+T('Lloviendo ahora','Chovendo agora','Raining now')+'</b>'+(g.hFin?' · '+T('para cerca de las ','para perto das ','stops around ')+hs(g.hFin):'')+mm;
     else if(g.n>=1&&g.hIni)x='💧 '+T('Desde las ','A partir das ','From ')+hs(g.hIni)+' ('+g.pm+' %)'+mm;
