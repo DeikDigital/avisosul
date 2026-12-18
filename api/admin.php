@@ -845,6 +845,8 @@ if ($acao === 'mail_tarjeta') {   // Hotmart no pudo cobrar (PURCHASE_DELAYED, e
     foreach (leer('premium.json') as $em => $x) {
         $em = strtolower($em); $act = (int)($x['act'] ?? 0);
         if (($x['estado'] ?? '') !== 'atrasada' || $act < $ahora - 5 * 86400) continue;
+        if ((int)($x['hasta'] ?? 0) > $ahora + 20 * 86400) continue;   // ya pagó después del atraso (Hotmart no siempre manda APPROVED; el COMPLETE extiende hasta)
+        if (!empty($e['quien']) && !in_array(substr($em, 0, 3), (array)$e['quien'], true)) continue;   // {quien:['abc']}: solo esos (3 primeras letras)
         if (($reg[$em]['act'] ?? 0) === $act && !empty($reg[$em]['ok'])) continue;   // ya avisado por este atraso
         $dest[$em] = ['plan' => (string)($x['plan'] ?? ''), 'act' => $act];
     }
