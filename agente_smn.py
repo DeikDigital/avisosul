@@ -152,6 +152,46 @@ def leer_alertas(origen=ALERTAS):
     return out
 
 
+COLOR_TXT = (("roj", "rojo"), ("naranja", "naranja"), ("amarill", "amarillo"))
+
+
+def detalle_acp(link, cache):
+    """Nivel, texto y vencimiento de un aviso a muy corto plazo, leídos de su CAP (una sola vez por aviso).
+    [I] 18/12/2026: hasta acá el aviso quedaba sin nivel, contaba como amarillo y el push y el WhatsApp lo filtraban
+        (por defecto salen naranja y rojo). Piedra Libre avisó en Córdoba un "aviso naranja a corto plazo" y nosotros no.
+    Orden: color escrito en el texto > severity del CAP > naranja (el SMN emite estos avisos para tormentas fuertes)."""
+    if link in cache:
+        return cache[link]
+    nivel, texto, hasta = None, "", None
+    try:
+        cap = ET.fromstring(leer_feed(link))
+        orden = {"amarillo": 1, "naranja": 2, "rojo": 3}
+        for info in cap.iter(NS + "info"):
+            t = " ".join(info.findtext(NS + k) or "" for k in ("headline", "event", "description"))
+            texto = texto or re.sub(r"\s+", " ", info.findtext(NS + "headline") or info.findtext(NS + "event") or "").strip()
+            n = next((c for k, c in COLOR_TXT if k in norm(t)), None) or NIVEL_CAP.get((info.findtext(NS + "severity") or "").strip())
+            if n and (not nivel or orden[n] > orden[nivel]):
+                nivel = n
+            h = _utc(info.findtext(NS + "expires") or "")
+            if h and (not hasta or h > hasta):
+                hasta = h
+    except Exception as e:
+        print(f"aviso corto plazo: no se pudo leer {link} ({e})")
+        return {"nivel": "naranja", "texto": "", "hasta": None}   # sin guardar: se reintenta en la próxima vuelta
+    cache[link] = {"nivel": nivel or "naranja", "texto": texto, "hasta": hasta.isoformat(timespec="seconds") if hasta else None}
+    return cache[link]
+
+
+def titulo_acp(x, det):
+    """'Aviso naranja a muy corto plazo por tormentas fuertes con granizo' (el color va escrito para la gente y para los filtros)."""
+    base = det.get("texto") or x["titulo"]
+    fen = re.sub(r"^.*?\bpor\b\s*", "", base, flags=re.I) if re.search(r"\bpor\b", base, re.I) else base
+    fen = fen.strip(" .").lower()
+    es = f"Aviso {det['nivel']} a muy corto plazo" + (f" por {fen}" if fen else "")
+    pt = f"Aviso {COLOR_PT[det['nivel']]} de curtíssimo prazo do SMN" + (f" ({fen})" if fen else "")
+    return es, pt
+
+
 def alertas_de(alertas, lat, lon, ahora):
     """Alertas vigentes o que empiezan en las proximas 12 h sobre el punto; una por fenomeno (la de mayor nivel)."""
     orden = {"amarillo": 1, "naranja": 2, "rojo": 3}
@@ -211,11 +251,12 @@ def main():
     p.add_argument("modo", choices=["nuevos"], nargs="?", default="nuevos")
     p.add_argument("--feed", default=FEED)
     p.add_argument("--ahora", help="AAAA-MM-DD HH:MM, para pruebas")
+    p.add_argument("--alertas", default=ALERTAS, help="feed de alertas (archivo local para pruebas)")
     a = p.parse_args()
     ahora = dt.datetime.strptime(a.ahora, "%Y-%m-%d %H:%M").replace(tzinfo=ART) if a.ahora else dt.datetime.now(ART)
     global ZONAS, NOMBRE
     todos = parsear(leer_feed(a.feed))
-    generales = leer_alertas()
+    generales = leer_alertas(a.alertas)
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
     lista = [c for c in json.load(open(ruta, encoding="utf-8")) if c["pais"] == "ar"]
     vistos = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
@@ -225,14 +266,20 @@ def main():
     owner = os.environ.get("TELEGRAM_OWNER")
     hubo = False
     os.makedirs("datos", exist_ok=True)
+    rc = os.path.join(os.path.dirname(os.path.abspath(ESTADO)), "acp_cache.json")
+    cache = json.load(open(rc, encoding="utf-8")) if os.path.exists(rc) else {}
     for c in lista:
         slug, ZONAS, NOMBRE = c["slug"], c["smn"], c["nombre"]
         avisos = de_la_zona(todos)
         vig = [x for x in avisos if dt.timedelta(0) <= ahora - x["emitido"] <= limite]
-        pub = [{
-            "titulo_es": x["titulo"].capitalize(), "titulo_pt": x["titulo"].capitalize(), "nivel": "",
-            "desde": x["emitido"].isoformat(timespec="seconds"), "hasta": (x["emitido"] + limite).isoformat(timespec="seconds"),
-            "url": x["url"], "tipo": "corto_plazo"} for x in vig]
+        pub = []
+        for x in vig:
+            det = detalle_acp(x["url"], cache)
+            tes, tpt = titulo_acp(x, det)
+            pub.append({"titulo_es": tes, "titulo_pt": tpt, "nivel": det["nivel"],
+                        "desde": x["emitido"].isoformat(timespec="seconds"),
+                        "hasta": det.get("hasta") or (x["emitido"] + limite).isoformat(timespec="seconds"),
+                        "url": x["url"], "tipo": "corto_plazo"})
         pub += alertas_de(generales, c["lat"], c["lon"], ahora)
         json.dump({"ciudad": slug, "fuente": "SMN", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                   open(os.path.join("datos", slug + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
@@ -250,6 +297,9 @@ def main():
                 enviar(txt, canal)
         hubo = hubo or bool(nuevos)
     json.dump(vistos, open(ESTADO, "w"))
+    viejo = (ahora - dt.timedelta(days=2)).strftime("%Y_%m_%d")   # el nombre del CAP trae la fecha: se olvidan los de hace 2 días
+    cache = {k: v for k, v in cache.items() if (re.search(r"(\d{4}_\d\d_\d\d)_\d{4}_cap", k) or [None, "9"])[1] >= viejo}
+    json.dump(cache, open(rc, "w", encoding="utf-8"), ensure_ascii=False)
     if not hubo:
         print("Sin mensajes para este modo.")
 
