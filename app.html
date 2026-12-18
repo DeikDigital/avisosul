@@ -2419,6 +2419,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     if(!LS('cuenta')&&WEB){if(!cv){cv=CTA_AB&&Math.random()<.5?'b':'a';LS('ctaVar',cv)}(function md(n){if(window.medir)window.medir('visita_'+cv);else if(n<20)setTimeout(function(){md(n+1)},1000)})(0);
       if(cv==='b'&&CTA_AB){if(!no){window.__ctaAbierta=true;setTimeout(function(){if(LS('cuenta'))return;document.getElementById('ctaNo').hidden=false;o.hidden=false},15000)}}
       else{o.hidden=false;window.__ctaAbierta=true}}
+    /* 18/12/2026: si el navegador borró la cuenta guardada (Instagram/Facebook, Safari, limpieza al cerrar), se vuelve a entrar sola con la cookie del servidor */
+    if(!LS('cuenta')&&WEB)fetch('/api/cuenta.php?sesion=1',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.token||LS('cuenta'))return;LS('cuentaUlt',j.email);ctaEntrar(j.token,j.email,!!j.nv);cerrar(true);ctaPintar();window.medir&&window.medir('sesion_recuperada')}).catch(function(){});
     if(LS('cuenta')){setInterval(ctaSubir,120000);document.addEventListener('visibilitychange',function(){if(document.hidden)ctaSubir()})}
     ctaPintar()});
   safe(function(){var o=document.getElementById('onb');if(!o||(LS('onb')&&!/[?&]onb=1\b/.test(location.search)))return;if(window.__ctaAbierta){window.__ctaCerrada=function(){o.hidden=false}}else o.hidden=false;

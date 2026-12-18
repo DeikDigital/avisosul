@@ -58,10 +58,29 @@ function nv_de($tok) {
     return con_archivo('cuentas_nv.json', function ($d) use ($h) { $x = $d[$h] ?? null; if ($x) { $d[$h]['visto'] = time(); } return [$d, $x]; });
 }
 
+/* Copia de la sesión en una cookie del servidor (18/12/2026): algunos navegadores borran el localStorage al cerrarse
+   (navegador de Instagram/Facebook, Safari tras unos días, limpieza al salir). La cookie la pone el servidor, solo viaja a /api/
+   y la app la usa para volver a entrar sola (GET ?sesion=1) si al abrir no encuentra la cuenta guardada. */
+function ses_cookie($tok) {
+    $o = ['expires' => $tok ? time() + 400 * 86400 : time() - 3600, 'path' => '/api/', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Lax'];
+    if (!headers_sent()) setcookie('avs', $tok ?: '', $o);
+}
+function entro($r) { if (!empty($r['token'])) ses_cookie($r['token']); salir($r); }
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (isset($_GET['cfg'])) { $gf = dir_privado() . '/google.json'; $gc = file_exists($gf) ? json_decode(file_get_contents($gf), true) : []; salir(['ok' => true, 'google' => cfg_google(), 'maps' => $gc['maps_key'] ?? null, 'hotmart' => hm_links($_GET['c'] ?? ''), 'hotmart_usd' => (function () { $f = dir_privado() . '/hotmart.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; if (count($c['checkout_usd'] ?? []) !== 3) return null; $o = $c['checkout_usd']; $tu = tormenta_usd($_GET['c'] ?? ''); if ($tu) $o['mensal'] = $tu['link']; return $o; })(), 'hotmart_usd_en' => (function () { $f = dir_privado() . '/hotmart.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; return count($c['checkout_usd_en'] ?? []) === 3 ? $c['checkout_usd_en'] : null; })(), 'hotmart_directo' => (function () { if (!checkout_br()) return null; $f = dir_privado() . '/hotmart.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; if (empty($c['prueba_dias'])) return null; $o = []; foreach (['mensal', 'anual'] as $k) if (!empty($c['checkout'][$k])) $o[$k] = $c['checkout'][$k]; return $o ?: null; })(), 'prueba_br' => (function () { $f = dir_privado() . '/hotmart.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; return (int)($c['prueba_dias'] ?? 0); })(), 'mp' => mp_ok(), 'prueba_ar' => (function () { $f = dir_privado() . '/mercadopago.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; return max(0, min(30, (int)($c['prueba_dias'] ?? 0))); })(), 'mp_cuotas' => (function () { $f = dir_privado() . '/mercadopago.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; return (int)($c['cuotas_sin_interes'] ?? 0); })(), 'paddle' => array_values(array_filter(['br', 'us'], 'paddle_activo'))]); }
+    if (isset($_GET['sesion'])) {   // volver a entrar con la cookie cuando el navegador borró el localStorage
+        $t = preg_replace('/[^a-f0-9]/', '', (string)($_COOKIE['avs'] ?? ''));
+        if (strlen($t) !== 48) salir(['ok' => false]);
+        $c = cuenta_de($t); if ($c) entro(['ok' => true, 'token' => $t, 'email' => $c[0]]);
+        $n = nv_de($t); if ($n && !empty($n['email'])) entro(['ok' => true, 'token' => $t, 'email' => $n['email'], 'nv' => true]);
+        ses_cookie(''); salir(['ok' => false]);
+    }
+    $tk = (string)($_GET['token'] ?? '');
+    if ($tk !== '' && ($_COOKIE['avs'] ?? '') !== $tk && preg_match('/^[a-f0-9]{48}$/', $tk)) { $ck = true; } else $ck = false;
     $c = cuenta_de($_GET['token'] ?? '');
-    if (!$c) { $n = nv_de($_GET['token'] ?? ''); if ($n) salir(['ok' => true, 'email' => $n['email'], 'ajustes' => $n['ajustes'] ?? (object)[], 'premium' => nv_premium($_GET['token'] ?? '', $n), 'nv' => true]); }
+    if ($c && $ck) ses_cookie($tk);
+    if (!$c) { $n = nv_de($_GET['token'] ?? ''); if ($n && $ck) ses_cookie($tk); if ($n) salir(['ok' => true, 'email' => $n['email'], 'ajustes' => $n['ajustes'] ?? (object)[], 'premium' => nv_premium($_GET['token'] ?? '', $n), 'nv' => true]); }
     if (!$c) salir(['ok' => false, 'error' => 'sesion'], 401);
     salir(['ok' => true, 'email' => $c[0], 'ajustes' => $c[1]['ajustes'] ?? (object)[], 'premium' => premium_de($c[0])]);
 }
@@ -109,7 +128,7 @@ if ($acao === 'email') {
         return [$d, true];
     });
     if (!$ok) salir(['ok' => false, 'error' => 'limite'], 429);
-    salir(['ok' => true, 'token' => $tok, 'email' => $em, 'nv' => true]);
+    entro(['ok' => true, 'token' => $tok, 'email' => $em, 'nv' => true]);
 }
 if ($acao === 'verificar') {
     $em = email_ok($e['email'] ?? ''); $cod = preg_replace('/\D/', '', (string)($e['codigo'] ?? ''));
@@ -119,7 +138,7 @@ if ($acao === 'verificar') {
         $vis = visitante();
         $bloq = con_archivo('revisor_fallos.json', function ($d) use ($vis) { $d = array_filter($d, fn($t) => max((array)$t) > time() - 3600); return [$d, count((array)($d[$vis] ?? [])) >= 8]; });
         if ($bloq) salir(['ok' => false, 'error' => 'limite'], 429);
-        if (!hash_equals((string)$rv['codigo'], $cod)) { con_archivo('revisor_fallos.json', function ($d) use ($vis) { $d[$vis][] = time(); return [$d, true]; }); salir(['ok' => false, 'error' => 'codigo']); } salir(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em)]); }
+        if (!hash_equals((string)$rv['codigo'], $cod)) { con_archivo('revisor_fallos.json', function ($d) use ($vis) { $d[$vis][] = time(); return [$d, true]; }); salir(['ok' => false, 'error' => 'codigo']); } entro(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em)]); }
     $ok = con_archivo('cuentas_codigos.json', function ($d) use ($em, $cod) {
         $x = $d[$em] ?? null;
         if (!$x || $x['t'] < time() - 900 || $x['i'] >= 5) return [$d, false];
@@ -127,7 +146,7 @@ if ($acao === 'verificar') {
         unset($d[$em]); return [$d, true];
     });
     if (!$ok) salir(['ok' => false, 'error' => 'codigo']);
-    salir(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em)]);
+    entro(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em)]);
 }
 if ($acao === 'google') {
     $cid = cfg_google(); if (!$cid) salir(['ok' => false, 'error' => 'sin_google'], 400);
@@ -138,7 +157,7 @@ if ($acao === 'google') {
     if (!$j || ($j['aud'] ?? '') !== $cid || ($j['email_verified'] ?? '') !== 'true' || !in_array($j['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'])) salir(['ok' => false, 'error' => 'google'], 401);
     $em = email_ok($j['email'] ?? ''); if (!$em) salir(['ok' => false, 'error' => 'google'], 401);
     $nom = mb_substr(trim(preg_replace('/[^\p{L}\p{M} \'.-]/u', '', (string)($j['name'] ?? ''))), 0, 80);
-    salir(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em), 'nombre' => $nom]);
+    entro(['ok' => true, 'token' => nueva_sesion($em), 'email' => $em, 'premium' => premium_de($em), 'nombre' => $nom]);
 }
 if ($acao === 'guardar') {
     $aj = $e['ajustes'] ?? null; if (!is_array($aj) || strlen(json_encode($aj)) > 20000) salir(['ok' => false, 'error' => 'ajustes'], 400);
@@ -154,7 +173,7 @@ if ($acao === 'salir') {
     $h = hash('sha256', (string)($e['token'] ?? ''));
     con_archivo('cuentas.json', function ($d) use ($h) { foreach ($d as $em => $c) unset($d[$em]['ses'][$h]); return [$d, true]; });
     con_archivo('cuentas_nv.json', function ($d) use ($h) { unset($d[$h]); return [$d, true]; });
-    salir(['ok' => true]);
+    ses_cookie(''); salir(['ok' => true]);
 }
 if ($acao === 'borrar') {   // borra la cuenta y sus datos. Pide confirmar=BORRAR. Se conserva solo el registro de pagos de Premium (obligación contable).
     if (($e['confirmar'] ?? '') !== 'BORRAR') salir(['ok' => false, 'error' => 'confirmar'], 400);
@@ -165,6 +184,7 @@ if ($acao === 'borrar') {   // borra la cuenta y sus datos. Pide confirmar=BORRA
     });
     $nv = con_archivo('cuentas_nv.json', function ($d) use ($h) { if (!isset($d[$h])) return [$d, false]; unset($d[$h]); return [$d, true]; });
     if (!$em && !$nv) salir(['ok' => false, 'error' => 'sesion'], 401);
+    ses_cookie('');
     if ($em) {
         con_archivo('push.json', function ($d) use ($em) { foreach ($d as $id => $x) if (strtolower((string)($x['email'] ?? '')) === $em) unset($d[$id]); return [$d, true]; });
         con_archivo('whatsapp_inscritos.json', function ($d) use ($em) { foreach ($d as $tel => $x) if (strtolower((string)($x['email'] ?? '')) === $em) unset($d[$tel]); return [$d, true]; });
