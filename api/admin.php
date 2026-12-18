@@ -838,6 +838,38 @@ if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no
     escribir('mail_recuperar.json', $reg);
     salir(['ok' => true, 'resultado' => $out]);
 }
+if ($acao === 'mail_tarjeta') {   // Hotmart no pudo cobrar (PURCHASE_DELAYED, estado 'atrasada' en premium.json, últimos 5 días): mail corto con un botón para actualizar la tarjeta.
+    // {} muestra a quién y el texto; {enviar:true} lo manda (una vez por email y por atraso). Pedido de Deik 18/12/2026 ("dale"), primer caso: prueba anual de Asunción.
+    require_once __DIR__ . '/mail_retener.php';
+    $reg = leer('mail_tarjeta.json'); $ahora = time(); $dest = [];
+    foreach (leer('premium.json') as $em => $x) {
+        $em = strtolower($em); $act = (int)($x['act'] ?? 0);
+        if (($x['estado'] ?? '') !== 'atrasada' || $act < $ahora - 5 * 86400) continue;
+        if (($reg[$em]['act'] ?? 0) === $act && !empty($reg[$em]['ok'])) continue;   // ya avisado por este atraso
+        $dest[$em] = ['plan' => (string)($x['plan'] ?? ''), 'act' => $act];
+    }
+    $texto = function ($em, $d) {
+        $pt = rt_pais($em, rt_ciudades($em)) === 'br'; $url = 'https://consumer.hotmart.com/'; $anual = stripos($d['plan'], 'anual') !== false;
+        if ($pt) { $as = 'Seu Premium do Aviso Sul: não conseguimos cobrar o cartão'; $bt = 'Atualizar cartão na Hotmart';
+            $tx = "Olá,\nSeu teste grátis do Premium terminou e a Hotmart não conseguiu cobrar o plano " . ($anual ? 'anual' : 'mensal') . " no cartão cadastrado. Pode ser limite, saldo, cartão vencido ou bloqueio para compras internacionais.\n\nPara continuar com os alertas no WhatsApp, o Nimbus e os raios perto de você, atualize o cartão na Hotmart (Minhas compras → Assinaturas):\n\n$bt: $url\n\nSe tiver algum problema, responda este e-mail que ajudamos.\n\nEquipe Aviso Sul\n\n—\nAviso Sul · avisosul.com\nPara não receber mais: " . bv_link_baja($em); }
+        else { $as = 'Tu Premium de Alerta Sur: no pudimos cobrar la tarjeta'; $bt = 'Actualizar tarjeta en Hotmart';
+            $tx = "Hola,\nTerminó tu semana gratis de Premium y Hotmart no pudo cobrar el plan " . ($anual ? 'anual' : 'mensual') . " con la tarjeta que cargaste. Puede ser el límite, el saldo, una tarjeta vencida o un bloqueo para compras internacionales.\n\nPara seguir con las alertas por WhatsApp, Nimbus y los rayos cerca tuyo, actualizá la tarjeta en Hotmart (Mis compras → Suscripciones):\n\n$bt: $url\n\nSi tenés algún problema, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nPara no recibir más: " . bv_link_baja($em); }
+        $h = nl2br(htmlspecialchars($tx, ENT_QUOTES, 'UTF-8'));
+        $boton = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0"><tr><td style="border-radius:10px;background:#1f6feb">'
+               . '<a href="' . $url . '" style="display:inline-block;padding:14px 26px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">' . htmlspecialchars($bt, ENT_QUOTES, 'UTF-8') . ' →</a></td></tr></table>';
+        $h = str_replace(htmlspecialchars("$bt: $url", ENT_QUOTES, 'UTF-8') . '<br />', $boton, $h);
+        $h = '<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1b2430">' . $h . '</body></html>';
+        return [$as, $tx, $h, $pt ? 'Aviso Sul' : 'Alerta Sur'];
+    };
+    if (empty($e['enviar'])) salir(['ok' => true, 'n' => count($dest), 'destinos' => array_map(fn($em) => ['quien' => substr($em, 0, 3) . '…', 'plan' => $dest[$em]['plan'], 'asunto' => $texto($em, $dest[$em])[0], 'texto' => $texto($em, $dest[$em])[1]], array_keys($dest))]);
+    $out = [];
+    foreach (array_slice($dest, 0, 10, true) as $em => $d) {
+        [$as, $tx, $h, $nom] = $texto($em, $d); $r = (bool)enviar_mail($em, $as, $tx, $nom, $h);
+        $reg[$em] = ['t' => $ahora, 'act' => $d['act'], 'ok' => $r]; $out[] = substr($em, 0, 3) . '… ' . ($r ? 'ok' : 'fallo');
+    }
+    escribir('mail_tarjeta.json', $reg);
+    salir(['ok' => true, 'resultado' => $out]);
+}
 if ($acao === 'mail_premium') {   // mail "lo nuevo de Premium" a registrados: {} cuenta por idioma; {vista:'br'|'ar'|'py'|'en'} texto; {activar:true|false} prende o apaga el envío por la tarea programada
     require_once __DIR__ . '/mail_premium.php';
     if (isset($e['activar'])) con_archivo('mail_premium.json', function ($d) use ($e) { $d['activa'] = !empty($e['activar']); return [$d, true]; });
