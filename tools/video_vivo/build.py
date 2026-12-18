@@ -86,7 +86,7 @@ n15, kmc = info.get("n15", 0), info.get("km")
 cards = []
 if lang == "es":
     if n15:
-        cards.append(dict(a=f"{n15} rayos en 15 minutos", b=(f"el más cerca, a {kmc} km del centro" if kmc is not None else "a menos de 40 km"), c="#ffd646"))
+        cards.append(dict(a=f"{n15} {"rayo" if n15 == 1 else "rayos"} en 15 minutos", b=(f"el más cerca, a {kmc} km del centro" if kmc is not None else "a menos de 40 km"), c="#ffd646"))
     cards.append(dict(a="Riesgo de granizo", b=f"{NIV[gv].capitalize()} ahora, según rayos y modelos", c=["#3fbf6f", "#f2c230", "#f5781e", "#e0283c"][gv], bar=gv))
     if ll:
         cards.append(dict(a=f"Llega en unos {ll['min']} min" if ll["min"] > 0 else "Está llegando", b=f"Viene desde {DIR[OPU[ll['hacia']]]} a {ll['vel']} km/h", c="#ffffff"))
@@ -101,7 +101,7 @@ if lang == "es":
              fuente="Rayos: satélite NOAA GOES-19 · datos reales", c1="Recibí el aviso gratis", c2="para tu zona, antes de que llegue")
 else:
     if n15:
-        cards.append(dict(a=f"{n15} raios em 15 minutos", b=(f"o mais perto, a {kmc} km do centro" if kmc is not None else "a menos de 40 km"), c="#ffd646"))
+        cards.append(dict(a=f"{n15} {"raio" if n15 == 1 else "raios"} em 15 minutos", b=(f"o mais perto, a {kmc} km do centro" if kmc is not None else "a menos de 40 km"), c="#ffd646"))
     cards.append(dict(a="Risco de granizo", b=f"{NIV[gv].capitalize()} agora, por raios e modelos", c=["#3fbf6f", "#f2c230", "#f5781e", "#e0283c"][gv], bar=gv))
     if ll:
         cards.append(dict(a=f"Chega em uns {ll['min']} min" if ll["min"] > 0 else "Está chegando", b=f"Vem d{DIR[OPU[ll['hacia']]]} a {ll['vel']} km/h", c="#ffffff"))
@@ -133,12 +133,12 @@ open(f"p_{V}.html", "w", encoding="utf-8").write(html)
 # texto del posteo
 if lang == "es":
     cap = (f"⚡ {nombre}, tormenta {'fuerte ' if gv >= 2 else ''}ahora ({hora} h). "
-           + (f"{n15} rayos en 15 minutos" + (f", el más cerca a {kmc} km del centro. " if kmc is not None else ". ") if n15 else "")
+           + (f"{n15} {"rayo" if n15 == 1 else "rayos"} en 15 minutos" + (f", el más cerca a {kmc} km del centro. " if kmc is not None else ". ") if n15 else "")
            + f"Riesgo de granizo {NIV[gv]}.\n\n{marca} te avisa gratis en el celular antes de que llegue la tormenta a tu zona. Registrate en {url}"
            + f"\n\n#{nombre.replace(' ', '')} #granizo #tormenta #alertameteorologica #{marca.replace(' ', '')}")
 else:
     cap = (f"⚡ {nombre}, temporal {'forte ' if gv >= 2 else ''}agora ({hora}). "
-           + (f"{n15} raios em 15 minutos" + (f", o mais perto a {kmc} km do centro. " if kmc is not None else ". ") if n15 else "")
+           + (f"{n15} {"raio" if n15 == 1 else "raios"} em 15 minutos" + (f", o mais perto a {kmc} km do centro. " if kmc is not None else ". ") if n15 else "")
            + f"Risco de granizo {NIV[gv]}.\n\nO {marca} avisa grátis no celular antes do temporal chegar na sua região. Cadastre-se em {url}"
            + f"\n\n#{nombre.replace(' ', '')} #granizo #temporal #alertadechuva #{marca.replace(' ', '')}")
 titulo = (f"{nombre}: tormenta {'fuerte ' if gv >= 2 else ''}en vivo, riesgo de granizo {NIV[gv]}" if lang == "es"
