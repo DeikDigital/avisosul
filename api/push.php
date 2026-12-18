@@ -111,7 +111,10 @@ function aviso_pasa($a, $pf, $esPrem, $ahora) {
     if (!$pf) return 'si';
     $n = nivel_num($a); if ($n < (int)($pf['n'] ?? 2)) return 'no';
     $f = fen_de($a); if ($f && !array_intersect($f, $pf['f'] ?? FENS)) return 'no';
-    if (en_silencio($pf, $ahora) && ($n < 3 || ($esPrem && !empty($pf['rj'])))) return 'luego';
+    /* inminente (18/12/2026): aviso a muy corto plazo del SMN o granizo en vivo del satélite = la tormenta está encima o llega
+       en menos de 2 h. Pasa el silencio de noche (como Piedra Libre): esperar a la mañana es avisar tarde. Solo lo calla rj. */
+    $urge = ($a['tipo'] ?? '') === 'corto_plazo' || !empty($a['gv']);
+    if (en_silencio($pf, $ahora) && (($n < 3 && !$urge) || ($esPrem && !empty($pf['rj'])))) return 'luego';
     return 'si';
 }
 function limpiar_pf($x) {   // lo que manda la app al suscribirse -> lo que se guarda
@@ -215,7 +218,7 @@ if (PHP_SAPI === 'cli') {
             $Q = []; $tom = []; $antes = ['env' => $s['env'] ?? null, 'nimbus' => $s['nimbus'] ?? null, 'nov' => $s['nov'] ?? null, 'upsell' => $s['upsell'] ?? null]; $envAntes = $env;
             $cola = function (array $m, $ttl = 21600) use (&$Q) { $Q[] = [$m, $ttl]; return 201; };
             $esPrem = !empty($s['email']) && empty($s['nv']) && (int)($prem[$s['email']]['hasta'] ?? 0) > $ahora;
-            $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora);   // rayos y noche anterior no son oficiales: se callan en el silencio
+            $pf = $s['pf'] ?? null; $calla = en_silencio($pf, $ahora); $callaTodo = $calla && $esPrem && !empty($pf['rj']);   // rayos y noche anterior no son oficiales: se callan en el silencio
             $quiereRayos = !$pf || in_array('raios', $pf['f'] ?? FENS, true);
             foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) foreach ($avisos($slug) as $a) {
                 $k = substr(sha1($slug . '|' . ($a['id'] ?? (($a['url'] ?? '') . '|' . ($a['desde'] ?? '')))), 0, 16);
@@ -273,9 +276,10 @@ if (PHP_SAPI === 'cli') {
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; $n++; } else $mal++;
             }
             /* Granizo que marcan los vecinos cerca de uno de sus lugares (confirmado por al menos 2 personas).
-               Una vez cada 2 horas por lugar. No es oficial: se calla en el silencio y respeta la alarma "Granizo". */
+               Una vez cada 2 horas por lugar. No es oficial, pero es inminente: desde el 18/12/2026 pasa el silencio de noche
+               (solo lo calla rj de Premium) y respeta la alarma "Granizo". Si el satélite sigue la tormenta, dice en cuánto llega. */
             $quiereGranizo = !$pf || in_array('granizo', $pf['f'] ?? FENS, true);
-            if ($vg && empty($s['_borrar']) && !$calla && $quiereGranizo) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+            if ($vg && empty($s['_borrar']) && !$callaTodo && $quiereGranizo) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
                 $k = 'v-' . $slug;
                 if ($n >= 3 || !isset($ciud[$slug]) || (int)($s['env'][$k] ?? 0) > $ahora - 2 * 3600) continue;
                 $la = $ciud[$slug]['lat']; $lo = $ciud[$slug]['lon']; $kc = cos(deg2rad($la)); $mejor = null;
@@ -288,6 +292,8 @@ if (PHP_SAPI === 'cli') {
                 $msg = $en ? ['title' => '🧊 Neighbors report hail near ' . $nom, 'body' => "{$r[4]} people marked hail" . ($tam ? " ({$tam[2]} size)" : '') . ($dist ? " $dist km away" : ' right there') . " $min min ago. Not an official warning. Tap to see the map."]
                     : ($es ? ['title' => '🧊 Vecinos reportan granizo cerca de ' . $nom, 'body' => "{$r[4]} personas marcaron granizo" . ($tam ? " tamaño {$tam[0]}" : '') . ($dist ? " a $dist km" : ' ahí mismo') . " hace $min min. No es un aviso oficial. Tocá para ver el mapa."]
                            : ['title' => '🧊 Vizinhos relatam granizo perto de ' . $nom, 'body' => "{$r[4]} pessoas marcaram granizo" . ($tam ? " tamanho {$tam[1]}" : '') . ($dist ? " a $dist km" : ' aí mesmo') . " há $min min. Não é um aviso oficial. Toque para ver o mapa."]);
+                $ll = $rfresco ? ($ry['ciudades'][$slug]['llega'] ?? null) : null; $mn = $ll ? max(5, (int)($ll['min'] ?? 0)) : 0;
+                if ($mn && !$en) $msg['body'] = ($es ? "La tormenta podría llegar en unos $mn min, cerca de las " : "A tempestade pode chegar em uns $mn min, perto das ") . gmdate('H:i', $ahora + $mn * 60 - 3 * 3600) . '. ' . $msg['body'];
                 $msg += ['url' => '/' . $slug . '/#vecinos', 'tag' => 'vecinos-' . $slug . '-' . $ahora];
                 $code = $cola($msg, 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
