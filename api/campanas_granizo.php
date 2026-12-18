@@ -244,7 +244,11 @@ function cg_vuelta($prueba = false) {
         if (!$simular && $n > 0 && $g >= (float)$cfg['costo_min_gasto'] && $g / $n > (float)$cfg['costo_max_registro']) {
             $pausar($s, 'el registro sale ARS ' . round($g / $n) . ' (más de ' . $cfg['costo_max_registro'] . "; $n registros con ARS " . number_format($g, 0, ',', '.') . ')', true); continue; }
         if (!$e['rayos_ok'] && $x['clase'] === 'vivo' && !$e['sigue']) continue;           // sin rayos frescos no se pausa por calma
-        $calma = $e['sigue'] ? 0 : (int)($x['calma'] ?? 0) + 1; $est['c'][$s]['calma'] = $calma;
+        // Fuera del horario del pronóstico (antes de las 15 h), un aviso o pronóstico solo no la mantiene prendida: hace falta
+        // granizo vivo o tormenta con granizo a menos de 'sigue_km' (18/12: Santa Fe siguió a las 8 h por un aviso SMN sin rayos cerca).
+        $cerca = $e['gv'] >= 1 && $e['km'] !== null && $e['km'] <= (float)$cfg['sigue_km'];
+        $sigue = $e['clase'] === 'vivo' || $cerca || ($e['clase'] === 'pronostico' && ($e['hora'] >= 15 || $e['hora'] < 1));
+        $calma = $sigue ? 0 : (int)($x['calma'] ?? 0) + 1; $est['c'][$s]['calma'] = $calma;
         if ($calma >= (int)$cfg['vueltas_calma']) $pausar($s, "terminó la alerta ($calma vueltas sin granizo ni tormenta a menos de {$cfg['sigue_km']} km)");
     }
 
