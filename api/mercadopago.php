@@ -187,6 +187,9 @@ if (($e['acao'] ?? '') !== 'checkout') salir(['ok' => false, 'error' => 'acao'],
 if (empty($cfg['access_token'])) salir(['ok' => false, 'error' => 'sin_config'], 503);
 $plan = (string)($e['plan'] ?? ''); if (!isset($PLANES[$plan])) salir(['ok' => false, 'error' => 'plan'], 400);
 $email = cuenta_email($e['token'] ?? ''); if (!$email) salir(['ok' => false, 'error' => 'sesion'], 401);
+// Ya tiene Premium pagado o en prueba: no se abre otro cobro (18/12/2026, un cliente de Posadas terminó con 7 suscripciones anuales y la Temporada).
+$ya = (json_decode(@file_get_contents(dir_privado() . '/premium.json') ?: '{}', true) ?: [])[strtolower($email)] ?? null;
+if ($ya && ($ya['estado'] ?? '') === 'activa' && (int)($ya['hasta'] ?? 0) > time()) salir(['ok' => false, 'error' => 'ya_premium', 'hasta' => (int)$ya['hasta']]);
 nv_marca_pago($e['token'] ?? '');
 $monto = (float)precios_para((string)($e['ciudad'] ?? ''), (string)($e['of'] ?? ''))['ar'][$plan]['precio'];   // motor de precios: campaña o relámpago por ciudad, nunca bajo el mínimo
 $titulo = 'Alerta Sur Premium — ' . $PLANES[$plan]['nombre'];
