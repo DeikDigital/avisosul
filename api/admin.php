@@ -536,8 +536,25 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
     }
     foreach ($cu + ($nvv ?? []) as $c) { $t = (int)($c['creado'] ?? 0); if ($t >= $lanz) { $hist['registros']++; $d = (new DateTime('@' . $t))->setTimezone($tz)->format('Y-m-d'); if (isset($hist['por_dia'][$d])) $hist['por_dia'][$d]['registros']++; } }
     $compra = function ($t) use (&$hist, $lanz, $tz) { if ($t < $lanz) return; $hist['compras']++; $d = (new DateTime('@' . $t))->setTimezone($tz)->format('Y-m-d'); if (isset($hist['por_dia'][$d])) $hist['por_dia'][$d]['compras']++; };
-    foreach (leer('hotmart_eventos.json') as $x) if (($x['ev'] ?? '') === 'PURCHASE_APPROVED') $compra((int)($x['t'] ?? 0));   // COMPLETE llega después por la misma compra
-    foreach (leer('mp_eventos.json') as $x) if (($x['estado'] ?? '') === 'approved') $compra((int)($x['t'] ?? 0));
+    // Solo cobros reales: Hotmart PURCHASE_APPROVED con precio > 0 y sin prueba gratis (COMPLETE es el fin de la garantía, no un cobro);
+    // Mercado Pago aprobado con monto > 0. Cada cobro se cuenta una vez aunque el aviso llegue repetido.
+    $cobrados = []; $vistos = [];
+    foreach (leer('hotmart_eventos.json') as $x) {
+        if (($x['ev'] ?? '') !== 'PURCHASE_APPROVED') continue;
+        $dd = (array)($x['raw']['data'] ?? ($x['raw'] ?? [])); $pu = (array)($dd['purchase'] ?? []);
+        $val = $pu['price']['value'] ?? ($pu['full_price']['value'] ?? null);
+        if (!empty($pu['is_free_trial']) || !empty($dd['subscription']['is_free_trial']) || $val === null || (float)$val <= 0) continue;
+        $k = 'h:' . ($x['tx'] ?? ''); if (($x['tx'] ?? '') !== '' && isset($vistos[$k])) continue; $vistos[$k] = 1;
+        $compra((int)($x['t'] ?? 0)); $cobrados[strtolower((string)($x['email'] ?? ''))] = 1;
+    }
+    foreach (leer('mp_eventos.json') as $x) {
+        if (($x['estado'] ?? '') !== 'approved' || (float)($x['monto'] ?? 0) <= 0) continue;
+        $k = 'm:' . ($x['pago'] ?? ''); if (($x['pago'] ?? '') !== '' && isset($vistos[$k])) continue; $vistos[$k] = 1;
+        $compra((int)($x['t'] ?? 0)); $cobrados[strtolower((string)($x['email'] ?? ''))] = 1;
+    }
+    // pruebas gratis en curso (todavía sin ningún cobro): activas o con el cobro atrasado
+    $hist['pruebas'] = 0;
+    foreach ($prem as $em => $x) if (!empty($x['prueba']) && !isset($cobrados[strtolower((string)$em)]) && in_array($x['estado'] ?? '', ['activa', 'atrasada'], true)) $hist['pruebas']++;
     $emb = array_slice($emb, -7, null, true);
     $pc = precios_cfg(); $ph = precios_para('');
     $relamp = []; if (!empty($pc['relampago']['activa'])) foreach ($ciu as $s => $c) if ($c['niv'] >= 1 && hay_temporal($s, $pc)) $relamp[] = $s;
