@@ -21,6 +21,7 @@
 .pauta .camp{margin:-2px 0 10px}.pauta .camp p{font-size:13px;margin:0 0 4px;flex-wrap:wrap}.pauta .camp p b{color:var(--rayo)}.pauta .camp p span{flex-basis:100%;font-size:11.5px;color:var(--bruma)}.pauta .camp .no{color:#ff4d5e}
 .cinta small.cm{color:var(--rayo)}.cinta small.sc{color:#ff8a3c}
 .pauta .b{height:3px;background:var(--linea);margin:2px 0 12px}.pauta .b i{display:block;height:100%;background:var(--rayo)}
+.irA{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;justify-content:flex-end;margin-top:8px}.irA a{display:inline-flex;white-space:nowrap;align-items:center;gap:5px;height:26px;padding:0 10px;border:1px solid var(--hair);border-radius:8px;color:var(--bruma);font:500 12px/1 Bricolage,system-ui,sans-serif;text-decoration:none}.irA a:hover{color:var(--rayo);border-color:var(--rayo)}
 .hora b{font-size:40px;font-weight:600;font-stretch:80%;font-variant-numeric:tabular-nums;line-height:1}.hora small{display:block;color:var(--bruma);font-size:14px;margin-top:4px}
 .est{margin-top:14px;font-size:14px;color:var(--bruma)}.est p{margin:2px 0}.est b{font-weight:500;color:var(--hielo)}.est .ok{color:var(--calma)}.est .at{color:var(--n1)}.est .al{color:var(--n3)}
 .feed{margin-top:30px;flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
@@ -208,7 +209,7 @@ body.dockon .cmd{top:102px}
   <div class="pauta"><p>Pauta de hoy<b id="pH">–</b></p><p>Gastado del tope<b id="pT">–</b></p><div class="b"><i id="pB" style="width:0"></i></div><p>Campañas en Meta ahora<b id="pA">–</b></p><div class="camp" id="pC"></div></div>
 </div>
 <div class="der" id="pDer" data-nom="Hora y novedades"><button class="min" data-min="pDer" title="Minimizar">–</button>
-  <div class="hora"><b id="ck">00:00</b><small id="cd"></small></div>
+  <div class="hora"><b id="ck">00:00</b><small id="cd"></small><div class="irA"><a href="/admin/sala/panel/" target="avisosul-mesa" title="Abrir la mesa de mando (tecla P)">Mesa de mando ↗</a><a href="/admin/" target="avisosul-admin" title="Abrir el panel de administración">Panel admin ↗</a></div></div>
   <div class="globo"><canvas id="glC"></canvas><div class="dt" id="glD"></div></div>
   <div class="est" id="est"></div><div class="est" id="ryE" style="margin-top:4px"></div><div class="est" id="ryLl" style="margin-top:4px"></div><div class="seg" id="seg"></div>
   <div class="tmp" id="tmp"></div>
@@ -595,7 +596,7 @@ body.dockon .cmd{top:102px}
     redibuja:function(){lqHecho={};liquido();if(D)pinta(D)}});
   rayos();setInterval(rayos,60000);
   trae();setInterval(trae,5000);
-  document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea,select'))return;var k=e.key.toLowerCase();if(k==='escape'&&!$('camBig').hidden){camVer(null);return}if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('12345'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')abre('wTv');if(k==='c')abre('wCam');if(k==='n')abre('wRed');if(k==='m')minTodo();if(k==='u')capa('nubes');if(k==='x')vidrio();if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
+  document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea,select'))return;var k=e.key.toLowerCase();if(k==='escape'&&!$('camBig').hidden){camVer(null);return}if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('12345'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')abre('wTv');if(k==='c')abre('wCam');if(k==='n')abre('wRed');if(k==='m')minTodo();if(k==='u')capa('nubes');if(k==='x')vidrio();if(k==='p')window.open('/admin/sala/panel/','avisosul-mesa');if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
 })();
 /* se recarga sola cuando se publica una versión nueva de esta página (la pantalla grande queda abierta días enteros
    y si no se recarga a mano sigue con el código viejo: así pasó con la lluvia por satélite el 10/12/2026) */
