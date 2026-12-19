@@ -6,11 +6,11 @@ def ks = System.getenv('ANDROID_KEYSTORE_FILE')
 
 android {
     namespace 'com.avisosul.app'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.avisosul.app'
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '2')
         versionName System.getenv('VERSION_NAME') ?: '1.1.0'
         manifestPlaceholders = [hostName: 'avisosul.com', defaultUrl: 'https://avisosul.com/app/?src=twa']
