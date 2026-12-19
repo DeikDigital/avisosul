@@ -552,6 +552,11 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $k = 'm:' . ($x['pago'] ?? ''); if (($x['pago'] ?? '') !== '' && isset($vistos[$k])) continue; $vistos[$k] = 1;
         $compra((int)($x['t'] ?? 0)); $cobrados[strtolower((string)($x['email'] ?? ''))] = 1;
     }
+    // el registro de Mercado Pago guarda solo los últimos 300 avisos: un cobro viejo que ya salió de ahí se toma de premium.json
+    // (marca "mr…" = cobro aprobado con plan válido), fechado en su última actualización
+    foreach ($prem as $em => $x) { $em = strtolower((string)$em); if (isset($cobrados[$em])) continue;
+        $n = count(array_filter((array)($x['tx'] ?? []), fn($v) => strncmp((string)$v, 'mr', 2) === 0));
+        for ($i = 0; $i < $n; $i++) $compra((int)($x['act'] ?? 0)); if ($n) $cobrados[$em] = 1; }
     // pruebas gratis en curso (todavía sin ningún cobro): activas o con el cobro atrasado
     $hist['pruebas'] = 0;
     foreach ($prem as $em => $x) if (!empty($x['prueba']) && !isset($cobrados[strtolower((string)$em)]) && in_array($x['estado'] ?? '', ['activa', 'atrasada'], true)) $hist['pruebas']++;
