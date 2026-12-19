@@ -59,6 +59,9 @@ function cg_cfg() {
         'base_pausada' => 3500,              // presupuesto que queda al pausar (el de dos alertas: nunca arranca más alto)
         'costo_max_registro' => 90, 'costo_min_gasto' => 1000, 'cero_registros_gasto' => 800,
         'min_para_prender' => 1000,          // con menos que esto libre en el día no vale la pena prender
+        // arranque chico (19/12: Asunción gastó ARS 3.619 en 20 min con 3.500 de presupuesto y el corte llegó tarde):
+        // al prender, el presupuesto queda en 'arranque' (cerca del mínimo de Meta) hasta que haya registros a <= costo_max_registro
+        'arranque' => 1700,
         'max_prendidas' => 2,
         'vivo_km' => 15, 'llega_min' => 45, 'sigue_km' => 20, 'vueltas_calma' => 2,
         'respeto_manual_h' => 3,
@@ -293,11 +296,15 @@ function cg_vuelta($prueba = false) {
         $tc = $n === 1 ? (float)$cfg['tope_sola'] : (float)$cfg['tope_campana'];
         $ya = (float)($gpor[$id] ?? 0);
         $pres = $simular ? $tc : min($tc, $ya + max(0, $libre) / max(1, $n) / 1.25);   // margen por el 25 % de más que puede gastar Meta
+        $nr = (int)($greg[$id] ?? 0);
+        $probada = $nr > 0 && $ya / $nr <= (float)$cfg['costo_max_registro'];          // ya trajo registros a buen costo hoy
+        if (!$probada && (float)$cfg['arranque'] > 0) $pres = min($pres, (float)$cfg['arranque']);
         $pres = max(1000, round($pres / 100) * 100); $cent = (int)$pres * 100;
         $nuevo = !empty($x['nuevo']); $cambia = $nuevo || abs(($meta[$id]['budget'] ?? 0) - $cent) > 0.05 * $cent;
         if (!$cambia) continue;
-        $txt = $nuevo ? "PRENDER {$C[$s]['nombre']}: {$x['motivo']} (tope de hoy ARS " . number_format($pres, 0, ',', '.') . ')'
-                      : "AJUSTAR {$C[$s]['nombre']}: presupuesto ARS " . number_format($pres, 0, ',', '.') . ' para no pasar el tope del día';
+        $txt = $nuevo ? "PRENDER {$C[$s]['nombre']}: {$x['motivo']} (" . ($probada ? 'tope de hoy' : 'arranque chico, sube si el registro sale bien:') . ' ARS ' . number_format($pres, 0, ',', '.') . ')'
+                      : "AJUSTAR {$C[$s]['nombre']}: presupuesto ARS " . number_format($pres, 0, ',', '.')
+                        . ($probada ? (': ' . $nr . ' registros a ARS ' . round($ya / $nr) . ', sin pasar el tope del día') : ' (arranque chico hasta que haya registros a buen costo)');
         if (!$simular) {
             try { cg_graph($cfg, 'POST', $id, $nuevo ? ['status' => 'ACTIVE', 'daily_budget' => $cent] : ['daily_budget' => $cent]); }
             catch (Exception $ex) { $hechos[] = "ERROR $txt: " . $ex->getMessage(); if ($nuevo) $est['c'][$s] = ['on' => false]; continue; }
