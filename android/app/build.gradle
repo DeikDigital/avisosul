@@ -9,7 +9,7 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'com.avisosul.app'
-        minSdk 21
+        minSdk 24
         targetSdk 35
         versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '2')
         versionName System.getenv('VERSION_NAME') ?: '1.1.0'
