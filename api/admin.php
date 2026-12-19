@@ -559,7 +559,9 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         for ($i = 0; $i < $n; $i++) $compra((int)($x['act'] ?? 0)); if ($n) $cobrados[$em] = 1; }
     // pruebas gratis en curso (todavía sin ningún cobro): activas o con el cobro atrasado
     $hist['pruebas'] = 0;
-    foreach ($prem as $em => $x) if (!empty($x['prueba']) && !isset($cobrados[strtolower((string)$em)]) && in_array($x['estado'] ?? '', ['activa', 'atrasada'], true)) { $hist['pruebas']++;
+    // suscripciones de Mercado Pago: estado del último aviso por email (una prueba con la suscripción cancelada ya no va a cobrar)
+    $sus = []; foreach (leer('mp_eventos.json') as $x) if (strncmp((string)($x['estado'] ?? ''), 'suscripcion/', 12) === 0) $sus[strtolower((string)($x['email'] ?? ''))] = substr($x['estado'], 12);
+    foreach ($prem as $em => $x) if (!empty($x['prueba']) && !isset($cobrados[strtolower((string)$em)]) && !(($x['fuente'] ?? '') === 'mercadopago' && in_array($sus[strtolower((string)$em)] ?? '', ['cancelled', 'paused'], true)) && in_array($x['estado'] ?? '', ['activa', 'atrasada'], true)) { $hist['pruebas']++;
         $hist['pruebas_lista'][] = ['q' => substr((string)$em, 0, 3), 'fuente' => $x['fuente'] ?? 'hotmart', 'plan' => $x['plan'] ?? '', 'estado' => $x['estado'] ?? '', 'desde' => (int)$x['prueba'], 'hasta' => (int)($x['hasta'] ?? 0)]; }
     $emb = array_slice($emb, -7, null, true);
     $pc = precios_cfg(); $ph = precios_para('');
