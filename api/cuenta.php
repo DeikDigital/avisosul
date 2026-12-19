@@ -34,15 +34,55 @@ function origen_limpio($o) {
     }
     return $r ?: null;
 }
+/* Referidos (15/12/2026, plan aprobado por Deik): el link de "Avisale a tu familia" lleva utm_content=r<código> del que comparte.
+   Cada 2 cuentas NUEVAS que llegan por ese link, el que compartió suma 30 días de Premium de regalo (tope 180 días por referidos).
+   datos_privados/referidos.json: cod{código: email}, por{email: [emails que trajo]}, dias{email: días ya regalados}. */
+const REF_DIAS = 30; const REF_CADA = 2; const REF_TOPE = 180;
+function ref_codigo($em, $tokNv = null) {
+    $k = 'r' . ms_cod($em); $h = $tokNv !== null ? hash('sha256', (string)$tokNv) : null;
+    con_archivo('referidos.json', function ($d) use ($k, $em, $h) { $d['cod'][$k] = $em; if ($h) $d['nv'][$k] = $h; return [$d, true]; });   // nv: la sesión sin verificar que compartió, para que vea su regalo
+    return $k;
+}
+function ref_estado($em) {
+    $f = dir_privado() . '/referidos.json'; $d = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
+    return ['traidos' => count($d['por'][$em] ?? []), 'dias' => (int)($d['dias'][$em] ?? 0), 'cada' => REF_CADA, 'premio' => REF_DIAS];
+}
+/* Al crear una cuenta nueva: si llegó por un link de referido, se le anota al que compartió y, cada 2, se regala Premium. */
+function ref_anotar($nuevo, $origen) {
+    $k = ''; foreach (['pri', 'ult'] as $q) { $a = (string)($origen[$q]['ad'] ?? ''); if (preg_match('/^r[0-9a-f]{12}$/', $a)) { $k = $a; break; } }
+    if ($k === '') return;
+    $premio = con_archivo('referidos.json', function ($d) use ($k, $nuevo) {
+        $quien = $d['cod'][$k] ?? null;
+        if (!$quien || $quien === $nuevo) return [$d, null];
+        foreach (($d['por'] ?? []) as $lista) if (in_array($nuevo, $lista, true)) return [$d, null];   // cada cuenta cuenta una sola vez
+        $d['por'][$quien][] = $nuevo; $n = count($d['por'][$quien]); $ya = (int)($d['dias'][$quien] ?? 0);
+        if ($n % REF_CADA !== 0 || $ya >= REF_TOPE) return [$d, null];
+        $d['dias'][$quien] = $ya + REF_DIAS; return [$d, [$quien, $d['nv'][$k] ?? null]];
+    });
+    if (!$premio) return;
+    [$premio, $hNv] = $premio;
+    if ($hNv) con_archivo('cuentas_nv.json', function ($d) use ($hNv, $premio) {   // la sesión sin verificar que compartió ve el regalo (nv_premium)
+        if (($d[$hNv]['email'] ?? '') === $premio) { $d[$hNv]['pago'] = $d[$hNv]['pago'] ?? time(); $d[$hNv]['premium_ok'] = time(); }
+        return [$d, true];
+    });
+    con_archivo('premium.json', function ($p) use ($premio) {
+        $x = $p[$premio] ?? []; $base = max(time(), (int)($x['hasta'] ?? 0));
+        $p[$premio] = ['hasta' => $base + REF_DIAS * 86400, 'plan' => $x['plan'] ?? 'anual', 'estado' => $x['estado'] ?? 'regalo'] + $x;
+        $p[$premio]['hasta'] = $base + REF_DIAS * 86400; if (empty($x)) $p[$premio]['regalo'] = 'referidos';
+        return [$p, true];
+    });
+}
 function nueva_sesion($email) {
     $tok = bin2hex(random_bytes(24)); $origen = $GLOBALS['ORIGEN'] ?? null;
-    con_archivo('cuentas.json', function ($d) use ($email, $tok, $origen) {
+    $esNueva = con_archivo('cuentas.json', function ($d) use ($email, $tok, $origen) {
+        $nueva = !isset($d[$email]);
         if (!isset($d[$email])) { $d[$email] = ['creado' => time(), 'ajustes' => (object)[], 'ses' => []]; if ($origen) $d[$email]['origen'] = $origen; }
         $d[$email]['ses'][hash('sha256', $tok)] = time();
         $d[$email]['ses'] = array_slice($d[$email]['ses'], -10, null, true);
         $d[$email]['visto'] = time();
-        return [$d, true];
+        return [$d, $nueva];
     });
+    if ($esNueva && $origen) ref_anotar($email, $origen);
     return $tok;
 }
 function cuenta_de($tok) {
@@ -80,9 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($tk !== '' && ($_COOKIE['avs'] ?? '') !== $tk && preg_match('/^[a-f0-9]{48}$/', $tk)) { $ck = true; } else $ck = false;
     $c = cuenta_de($_GET['token'] ?? '');
     if ($c && $ck) ses_cookie($tk);
-    if (!$c) { $n = nv_de($_GET['token'] ?? ''); if ($n && $ck) ses_cookie($tk); if ($n) salir(['ok' => true, 'email' => $n['email'], 'ajustes' => $n['ajustes'] ?? (object)[], 'premium' => nv_premium($_GET['token'] ?? '', $n), 'nv' => true]); }
+    if (!$c) { $n = nv_de($_GET['token'] ?? ''); if ($n && $ck) ses_cookie($tk); if ($n) salir(['ok' => true, 'email' => $n['email'], 'ajustes' => $n['ajustes'] ?? (object)[], 'premium' => nv_premium($_GET['token'] ?? '', $n), 'nv' => true, 'ref' => ref_codigo($n['email'], $tk), 'referidos' => ref_estado($n['email'])]); }
     if (!$c) salir(['ok' => false, 'error' => 'sesion'], 401);
-    salir(['ok' => true, 'email' => $c[0], 'ajustes' => $c[1]['ajustes'] ?? (object)[], 'premium' => premium_de($c[0])]);
+    salir(['ok' => true, 'email' => $c[0], 'ajustes' => $c[1]['ajustes'] ?? (object)[], 'premium' => premium_de($c[0]), 'ref' => ref_codigo($c[0]), 'referidos' => ref_estado($c[0])]);
 }
 $e = entrada(); $acao = $e['acao'] ?? ''; $ORIGEN = origen_limpio($e['origen'] ?? null);
 
@@ -124,10 +164,12 @@ if ($acao === 'email') {
     $ok = con_archivo('cuentas_nv.json', function ($d) use ($em, $tok, $vis, $ORIGEN) {
         $n = 0; foreach ($d as $x) if (($x['v'] ?? '') === $vis && $x['t'] > time() - 3600) $n++;
         if ($n >= 20) return [$d, false];
+        $ya = false; foreach ($d as $x) if (($x['email'] ?? '') === $em) { $ya = true; break; }
         $d[hash('sha256', $tok)] = ['email' => $em, 't' => time(), 'v' => $vis, 'ajustes' => (object)[]] + ($ORIGEN ? ['origen' => $ORIGEN] : []);
-        return [$d, true];
+        return [$d, $ya ? 'ya' : 'nueva'];
     });
     if (!$ok) salir(['ok' => false, 'error' => 'limite'], 429);
+    if ($ORIGEN && $ok === 'nueva') { $cf = dir_privado() . '/cuentas.json'; $cu = file_exists($cf) ? (json_decode(file_get_contents($cf), true) ?: []) : []; if (!isset($cu[$em])) ref_anotar($em, $ORIGEN); }   // ref_anotar ignora a quien ya se anotó
     entro(['ok' => true, 'token' => $tok, 'email' => $em, 'nv' => true]);
 }
 if ($acao === 'verificar') {
