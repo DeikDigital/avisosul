@@ -98,10 +98,12 @@ body.solo .lado,body.solo .wa,body.solo .nb.fijo{display:none!important}
 .dias{border-radius:16px;border:1px solid var(--hair);background:rgba(233,241,248,.03);overflow:hidden}
 .dia{display:grid;grid-template-columns:4.2em 1.8em 1fr auto;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--hair);font-size:14px}
 .dia:first-child{border-top:0}
+.dia .nv{grid-column:3/-1;grid-row:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:-2px}.dia .nv .gz{white-space:nowrap;font-size:11px;padding:1px 6px;letter-spacing:-.1px}.dia .nv{gap:5px}@media (max-width:420px){.dia .nv .w{display:none}.dia .nv .lv{display:inline-block}.dia .nv .lv::first-letter{text-transform:uppercase}}.dia:has(.nv)>b,.dia:has(.nv)>em{grid-row:1/3}.dia:has(.nv)>.tt{grid-row:1}.dia:has(.nv)>b{grid-column:1}.dia:has(.nv)>em{grid-column:2}.dia:has(.nv)>.dd{grid-row:1;grid-column:3}.dia:has(.nv)>.tt{grid-column:4}.dia .nv{grid-column:3/-1}
 .dia b{font-weight:650}.dia em{font-style:normal;font-size:20px;text-align:center}
 .dia .dd{color:var(--bruma);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap}.dia .dd span{white-space:nowrap}
 .dia .tt{font-weight:650;white-space:nowrap;text-align:right}.dia .tt small{color:var(--mut);font-weight:400}
 .gz{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(111,227,193,.12);color:var(--ok)}
+.gz.ll{background:rgba(111,227,193,.12);color:#6fe3c1}.gz.ll.n1{background:rgba(124,200,255,.15);color:#7cc8ff}.gz.ll.n2{background:rgba(61,139,255,.2);color:#6aa8ff}.gz.ll.n3{background:rgba(164,107,255,.2);color:#b98cff}
 .gz.n1{background:rgba(255,201,74,.15);color:var(--n1)}.gz.n2{background:rgba(255,138,60,.18);color:var(--n2)}.gz.n3{background:rgba(255,77,94,.2);color:var(--n3)}
 .stll{filter:blur(3px) saturate(.85)}
 .leaflet-gzP-pane canvas{filter:blur(var(--gzb,4px))}.leaflet-gzV-pane canvas{filter:blur(5px)}
@@ -302,6 +304,19 @@ body.full .fresco{display:none}
 .gzh{cursor:pointer}.gzh.ll .gzG,.gzh:not(.ll) .gzLl{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){.gzS>.gzP{transition:none}}
 .gzX b{color:var(--hielo)}
+/* 20/12 (Deik): dibujito de granizo/lluvia en la cajita, y las cajitas se tocan para ver el detalle */
+.gzI{flex:none;font-size:24px;line-height:1;margin-right:-4px}
+.gzV{font-style:normal;font-size:17px;line-height:1;color:var(--mut);margin-left:2px}
+.riesgo{cursor:pointer}.riesgo .rV{margin-left:auto;font-style:normal;font-size:22px;color:var(--mut);flex:none}
+.rkT{display:flex;gap:6px;margin:0 0 12px;padding-right:40px}.rkT button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--hair);background:rgba(233,241,248,.05);font:inherit;font-size:14px;font-weight:650;color:var(--bruma)}.rkT button.on{background:rgba(233,241,248,.14);color:var(--hielo);border-color:rgba(233,241,248,.3)}
+.rkN{display:flex;align-items:center;gap:12px;margin:2px 0 8px;padding-right:36px}.rkN em{font-style:normal;font-size:38px;line-height:1}.rkN b{display:block;font-size:28px;font-weight:800;line-height:1.05}.rkN small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.rkL{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}.rkL li{font-size:13.5px;line-height:1.35;color:var(--bruma);padding:8px 10px;border-radius:12px;background:rgba(233,241,248,.05)}.rkL li b{color:var(--hielo)}.rkL a{color:#7cc8ff}
+.rkS{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.rkB{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;gap:3px;height:96px;padding:0 2px}.rkB div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.rkB i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;min-height:3px;background:rgba(233,241,248,.14)}.rkB span{font-size:10px;color:var(--mut);margin-top:4px;white-space:nowrap}.rkB small{font-size:9.5px;color:var(--bruma);margin-bottom:2px;white-space:nowrap}
+.rkQ{margin:0;padding:0 0 0 18px;color:var(--bruma);font-size:13.5px;line-height:1.45}.rkQ li{margin:2px 0}
+.rkA{margin-top:8px}
+
 /* acciones: reportar granizo, lluvia y dónde guardar el auto */
 .acc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .acc button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 8px;border-radius:12px;border:1px solid var(--hair);background:rgba(14,21,40,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12px;line-height:1.15;text-align:left}
@@ -414,23 +429,23 @@ body.full .fresco{display:none}
       <div class="hr num" id="wxH" title="Hora local"></div>
     </div>
 
-    <div class="gzh" id="gzh"><div class="gzS">
+    <div class="gzh" id="gzh" role="button" tabindex="0"><div class="gzS">
      <div class="gzP gzG">
-      <div class="gzT"><span data-pt="Risco de granizo" data-en="Hail risk">Riesgo de granizo</span><small id="gzF"></small></div>
-      <div class="gzR"><div class="gzN" id="gzN">–</div><div class="gzC"><div class="gzB" id="gzB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="gzL"></div></div></div>
+      <div class="gzT"><span data-pt="Risco de granizo" data-en="Hail risk">Riesgo de granizo</span><small id="gzF"></small><i class="gzV" aria-hidden="true">›</i></div>
+      <div class="gzR"><div class="gzI" aria-hidden="true">🧊</div><div class="gzN" id="gzN">–</div><div class="gzC"><div class="gzB" id="gzB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="gzL"></div></div></div>
       <p class="gzX" id="gzX" hidden></p>
      </div>
      <div class="gzP gzLl" aria-hidden="true">
-      <div class="gzT"><span data-pt="Risco de chuva" data-en="Rain risk">Riesgo de lluvia</span><small id="llF"></small></div>
-      <div class="gzR"><div class="gzN" id="llN">–</div><div class="gzC"><div class="gzB" id="llB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="llL"></div></div></div>
+      <div class="gzT"><span data-pt="Risco de chuva" data-en="Rain risk">Riesgo de lluvia</span><small id="llF"></small><i class="gzV" aria-hidden="true">›</i></div>
+      <div class="gzR"><div class="gzI" aria-hidden="true">🌧️</div><div class="gzN" id="llN">–</div><div class="gzC"><div class="gzB" id="llB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="llL"></div></div></div>
       <p class="gzX" id="llX" hidden></p>
      </div></div>
       <button class="gzFam" id="gzFam" hidden>📲 <span data-pt="Avise sua família" data-en="Warn your family">Avisale a tu familia</span></button>
     </div>
 
-    <div class="riesgo" id="riesgo">
+    <div class="riesgo" id="riesgo" role="button" tabindex="0">
       <div class="sem" id="rSem">✓</div>
-      <div><div class="nv" id="rNv"></div><h2 id="rTit"></h2><p id="rSub"></p></div>
+      <div><div class="nv" id="rNv"></div><h2 id="rTit"></h2><p id="rSub"></p></div><i class="rV" aria-hidden="true">›</i>
     </div>
 
     <button class="anual" id="anual" hidden><span class="st">★</span><span><b id="anT">Premium anual: 7 días gratis</b><small id="anS">Te sigue el GPS, 10 lugares y avisos por WhatsApp</small></span><i id="anB">Probar</i></button>
@@ -703,6 +718,14 @@ body.full .fresco{display:none}
     const o={amarillo:1,naranja:2,rojo:3};ag.forEach(a=>{const v=o[a.nivel]||1;if(v>n)n=v});
     if(vec.some(v=>v.tipo==='alagamento'))n=3;else if(vec.length)n=Math.max(n,1);
     return{n:n,tot:Math.round(tot),mx:mx,pm:pm,hp:hp,hIni:hIni,hFin:hFin,ya:ya,vec:vec,ag:ag[0]||null}}
+  /* nivel de lluvia de un día (misma regla que llNivel): horas de h7 de ese día; si no hay, los mm del día */
+  const LLD=EN?['low','moderate','high','very high']:ES?['baja','moderada','alta','muy alta']:['baixa','moderada','alta','muito alta'];
+  function llDia(f,mmD){const h=(TI&&TI.h7)||[],pl=probLluvia();let tot=0,mx=0,pm=0,k=0;
+    h.forEach((x,i)=>{if(String(x[0]).slice(0,10)!==f)return;k++;const mm=x[4]||0;tot+=mm;if(mm>mx)mx=mm;if((pl[i]||0)>pm)pm=pl[i]||0});
+    if(!k){if(mmD==null)return -1;tot=+mmD;mx=tot/4;pm=tot>=5?60:tot>=1?50:tot>=.3?40:0}
+    if(mmD!=null&&+mmD>tot)tot=+mmD;
+    if(tot<1&&pm<50)return 0;   /* menos de 1 mm en el día = baja */
+    return pm<30&&tot<.3?0:(tot>=30||mx>=10)?3:(pm>=60&&(tot>=5||mx>=3))?2:1}
   function llPinta(){if(!$('llN'))return;const g=llNivel(),n=Math.max(0,g.n),col=LLC[n],hs=t=>t.slice(11,13)+' h',mm=g.tot>=1?' · ~'+g.tot+T(' mm en 24 h',' mm em 24 h',' mm in 24 h'):'';
     $('llN').textContent=g.n<0?'–':GZ[n];$('llN').style.color=g.n<0?'':col;
     $('llB').innerHTML=[0,1,2,3].map(k=>'<i style="'+(g.n>=0&&k<=n?'background:'+col:'')+'"></i>').join('');
@@ -722,7 +745,74 @@ body.full .fresco{display:none}
   /* alterna cada 5 s; un toque cambia al otro y reinicia la cuenta */
   let gzTm=null;function gzAlterna(a){const b=$('gzh'),ll=a==null?!b.classList.contains('ll'):a;b.classList.toggle('ll',ll);b.querySelector('.gzG').setAttribute('aria-hidden',ll?'true':'false');b.querySelector('.gzLl').setAttribute('aria-hidden',ll?'false':'true');gzBorde()}
   function gzReloj(){clearInterval(gzTm);gzTm=setInterval(()=>{if(!document.hidden)gzAlterna()},5000)}
-  $('gzh').addEventListener('click',e=>{if(e.target.closest('button'))return;gzAlterna();gzReloj()});gzReloj();
+  $('gzh').addEventListener('click',e=>{if(e.target.closest('button'))return;riesgoHoja($('gzh').classList.contains('ll')?'lluvia':'granizo')});gzReloj();
+  $('gzh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('gzh').click()}});
+  $('riesgo').onclick=alertaHoja;$('riesgo').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alertaHoja()}});
+
+  /* ---- detalle al tocar las cajitas (Deik 20/12): qué pasa, hora por hora, qué hacer y un botón directo ---- */
+  const ORG=()=>AVF?String(AVF).split(/[ ,(]/)[0]:(C.pais==='br'?'INMET':C.pais==='ar'?'SMN':'');
+  const NVA=n=>({amarillo:T('amarilla','amarelo','yellow'),naranja:T('naranja','laranja','orange'),rojo:T('roja','vermelho','red')}[n]||n);
+  const AVC={amarillo:'#ffc94a',naranja:'#ff8a3c',rojo:'#ff4d5e'};
+  const avTit=a=>(EN&&a.titulo_en?a.titulo_en:ES?a.titulo_es||a.titulo_pt:a.titulo_pt||a.titulo_es)||'';
+  function avLi(a){const ds=a.desde?new Date(a.desde):null,ha=a.hasta?new Date(a.hasta):null,f=d=>d.toLocaleDateString(LOC,{weekday:'short',day:'numeric'})+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+    return '<li style="border-left:3px solid '+(AVC[a.nivel]||'#7f8bb0')+'">⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+NVA(a.nivel)+(ORG()?' '+T('del ','do ','from ')+esc(ORG()):'')+'</b><br>'+esc(avTit(a))+
+      (ds||ha?'<br><small>'+(ds?T('Desde ','De ','From ')+f(ds):'')+(ha?T(' hasta ',' até ',' until ')+f(ha):'')+'</small>':'')+(/^https:\/\//.test(a.url||'')?'<br><a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+T('Ver el aviso oficial','Ver o aviso oficial','See the official warning')+' ›</a>':'')+'</li>'}
+  function verCapa(k){if(ON.indexOf(k)<0){ON.push(k);if(ON.length>2)ON.shift();capa=k;LS('vista-capas',JSON.stringify(ON));capas()}
+    $('hoja').hidden=true;document.body.classList.remove('pron');if(P)map.setView([P.lat,P.lon],k==='rayos'?8:k==='granizo'?7:8);pinta()}
+  function rkAcc(l){return '<div class="mnu rkA">'+l.map(x=>'<button type="button" data-k="'+x[0]+'"><span>'+x[1]+'</span><div>'+x[2]+(x[3]?'<small>'+x[3]+'</small>':'')+'</div></button>').join('')+'</div>'}
+  function rkClick(){const c=$('hojaIn').querySelector('.rkA');if(!c)return;c.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;medir('vv_det_'+k);
+    if(k==='auto')techoHoja();else if(k==='fam'){$('hoja').hidden=true;$('gzFam').onclick()}else if(k==='wa'){$('hoja').hidden=true;$('waBtn').click()}
+    else if(k==='repG')$('aGz').click();else if(k==='repL')$('aLl').click();else if(k==='hora')diaHoja(diaLocal(AHORA()));
+    else if(k.indexOf('map_')===0)verCapa(k.slice(4))}}
+  function riesgoHoja(tipo){medir('vv_det_'+tipo);clearInterval(gzTm);
+    const tabs='<div class="rkT"><button data-t="granizo" class="'+(tipo==='granizo'?'on':'')+'">🧊 '+T('Granizo','Granizo','Hail')+'</button><button data-t="lluvia" class="'+(tipo==='lluvia'?'on':'')+'">🌧️ '+T('Lluvia','Chuva','Rain')+'</button></div>';
+    const lugar=MODO==='gps'?T('tu zona','sua região','your area'):esc(P&&P.nombre||C.nombre);let h='';
+    if(tipo==='granizo'){const g=gzNivel(),n=Math.max(0,g.n),col=GZC[n],pr=PR&&!C.virtual&&PR.ciudades[C.slug],i=paso();
+      h+='<div class="rkN"><em>🧊</em><div><small>'+T('Riesgo de granizo en ','Risco de granizo em ','Hail risk in ')+lugar+T(' · próximas 24 h',' · próximas 24 h',' · next 24 h')+'</small><b style="color:'+(g.n<0?'':col)+'">'+(g.n<0?'–':GZ[n])+'</b></div></div><ul class="rkL">';
+      const qu={vivo:T('la tormenta que ve el satélite cerca puede traer granizo','a tempestade que o satélite vê perto pode trazer granizo','the storm the satellite sees nearby may bring hail'),vecinos:T('vecinos confirman granizo cerca','vizinhos confirmam granizo perto','neighbors confirm hail nearby'),vecino:T('1 vecino reporta granizo cerca (sin confirmar)','1 vizinho relata granizo perto (sem confirmar)','1 neighbor reports hail nearby (unconfirmed)'),aviso:T('hay aviso oficial de granizo','há aviso oficial de granizo','there is an official hail warning'),pron:T('pronóstico de 3 modelos (ECMWF IFS, AIFS y GFS)','previsão de 3 modelos (ECMWF IFS, AIFS e GFS)','forecast from 3 models (ECMWF IFS, AIFS and GFS)')};
+      if(g.ahora>=0)h+='<li><b>'+T('Ahora: ','Agora: ','Now: ')+GZ[g.ahora].toLowerCase()+'</b> · '+qu[g.por]+'</li>';
+      if(g.luego>=0)h+='<li><b>'+T('Más tarde: ','Depois: ','Later: ')+GZ[g.luego].toLowerCase()+'</b>'+(g.luego>=1&&g.hr?T(', más probable cerca de las ',', mais provável perto das ',', most likely around ')+hm(g.hr).slice(0,2)+' h':'')+'</li>';
+      const vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=180);if(vg.length)h+='<li>🧊 <b>'+vg.length+(vg.length>1?T(' vecinos reportaron granizo',' vizinhos relataram granizo',' neighbors reported hail'):T(' vecino reportó granizo',' vizinho relatou granizo',' neighbor reported hail'))+'</b> '+T('a ','a ','within ')+DK(Math.min(...vg.map(v=>v.km)))+T(' en las últimas 3 h',' nas últimas 3 h',' in the last 3 h')+'</li>';
+      h+=avisos().filter(a=>/granizo|hail/i.test(avTit(a))).map(avLi).join('')+'</ul>';
+      if(pr){const ps=[];for(let k=i;k<=i+8&&k<pr.g.length;k++)ps.push(k);
+        h+='<div class="rkS">'+T('Cada 3 horas','A cada 3 horas','Every 3 hours')+'</div><div class="rkB">'+ps.map(k=>{const v=pr.g[k]==='-'?-1:+pr.g[k];return '<div><small>'+(v>=1?GZ[v].slice(0,3)+'.':'')+'</small><i style="height:'+(v<0?3:10+v*19)+'%;'+(v>=0?'background:'+GZC[v]:'')+'"></i><span>'+hm(PR.pasos[k]).slice(0,2)+' h</span></div>'}).join('')+'</div>'}
+      const qh=n>=2?[T('Guardá el auto bajo techo antes de la hora más probable.','Guarde o carro coberto antes do horário mais provável.','Park your car under cover before the most likely time.'),T('Cerrá ventanas y entrá plantas y objetos del patio.','Feche janelas e recolha plantas e objetos do quintal.','Close windows and bring in plants and yard items.'),T('Si cae granizo, quedate adentro y lejos de vidrios.','Se cair granizo, fique dentro e longe de vidros.','If hail falls, stay indoors and away from glass.')]:n===1?[T('Tené pensado dónde guardar el auto si se arma una tormenta.','Pense onde guardar o carro se uma tempestade se formar.','Know where to park your car if a storm builds.'),T('Te avisamos si el riesgo sube.','Avisamos se o risco subir.','We will let you know if the risk goes up.')]:[T('Por ahora no hace falta hacer nada.','Por enquanto não precisa fazer nada.','Nothing to do for now.')];
+      h+='<div class="rkS">'+T('Qué hacer','O que fazer','What to do')+'</div><ul class="rkQ">'+qh.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+      const ac=[];if(n>=1)ac.push(['auto','🚗',T('Dónde guardar el auto','Onde guardar o carro','Where to park your car'),T('Techos cerca de vos','Coberturas perto de você','Cover near you')]);
+      ac.push(['map_granizo','🗺️',T('Ver el granizo en el mapa','Ver o granizo no mapa','See hail on the map'),'']);
+      ac.push(['wa','🔔',T('Avisame si se viene granizo','Me avise se vier granizo','Alert me if hail is coming'),T('Por WhatsApp o notificación','Por WhatsApp ou notificação','By WhatsApp or notification')]);
+      if(n>=1&&!C.virtual)ac.push(['fam','📲',T('Avisale a tu familia','Avise sua família','Warn your family'),'WhatsApp']);
+      ac.push(['repG','🧊',T('¿Está cayendo granizo? Reportalo','Está caindo granizo? Relate','Is it hailing? Report it'),T('Avisa a tus vecinos','Avisa seus vizinhos','Alerts your neighbors')]);
+      h+=rkAcc(ac)}
+    else{const g=llNivel(),n=Math.max(0,g.n),col=LLC[n],hs=t=>t.slice(11,13)+' h';
+      h+='<div class="rkN"><em>🌧️</em><div><small>'+T('Riesgo de lluvia en ','Risco de chuva em ','Rain risk in ')+lugar+T(' · próximas 24 h',' · próximas 24 h',' · next 24 h')+'</small><b style="color:'+(g.n<0?'':col)+'">'+(g.n<0?'–':GZ[n])+'</b></div></div><ul class="rkL">';
+      if(g.ya)h+='<li>🌧️ <b>'+T('Lloviendo ahora','Chovendo agora','Raining now')+'</b>'+(g.hFin?' · '+T('para cerca de las ','para perto das ','stops around ')+hs(g.hFin):'')+'</li>';
+      else if(g.hIni)h+='<li>💧 <b>'+T('Empieza cerca de las ','Começa perto das ','Starts around ')+hs(g.hIni)+'</b></li>';
+      if(g.n>=0)h+='<li>'+T('Lluvia total: ','Chuva total: ','Total rain: ')+'<b>~'+g.tot+' mm</b>'+(g.pm?' · '+T('probabilidad máxima ','probabilidade máxima ','highest chance ')+'<b>'+g.pm+' %</b>'+(g.hp?T(' cerca de las ',' perto das ',' around ')+hs(g.hp):''):'')+'</li>';
+      if(g.vec&&g.vec.length)h+='<li>🌊 <b>'+(g.vec.some(v=>v.tipo==='alagamento')?T('Vecinos reportan calles inundadas','Vizinhos relatam ruas alagadas','Neighbors report flooded streets'):T('Vecinos reportan lluvia','Vizinhos relatam chuva','Neighbors report rain'))+'</b> '+T('a ','a ','within ')+DK(Math.min(...g.vec.map(v=>v.km)))+'</li>';
+      h+=avisos().filter(a=>/lluvia|chuva|tormenta|tempestade|rain|storm|thunder/i.test(avTit(a))).map(avLi).join('')+'</ul>';
+      const h7=(TI&&TI.h7)||[],i0=ahoraH7(h7),pl=probLluvia();
+      if(i0>=0){const sl=[];for(let k=i0;k<i0+24&&k<h7.length;k+=2)sl.push(k);
+        h+='<div class="rkS">'+T('Probabilidad cada 2 horas','Probabilidade a cada 2 horas','Chance every 2 hours')+'</div><div class="rkB">'+sl.map(k=>{const p=Math.max(pl[k]||0,pl[k+1]||0);return '<div><small>'+(p?p+'%':'')+'</small><i style="height:'+Math.max(3,Math.round(p*.66))+'%;background:'+(p>=60?'#3d8bff':p>=30?'#7cc8ff':'rgba(124,200,255,.35)')+'"></i><span>'+h7[k][0].slice(11,13)+'</span></div>'}).join('')+'</div>'}
+      const ql=n>=3?[T('Evitá calles que se inundan y no cruces agua corriendo.','Evite ruas que alagam e não atravesse água correndo.','Avoid streets that flood and never cross running water.'),T('Destapá desagües y canaletas.','Desentupa ralos e calhas.','Clear drains and gutters.'),T('Tené cargado el celular.','Deixe o celular carregado.','Keep your phone charged.')]:n===2?[T('Llevá paraguas y salí con tiempo.','Leve guarda-chuva e saia com tempo.','Take an umbrella and leave early.'),T('Mirá la hora a hora para elegir cuándo salir.','Veja hora a hora para escolher quando sair.','Check the hourly view to pick when to go out.')]:n===1?[T('Puede caer algo: llevá paraguas por las dudas.','Pode cair algo: leve guarda-chuva por via das dúvidas.','Some rain is possible: take an umbrella just in case.')]:[T('Día seco: no hace falta paraguas.','Dia seco: não precisa de guarda-chuva.','Dry day: no umbrella needed.')];
+      h+='<div class="rkS">'+T('Qué hacer','O que fazer','What to do')+'</div><ul class="rkQ">'+ql.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+      h+=rkAcc([['hora','🕐',T('Ver la lluvia hora a hora','Ver a chuva hora a hora','See rain hour by hour'),T('Hoy y los próximos días','Hoje e os próximos dias','Today and the next days')],['map_lluvia','🗺️',T('Ver la lluvia en el mapa','Ver a chuva no mapa','See rain on the map'),T('Satélite en vivo','Satélite ao vivo','Live satellite')],['wa','🔔',T('Avisame si se viene una tormenta','Me avise se vier tempestade','Alert me if a storm is coming'),T('Por WhatsApp o notificación','Por WhatsApp ou notificação','By WhatsApp or notification')],['repL','💧',T('¿Está lloviendo? Contanos','Está chovendo? Conte','Is it raining? Tell us'),T('Se suma al mapa','Entra no mapa','It goes on the map')]])}
+    hoja(tabs+h);rkClick();
+    $('hojaIn').querySelector('.rkT').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==tipo)riesgoHoja(b.dataset.t)};
+    gzAlterna(tipo==='lluvia');gzReloj()}
+  function alertaHoja(){medir('vv_det_alerta');const r=riesgo(),cr=cerca(),col=['#6fe3c1','#ffc94a','#ff8a3c','#ff4d5e'][r.n]||'#6fe3c1';
+    let h='<div class="rkN"><em>'+r.ico+'</em><div><small style="color:'+col+';font-weight:700;text-transform:uppercase;letter-spacing:.06em">'+esc(r.nv)+'</small><b style="font-size:22px">'+esc(r.tit)+'</b></div></div><p>'+esc(r.sub)+'</p><ul class="rkL">';
+    if(LL&&!LL.ya)h+='<li>⛈️ <b>'+T('Tormenta a ','Tempestade a ','Storm ')+DK(LL.km)+'</b>'+(LL.hacia?T(', va hacia ',', vai para ',', heading ')+HACIA[LL.hacia]:'')+' · '+T('podría llegar en ~','pode chegar em ~','could arrive in ~')+LL.min+' min</li>';
+    if(cr)h+='<li>⚡ <b>'+cr.n15+T(' rayos en 15 min',' raios em 15 min',' strikes in 15 min')+'</b> '+T('a menos de 40 km · el más cerca a ','a menos de 40 km · o mais perto a ','within '+EK('40 km','25 miles')+' · closest ')+DK(cr.km)+'</li>';
+    if(cr&&cr.gv&&cr.gv.n>=2)h+='<li>🧊 <b>'+T('Puede venir con granizo','Pode vir com granizo','It may bring hail')+'</b></li>';
+    h+=avisos().slice().sort((x,y)=>({rojo:3,naranja:2,amarillo:1}[y.nivel]||0)-({rojo:3,naranja:2,amarillo:1}[x.nivel]||0)).map(avLi).join('')+'</ul>';
+    const q=r.n>=3?[T('Entrá a un lugar cerrado y quedate ahí hasta 30 min después del último trueno.','Entre num lugar fechado e fique até 30 min depois do último trovão.','Get indoors and stay there until 30 min after the last thunder.'),T('Alejate de ventanas, árboles y postes.','Fique longe de janelas, árvores e postes.','Stay away from windows, trees and poles.'),T('Guardá el auto bajo techo si llegás a tiempo.','Guarde o carro coberto se der tempo.','Park your car under cover if you have time.')]:r.n===2?[T('Guardá el auto y entrá lo que pueda volarse.','Guarde o carro e recolha o que pode voar.','Park your car and bring in anything that could blow away.'),T('Cargá el celular y tené una linterna a mano.','Carregue o celular e tenha uma lanterna à mão.','Charge your phone and keep a flashlight handy.')]:[T('Seguí mirando: si se acerca, te avisamos.','Fique de olho: se chegar perto, avisamos.','Keep an eye on it: if it gets closer, we will let you know.')];
+    h+='<div class="rkS">'+T('Qué hacer','O que fazer','What to do')+'</div><ul class="rkQ">'+q.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+    const ac=[['map_rayos','⚡',T('Ver la tormenta en el mapa','Ver a tempestade no mapa','See the storm on the map'),T('Rayos de los últimos 15 min','Raios dos últimos 15 min','Lightning from the last 15 min')]];
+    if(r.n>=1)ac.push(['auto','🚗',T('Dónde guardar el auto','Onde guardar o carro','Where to park your car'),T('Techos cerca de vos','Coberturas perto de você','Cover near you')]);
+    if(r.n>=2&&!C.virtual)ac.push(['fam','📲',T('Avisale a tu familia','Avise sua família','Warn your family'),'WhatsApp']);
+    ac.push(['wa','🔔',T('Avisame cuando esté a 5 km','Me avise quando estiver a 5 km','Alert me when it is '+EK('5 km','3 miles')+' away'),T('Por WhatsApp o notificación','Por WhatsApp ou notificação','By WhatsApp or notification')]);
+    hoja(h+rkAcc(ac));rkClick()}
   $('gzFam').onclick=()=>{const g=gzNivel(),en=EN,dom='https://avisosul.com/',rf=LS('avisosul-ref')||'',u=dom+C.slug+'?utm_source=compartir&utm_medium=whatsapp&utm_campaign=familia'+(/^r[0-9a-f]{12}$/.test(rf)?'&utm_content='+rf:'');
     const q=g.n>=2?(g.por!=='pron'?T('Está cayendo granizo cerca de ','Está caindo granizo perto de ','Hail is falling near '):T('Hay riesgo ','Tem risco ','There is a ')+GZ[g.n].toLowerCase()+T(' de granizo en ',' de granizo em ',' hail risk in ')):riesgo().n>=2?T('Viene tormenta fuerte en ','Vem tempestade forte em ','A strong storm is coming to '):T('Te paso '+MARCA()+': avisa gratis si viene granizo a ','Te passo o '+MARCA()+': avisa grátis se vier granizo em ','Try '+MARCA()+': free alerts when hail is coming to ');
     const calma=g.n<2&&riesgo().n<2,tx=calma?'🧊 '+q+C.nombre+': '+u:'⚠️ '+q+C.nombre+(g.n>=2&&g.hr&&g.por==='pron'?T(' cerca de las ',' perto das ',' around ')+hm(g.hr).slice(0,2)+' h':'')+'. '+T('Guardá el auto bajo techo. Mirá el radar y activá el aviso gratis: ','Guarde o carro na garagem. Veja o radar e ative o aviso grátis: ','Put the car under cover. See the radar and get the free alert: ')+u;
@@ -789,8 +879,8 @@ body.full .fresco{display:none}
     $('diasTit').textContent=T('Próximos ','Próximos ','Next ')+(fs.length||7)+T(' días',' dias',' days');
     DIAS=fs.slice(0,4).map(f=>{const m=met.filter(d=>d.f===f)[0],x=por[f],d=new Date(f+'T12:00:00');return{l:f===hoy?T('Hoy','Hoje','Today'):DS[d.getDay()],i:m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'⛅',mx:m?m.mx:null,mn:m?m.mn:null,g:x&&x.g>=0?x.g:-1}});
     $('dias').innerHTML=fs.map(f=>{const m=met.filter(d=>d.f===f)[0],x=por[f],d=new Date(f+'T12:00:00'),mm=m?m.mm:x?x.mm:null;
-      const ico=m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'⛅';
-      return '<div class="dia" data-f="'+f+'" role="button" tabindex="0"><b>'+(f===hoy?T('Hoy','Hoje','Today'):DS[d.getDay()]+' '+d.getDate())+'</b><em>'+ico+'</em><div class="dd">'+(mm!=null?'<span>💧 '+(+mm).toFixed(mm<10?1:0)+' mm</span>':'')+(x?'<span>💨 '+vel(x.vk)+'</span>':'')+(x&&x.g>=0?'<span class="gz'+(x.g?' n'+x.g:'')+'">'+T('Granizo ','Granizo ','Hail ')+GZ[x.g].toLowerCase()+'</span>':'')+'</div>'+
+      const ico=m?ICO[m.k]||'⛅':x?(x.g>=2||x.mm>=15?'⛈️':x.mm>=3?'🌧️':x.mm>=.5?'🌦️':'⛅'):'⛅';const ln=llDia(f,mm);
+      return '<div class="dia" data-f="'+f+'" role="button" tabindex="0"><b>'+(f===hoy?T('Hoy','Hoje','Today'):DS[d.getDay()]+' '+d.getDate())+'</b><em>'+ico+'</em><div class="dd">'+(mm!=null?'<span>💧 '+(+mm).toFixed(mm<10?1:0)+' mm</span>':'')+(x?'<span>💨 '+vel(x.vk)+'</span>':'')+'</div>'+(x&&x.g>=0||ln>=0?'<div class="nv">':'')+(x&&x.g>=0?'<span class="gz'+(x.g?' n'+x.g:'')+'">'+'🧊 <span class="w">'+T('Granizo ','Granizo ','Hail ')+'</span><span class="lv">'+GZ[x.g].toLowerCase()+'</span></span>':'')+(ln>=0?'<span class="gz ll'+(ln?' n'+ln:'')+'">'+'🌧️ <span class="w">'+T('Lluvia ','Chuva ','Rain ')+'</span><span class="lv">'+LLD[ln]+'</span></span>':'')+(x&&x.g>=0||ln>=0?'</div>':'')+
         '<div class="tt">'+(m?DG(m.mx)+'° <small>'+DG(m.mn)+'°</small>':'')+'<i class="vh">›</i></div></div>'}).join('')||'<div class="dia"><span class="dd">'+T('Sin pronóstico por ahora.','Sem previsão por enquanto.','No forecast for now.')+'</span></div>'}
 
   /* ---- capas del mapa: una sola prendida a la vez ---- */
