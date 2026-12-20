@@ -75,6 +75,7 @@ function ma_cfg() {
         ]],
     ], $c);
 }
+function cg_reglas_activas() { $f = dir_privado() . '/meta_ads.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; return ($c['reglas']['activo'] ?? true) !== false; }
 function ma_guardar($c) { $f = dir_privado() . '/meta_ads.json'; file_put_contents($f, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); @chmod($f, 0600); }
 function ma_log($linea) {
     con_archivo('meta_ads_log.json', function ($d) use ($linea) {
@@ -278,6 +279,9 @@ function rayos_aplicar($cfg) {
 
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     $cfg = ma_cfg();
+    // Desde el 13/12 las campañas por ciudad las maneja api/campanas_granizo.php con las reglas de Deik; los modos viejos
+    // de acá (rayos por grupo, avisos por país) quedan apagados para que no se pisen. Se vuelven a usar con "reglas": {"activo": false}.
+    if (!empty(cg_reglas_activas())) { echo "anuncios: los maneja campanas_granizo.php\n"; exit; }
     $r = ($cfg['modo'] ?? 'rayos') === 'rayos' ? rayos_aplicar($cfg) : aplicar($cfg);
     echo $r['hechos'] ? implode("\n", $r['hechos']) . "\n" : "anuncios: sin cambios\n";
 }

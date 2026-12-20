@@ -14,7 +14,15 @@
     uy:{n:'Uruguay',geo:'Uruguay',a3:'URY',c:[-32.8,-56],b:[[-35,-58.5],[-30,-53]]},
     py:{n:'Paraguay',geo:'Paraguay',a3:'PRY',c:[-23.4,-58.4],b:[[-27.6,-62.7],[-19.3,-54.2]]},
     bo:{n:'Bolivia',geo:'Bolivia',a3:'BOL',c:[-16.5,-64.7],b:[[-22.9,-69.7],[-9.7,-57.5]]},
-    cl:{n:'Chile',geo:'Chile',a3:'CHL',c:[-33.5,-70.7],b:[[-41.6,-74.5],[-18.3,-67]]}};   /* Chile (10/12/2026): solo monitoreo en la sala, sin campañas */
+    cl:{n:'Chile',geo:'Chile',a3:'CHL',c:[-33.5,-70.7],b:[[-41.6,-74.5],[-18.3,-67]]},
+    /* 16/12/2026: estaban en ORD (PR 92 y siguientes) pero no en P; P[p].n tiraba error y la sala quedaba sin datos */
+    pe:{n:'Perú',geo:'Peru',a3:'PER',c:[-9.2,-75],b:[[-18.4,-81.4],[0,-68.7]]},
+    ec:{n:'Ecuador',geo:'Ecuador',a3:'ECU',c:[-1.5,-78.4],b:[[-5,-81.1],[1.5,-75.2]]},
+    zm:{n:'Zambia',geo:'Zambia',a3:'ZMB',c:[-13.5,27.8],b:[[-18.1,21.9],[-8.2,33.7]]},
+    zw:{n:'Zimbabue',geo:'Zimbabwe',a3:'ZWE',c:[-19,29.8],b:[[-22.4,25.2],[-15.6,33.1]]},
+    mw:{n:'Malaui',geo:'Malawi',a3:'MWI',c:[-13.3,34.3],b:[[-17.2,32.6],[-9.3,36]]},
+    mz:{n:'Mozambique',geo:'Mozambique',a3:'MOZ',c:[-18.7,35.5],b:[[-26.9,30.2],[-10.4,40.9]]},
+    ao:{n:'Angola',geo:'Angola',a3:'AGO',c:[-12.3,17.5],b:[[-18.1,11.6],[-4.3,24.1]]}};   /* Chile (10/12/2026): solo monitoreo en la sala, sin campañas */
   var ORD=['ar','br','uy','py','bo','cl','pe','ec','au','us','ca','za','zm','zw','mw','mz','ao'];
   var S=null,pais='todos',K=.74,MAPA=null,MUNDO=null,TZC={},US=[],hl=null,hlFoco=null,last=null,totV=0,usL=null;
   try{pais=localStorage.getItem('sala-pais')||'todos';var k0=parseFloat(localStorage.getItem('sala-escala'));if(k0>=.45&&k0<=1.3)K=k0}catch(e){}
@@ -103,7 +111,7 @@
 
   /* ---------- panel derecho: globo + estación; panel izquierdo: suscriptos por país ---------- */
   function horaLocal(tz){try{return new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:tz})}catch(e){return ''}}
-  var TZP={ar:'America/Argentina/Cordoba',br:'America/Sao_Paulo',au:'Australia/Sydney',us:'America/Chicago',ca:'America/Toronto',za:'Africa/Johannesburg',uy:'America/Montevideo',py:'America/Asuncion',bo:'America/La_Paz',cl:'America/Santiago'};
+  var TZP={ar:'America/Argentina/Cordoba',br:'America/Sao_Paulo',au:'Australia/Sydney',us:'America/Chicago',ca:'America/Toronto',za:'Africa/Johannesburg',uy:'America/Montevideo',py:'America/Asuncion',bo:'America/La_Paz',cl:'America/Santiago',pe:'America/Lima',ec:'America/Guayaquil',zm:'Africa/Lusaka',zw:'Africa/Harare',mw:'Africa/Blantyre',mz:'Africa/Maputo',ao:'Africa/Luanda'};
   function pintaGlobo(){var d=$('glD');if(!d)return;var c=S&&S.foco()?S.ciu(S.foco()):null,h='';
     if(c){var e=estacion(c.lat),r=region(c);gl.tl=c.lon;gl.tt=c.lat;
       h='<b>'+flag(c.p,14)+esc(c.n)+'</b>'+(r?'<span>'+esc(r.properties.n)+'</span><br>':'')+'<span class="co" id="glK"></span>'+estaH(e)+'<span>hora local '+horaLocal(TZC[c.s]||TZP[c.p])+'</span>'}
