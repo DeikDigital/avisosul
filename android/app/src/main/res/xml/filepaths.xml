@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><files-path name="shared" path="twa_notification"/></paths>
+<!-- twa_splash: la pantalla de bienvenida se le pasa a Chrome por este FileProvider. Sin esta ruta la app se cierra al abrir. -->
+<paths>
+    <files-path name="twa_splash" path="twa_splash/" />
+    <files-path name="shared" path="twa_notification" />
+</paths>
