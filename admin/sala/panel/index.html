@@ -168,7 +168,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
 @media (prefers-reduced-motion:reduce){.fx i,section::after,.hist::after{animation:none}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <header><h1>Alerta Sur <span>mesa de mando</span></h1><div id="st" role="status"></div><div id="hora"></div></header>
-<div class="hist" id="hist"><div><b id="hV">–</b><small>visitas</small><small class="hoyv" id="hVh"></small></div><div><b id="hR">–</b><small>registros</small><small class="hoyv" id="hRh"></small></div><div><b id="hC">–</b><small>compras Premium</small><small class="hoyv" id="hCh"></small></div><div><b id="hP">–</b><small>Premium activos</small></div><span class="tt" id="hTt">Desde el 1 de diciembre<br>de 2026</span></div>
+<div class="hist" id="hist"><div><b id="hV">–</b><small>visitas</small><small class="hoyv" id="hVh"></small></div><div><b id="hR">–</b><small>registros</small><small class="hoyv" id="hRh"></small></div><div><b id="hC">–</b><small>cobros Premium</small><small class="hoyv" id="hCh"></small></div><div><b id="hP">–</b><small>Premium activos</small></div><span class="tt" id="hTt">Desde el 1 de diciembre<br>de 2026</span></div>
 <main>
   <section>
     <h2>Qué mira la pantalla</h2>
@@ -288,7 +288,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   try{$('bVid').classList.toggle('on',localStorage.getItem('mesa-vidrio')!=='0')}catch(e){}
   function pintaHist(h,emb){if(!h)return;var n=function(x){return (+x||0).toLocaleString('es-AR')},hoy=Object.keys(h.por_dia||{}).sort().pop(),d=hoy?h.por_dia[hoy]:null;
     $('hV').textContent=n(h.visitas);$('hR').textContent=n(h.registros);$('hC').textContent=n(h.compras);$('hP').textContent=n(h.premium_activos);
-    $('hVh').textContent=d?'+'+n(d.visitas)+' hoy':'';$('hRh').textContent=d?'+'+n(d.registros)+' hoy':'';$('hCh').textContent=d?'+'+n(d.compras)+' hoy':''}
+    $('hVh').textContent=d?'+'+n(d.visitas)+' hoy':'';$('hRh').textContent=d?'+'+n(d.registros)+' hoy':'';$('hCh').textContent=(d?'+'+n(d.compras)+' hoy':'')+(h.pruebas!=null?' · '+n(h.pruebas)+' en prueba':'')}
   function mensaje(){var v=$('msg').value.trim();if(v)manda('mensaje',v,'mensaje').then(function(j){if(j&&j.ok)$('msg').value=''})}
   $('mOk').onclick=mensaje;$('msg').addEventListener('keydown',function(e){if(e.key==='Enter')mensaje()});
 

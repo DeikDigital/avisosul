@@ -21,7 +21,7 @@ CIUDADES = {c["slug"]: (c["lat"], c["lon"], c.get("tz") or ("America/Argentina/B
 # Proximas 24 horas con probabilidad de lluvia y rafagas. [M] El plan gratuito de Open-Meteo es solo para uso
 # no comercial: hay que contratar su licencia antes de cobrar o pautar. Si falla, la pagina oculta la tira.
 OM = ("https://avisosul.com/api/om.php?latitude={lat}&longitude={lon}&hourly=temperature_2m,"
-      "precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=168&timezone={tz}")
+      "precipitation_probability,precipitation,wind_gusts_10m,weather_code&forecast_hours=168&timezone={tz}")
 WMO = [((95, 96, 99), "⛈️"), ((80, 81, 82, 61, 63, 65, 66, 67), "🌧️"), ((51, 53, 55, 56, 57), "🌦️"), ((71, 73, 75, 77, 85, 86), "🌨️"),
        ((45, 48), "🌫️"), ((3,), "☁️"), ((2,), "⛅"), ((1,), "🌤️"), ((0,), "☀️")]
 
@@ -34,10 +34,14 @@ def horas(doc):
 
 
 def horas7(doc):
-    """7 días hora a hora (hora local, probabilidad de lluvia, temperatura, ícono): la vista en vivo lo muestra al tocar un día."""
+    """7 días hora a hora (hora local, probabilidad de lluvia, temperatura, ícono, mm): la vista en vivo lo muestra al tocar un día.
+    18/12/2026: faltaban los mm. om.php es MET Norway, que no da probabilidad fuera de Escandinavia (llega None): sin mm la
+    vista no marcaba ninguna lluvia en el hora a hora. Ahora la vista estima la probabilidad con estos mm."""
     h = doc["hourly"]
     ico = lambda c: next((i for cs, i in WMO if c in cs), "")
-    return [[t[:13], h["precipitation_probability"][n], None if h["temperature_2m"][n] is None else round(h["temperature_2m"][n]), ico(h["weather_code"][n])]
+    pr = h.get("precipitation") or [None] * len(h["time"])
+    return [[t[:13], h["precipitation_probability"][n], None if h["temperature_2m"][n] is None else round(h["temperature_2m"][n]), ico(h["weather_code"][n]),
+             None if pr[n] is None else round(pr[n], 1)]
             for n, t in enumerate(h["time"])]
 LOCAL = dt.timezone(dt.timedelta(hours=-3))
 

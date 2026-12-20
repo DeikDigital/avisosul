@@ -121,7 +121,8 @@ def pasa(a, pr, tz=None):
     f = fenomenos(a)
     if f and not any(x in pr.get("fen", ["granizo", "chuva", "vento", "raios"]) for x in f):
         return False
-    if pr.get("noche") and (n < 3 or pr.get("rj")):                    # rj: Premium silencia también los extremos
+    urge = a.get("tipo") == "corto_plazo" or bool(a.get("gv")) or str(a.get("id", "")).startswith("gv:")   # inminente: pasa el silencio (18/12/2026)
+    if pr.get("noche") and ((n < 3 and not urge) or pr.get("rj")):     # rj: Premium silencia también los extremos
         h = datetime.now(zona(tz)).hour                                  # hora de la ciudad de la persona
         d, hs = pr.get("desde", 23), pr.get("hasta", 7)
         if (h >= d or h < hs) if d > hs else (d <= h < hs):
