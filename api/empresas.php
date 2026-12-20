@@ -7,6 +7,9 @@
    CLI  php empresas.php sincronizar                   -> da Premium (estado "regalo", regalo "empresa:<marca>") a las cuentas que llegaron con el link
                                                           de una marca activa (origen utm_source=parceiro, utm_campaign=<marca>), y lo quita cuando la marca vence.
                                                           No toca a quien ya tiene Premium pago. Lo corre agentes.sh.
+                                                          También manda la cola de primeros contactos (datos_privados/empresas_cola.json, lista de
+                                                          {para, asunto, html, texto}) desde empresas@avisosul.com: de lunes a viernes de 9 a 18 h de Brasília,
+                                                          15 por día como máximo, 2 por dirección como máximo y nunca a quien está en empresas_bajas.json.
    Datos: datos_privados/empresas_leads.json, datos_privados/empresas.json {marca: {hasta}}. La marca visible (nombre, logo, color) está en /marcas/marcas.json. */
 require __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_admins.php';
@@ -49,8 +52,30 @@ function em_sincronizar() {
     });
 }
 
+const EM_TOPE_DIA = 15;
+function em_cola() {
+    $h = new DateTime('now', new DateTimeZone('America/Sao_Paulo'));
+    if ((int)$h->format('N') > 5 || (int)$h->format('G') < 9 || (int)$h->format('G') >= 18) return 0;
+    $bajas = array_map('strtolower', em_leer('empresas_bajas.json'));
+    return con_archivo('empresas_cola.json', function ($c) use ($bajas) {
+        $hoy = gmdate('Y-m-d'); $n = 0; $por = [];
+        foreach ($c as $x) if (!empty($x['enviado'])) { $por[$x['para']] = ($por[$x['para']] ?? 0) + 1; if (gmdate('Y-m-d', $x['enviado']) === $hoy) $n++; }
+        $mand = 0;
+        foreach ($c as $i => $x) {
+            if ($n >= EM_TOPE_DIA) break;
+            if (!empty($x['enviado']) || !empty($x['error'])) continue;
+            $para = strtolower(trim((string)($x['para'] ?? '')));
+            if (!filter_var($para, FILTER_VALIDATE_EMAIL) || in_array($para, $bajas, true) || ($por[$para] ?? 0) >= 2) { $c[$i]['error'] = 'saltado'; continue; }
+            if (($x['despues'] ?? 0) > time()) continue;
+            $ok = enviar_mail($para, (string)$x['asunto'], (string)($x['texto'] ?? ''), 'Aviso Sul', isset($x['html']) ? (string)$x['html'] : null, 'empresas@avisosul.com');
+            if ($ok) { $c[$i]['enviado'] = time(); $n++; $mand++; $por[$para] = ($por[$para] ?? 0) + 1; } else { $c[$i]['error'] = 'fallo ' . gmdate('c'); }
+        }
+        return [$c, $mand];
+    });
+}
+
 if (PHP_SAPI === 'cli') {
-    if (($argv[1] ?? '') === 'sincronizar') { $r = em_sincronizar(); echo "empresas: {$r['marcas']} marcas activas, {$r['altas']} altas, {$r['bajas']} bajas\n"; }
+    if (($argv[1] ?? '') === 'sincronizar') { $r = em_sincronizar(); $m = em_cola(); echo "empresas: {$r['marcas']} marcas activas, {$r['altas']} altas, {$r['bajas']} bajas, $m contactos enviados\n"; }
     exit;
 }
 

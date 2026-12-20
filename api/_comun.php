@@ -84,10 +84,10 @@ function brevo_cupo() {
         $d['n']++; $d['nm'] = (int)$d['nm'] + 1; return [$d, true];
     });
 }
-function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul', $html = null) {
+function enviar_mail($para, $asunto, $texto, $nombre = 'Aviso Sul', $html = null, $remitente = null) {
     $f = dir_privado() . '/smtp.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
     $fb = dir_privado() . '/brevo.json'; $b = file_exists($fb) ? (json_decode(file_get_contents($fb), true) ?: []) : [];
-    $de = 'contato@avisosul.com'; $sub = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
+    $de = $remitente ?: 'contato@avisosul.com'; $sub = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
     $nom = '=?UTF-8?B?' . base64_encode($nombre) . '?=';
     $id = bin2hex(random_bytes(8)) . '@avisosul.com';
     $msg = "From: $nom <$de>\r\nTo: <$para>\r\nSubject: $sub\r\nDate: " . date('r') . "\r\nMessage-ID: <$id>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto));
