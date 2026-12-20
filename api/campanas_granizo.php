@@ -194,7 +194,8 @@ function cg_estados_meta($cfg, $ids) {
     if (!$ids) return [];
     // ?ids= ya no existe desde la v26 de la API (15/12: "The ids query parameter is deprecated"): se piden las campañas de la cuenta
     $r = cg_graph($cfg, 'GET', 'act_' . $cfg['cuenta'] . '/campaigns', ['fields' => 'id,status,effective_status,daily_budget', 'limit' => 500]);
-    $o = []; foreach ((array)($r['data'] ?? []) as $x) if (in_array($x['id'] ?? '', $ids, true)) $o[$x['id']] = ['status' => $x['status'] ?? '', 'budget' => (int)($x['daily_budget'] ?? 0)];
+    // devuelve todas las de la cuenta: las que no son del servidor (las maneja la rutina) también cuentan para el tope del día
+    $o = []; foreach ((array)($r['data'] ?? []) as $x) if (!empty($x['id'])) $o[$x['id']] = ['status' => $x['status'] ?? '', 'efectivo' => $x['effective_status'] ?? '', 'budget' => (int)($x['daily_budget'] ?? 0), 'nuestra' => in_array($x['id'], $ids, true)];
     return $o;
 }
 
@@ -222,11 +223,24 @@ function cg_vuelta($prueba = false) {
         }
     } unset($x);
 
-    $hay_vivo = false; foreach ($C as $s => $e) if ($e['clase'] === 'vivo' && cg_permitida($cfg, $e['cfg'])) $hay_vivo = true;
+    // granizo en vivo levanta el tope de antes de las 18 h solo si es de una ciudad que está prendida o que se puede prender ahora
+    // (20/12: Asunción solo con pronóstico subió a 4.900 a las 15:42 por un vivo de otra ciudad que no corría)
+    $dia_ar = gmdate('Ymd', $ahora - 3 * 3600);
+    $hay_vivo = false;
+    foreach ($C as $s => $e) {
+        if ($e['clase'] !== 'vivo' || !cg_permitida($cfg, $e['cfg']) || !empty($e['cfg']['apagada'])) continue;
+        $x = $est['c'][$s] ?? [];
+        if (!empty($x['on']) || (cg_horario_ok('vivo', $e['hora']) && (int)($x['manual_hasta'] ?? 0) <= $ahora && ($x['corte_dia'] ?? '') !== $dia_ar)) $hay_vivo = true;
+    }
     // tope del día: antes de las 18 h (hora de Argentina) 10.000 entre todas, salvo granizo en vivo
     $h_ar = cg_hora('America/Argentina/Cordoba', $ahora);
     $tope = ($h_ar >= 7 && $h_ar < 18 && !$hay_vivo) ? (float)$cfg['tope_antes_18'] : (float)$cfg['tope_dia'];
-    $libre = $tope - $gasto;
+    // regla del diario compartido (15/12): gasto × 1,10 y, de cada campaña activa que no es del servidor, lo que todavía puede gastar
+    $ajenas = 0.0;
+    foreach ($meta as $id => $m)
+        if (empty($m['nuestra']) && $m['status'] === 'ACTIVE' && in_array($m['efectivo'], ['ACTIVE', ''], true) && $m['budget'] > 0)
+            $ajenas += max(0, $m['budget'] / 100 * 1.25 - (float)($gpor[$id] ?? 0));
+    $libre = $tope - $gasto * 1.10 - $ajenas;
 
     $pausar = function ($s, $porque, $bloquear = false) use (&$est, &$hechos, $cfg, $C, $simular, $ahora) {
         $id = $cfg['ciudades'][$s]['campana']; $txt = "PAUSAR {$C[$s]['nombre']}: $porque";
@@ -241,7 +255,7 @@ function cg_vuelta($prueba = false) {
     foreach ($est['c'] as $s => $x) {
         if (empty($x['on']) || !isset($C[$s])) continue; $e = $C[$s];
         if ($e['hora'] >= 1 && $e['hora'] < 7) { $pausar($s, 'es la 1 de la mañana o más tarde (hora local), de 1 a 7 no corre nada'); continue; }
-        if (!$simular && $libre <= 0) { $pausar($s, 'se llegó al tope del día (ARS ' . number_format($gasto, 0, ',', '.') . ' de ' . number_format($tope, 0, ',', '.') . ')'); continue; }
+        if (!$simular && $libre <= 0) { $pausar($s, 'se llegó al tope del día (ARS ' . number_format($gasto, 0, ',', '.') . ($ajenas > 0 ? ' gastados + ' . number_format($ajenas, 0, ',', '.') . ' reservados por otras campañas activas' : '') . ' de ' . number_format($tope, 0, ',', '.') . ')'); continue; }
         $id = $cfg['ciudades'][$s]['campana']; $g = (float)($gpor[$id] ?? 0); $n = (int)($greg[$id] ?? 0);
         if (!$simular && $n === 0 && $g >= (float)$cfg['cero_registros_gasto']) { $pausar($s, 'ARS ' . number_format($g, 0, ',', '.') . ' gastados hoy y ningún registro', true); continue; }
         if (!$simular && $n > 0 && $g >= (float)$cfg['costo_min_gasto'] && $g / $n > (float)$cfg['costo_max_registro']) {
