@@ -306,7 +306,7 @@ body.full .fresco{display:none}
 .gzX b{color:var(--hielo)}
 /* 20/12 (Deik): dibujito de granizo/lluvia en la cajita, y las cajitas se tocan para ver el detalle */
 .gzI{flex:none;font-size:24px;line-height:1;margin-right:-4px}
-.gzIco{display:inline-block;width:1.75em;height:1.75em;vertical-align:-.5em;border-radius:24%;object-fit:cover;box-shadow:0 0 0 1px rgba(233,241,248,.18)}.gzI .gzIco{width:42px;height:42px;vertical-align:middle}.rkN em .gzIco{width:60px;height:60px}.acc button span .gzIco{width:34px;height:34px;vertical-align:middle}.mnu span .gzIco{width:30px;height:30px}.rkT .gzIco{width:26px;height:26px}
+.gzIco{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.42em;border-radius:24%;object-fit:cover;box-shadow:0 0 0 1px rgba(233,241,248,.18)}.gzI .gzIco{width:42px;height:42px;vertical-align:middle}.rkN em .gzIco{width:60px;height:60px}.acc button span .gzIco{width:34px;height:34px;vertical-align:middle}.mnu span .gzIco{width:30px;height:30px}.rkT .gzIco{width:26px;height:26px}
 .gzV{font-style:normal;font-size:17px;line-height:1;color:var(--mut);margin-left:2px}
 .riesgo{cursor:pointer}.riesgo .rV{margin-left:auto;font-style:normal;font-size:22px;color:var(--mut);flex:none}
 .rkT{display:flex;gap:6px;margin:0 0 12px;padding-right:40px}.rkT button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--hair);background:rgba(233,241,248,.05);font:inherit;font-size:14px;font-weight:650;color:var(--bruma)}.rkT button.on{background:rgba(233,241,248,.14);color:var(--hielo);border-color:rgba(233,241,248,.3)}
@@ -433,12 +433,12 @@ body.full .fresco{display:none}
     <div class="gzh" id="gzh" role="button" tabindex="0"><div class="gzS">
      <div class="gzP gzG">
       <div class="gzT"><span data-pt="Risco de granizo" data-en="Hail risk">Riesgo de granizo</span><small id="gzF"></small><i class="gzV" aria-hidden="true">›</i></div>
-      <div class="gzR"><div class="gzI" aria-hidden="true"><img class="gzIco" src="/vista/ico-granizo.webp" alt="" width="160" height="160" decoding="async"></div><div class="gzN" id="gzN">–</div><div class="gzC"><div class="gzB" id="gzB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="gzL"></div></div></div>
+      <div class="gzR"><div class="gzI" aria-hidden="true"><img class="gzIco" src="/vista/ico-granizo.webp?v=2" alt="" width="160" height="160" decoding="async"></div><div class="gzN" id="gzN">–</div><div class="gzC"><div class="gzB" id="gzB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="gzL"></div></div></div>
       <p class="gzX" id="gzX" hidden></p>
      </div>
      <div class="gzP gzLl" aria-hidden="true">
       <div class="gzT"><span data-pt="Risco de chuva" data-en="Rain risk">Riesgo de lluvia</span><small id="llF"></small><i class="gzV" aria-hidden="true">›</i></div>
-      <div class="gzR"><div class="gzI" aria-hidden="true"><img class="gzIco" src="/vista/ico-lluvia.webp" alt="" width="160" height="160" decoding="async"></div><div class="gzN" id="llN">–</div><div class="gzC"><div class="gzB" id="llB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="llL"></div></div></div>
+      <div class="gzR"><div class="gzI" aria-hidden="true"><img class="gzIco" src="/vista/ico-lluvia.webp?v=2" alt="" width="160" height="160" decoding="async"></div><div class="gzN" id="llN">–</div><div class="gzC"><div class="gzB" id="llB"><i></i><i></i><i></i><i></i></div><div class="gzL" id="llL"></div></div></div>
       <p class="gzX" id="llX" hidden></p>
      </div></div>
       <button class="gzFam" id="gzFam" hidden>📲 <span data-pt="Avise sua família" data-en="Warn your family">Avisale a tu familia</span></button>
@@ -464,7 +464,7 @@ body.full .fresco{display:none}
       </div>
       <p class="lugInfo" id="lugInfo"></p>
     </div>
-    <div class="acc" id="acc"><button id="aGz"><span><img class="gzIco" src="/vista/ico-granizo.webp" alt="" width="160" height="160" decoding="async"></span><b data-pt="Relatar granizo" data-en="Report hail">Reportar granizo</b></button><button id="aLl"><span><img class="gzIco" src="/vista/ico-lluvia.webp" alt="" width="160" height="160" decoding="async"></span><b data-pt="Está chovendo?" data-en="Is it raining?">¿Está lloviendo?</b></button><button id="aAu"><span><img class="gzIco" src="/vista/ico-auto.webp" alt="" width="160" height="160" decoding="async"></span><b data-pt="Guardar o carro" data-en="Park the car">Guardar el auto</b></button></div>
+    <div class="acc" id="acc"><button id="aGz"><span><img class="gzIco" src="/vista/ico-granizo.webp?v=2" alt="" width="160" height="160" decoding="async"></span><b data-pt="Relatar granizo" data-en="Report hail">Reportar granizo</b></button><button id="aLl"><span><img class="gzIco" src="/vista/ico-lluvia.webp?v=2" alt="" width="160" height="160" decoding="async"></span><b data-pt="Está chovendo?" data-en="Is it raining?">¿Está lloviendo?</b></button><button id="aAu"><span><img class="gzIco" src="/vista/ico-auto.webp?v=2" alt="" width="160" height="160" decoding="async"></span><b data-pt="Guardar o carro" data-en="Park the car">Guardar el auto</b></button></div>
     <div class="waRow" id="waRow"><button class="wa" id="waBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span id="waTx" data-pt="Me avise" data-en="Alert me">Dame aviso</span></button><button class="sh" id="shBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-pt="Compartilhar previsão" data-en="Share forecast">Compartir pronóstico</span></button></div>
     <div id="pron"><div class="pronH"><b data-pt="Previsão" data-en="Forecast">Pronóstico</b><button id="pronX" aria-label="Cerrar">×</button></div>
       <p class="tit" data-pt="Próximas horas" data-en="Next hours">Próximas horas</p>
@@ -583,9 +583,9 @@ body.full .fresco{display:none}
       if(!mejor||x.min<mejor.min)mejor=x});return mejor}
 
   /* ---- pronóstico propio (granizo 0-3, lluvia mm y viento km/h cada 3-6 h) ---- */
-  const AUI='<img class="gzIco" src="/vista/ico-auto.webp" alt="" width="160" height="160" decoding="async">';
-  const LLI2='<img class="gzIco" src="/vista/ico-lluvia.webp" alt="" width="160" height="160" decoding="async">';
-  const GZI='<img class="gzIco" src="/vista/ico-granizo.webp" alt="" width="160" height="160" decoding="async">';
+  const AUI='<img class="gzIco" src="/vista/ico-auto.webp?v=2" alt="" width="160" height="160" decoding="async">';
+  const LLI2='<img class="gzIco" src="/vista/ico-lluvia.webp?v=2" alt="" width="160" height="160" decoding="async">';
+  const GZI='<img class="gzIco" src="/vista/ico-granizo.webp?v=2" alt="" width="160" height="160" decoding="async">';
   const GZ=EN?['Low','Moderate','High','Very high']:ES?['Bajo','Moderado','Alto','Muy alto']:['Baixo','Moderado','Alto','Muito alto'];
   function paso(){if(!PR)return 0;const t=AHORA();let i=0;PR.pasos.forEach((p,k)=>{if(Math.abs(p-t)<Math.abs(PR.pasos[i]-t))i=k});return i}
   function gzCiudad(s,desde,hasta){const c=PR&&PR.ciudades[s];if(!c)return null;let m=-1;for(let i=desde;i<=hasta&&i<c.g.length;i++){const v=c.g[i];if(v!=='-')m=Math.max(m,+v)}return m<0?null:m}
