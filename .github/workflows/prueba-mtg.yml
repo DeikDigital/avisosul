@@ -1,0 +1,49 @@
+name: PRUEBA TEMPORAL rayos MTG (se borra antes de publicar)
+on:
+  push:
+    branches: [claude/project-thread-0kva6r]
+    paths: [.github/workflows/prueba-mtg.yml, agente_rayos_mtg.py]
+permissions:
+  contents: write
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      EUMETSAT_KEY: ${{ secrets.EUMETSAT_KEY }}
+      EUMETSAT_SECRET: ${{ secrets.EUMETSAT_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r .github/workflows/rayos.txt
+      - name: Probar
+        run: |
+          {
+            echo "claves: key=${#EUMETSAT_KEY} secret=${#EUMETSAT_SECRET} caracteres"
+            python3 - <<'PY'
+          import os, json, datetime, io, zipfile
+          import agente_rayos_mtg as m
+          k, s = os.environ.get("EUMETSAT_KEY",""), os.environ.get("EUMETSAT_SECRET","")
+          if k and s:
+              tok = m.token(k, s); print("token OK")
+              u = datetime.datetime.now(datetime.timezone.utc)
+              p = m.buscar(u - datetime.timedelta(minutes=40)); print("productos", p)
+              if p:
+                  d = m.bajar_producto(p[-1][0], tok); print("zip bytes", len(d))
+                  import netCDF4
+                  with zipfile.ZipFile(io.BytesIO(d)) as z:
+                      for n in z.namelist():
+                          print(" ", n)
+                          if n.endswith(".nc"):
+                              ds = netCDF4.Dataset("x.nc", memory=z.read(n))
+                              for vn, v in ds.variables.items():
+                                  print("   ", vn, v.dimensions, v.dtype, getattr(v, "units", ""))
+                              ds.close()
+          PY
+            timeout 150 python3 agente_rayos_mtg.py /tmp/rayos_za.json; echo "rc=$?"
+            cat /tmp/rayos_za.json 2>/dev/null | head -c 3000
+          } > /tmp/log.txt 2>&1 || true
+          cd /tmp && rm -rf pub && mkdir pub && cd pub && git init -q -b prueba-mtg && cp /tmp/log.txt . && cp /tmp/rayos_za.json . 2>/dev/null || true
+          git config user.name "avisosul-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A && git commit -q -m prueba && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prueba-mtg
