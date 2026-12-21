@@ -111,6 +111,9 @@ def gfs_paso(corr, paso):
 # ---------- DWD ICON global: grilla de triángulos (no regular), un archivo GRIB2 por campo y paso ----------
 # Se baja una vez la latitud y longitud de cada celda (CLAT/CLON) y se busca la celda más cercana a cada punto.
 ICON_IDX = None
+import threading
+ICON_LOCK = threading.Lock()      # eccodes no es seguro con varios hilos decodificando grillas grandes: se baja en paralelo, se decodifica de a uno
+ICON_HASTA = None                 # tope de tiempo para ICON: si DWD está lento, se sigue con los otros 3 modelos
 
 def icon_url(corr, campo, paso=0):
     return f"{DWD}/{campo.upper()}/r/{corr.strftime('%Y-%m-%dT%H:%M')}/s/PT{paso:03d}H00M.grib2"   # CLAT y CLON van en el paso 0
@@ -125,11 +128,13 @@ def icon_corrida():
 
 def icon_campo(url):
     import eccodes
-    dato = bajar(url, timeout=120)
+    if ICON_HASTA and time.time() > ICON_HASTA: return None
+    dato = bajar(url, timeout=90, intentos=2)
     if not dato: return None
-    g = eccodes.codes_new_from_message(dato)
-    try: return eccodes.codes_get_values(g)
-    finally: eccodes.codes_release(g)
+    with ICON_LOCK:
+        g = eccodes.codes_new_from_message(dato)
+        try: return eccodes.codes_get_values(g)
+        finally: eccodes.codes_release(g)
 
 def icon_indices(corr):
     """Índice de la celda ICON más cercana a cada punto (solo se miran las celdas de la caja, con margen)."""
@@ -183,6 +188,7 @@ def main():
     if ant.get("corridas") == corr and "--forzar" not in sys.argv:
         print("sin corridas nuevas"); json.dump(ant, open(salida, "w"), separators=(",", ":")); return
     global ICON_IDX
+    print("arranca icon", flush=True)
     if icon:
         t0 = time.time()
         try: ICON_IDX = icon_indices(icon)
@@ -225,6 +231,9 @@ def main():
         R_ifs = {v: (a, b) for v, a, b in ex.map(tarea_ifs, validos)}
         R_aifs = {v: (a, b) for v, a, b in ex.map(tarea_aifs, validos)}
         R_gfs = {v: a for v, a in ex.map(tarea_gfs, validos)}
+    print("listos ifs/aifs/gfs", flush=True)
+    global ICON_HASTA
+    ICON_HASTA = time.time() + 600
     with ThreadPoolExecutor(6) as ex:
         R_icon = {v: (a, b) for v, a, b in ex.map(tarea_icon, validos)} if icon else {}
 
