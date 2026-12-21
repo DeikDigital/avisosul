@@ -13,7 +13,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
       - run: |
-          curl -sS -o /dev/null -w '%{http_code} %{url_effective}\n' https://opendata.dwd.de/weather/nwp/icon/grib/00/cape_ml/ || true
-          curl -sS https://opendata.dwd.de/weather/nwp/ | head -c 3000 || true
-          echo; curl -sS https://opendata.dwd.de/weather/nwp/icon/grib/00/cape_ml/ | head -c 1500 || true
+          L(){ echo "== $1"; curl -sS "https://opendata.dwd.de/weather/nwp/v1/$1" | grep -o 'href="[^"]*"' | head -${2:-40} | tr '\n' ' '; echo; }
+          L ""; L m/; L m/icon/; L m/icon/v1/ ; L m/icon/latest/ ; L m/icon/grib/ 
+          curl -sS https://opendata.dwd.de/weather/nwp/v1/ | head -c 2500
       - run: exit 0
