@@ -1,0 +1,67 @@
+claves: key=28 secret=28 caracteres
+token OK
+productos [('W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--x-x--ARC-x_C_EUMT_20261221015017_L2PF_OPE_20261221014003_20261221015003_N__O_0011_0000', '2026-12-21T01:40:03Z'), ('W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--x-x--ARC-x_C_EUMT_20261221020018_L2PF_OPE_20261221015003_20261221020003_N__O_0012_0000', '2026-12-21T01:50:03Z'), ('W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--x-x--ARC-x_C_EUMT_20261221021018_L2PF_OPE_20261221020003_20261221021003_N__O_0013_0000', '2026-12-21T02:00:03Z'), ('W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--x-x--ARC-x_C_EUMT_20261221022019_L2PF_OPE_20261221021003_20261221022003_N__O_0014_0000', '2026-12-21T02:10:03Z')]
+zip bytes 237564
+  manifest.xml
+  quicklooks/W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--QCK-IMAGE--ARC-PNG_C_EUMT_20261221022016_L2PF_OPE_20261221021003_20261221022003_N__O_0014_0001.png
+  EOPMetadata.xml
+  W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--CHK-BODY--ARC-NC4E_C_EUMT_20261221022016_L2PF_OPE_20261221021003_20261221022003_N__O_0014_0001.nc
+    auxiliary_dataset_identifier ('auxiliary_dataset',) <class 'str'> 
+    auxiliary_dataset_status ('auxiliary_dataset',) int8 
+    l1b_missing_warning () int8 
+    l1b_geolocation_warning () int8 
+    l1b_radiometric_warning () int8 
+    flash_time ('flashes',) float64 seconds since 2000-01-01 00:00:00.0
+    latitude ('flashes',) int16 degrees_north
+    longitude ('flashes',) int16 degrees_east
+    radiance ('flashes',) uint16 mW.m-2.sr-1
+    flash_id ('flashes',) uint32 
+    number_of_groups ('flashes',) uint16 
+    number_of_events ('flashes',) uint16 
+    flash_duration ('flashes',) uint16 ms
+    flash_footprint ('flashes',) uint16 
+    truncated_flashes ('truncated_flash',) uint16 
+    flash_filter_confidence ('flashes',) uint8 
+  W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--QCK-IMAGE--ARC-PNG_C_EUMT_20261221022016_L2PF_OPE_20261221021003_20261221022003_N__O_0014_0001.jpg
+  W_XX-EUMETSAT-Darmstadt,IMG+SAT,MTI1+LI-2-LFL--FD--CHK-TRAIL--ARC-NC4E_C_EUMT_20261221022019_L2PF_OPE_20261221021003_20261221022003_N__O_0014_0002.nc
+    l2_flashes_per_second ('time_bins',) uint16 
+    l2_groups_per_second ('time_bins',) uint16 
+    l2_events_per_second ('time_bins',) uint16 
+    l2_single_group_flash_per_second ('time_bins',) uint16 
+    l2_fragmented_flash_per_second ('time_bins',) uint16 
+    l2_small_flash_per_second ('time_bins',) uint16 
+    filter_rejection_rates ('filters',) float32 
+    group_rejection_rate () float32 
+    flash_rejection_rate () float32 
+    average_group_size () float32 
+    average_bkg_gradient_groups () float32 
+    average_bkg_gradient_flashes () float32 
+    event_energy_ranges ('event_energy_bins',) float32 mW.m-2.sr-1
+    event_energy_histogram ('event_energy_bins',) int32 
+    event_bkg_radiance_ranges ('event_bkg_radiance_bins',) float32 W.m-2.sr-1.μm-1
+    event_bkg_radiance_histogram ('event_bkg_radiance_bins',) int32 
+    group_total_energy_ranges ('group_total_energy_bins',) float32 mW.m-2.sr-1
+    group_total_energy_histogram ('group_total_energy_bins',) int32 
+    group_area_ranges ('group_area_bins',) float32 km^2
+    group_area_histogram ('group_area_bins',) int32 
+    flash_total_energy_ranges ('flash_total_energy_bins',) float32 mW.m-2.sr-1
+    flash_total_energy_histogram ('flash_total_energy_bins',) int32 
+    flash_area_ranges ('flash_area_bins',) float32 km^2
+    flash_area_histogram ('flash_area_bins',) int32 
+    flash_duration_ranges ('flash_duration_bins',) float32 s
+    flash_duration_histogram ('flash_duration_bins',) int32 
+    groups_per_flash_ranges ('groups_per_flash_bins',) uint16 
+    groups_per_flash_histogram ('groups_per_flash_bins',) int32 
+    events_per_flash_ranges ('events_per_flash_bins',) uint16 
+    events_per_flash_histogram ('events_per_flash_bins',) int32 
+    events_per_group_ranges ('events_per_group_bins',) uint16 
+    events_per_group_histogram ('events_per_group_bins',) int32 
+    group_sobel_ranges ('group_sobel_bins',) float32 
+    group_sobel_histogram ('group_sobel_bins',) int32 
+    flash_sobel_ranges ('flash_sobel_bins',) float32 
+    flash_sobel_histogram ('flash_sobel_bins',) int32 
+    available_body_chunks ('body_chunk',) <class 'str'> 
+MTG: productos 4 · rayos en Sudáfrica (30 min) 1729 · último dato hace 8 min
+rayos en la zona 543 · tormentas 2 (con movimiento 2) · ciudades con dato 1 · llegadas 0
+rc=0
+{"t":1797820122,"ultimo":1797819603,"ventana_min":15,"radio_km":40,"archivos":4,"total":543,"fuente":"EUMETSAT MTG-I1 LI","ciudades":{"polokwane":{"n15":48,"n10":14,"km":13,"gv":{"n":2,"min":0}}},"tormentas":[{"lat":-23.9,"lon":30.48,"n10":110,"n":1659,"radio":94,"vel":60,"hacia":"NO","gr":2,"dlat":0.4794,"dlon":-0.2686},{"lat":-27.56,"lon":30.12,"n10":5,"n":38,"radio":20,"vel":75,"hacia":"E","gr":0,"dlat":0.1593,"dlon":0.7381}],"rayos":[[-24.12,30.92,8],[-23.49,29.89,8],[-23.39,29.8,8],[-23.97,30.75,8],[-23.93,30.4,8],[-24.43,31.9,8],[-23.55,29.85,8],[-23.41,29.74,8],[-24.26,30.99,8],[-23.38,29.82,8],[-23.85,29.81,8],[-24.52,32.17,8],[-24.37,31.14,8],[-27.63,30.19,8],[-24.22,31.02,8],[-23.73,29.79,8],[-23.51,29.87,8],[-23.81,29.82,8],[-23.77,29.81,8],[-23.99,30.87,8],[-23.53,29.83,8],[-23.49,29.83,8],[-24.15,30.98,8],[-23.93,30.89,8],[-24.02,30.77,8],[-23.5,29.86,8],[-24.35,31.9,8],[-23.8,29.88,8],[-24.24,31.01,9],[-27.43,29.99,9],[-23.47,29.87,9],[-23.39,29.8,9],[-23.54,29.82,9],[-23.64,29.82,9],[-24.34,31.99,9],[-24.15,30.91,9],[-23.53,29.86,9],[-23.41,29.76,9],[-27.51,30.12,9],[-23.99,30.85,9],[-24.22,31.03,9],[-24.46,31.9,9],[-23.91,30.86,9],[-23.52,29.84,9],[-24.33,30.97,9],[-24.12,29.73,9],[-24.09,29.73,9],[-23.94,30.86,9],[-23.41,29.78,9],[-27.56,30.09,9],[-23.49,29.86,9],[-23.78,29.77,9],[-24.42,31.08,9],[-24.4,31.78,9],[-23.92,30.91,9],[-24.21,31.0,9],[-23.63,29.84,9],[-23.92,29.78,9],[-23.5,29.87,9],[-24.05,30.84,9],[-24.41,32.03,9],[-23.83,29.82,9],[-24.34,31.91,9],[-23.44,29.83,9],[-23.95,30.85,9],[-24.01,30.83,9],[-23.51,29.82,9],[-24.28,31.98,9],[-23.64,29.81,9],[-23.5,29.82,9],[-24.43,31.99,9],[-23.48,29.85,9],[-24.02,30.68,9],[-27.69,30.19,9],[-23.68,29.77,9],[-24.0,30.86,9],[-23.51,29.86,9],[-24.36,31.88,9],[-24.28,31.02,9],[-23.55,29.85,9],[-24.06,29.54,9],[-24.31,32.0,9],[-24.29,30.86,9],[-24.06,29.14,9],[-23.43,29.76,9],[-23.49,29.86,9],[-23.54,29.84,9],[-23.92,30.88,9],[-24.2,31.04,9],[-24.67,31.48,9],[-23.41,29.78,9],[-23.57,29.84,9],[-24.62,32.24,9],[-24.45,32.0,9],[-24.08,30.76,9],[-24.59,32.21,9],[-23.47,29.88,9],[-24.23,31.0,9],[-23.41,29.79,9],[-23.42,29.73,9],[-24.07,30.85,9],[-23.55,29.84,9],[-23.5,29.85,9],[-23.8,29.8,9],[-23.95,27.59,9],[-24.49,31.11,9],[-23.98,30.82,9],[-23.51,29.84,9],[-23.92,30.89,9],[-23.4,29.8,9],[-23.93,30.88,9],[-23.89,29.32,9],[-24.39,31.87,9],[-24.16,29.26,9],[-23.65,29.81,9],[-23.45,29.81,9],[-23.91,30.08,10],[-24.26,30.96,10],[-24.29,31.97,10],[-23.78,29.82,10],[-24.01,30.85,10],[-23.55,29.84,10],[-23.98,30.47,10],[-23.96,30.62,10],[-23.5,29.82,10],[-24.41,31.85,10],[-23.93,29.76,10],[-23.92,30.89,10],[-27.63,30.18,10],[-24.31,31.84,10],[-24.29,31.83,10],[-24.19,31.01,10],[-23.63,29.81,10],[-23.4,29.78,10],[-23.49,29.86,10],[-23.5,29.83,10],[-23.56,29.82,10],[-23.9,30.82,10],[-23.51,29.84,10],[-24.01,30.8,10],[-23.5,29.89,10],[-23.62,29.84,10],[-24.53,32.15,10],[-23.41,29.77,10],[-23.5,29.82,10],[-24.4,31.97,10],[-23.97,30.57,10],[-23.48,29.85,10],[-24.36,31.85,10],[-24.2,30.84,10],[-23.
