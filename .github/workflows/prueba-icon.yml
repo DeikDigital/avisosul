@@ -13,8 +13,15 @@ jobs:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
       - run: |
-          curl -sS https://opendata.dwd.de/weather/nwp/content.log.bz2 | bzcat > /tmp/c.log; wc -l /tmp/c.log; head -3 /tmp/c.log
-          echo "== icon global"; grep '/v1/m/icon/' /tmp/c.log | grep -i 'cape' | head -8
-          grep '/v1/m/icon/' /tmp/c.log | grep -i 'clat\|clon\|hzerocl\|rain_con\|rain-con' | head -12
-          echo "== variables"; grep '/v1/m/icon/' /tmp/c.log | awk -F'|' '{print $1}' | sed 's#/[^/]*$##' | sort -u | head -60
+          curl -sS https://opendata.dwd.de/weather/nwp/content.log.bz2 | bzcat | grep '^./v1/m/icon/p/' > /tmp/c.log || true
+          echo "== params"; cut -d/ -f6 /tmp/c.log | sort -u | tr '\n' ' '; echo
+          echo "== runs"; cut -d/ -f8 /tmp/c.log | sort -u | tr '\n' ' '; echo
+          for v in CAPE_ML HZEROCL CLAT CLON RAIN_CON; do echo "== $v"; grep "/p/$v/" /tmp/c.log | sort | head -3; grep "/p/$v/" /tmp/c.log | grep 'T00:00' | sort | tail -2; done
+          f=$(grep '/p/CAPE_ML/' /tmp/c.log | grep T00:00 | grep PT024H | head -1 | cut -d'|' -f1 | sed 's#^\./#https://opendata.dwd.de/weather/nwp/#'); echo $f; curl -sS -o /tmp/x.grib2 "$f"; ls -la /tmp/x.grib2
+          python3 -c "
+          import eccodes;f=open('/tmp/x.grib2','rb');g=eccodes.codes_grib_new_from_file(f)
+          for k in ['shortName','gridType','numberOfDataPoints','Ni','Nj','latitudeOfFirstGridPointInDegrees','longitudeOfFirstGridPointInDegrees','iDirectionIncrementInDegrees','jScansPositively','missingValue','units','stepRange']:
+              try: print(k, eccodes.codes_get(g,k))
+              except Exception as e: print(k,'-',e)
+          "
       - run: exit 0
