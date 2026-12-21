@@ -250,6 +250,14 @@ def main():
         except Exception:
             pass
         ahora_ts = time.time()
+        try:                                                              # clientes empresa: su nombre va adelante del aviso
+            MARCAS = json.load(open(os.path.join(RAIZ, "marcas", "marcas.json"), encoding="utf-8"))
+        except Exception:
+            MARCAS = {}
+        def marca_de(email):
+            r = str((prem.get(email or "") or {}).get("regalo") or "")
+            m = MARCAS.get(r[8:]) if r.startswith("empresa:") else None
+            return (m or {}).get("nome") if isinstance(m, dict) else None
         ciudad_av = {}                                                    # avisos por ciudad (SMN y los que no traen contorno)
         def de_ciudad(slug):
             if slug not in ciudad_av:
@@ -324,6 +332,9 @@ def main():
                 hasta = hora_fin(a["hasta"], tz_c, pais_c, lg)
                 lugar = next((n for k, _, _, n in puntos if k == clave), "")
                 titulo = titulo_de(a, lg) + ((" — " + lugar) if clave and lugar else "")
+                mc = marca_de(x.get("email"))
+                if mc:
+                    titulo = mc + {"es": " te avisa: ", "en": " alert: ", "fr": " vous avertit : "}.get(lg, " avisa: ") + titulo
                 dest = a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else (x.get("cidade") or "app")
                 params = [titulo, hasta, ("https://hailahead.com/" if lg in ("en", "fr") else "https://avisosul.com/") + dest + "/"]
                 if PRUEBA:
