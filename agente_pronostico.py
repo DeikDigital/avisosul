@@ -16,7 +16,7 @@ CAJA = (-56.0, 6.0, -75.0, -34.0)          # lat mín, lat máx, lon mín, lon m
 UA = {"User-Agent": "AvisoSul/1.0 https://avisosul.com"}
 ECMWF = "https://data.ecmwf.int/forecasts"
 NOMADS = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl"
-DWD = "https://opendata.dwd.de/weather/nwp/icon/grib"
+DWD = "https://opendata.dwd.de/weather/nwp/v1/m/icon/p"   # estructura nueva de DWD (la vieja /icon/grib/ ya no existe)
 HORAS = list(range(0, 73, 3)) + list(range(78, 121, 6))   # pasos de pronóstico (horas desde ahora, aprox.)
 
 def bajar(url, rango=None, timeout=60, intentos=3):
@@ -108,15 +108,12 @@ def gfs_paso(corr, paso):
         res[(n, lv)] = valores(m)
     return res
 
-# ---------- DWD ICON global: grilla de triángulos (no regular), un archivo bz2 por campo y paso ----------
+# ---------- DWD ICON global: grilla de triángulos (no regular), un archivo GRIB2 por campo y paso ----------
 # Se baja una vez la latitud y longitud de cada celda (CLAT/CLON) y se busca la celda más cercana a cada punto.
 ICON_IDX = None
 
-def icon_url(corr, campo, paso=None):
-    d = corr.strftime("%Y%m%d%H"); h = corr.hour
-    if campo in ("clat", "clon"):
-        return f"{DWD}/{h:02d}/{campo}/icon_global_icosahedral_time-invariant_{d}_{campo.upper()}.grib2.bz2"
-    return f"{DWD}/{h:02d}/{campo}/icon_global_icosahedral_single-level_{d}_{paso:03d}_{campo.upper()}.grib2.bz2"
+def icon_url(corr, campo, paso=0):
+    return f"{DWD}/{campo.upper()}/r/{corr.strftime('%Y-%m-%dT%H:%M')}/s/PT{paso:03d}H00M.grib2"   # CLAT y CLON van en el paso 0
 
 def icon_corrida():
     ahora = datetime.datetime.now(datetime.timezone.utc)
@@ -127,10 +124,10 @@ def icon_corrida():
     return None
 
 def icon_campo(url):
-    import bz2, eccodes
+    import eccodes
     dato = bajar(url, timeout=120)
     if not dato: return None
-    g = eccodes.codes_new_from_message(bz2.decompress(dato))
+    g = eccodes.codes_new_from_message(dato)
     try: return eccodes.codes_get_values(g)
     finally: eccodes.codes_release(g)
 
@@ -150,7 +147,7 @@ def icon_paso(corr, paso):
     res = {}
     for campo in ("cape_ml", "rain_con", "hzerocl"):
         v = icon_campo(icon_url(corr, campo, paso))
-        if v is not None: res[campo] = [None if x > 1e19 else float(x) for x in (v[i] for i in ICON_IDX)]
+        if v is not None: res[campo] = [None if x == 9999 else float(x) for x in (v[i] for i in ICON_IDX)]   # 9999 = sin dato
     return res
 
 # ---------- índices de granizo (0 bajo, 1 moderado, 2 alto, 3 muy alto) ----------

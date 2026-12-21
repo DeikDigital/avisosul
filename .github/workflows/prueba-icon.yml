@@ -12,16 +12,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
+      - run: time python3 agente_pronostico.py /tmp/p.json --forzar
       - run: |
-          curl -sS https://opendata.dwd.de/weather/nwp/content.log.bz2 | bzcat | grep '^./v1/m/icon/p/' > /tmp/c.log || true
-          echo "== params"; cut -d/ -f6 /tmp/c.log | sort -u | tr '\n' ' '; echo
-          echo "== runs"; cut -d/ -f8 /tmp/c.log | sort -u | tr '\n' ' '; echo
-          for v in CAPE_ML HZEROCL CLAT CLON RAIN_CON; do echo "== $v"; grep "/p/$v/" /tmp/c.log | sort | head -3; grep "/p/$v/" /tmp/c.log | grep 'T00:00' | sort | tail -2; done
-          f=$(grep '/p/CAPE_ML/' /tmp/c.log | grep T00:00 | grep PT024H | head -1 | cut -d'|' -f1 | sed 's#^\./#https://opendata.dwd.de/weather/nwp/#'); echo $f; curl -sS -o /tmp/x.grib2 "$f"; ls -la /tmp/x.grib2
-          python3 -c "
-          import eccodes;f=open('/tmp/x.grib2','rb');g=eccodes.codes_grib_new_from_file(f)
-          for k in ['shortName','gridType','numberOfDataPoints','Ni','Nj','latitudeOfFirstGridPointInDegrees','longitudeOfFirstGridPointInDegrees','iDirectionIncrementInDegrees','jScansPositively','missingValue','units','stepRange']:
-              try: print(k, eccodes.codes_get(g,k))
-              except Exception as e: print(k,'-',e)
-          "
-      - run: exit 0
+          python3 - <<'PY'
+          import json, collections; d=json.load(open('/tmp/p.json')); print(d['corridas'], len(d['pasos']))
+          for s in ['cordoba','rosario','asuncion','porto-alegre','curitiba']:
+              c=d['ciudades'].get(s)
+              if c: print(s, '\n g', c['g'], '\n i', c['i'], '\n a', c['a'], '\n f', c['f'], '\n n', c['n'])
+          for k in 'giafn': print(k, collections.Counter(''.join(c[k] for c in d['ciudades'].values())))
+          PY
