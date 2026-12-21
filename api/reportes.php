@@ -3,6 +3,7 @@
    GET  ?lat=&lon=&r=30|100|300  -> reportes de las últimas 72 h dentro del radio
    POST multipart (acao=novo, tipo, tam, texto, lat, lon, media=archivo opcional)   o JSON {"acao":"novo",...}
    POST JSON {"acao":"confirmar","id":"..."}
+   POST multipart (acao=foto, id, media)  -> suma foto o video a un reporte propio (30 min)
    Se guarda la hora exacta y la ubicación con 3 decimales (~100 m). No se guarda quién reportó (solo un hash diario para frenar repeticiones).
    Las fotos y videos quedan fuera de public_html y se borran junto con el reporte. */
 require __DIR__ . '/_comun.php';
@@ -91,6 +92,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             return [$d, ['ok' => true, 'id' => $id]];
         });
         salir($res, $res['ok'] ? 200 : 429);
+    }
+    if (($in['acao'] ?? '') === 'foto') {   // sumar una foto o video a un reporte propio ya enviado (vista mini, 21/12/2026): solo quien lo mandó, dentro de 30 min y si todavía no tiene
+        $id = preg_replace('/[^a-f0-9]/', '', (string)($in['id'] ?? ''));
+        if (!$id || empty($_FILES['media']) || $_FILES['media']['error'] !== UPLOAD_ERR_OK || $_FILES['media']['size'] > MEDIA_MAX) salir(['ok' => false, 'error' => 'archivo'], 400);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['media']['tmp_name']);
+        if (!isset(MIMES[$mime])) salir(['ok' => false, 'error' => 'formato'], 400);
+        $tmp = $_FILES['media']['tmp_name']; $ext = MIMES[$mime];
+        $res = con_archivo('vecinos.json', function ($d) use ($id, $yo, $tmp, $ext) {
+            foreach ($d['rep'] as &$x) {
+                if ($x['id'] !== $id) continue;
+                if ($x['v'] !== $yo || !empty($x['m']) || $x['t'] < time() - 1800) return [$d, ['ok' => false, 'error' => 'no']];
+                if (!move_uploaded_file($tmp, dir_media() . "/$id.$ext")) return [$d, ['ok' => false, 'error' => 'archivo']];
+                $x['m'] = "$id.$ext";
+                return [$d, ['ok' => true]];
+            }
+            return [$d, ['ok' => false, 'error' => 'no']];
+        });
+        salir($res, $res['ok'] ? 200 : 400);
     }
     if (($in['acao'] ?? '') === 'denunciar') {   // denuncia de contenido inapropiado: se oculta para quien denuncia; con 3 denuncias se oculta para todos
         $id = preg_replace('/[^a-f0-9]/', '', (string)($in['id'] ?? ''));
