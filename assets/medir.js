@@ -1,6 +1,8 @@
 /* Aviso Sul — medición: embudo propio (sin datos personales) + Píxel de Meta si está cargado en /admin/.
    window.medir(paso, eventoMeta, datos): cada paso del embudo cuenta una vez por día por dispositivo. */
 (function(){
+  /* data-solo="pixel" (21/12): solo el Píxel de Meta y la API de conversiones, sin el embudo ni el uso. Lo usa la vista mini suelta (/vista/), que mide su uso por su cuenta. */
+  var SOLO=!!(document.currentScript&&document.currentScript.getAttribute('data-solo')==='pixel');
   function LS(k,v){try{if(v===undefined)return localStorage.getItem('avisosul-'+k);localStorage.setItem('avisosul-'+k,v)}catch(e){return null}}
   var pais=function(){var d=document.documentElement,p=(d.getAttribute('data-pais')||'').toLowerCase();return p==='ar'||d.getAttribute('data-pago')==='ar'?'ar':/^[a-z]{2}$/.test(p)?p:'br'};   /* 11/12: cada país por separado (antes todo lo que no era AR contaba como BR) */
   var cola=[],px=null;
@@ -16,14 +18,16 @@
       if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/capi.php',new Blob([b],{type:'application/json'}))))fetch('/api/capi.php',{method:'POST',body:b,keepalive:true})}catch(e){}},300)}
   /* aviso de cookies de Meta: una sola vez, sin tapar la pantalla; "No, gracias" no carga el Píxel */
   function aviso(cargar){if(LS('pxOk'))return cargar();if(LS('pxNo'))return;
-    var es=(document.documentElement.getAttribute('data-lang')||document.documentElement.lang||'').indexOf('es')===0,d=document.createElement('div');
+    var lg=(document.documentElement.getAttribute('data-lang')||document.documentElement.lang||''),es=lg.indexOf('es')===0,en=lg.indexOf('en')===0,d=document.createElement('div');
     d.setAttribute('role','region');d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:70;max-width:560px;margin:0 auto;background:#14202f;color:#e8eef6;border:1px solid #2c3d52;border-radius:12px;padding:10px 12px;font:13px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';
-    d.innerHTML='<span style="flex:1">'+(es?'Usamos cookies de Meta para medir nuestros anuncios. <a href="/privacidade/" style="color:#ffbe2e">Más info</a>':'Usamos cookies da Meta para medir nossos anúncios. <a href="/privacidade/" style="color:#ffbe2e">Saiba mais</a>')+'</span><button type="button" data-r="1" style="background:none;border:0;color:#9fb3c8;font:inherit;cursor:pointer">'+(es?'No, gracias':'Não, obrigado')+'</button><button type="button" data-r="0" style="background:#ffbe2e;color:#1b1300;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer">OK</button>';
+    d.innerHTML='<span style="flex:1">'+(es?'Usamos cookies de Meta para medir nuestros anuncios. <a href="/privacidade/" style="color:#ffbe2e">Más info</a>':en?'We use Meta cookies to measure our ads. <a href="/privacy/" style="color:#ffbe2e">Learn more</a>':'Usamos cookies da Meta para medir nossos anúncios. <a href="/privacidade/" style="color:#ffbe2e">Saiba mais</a>')+'</span><button type="button" data-r="1" style="background:none;border:0;color:#9fb3c8;font:inherit;cursor:pointer">'+(es?'No, gracias':en?'No, thanks':'Não, obrigado')+'</button><button type="button" data-r="0" style="background:#ffbe2e;color:#1b1300;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer">OK</button>';
     d.addEventListener('click',function(e){var r=e.target.getAttribute('data-r');if(r===null)return;d.remove();if(r==='1'){LS('pxNo','1');cola=[];fb('consent','revoke')}else{LS('pxOk','1')}});
     document.body.appendChild(d);cargar()}
   function cargarPixel(id){px=id;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fb('init',id);fb('track','PageView');cola.forEach(enviar);cola=[]}
+  function conf(){fetch('/api/evento.php?conf=1').then(function(r){return r.json()}).then(function(j){if(j&&j.pixel&&!LS('pxNo'))aviso(function(){if(!LS('pxNo'))cargarPixel(j.pixel)})}).catch(function(){})}
+  if(SOLO){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',conf);else conf();return}
   /* ---- uso de la app (13/12/2026): quién vuelve, por dónde entra (push, mail, WhatsApp, anuncio, ícono) y qué funciones usa.
      Va a /api/uso.php. Con cuenta se guarda por cuenta (el servidor guarda un hash del email, no el email); sin cuenta, por un id al azar del dispositivo. ---- */
   var Q=new URLSearchParams(location.search),REF=(function(){try{return document.referrer?new URL(document.referrer).hostname:''}catch(e){return''}})();
@@ -55,7 +59,7 @@
   function vista(){return document.documentElement.classList.contains('vvOn')?'mini':'clasica'}
   try{new MutationObserver(function(){funcion('vista_'+vista())}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
   document.addEventListener('visibilitychange',function(){if(!document.hidden)abrir('directo')});
-  function iniciar(){fetch('/api/evento.php?conf=1').then(function(r){return r.json()}).then(function(j){if(j&&j.pixel&&!LS('pxNo'))aviso(function(){if(!LS('pxNo'))cargarPixel(j.pixel)})}).catch(function(){});window.medir('visita');
+  function iniciar(){conf();window.medir('visita');
     setTimeout(function(){abrir(fuente())},1500)}   /* 1,5 s: da tiempo a que la app marque Premium y la cuenta */
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();
