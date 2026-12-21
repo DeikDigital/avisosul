@@ -13,17 +13,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
       - run: |
-          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/cape_ml/ | grep -o 'href="[^"]*"' | head -5
-          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/ | grep -o 'href="[^"]*"' | head -80 | tr '\n' ' '
-          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/clat/ | grep -o 'href="[^"]*"' | head -5
-          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/rain_con/ | grep -o 'href="[^"]*"' | sed -n '1,3p;120,122p'
-      - run: time python3 agente_pronostico.py /tmp/p.json --forzar
-      - run: |
-          python3 - <<'PY'
-          import json; d=json.load(open('/tmp/p.json')); print(d['corridas'], d['fuentes'], len(d['pasos']))
-          for s in ['cordoba','rosario','asuncion','porto-alegre','curitiba']:
-              c=d['ciudades'].get(s)
-              if c: print(s, '\n g', c['g'], '\n i', c['i'], '\n a', c['a'], '\n f', c['f'], '\n n', c['n'])
-          import collections
-          for k in 'iafn': print(k, collections.Counter(''.join(c[k] for c in d['ciudades'].values())))
-          PY
+          curl -sS -o /dev/null -w '%{http_code} %{url_effective}\n' https://opendata.dwd.de/weather/nwp/icon/grib/00/cape_ml/ || true
+          curl -sS https://opendata.dwd.de/weather/nwp/ | head -c 3000 || true
+          echo; curl -sS https://opendata.dwd.de/weather/nwp/icon/grib/00/cape_ml/ | head -c 1500 || true
+      - run: exit 0
