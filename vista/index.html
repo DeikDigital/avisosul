@@ -526,6 +526,8 @@ body.full .fresco{display:none}
   const usoV=x=>{try{if(PA)return;let i=localStorage.getItem('avisosul-uid');if(!/^[a-z0-9]{8,24}$/.test(i||'')){i=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);localStorage.setItem('avisosul-uid',i)}x.id=i;x.em=localStorage.getItem('avisosul-cuentaEmail')||'';x.pais=(C&&C.pais)||'br';x.c=(C&&C.slug)||'';const b=new Blob([JSON.stringify(x)],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/uso.php',b)))fetch('/api/uso.php',{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch(e){}};
   const usoF=n=>{try{const f=String(n).slice(0,24),k='avisosul-usoF-'+f,d=new Date().toISOString().slice(0,10);if(!/^[a-z0-9_]{2,24}$/.test(f)||localStorage.getItem(k)===d)return;localStorage.setItem(k,d);usoV({k:'f',f})}catch(e){}};
   setTimeout(()=>{const q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase(),ab=(q.get('ab')||'').toLowerCase();let r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}usoF('vista_mini');usoV({k:'abrir',v:'mini',ab:/^(push|mail|wa)$/.test(ab)?ab:/mail|brevo/.test(s)?'mail':/whats/.test(s)||q.get('src')==='compartir'&&/whatsapp/.test(r)?'wa':q.has('fbclid')||/^(meta|facebook|fb|instagram|ig)$/.test(s)?'meta':r&&r!==location.hostname?(/google\./.test(r)?'buscador':'otro'):(matchMedia('(display-mode: standalone)').matches?'app':'directo')})},2000);
+  /* Píxel de Meta (21/12): suelta, la mini carga assets/medir.js solo para el píxel (PageView + CompleteRegistration), así los anuncios pueden traer gente acá. Dentro de la app ya lo carga la app. */
+  if(!PA){const sp=document.createElement('script');sp.src='/assets/medir.js?v=6';sp.defer=true;sp.setAttribute('data-solo','pixel');document.head.appendChild(sp)}
   const medir=n=>{usoF(n);try{if(PA)PA.medir(n);else if(WEB_EV.includes(n))fetch('/api/evento.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:n,pais:(C&&C.pais)||'br'})}).catch(()=>{})}catch(e){}};
   const COMP=/[?&]src=compartir\b/.test(location.search),CUENTA=()=>LS('avisosul-cuenta');
   function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms||5000)}
@@ -1161,7 +1163,9 @@ body.full .fresco{display:none}
     $('rgF').onsubmit=ev=>{ev.preventDefault();const em=$('rgE').value.trim();$('rgGo').disabled=true;$('rgTx').textContent=T('Activando…','Ativando…','Turning on…');
       fetch('/api/cuenta.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'email',email:em,origen:window.__ORIGEN&&__ORIGEN()})}).then(r=>r.json()).then(j=>{
         if(!j.ok){$('rgGo').disabled=false;$('rgTx').textContent=j.error==='email'?T('Revisá el mail, parece que falta algo.','Confira o e-mail, parece que falta algo.','Check the email, something seems to be missing.'):T('No pude activarlo ahora. Probá de nuevo en un rato.','Não consegui ativar agora. Tente de novo daqui a pouco.','I could not turn it on right now. Try again in a while.');return}
+        const prev=LS('avisosul-cuentaEmail')||LS('avisosul-cuentaUlt')||'';
         LS('avisosul-cuenta',j.token);LS('avisosul-cuentaEmail',j.email);LS('avisosul-cuentaUlt',j.email);LS('avisosul-cuentaNv','1');if(C)LS('avisosul-c',C.slug);LS('avisosul-pmReg','1');
+        if(!PA&&!prev&&window.medir)window.medir(null,'CompleteRegistration',null,j.email);   /* Píxel de Meta + API de conversiones, igual que la página de ciudad (dentro de la app lo hace la app) */
         medir('registro');medir('vv_registro');if(COMP)medir('vv_registro_comp');listoHoja()}).catch(()=>{$('rgGo').disabled=false;$('rgTx').textContent=T('Sin conexión. Probá de nuevo.','Sem conexão. Tente de novo.','No connection. Try again.')})}}
   /* último paso según el celular: los avisos llegan como notificación de la app instalada */
   function listoHoja(){const so=SO(),c=C?C.slug:'';
@@ -1563,7 +1567,7 @@ body.full .fresco{display:none}
     /* la ciudad es la misma que eligió en la app (avisosul-c); suelta, también */
     const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('avisosul-c')||LS('vista-ciudad');
     CIU=TODAS.filter(c=>(EN?['us','ca','au','za','zm','zw','mw']:['ar','br','uy','py','bo','cl','pe','ec','mz','ao']).indexOf(c.pais)>=0||c.slug===s);
-    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];capasDefecto(C.lat);if(COMP&&!PA&&!sessionStorage.getItem('vv-comp')){sessionStorage.setItem('vv-comp','1');medir('vv_visita_comp')}
+    C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];if(!PA&&C.pais)document.documentElement.setAttribute('data-pais',C.pais);capasDefecto(C.lat);if(COMP&&!PA&&!sessionStorage.getItem('vv-comp')){sessionStorage.setItem('vv-comp','1');medir('vv_visita_comp')}
     detectarPlan().then(()=>{elegir(C.slug);
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */
       const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
