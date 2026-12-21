@@ -5,14 +5,14 @@ on:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
-      - run: time python3 agente_pronostico.py /tmp/p.json --forzar
+      - run: time python3 -u agente_pronostico.py /tmp/p.json --forzar
       - run: |
           python3 - <<'PY'
           import json, collections; d=json.load(open('/tmp/p.json')); print(d['corridas'], len(d['pasos']))

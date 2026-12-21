@@ -141,13 +141,15 @@ def icon_indices(corr):
     lo = (lo + 180) % 360 - 180
     sel = np.where((la > CAJA[0] - 1) & (la < CAJA[1] + 1) & (lo > CAJA[2] - 1) & (lo < CAJA[3] + 1))[0]
     sla, slo = la[sel], lo[sel]; co = np.cos(np.radians(sla))
+    print("icon: celdas en la caja", len(sel), flush=True)
     return [int(sel[np.argmin((sla - a) ** 2 + ((slo - b) * co) ** 2)]) for a, b in PUNTOS]
 
 def icon_paso(corr, paso):
-    res = {}
+    t0 = time.time(); res = {}
     for campo in ("cape_ml", "rain_con", "hzerocl"):
         v = icon_campo(icon_url(corr, campo, paso))
         if v is not None: res[campo] = [None if x == 9999 else float(x) for x in (v[i] for i in ICON_IDX)]   # 9999 = sin dato
+    print(f"icon: paso {paso} en {time.time() - t0:.0f} s", flush=True)
     return res
 
 # ---------- índices de granizo (0 bajo, 1 moderado, 2 alto, 3 muy alto) ----------
@@ -182,8 +184,10 @@ def main():
         print("sin corridas nuevas"); json.dump(ant, open(salida, "w"), separators=(",", ":")); return
     global ICON_IDX
     if icon:
+        t0 = time.time()
         try: ICON_IDX = icon_indices(icon)
         except Exception as e: print("icon: sin grilla", e)
+        print(f"icon: grilla en {time.time() - t0:.0f} s", flush=True)
         if not ICON_IDX: icon = None
     base = max([x for x in (ifs, aifs, gfs) if x] or [datetime.datetime.now(datetime.timezone.utc)])
     validos = [base + datetime.timedelta(hours=h) for h in HORAS]
