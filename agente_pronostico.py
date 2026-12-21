@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Pronóstico propio de granizo, lluvia y viento para Argentina y Brasil con 3 modelos públicos y gratis:
+"""Pronóstico propio de granizo, lluvia y viento para Argentina y Brasil con 4 modelos públicos y gratis:
   - ECMWF IFS (centro europeo, datos abiertos CC-BY-4.0: se puede usar comercialmente nombrando la fuente)
   - ECMWF AIFS (el modelo del mismo centro hecho con inteligencia artificial, misma licencia)
   - NOAA GFS (EE. UU., dominio público)
+  - DWD ICON (servicio meteorológico alemán, opendata.dwd.de: uso comercial libre nombrando "Deutscher Wetterdienst")
 Baja solo los campos necesarios (por rangos de bytes del índice) y calcula, por ciudad y en una grilla de 1°,
-un nivel de granizo de 0 a 3 por modelo y el combinado (la mediana de los tres).
+un nivel de granizo de 0 a 3 por modelo y el combinado (el nivel al que llega al menos la mitad de los modelos).
 Corre en GitHub Actions cada hora (los modelos salen cada 6 horas; si no hay corrida nueva, no hace nada).
 Uso: python3 agente_pronostico.py salida.json [anterior.json]"""
 import sys, os, json, math, time, datetime, urllib.request, tempfile
@@ -15,6 +16,7 @@ CAJA = (-56.0, 6.0, -75.0, -34.0)          # lat mín, lat máx, lon mín, lon m
 UA = {"User-Agent": "AvisoSul/1.0 https://avisosul.com"}
 ECMWF = "https://data.ecmwf.int/forecasts"
 NOMADS = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl"
+DWD = "https://opendata.dwd.de/weather/nwp/v1/m/icon/p"   # estructura nueva de DWD (la vieja /icon/grib/ ya no existe)
 HORAS = list(range(0, 73, 3)) + list(range(78, 121, 6))   # pasos de pronóstico (horas desde ahora, aprox.)
 
 def bajar(url, rango=None, timeout=60, intentos=3):
@@ -106,6 +108,55 @@ def gfs_paso(corr, paso):
         res[(n, lv)] = valores(m)
     return res
 
+# ---------- DWD ICON global: grilla de triángulos (no regular), un archivo GRIB2 por campo y paso ----------
+# Se baja una vez la latitud y longitud de cada celda (CLAT/CLON) y se busca la celda más cercana a cada punto.
+ICON_IDX = None
+import threading
+ICON_LOCK = threading.Lock()      # eccodes no es seguro con varios hilos decodificando grillas grandes: se baja en paralelo, se decodifica de a uno
+ICON_HASTA = None                 # tope de tiempo para ICON: si DWD está lento, se sigue con los otros 3 modelos
+
+def icon_url(corr, campo, paso=0):
+    return f"{DWD}/{campo.upper()}/r/{corr.strftime('%Y-%m-%dT%H:%M')}/s/PT{paso:03d}H00M.grib2"   # CLAT y CLON van en el paso 0
+
+def icon_corrida():
+    ahora = datetime.datetime.now(datetime.timezone.utc)
+    for atras in range(3, 30, 6):
+        t = ahora - datetime.timedelta(hours=atras); h = (t.hour // 6) * 6
+        c = datetime.datetime(t.year, t.month, t.day, h, tzinfo=datetime.timezone.utc)
+        if bajar(icon_url(c, "cape_ml", 120), timeout=30, intentos=1): return c   # 00/12 llegan a 180 h y 06/18 a 120 h
+    return None
+
+def icon_campo(url):
+    import eccodes
+    if ICON_HASTA and time.time() > ICON_HASTA: return None
+    dato = bajar(url, timeout=90, intentos=2)
+    if not dato: return None
+    with ICON_LOCK:
+        g = eccodes.codes_new_from_message(dato)
+        try: return eccodes.codes_get_values(g)
+        finally: eccodes.codes_release(g)
+
+def icon_indices(corr):
+    """Índice de la celda ICON más cercana a cada punto (solo se miran las celdas de la caja, con margen)."""
+    import numpy as np
+    la = icon_campo(icon_url(corr, "clat")); lo = icon_campo(icon_url(corr, "clon"))
+    if la is None or lo is None: return None
+    la = np.asarray(la); lo = np.asarray(lo)
+    if np.abs(la).max() < 3.2: la = np.degrees(la); lo = np.degrees(lo)     # por si vinieran en radianes
+    lo = (lo + 180) % 360 - 180
+    sel = np.where((la > CAJA[0] - 1) & (la < CAJA[1] + 1) & (lo > CAJA[2] - 1) & (lo < CAJA[3] + 1))[0]
+    sla, slo = la[sel], lo[sel]; co = np.cos(np.radians(sla))
+    print("icon: celdas en la caja", len(sel), flush=True)
+    return [int(sel[np.argmin((sla - a) ** 2 + ((slo - b) * co) ** 2)]) for a, b in PUNTOS]
+
+def icon_paso(corr, paso):
+    t0 = time.time(); res = {}
+    for campo in ("cape_ml", "rain_con", "hzerocl"):
+        v = icon_campo(icon_url(corr, campo, paso))
+        if v is not None: res[campo] = [None if x == 9999 else float(x) for x in (v[i] for i in ICON_IDX)]   # 9999 = sin dato
+    print(f"icon: paso {paso} en {time.time() - t0:.0f} s", flush=True)
+    return res
+
 # ---------- índices de granizo (0 bajo, 1 moderado, 2 alto, 3 muy alto) ----------
 def nivel_cape(cape, fzl, conv):
     if cape is None: return None
@@ -129,10 +180,12 @@ def fzl_de(t7, t5, z7, z5):
     return h7 + (h5 - h7) * t7 / (t7 - t5)
 
 def main():
+    global ICON_IDX, ICON_HASTA
     salida = sys.argv[1]; ant = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else {}
-    ifs = ultima_corrida(ECMWF, "ifs", 120); aifs = ultima_corrida(ECMWF, "aifs-single", 120); gfs = gfs_corrida()
-    corr = {"ifs": ifs.isoformat() if ifs else None, "aifs": aifs.isoformat() if aifs else None, "gfs": gfs.isoformat() if gfs else None}
-    print("corridas", corr)
+    ifs = ultima_corrida(ECMWF, "ifs", 120); aifs = ultima_corrida(ECMWF, "aifs-single", 120); gfs = gfs_corrida(); icon = icon_corrida()
+    corr = {"ifs": ifs.isoformat() if ifs else None, "aifs": aifs.isoformat() if aifs else None, "gfs": gfs.isoformat() if gfs else None,
+            "icon": icon.isoformat() if icon else None}
+    print("corridas", corr, flush=True); T0 = time.time()
     if ant.get("corridas") == corr and "--forzar" not in sys.argv:
         print("sin corridas nuevas"); json.dump(ant, open(salida, "w"), separators=(",", ":")); return
     base = max([x for x in (ifs, aifs, gfs) if x] or [datetime.datetime.now(datetime.timezone.utc)])
@@ -159,10 +212,28 @@ def main():
     def tarea_gfs(v):
         p = paso_de(gfs, v, 120)
         return v, (gfs_paso(gfs, p) if p is not None else None)
+    I_cache = {}
+    def icon_de(p):
+        if p not in I_cache: I_cache[p] = icon_paso(icon, p) if p > 0 else {}
+        return I_cache[p]
+    def tarea_icon(v):
+        p = paso_de(icon, v, 120)
+        if p is None: return v, None, None
+        return v, icon_de(p), icon_de(p - 3)
     with ThreadPoolExecutor(8) as ex:
         R_ifs = {v: (a, b) for v, a, b in ex.map(tarea_ifs, validos)}
         R_aifs = {v: (a, b) for v, a, b in ex.map(tarea_aifs, validos)}
         R_gfs = {v: a for v, a in ex.map(tarea_gfs, validos)}
+    print("listos ifs/aifs/gfs %.0f s" % (time.time() - T0), flush=True)
+    if icon:
+        t0 = time.time()
+        try: ICON_IDX = icon_indices(icon)
+        except Exception as e: print("icon: sin grilla", e)
+        print(f"icon: grilla en {time.time() - t0:.0f} s", flush=True)
+        if not ICON_IDX: icon = None
+    ICON_HASTA = time.time() + 600
+    with ThreadPoolExecutor(6) as ex:
+        R_icon = {v: (a, b) for v, a, b in ex.map(tarea_icon, validos)} if icon else {}
 
     def dif(a, b, k, i, horas, mult=1000):
         x = (a or {}).get(k); y = (b or {}).get(k) if b is not None else None
@@ -171,11 +242,11 @@ def main():
         return max(0.0, (x[i] - y0) * mult) * 3 / horas          # mm cada 3 h
     pasos = []
     for v in validos:
-        a, b = R_ifs.get(v) or (None, None); c, d = R_aifs.get(v) or (None, None); g = R_gfs.get(v)
-        if not a and not c and not g: continue
-        Li, La, Lg, Lc, Ll, Lv = [], [], [], [], [], []
+        a, b = R_ifs.get(v) or (None, None); c, d = R_aifs.get(v) or (None, None); g = R_gfs.get(v); e, f = R_icon.get(v) or (None, None)
+        if not a and not c and not g and not e: continue
+        Li, La, Lg, Ln, Lc, Ll, Lv = [], [], [], [], [], [], []
         for i in range(NP):
-            ni = na = ng = None; mm = vv = None
+            ni = na = ng = nn = None; mm = vv = None
             if a:
                 cape = a.get(("mucape", ""), [None] * NP)[i]
                 fz = fzl_de(*(a.get(k, [None] * NP)[i] for k in (("t", "700"), ("t", "500"), ("gh", "700"), ("gh", "500"))))
@@ -186,16 +257,18 @@ def main():
                 ng = nivel_cape(g.get(("cape", "surface"), [None] * NP)[i], g.get(("gh", "isothermZero"), [None] * NP)[i], cpr * 10800 if cpr is not None else None)
                 if mm is None and g.get(("prate", "surface")): x = g[("prate", "surface")][i]; mm = x * 10800 if x is not None else None
                 if vv is None and g.get(("gust", "surface")): vv = g[("gust", "surface")][i]
-            ls = sorted(x for x in (ni, na, ng) if x is not None)
-            comb = ls[len(ls) // 2] if len(ls) == 3 else (max(ls) if len(ls) == 2 and ls[1] - ls[0] <= 1 and ls[0] > 0 else (ls[0] if ls else 0))
-            Lc.append(str(comb)); Li.append("-" if ni is None else str(ni)); La.append("-" if na is None else str(na)); Lg.append("-" if ng is None else str(ng))
+            if e and e.get("cape_ml"):
+                nn = nivel_cape(e["cape_ml"][i], (e.get("hzerocl") or [None] * NP)[i], dif(e, f, "rain_con", i, 3, 1))
+            ls = sorted(x for x in (ni, na, ng, nn) if x is not None)
+            comb = ls[len(ls) // 2] if len(ls) >= 3 else (max(ls) if len(ls) == 2 and ls[1] - ls[0] <= 1 and ls[0] > 0 else (ls[0] if ls else 0))
+            Lc.append(str(comb)); Li.append("-" if ni is None else str(ni)); La.append("-" if na is None else str(na)); Lg.append("-" if ng is None else str(ng)); Ln.append("-" if nn is None else str(nn))
             Ll.append(None if mm is None else round(mm, 1)); Lv.append(None if vv is None else round(vv * 3.6))
-        pasos.append({"t": int(v.timestamp()), "g": "".join(Lc), "i": "".join(Li), "a": "".join(La), "f": "".join(Lg), "mm": Ll, "vk": Lv})
+        pasos.append({"t": int(v.timestamp()), "g": "".join(Lc), "i": "".join(Li), "a": "".join(La), "f": "".join(Lg), "n": "".join(Ln), "mm": Ll, "vk": Lv})
     nc = len(CIUDADES)
-    out = {"t": int(time.time()), "corridas": corr, "fuentes": "ECMWF IFS y AIFS (CC-BY-4.0), NOAA GFS",
+    out = {"t": int(time.time()), "corridas": corr, "fuentes": "ECMWF IFS y AIFS (CC-BY-4.0), NOAA GFS, DWD ICON (Deutscher Wetterdienst)",
            "pasos": [p["t"] for p in pasos],
            "ciudades": {c["slug"]: {"g": "".join(p["g"][k] for p in pasos), "i": "".join(p["i"][k] for p in pasos), "a": "".join(p["a"][k] for p in pasos),
-                                    "f": "".join(p["f"][k] for p in pasos), "mm": [p["mm"][k] for p in pasos], "vk": [p["vk"][k] for p in pasos]}
+                                    "f": "".join(p["f"][k] for p in pasos), "n": "".join(p["n"][k] for p in pasos), "mm": [p["mm"][k] for p in pasos], "vk": [p["vk"][k] for p in pasos]}
                         for k, c in enumerate(CIUDADES)},
            "grilla": {"lat0": GLAT[0], "lon0": GLON[0], "d": 1, "nlat": len(GLAT), "nlon": len(GLON), "g": [p["g"][nc:] for p in pasos]}}
     json.dump(out, open(salida, "w"), separators=(",", ":"))
