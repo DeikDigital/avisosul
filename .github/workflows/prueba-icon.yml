@@ -12,6 +12,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
+      - run: |
+          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/cape_ml/ | grep -o 'href="[^"]*"' | head -5
+          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/ | grep -o 'href="[^"]*"' | head -80 | tr '\n' ' '
+          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/clat/ | grep -o 'href="[^"]*"' | head -5
+          curl -s https://opendata.dwd.de/weather/nwp/icon/grib/00/rain_con/ | grep -o 'href="[^"]*"' | sed -n '1,3p;120,122p'
       - run: time python3 agente_pronostico.py /tmp/p.json --forzar
       - run: |
           python3 - <<'PY'

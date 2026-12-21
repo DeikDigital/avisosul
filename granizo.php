@@ -6,7 +6,7 @@
    hailahead.com/cities/            -> índice en inglés
    hailahead.com/hail/<slug>/       -> ciudades de habla inglesa (EE.UU., Canadá, Australia, Sudáfrica, Zambia, Zimbabue, Malaui)
    /sitemap.xml                     -> mapa del sitio del dominio que lo pide
-   Contenido: avisos oficiales vigentes (con enlace a la fuente), riesgo de granizo de hoy y mañana (modelos ECMWF + GFS),
+   Contenido: avisos oficiales vigentes (con enlace a la fuente), riesgo de granizo de hoy y mañana (modelos ECMWF + GFS + ICON),
    rayos de los últimos 15 min (GOES-19), tiempo de las próximas horas (MET Norway), tormentas de la temporada
    (api/historial.php) y avisos anteriores. La app de la ciudad (/<slug>/, a la que llegan los anuncios) no se toca. */
 $R = __DIR__;
@@ -135,7 +135,7 @@ $fh = function ($t, $conDia = true) use ($TZ, $dias, $T, $fecha, $US) { if (!$t)
     return ($conDia ? $dias[(int)$d->format('w')] . ' ' . $fecha($d) . $T(' a las ', ' às ', ' at ') : '') . ($US ? $d->format('g:i a') : $d->format('H:i')); };
 $tAv = function ($a) use ($L) { return $L === 'pt' ? ($a['titulo_pt'] ?? ($a['titulo_es'] ?? ($a['titulo_en'] ?? ''))) : ($L === 'en' ? ($a['titulo_en'] ?? ($a['titulo'] ?? ($a['titulo_es'] ?? ''))) : ($a['titulo_es'] ?? ($a['titulo_pt'] ?? ''))); };
 
-/* riesgo de granizo de hoy y mañana: pronóstico propio (ECMWF IFS, AIFS y NOAA GFS), solo Sudamérica */
+/* riesgo de granizo de hoy y mañana: pronóstico propio (ECMWF IFS, AIFS, NOAA GFS y DWD ICON), solo Sudamérica */
 $RGN = [$T('bajo', 'baixo', 'low'), $T('moderado', 'moderado', 'moderate'), $T('alto', 'alto', 'high'), $T('muy alto', 'muito alto', 'very high')];
 $RGC = ['#7fd18b', '#ffd23f', '#ff8a1f', '#ff3b4e'];
 $rg = null;
@@ -183,7 +183,7 @@ $faq = [];
 $faq[] = [$T("¿Hay alerta de granizo o tormenta hoy en $n?", "Há aviso de granizo ou temporal hoje em $n?", "Is there a hail or storm warning in $n today?"),
     $estado . ($conAvisos ? $T(" Las alertas las emite el $orgL; esta página las muestra apenas se publican.", " Os avisos são emitidos pelo $orgL; esta página os mostra assim que são publicados.", " Warnings are issued by the $orgL; this page shows them as soon as they are published.") : '')];
 if ($rg) $faq[] = [$T("¿Puede caer granizo en $n hoy o mañana?", "Pode cair granizo em $n hoje ou amanhã?", "Could it hail in $n today or tomorrow?"),
-    $rgTxt . $T(' Es nuestro cálculo con tres modelos públicos (ECMWF IFS, ECMWF AIFS y NOAA GFS), no un aviso oficial.', ' É o nosso cálculo com três modelos públicos (ECMWF IFS, ECMWF AIFS e NOAA GFS), não um aviso oficial.', ' This is our own estimate from three public models (ECMWF IFS, ECMWF AIFS and NOAA GFS), not an official warning.')];
+    $rgTxt . $T(' Es nuestro cálculo con cuatro modelos públicos (ECMWF IFS, ECMWF AIFS, NOAA GFS y DWD ICON), no un aviso oficial.', ' É o nosso cálculo com quatro modelos públicos (ECMWF IFS, ECMWF AIFS, NOAA GFS e DWD ICON), não um aviso oficial.', ' This is our own estimate from four public models (ECMWF IFS, ECMWF AIFS, NOAA GFS and DWD ICON), not an official warning.')];
 if ($horas) $faq[] = [$T("¿A qué hora puede llover en $n?", "A que horas pode chover em $n?", "When could it rain in $n?"), $pmax >= 30
     ? $T("En las próximas horas, la mayor probabilidad de lluvia es de $pmax % cerca de las $hmax, según el pronóstico de MET Norway.", "Nas próximas horas, a maior probabilidade de chuva é de $pmax % por volta das $hmax, segundo a previsão do MET Norway.", "In the next few hours the highest chance of rain is $pmax % around $hmax, according to the MET Norway forecast.")
     : $T("Para las próximas horas el pronóstico de MET Norway da poca probabilidad de lluvia (máximo $pmax %).", "Para as próximas horas a previsão do MET Norway indica pouca probabilidade de chuva (máximo $pmax %).", "MET Norway gives a low chance of rain for the next few hours (at most $pmax %).")];
@@ -268,7 +268,7 @@ echo '<h2>' . h($T("Otras ciudades de " . $nomPais($p), "Outras cidades de " . $
 foreach ($CIU as $x) if ($x['pais'] === $p && $x['slug'] !== $slug) echo '<a href="' . h(parse_url($urlDe($x), PHP_URL_PATH)) . '">' . h($x['nombre']) . '</a>';
 echo '</div>';
 echo '<p class="nota" style="margin-top:28px">' . h($T(
-    'Fuentes: ' . ($conAvisos ? "alertas del $orgL, " : '') . 'pronóstico de MET Norway, ' . ($rg ? 'riesgo de granizo calculado con ECMWF y NOAA GFS, ' : '') . 'rayos del satélite GOES-19 (NOAA). ' . $marca . " es un servicio independiente: no es un organismo del gobierno ni habla en nombre del $org. Un aviso puede demorarse o no llegar: ante una emergencia, hay que seguir a la Defensa Civil.",
-    'Fontes: ' . ($conAvisos ? "avisos do $orgL, " : '') . 'previsão do MET Norway, ' . ($rg ? 'risco de granizo calculado com ECMWF e NOAA GFS, ' : '') . 'raios do satélite GOES-19 (NOAA). ' . $marca . " é um serviço independente: não é um órgão do governo nem fala em nome do $org. Um aviso pode atrasar ou não chegar: em emergência siga a Defesa Civil.",
+    'Fuentes: ' . ($conAvisos ? "alertas del $orgL, " : '') . 'pronóstico de MET Norway, ' . ($rg ? 'riesgo de granizo calculado con ECMWF, NOAA GFS e ICON (Deutscher Wetterdienst), ' : '') . 'rayos del satélite GOES-19 (NOAA). ' . $marca . " es un servicio independiente: no es un organismo del gobierno ni habla en nombre del $org. Un aviso puede demorarse o no llegar: ante una emergencia, hay que seguir a la Defensa Civil.",
+    'Fontes: ' . ($conAvisos ? "avisos do $orgL, " : '') . 'previsão do MET Norway, ' . ($rg ? 'risco de granizo calculado com ECMWF, NOAA GFS e ICON (Deutscher Wetterdienst), ' : '') . 'raios do satélite GOES-19 (NOAA). ' . $marca . " é um serviço independente: não é um órgão do governo nem fala em nome do $org. Um aviso pode atrasar ou não chegar: em emergência siga a Defesa Civil.",
     'Sources: ' . ($conAvisos ? "warnings from the $orgL, " : '') . "MET Norway forecast and GOES-19 satellite lightning (NOAA). $marca is an independent service: it is not a government agency and does not speak for the $org. An alert can be delayed or fail to arrive: in an emergency, follow your local emergency services.")) . '</p>';
 echo '</div></main>' . $PIE . '</html>';

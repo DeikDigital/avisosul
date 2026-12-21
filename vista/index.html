@@ -288,7 +288,7 @@ body.full .fresco{display:none}
 
 /* hora local en la línea de la temperatura */
 .ahora .hr{margin-left:auto;align-self:center;flex:none;padding:5px 9px;border-radius:10px;background:rgba(233,241,248,.08);border:1px solid var(--hair);font-size:15px;font-weight:750;color:var(--hielo)}
-/* riesgo de granizo con barra de 4 niveles (3 modelos: ECMWF IFS, AIFS y GFS) */
+/* riesgo de granizo con barra de 4 niveles (4 modelos: ECMWF IFS, AIFS, GFS y DWD ICON) */
 .gzh{margin:0 0 8px;padding:9px 11px 8px;border-radius:14px;border:1px solid var(--hair);background:rgba(233,241,248,.04)}
 .gzT{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);font-weight:600}
 .gzT small{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500;white-space:nowrap}
@@ -471,7 +471,7 @@ body.full .fresco{display:none}
       <div class="horas" id="horas"></div>
       <p class="tit" id="diasTit"></p>
       <div class="dias" id="dias"></div>
-      <p class="nota" id="nota" data-pt="Raios e chuva: satélite GOES-19 (NOAA). Granizo e vento: previsão própria com ECMWF e GFS. Horas e temperaturas: MET Norway. Probabilidade de chuva: estimada com MET Norway, ECMWF e GFS. A chegada de uma tempestade é uma estimativa, não uma certeza." data-en="Lightning and rain: GOES-19 satellite (NOAA). Hail and wind: our own forecast with ECMWF and GFS. Hours and temperatures: MET Norway. Chance of rain: estimated from MET Norway, ECMWF and GFS. A storm's arrival time is an estimate, not a certainty.">Rayos y lluvia: satélite GOES-19 (NOAA). Granizo y viento: pronóstico propio con ECMWF y GFS. Horas y temperaturas: MET Norway. Probabilidad de lluvia: estimada con MET Norway, ECMWF y GFS. La llegada de una tormenta es una estimación, no una certeza.</p>
+      <p class="nota" id="nota" data-pt="Raios e chuva: satélite GOES-19 (NOAA). Granizo e vento: previsão própria com ECMWF, GFS e ICON (DWD). Horas e temperaturas: MET Norway. Probabilidade de chuva: estimada com MET Norway, ECMWF e GFS. A chegada de uma tempestade é uma estimativa, não uma certeza." data-en="Lightning and rain: GOES-19 satellite (NOAA). Hail and wind: our own forecast with ECMWF, GFS and ICON (DWD). Hours and temperatures: MET Norway. Chance of rain: estimated from MET Norway, ECMWF and GFS. A storm's arrival time is an estimate, not a certainty.">Rayos y lluvia: satélite GOES-19 (NOAA). Granizo y viento: pronóstico propio con ECMWF, GFS e ICON (DWD). Horas y temperaturas: MET Norway. Probabilidad de lluvia: estimada con MET Norway, ECMWF y GFS. La llegada de una tormenta es una estimación, no una certeza.</p>
     </div>
   </div>
 
@@ -660,7 +660,7 @@ body.full .fresco{display:none}
   function globo(html,quieto){const g=$('globo');g.innerHTML=html;g.classList.remove('fuera');g.style.animation='none';g.offsetHeight;g.style.animation='';clearTimeout(gT);gT=setTimeout(()=>g.classList.add('fuera'),quieto?15000:9000)}
   $('nube').onclick=()=>{const fs=frasesNimbus();fi=(fi+1)%fs.length;globo(fs[fi])};
 
-  /* riesgo de granizo de las próximas 24 h: el pronóstico de 3 modelos (ECMWF IFS, AIFS y GFS), subido por granizo en vivo o aviso oficial de granizo */
+  /* riesgo de granizo de las próximas 24 h: el pronóstico de 4 modelos (ECMWF IFS, AIFS, GFS y DWD ICON), subido por granizo en vivo o aviso oficial de granizo */
   const GZC=['#6fe3c1','#ffc94a','#ff8a3c','#ff4d5e'];
   function hace(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?T('recién','agora','just now'):m<60?T('hace ','há ','')+m+' min':T('hace ','há ','')+Math.round(m/60)+' h'}
   /* Ahora (0-3 h) = lo que pasa en vivo: granizo por satélite, vecinos que reportan granizo, aviso oficial y el paso actual del

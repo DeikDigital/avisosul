@@ -1,8 +1,8 @@
 <?php
-/* Aviso Sul / Alerta Sur — pronóstico propio de granizo, lluvia y viento (3 modelos: ECMWF IFS, ECMWF AIFS y NOAA GFS).
+/* Aviso Sul / Alerta Sur — pronóstico propio de granizo, lluvia y viento (4 modelos: ECMWF IFS, ECMWF AIFS, NOAA GFS y DWD ICON).
    Lo calcula agente_pronostico.py en GitHub Actions y lo deja en la rama "pronostico-datos"; acá se copia como mucho
    cada 10 minutos y se sirve recortado.
-   GET ?c=slug          -> {"ok","t","corridas","pasos":[epoch…],"g","i","a","f" (nivel 0-3 por paso: combinado, IFS, AIFS, GFS; "-" = sin dato),
+   GET ?c=slug          -> {"ok","t","corridas","pasos":[epoch…],"g","i","a","f","n" (nivel 0-3 por paso: combinado, IFS, AIFS, GFS, ICON; "-" = sin dato),
                             "mm":[mm cada 3 h…],"vk":[ráfaga km/h…]}
    GET ?lat=..&lon=..   -> lo mismo pero solo "g" (combinado) de la grilla de 1° más cercana (Argentina y Brasil) */
 require_once __DIR__ . '/_comun.php';
