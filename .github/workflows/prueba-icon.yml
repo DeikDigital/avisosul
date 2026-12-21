@@ -13,7 +13,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -q eccodes numpy
       - run: |
-          L(){ echo "== $1"; curl -sS "https://opendata.dwd.de/weather/nwp/v1/$1" | grep -o 'href="[^"]*"' | head -${2:-40} | tr '\n' ' '; echo; }
-          L ""; L m/; L m/icon/; L m/icon/v1/ ; L m/icon/latest/ ; L m/icon/grib/ 
-          curl -sS https://opendata.dwd.de/weather/nwp/v1/ | head -c 2500
+          curl -sS https://opendata.dwd.de/weather/nwp/content.log.bz2 | bzcat > /tmp/c.log; wc -l /tmp/c.log; head -3 /tmp/c.log
+          echo "== icon global"; grep '/v1/m/icon/' /tmp/c.log | grep -i 'cape' | head -8
+          grep '/v1/m/icon/' /tmp/c.log | grep -i 'clat\|clon\|hzerocl\|rain_con\|rain-con' | head -12
+          echo "== variables"; grep '/v1/m/icon/' /tmp/c.log | awk -F'|' '{print $1}' | sed 's#/[^/]*$##' | sort -u | head -60
       - run: exit 0
