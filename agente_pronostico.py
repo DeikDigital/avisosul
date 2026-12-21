@@ -180,21 +180,14 @@ def fzl_de(t7, t5, z7, z5):
     return h7 + (h5 - h7) * t7 / (t7 - t5)
 
 def main():
+    global ICON_IDX, ICON_HASTA
     salida = sys.argv[1]; ant = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else {}
     ifs = ultima_corrida(ECMWF, "ifs", 120); aifs = ultima_corrida(ECMWF, "aifs-single", 120); gfs = gfs_corrida(); icon = icon_corrida()
     corr = {"ifs": ifs.isoformat() if ifs else None, "aifs": aifs.isoformat() if aifs else None, "gfs": gfs.isoformat() if gfs else None,
             "icon": icon.isoformat() if icon else None}
-    print("corridas", corr)
+    print("corridas", corr, flush=True); T0 = time.time()
     if ant.get("corridas") == corr and "--forzar" not in sys.argv:
         print("sin corridas nuevas"); json.dump(ant, open(salida, "w"), separators=(",", ":")); return
-    global ICON_IDX
-    print("arranca icon", flush=True)
-    if icon:
-        t0 = time.time()
-        try: ICON_IDX = icon_indices(icon)
-        except Exception as e: print("icon: sin grilla", e)
-        print(f"icon: grilla en {time.time() - t0:.0f} s", flush=True)
-        if not ICON_IDX: icon = None
     base = max([x for x in (ifs, aifs, gfs) if x] or [datetime.datetime.now(datetime.timezone.utc)])
     validos = [base + datetime.timedelta(hours=h) for h in HORAS]
     NP = len(PUNTOS)
@@ -231,8 +224,13 @@ def main():
         R_ifs = {v: (a, b) for v, a, b in ex.map(tarea_ifs, validos)}
         R_aifs = {v: (a, b) for v, a, b in ex.map(tarea_aifs, validos)}
         R_gfs = {v: a for v, a in ex.map(tarea_gfs, validos)}
-    print("listos ifs/aifs/gfs", flush=True)
-    global ICON_HASTA
+    print("listos ifs/aifs/gfs %.0f s" % (time.time() - T0), flush=True)
+    if icon:
+        t0 = time.time()
+        try: ICON_IDX = icon_indices(icon)
+        except Exception as e: print("icon: sin grilla", e)
+        print(f"icon: grilla en {time.time() - t0:.0f} s", flush=True)
+        if not ICON_IDX: icon = None
     ICON_HASTA = time.time() + 600
     with ThreadPoolExecutor(6) as ex:
         R_icon = {v: (a, b) for v, a, b in ex.map(tarea_icon, validos)} if icon else {}
