@@ -12,12 +12,41 @@ on:
         description: "Pista de Play (alpha = Prueba cerrada - Alpha)"
         type: string
         default: alpha
+      solo_probar_acceso:
+        description: "Solo comprobar que GitHub entra a Play (no arma ni sube nada)"
+        type: boolean
+        default: false
   push:
     paths: ["android/**", ".github/workflows/android.yml"]
 permissions:
   contents: read
 jobs:
+  acceso-play:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.solo_probar_acceso }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Abrir y descartar una edición en Play (no cambia nada)
+        env: { SA: "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}" }
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import json, os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          c = service_account.Credentials.from_service_account_info(json.loads(os.environ["SA"]), scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          c.refresh(Request())
+          h = {"Authorization": "Bearer " + c.token}
+          b = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.avisosul.app/edits"
+          r = requests.post(b, headers=h); print("edit", r.status_code); r.raise_for_status()
+          e = r.json()["id"]
+          t = requests.get(f"{b}/{e}/tracks", headers=h); print("tracks", t.status_code)
+          for x in t.json().get("tracks", []):
+              print(x["track"], [(y.get("versionCodes"), y.get("status")) for y in x.get("releases", [])])
+          requests.delete(f"{b}/{e}", headers=h)
+          t.raise_for_status(); print("ACCESO OK")
+          PY
   android:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.solo_probar_acceso) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
