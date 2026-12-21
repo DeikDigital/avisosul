@@ -1,4 +1,4 @@
-name: Aviso Sul - pronostico propio (ECMWF IFS, AIFS y GFS)
+name: Aviso Sul - pronostico propio (ECMWF IFS, AIFS, GFS y DWD ICON)
 on:
   workflow_dispatch:
   schedule:
@@ -11,13 +11,13 @@ concurrency:
 jobs:
   pronostico:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q eccodes
+      - run: pip install -q eccodes numpy
       - name: Bajar el pronostico anterior (para no repetir si no hay corridas nuevas)
         run: curl -sf -o /tmp/anterior.json "https://raw.githubusercontent.com/${{ github.repository }}/pronostico-datos/pronostico.json" || true
       - name: Calcular granizo, lluvia y viento por ciudad y en la grilla
