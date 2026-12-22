@@ -58,7 +58,8 @@ function cg_cfg() {
         'tope_campana' => 3500, 'tope_sola' => 7000, 'tope_dia' => 7000, 'tope_antes_18' => 3500,   // regla conservadora (14/12)
         'base_pausada' => 3500,              // presupuesto que queda al pausar (el de dos alertas: nunca arranca más alto)
         'costo_max_registro' => 90, 'costo_min_gasto' => 1000, 'cero_registros_gasto' => 800,
-        'min_para_prender' => 1000,          // con menos que esto libre en el día no vale la pena prender
+        'min_para_prender' => 1700,          // con menos que esto libre en el día no vale la pena prender
+        'min_meta' => 1700,                  // Meta no acepta presupuestos diarios de menos de ~ARS 1.636 (21/12: 30 errores al prender con 1.000/1.400)
         // arranque chico (19/12: Asunción gastó ARS 3.619 en 20 min con 3.500 de presupuesto y el corte llegó tarde):
         // al prender, el presupuesto queda en 'arranque' (cerca del mínimo de Meta) hasta que haya registros a <= costo_max_registro
         'arranque' => 1700,
@@ -282,7 +283,8 @@ function cg_vuelta($prueba = false) {
         if ((int)($est['c'][$s]['manual_hasta'] ?? 0) > $ahora) continue;
         if (($est['c'][$s]['corte_dia'] ?? '') === gmdate('Ymd', $ahora - 3 * 3600)) continue;   // cortada por costo hoy (día de Argentina)
         $p = array_search($s, $cfg['prioridad'], true);
-        $cand[] = [$e['clase'] === 'vivo' ? 0 : 1, $p === false ? 99 : $p, -(int)$e['cfg']['hab'], $s];
+        $cerca = $e['gv'] >= 1 && $e['km'] !== null && $e['km'] <= (float)$cfg['sigue_km'];   // granizo o tormenta encima pesa más que un aviso
+        $cand[] = [$e['clase'] === 'vivo' ? 0 : ($cerca ? 1 : 2), $p === false ? 99 : $p, -(int)$e['cfg']['hab'], $s];
     }
     sort($cand);
     $prendidas = count(array_filter($est['c'], fn($x) => !empty($x['on'])));
@@ -313,8 +315,14 @@ function cg_vuelta($prueba = false) {
         $nr = (int)($greg[$id] ?? 0);
         $probada = $nr > 0 && $ya / $nr <= (float)$cfg['costo_max_registro'];          // ya trajo registros a buen costo hoy
         if (!$probada && (float)$cfg['arranque'] > 0) $pres = min($pres, (float)$cfg['arranque']);
-        $pres = max(1000, round($pres / 100) * 100); $cent = (int)$pres * 100;
-        $nuevo = !empty($x['nuevo']); $cambia = $nuevo || abs(($meta[$id]['budget'] ?? 0) - $cent) > 0.05 * $cent;
+        $nuevo = !empty($x['nuevo']);
+        if (!$simular && $nuevo && $pres < (float)$cfg['min_meta']) {           // no alcanza para el mínimo de Meta: no se intenta prender
+            $k = 'esp:' . md5($s . 'min_meta') . ':' . gmdate('Ymd', $ahora);
+            if (empty($est['avisado'][$k])) { $hechos[] = "EN ESPERA {$C[$s]['nombre']} ({$x['motivo']}): quedan ARS " . number_format(max(0, $pres), 0, ',', '.') . ' para ella, menos que el mínimo de Meta (' . number_format($cfg['min_meta'], 0, ',', '.') . ')'; $est['avisado'][$k] = 1; }
+            $est['c'][$s] = ['on' => false] + array_intersect_key($est['c'][$s], ['manual_hasta' => 1, 'corte_dia' => 1, 'ult_pausa' => 1]);
+            continue;
+        }
+        $pres = max((float)$cfg['min_meta'], round($pres / 100) * 100); $cent = (int)$pres * 100; $cambia = $nuevo || abs(($meta[$id]['budget'] ?? 0) - $cent) > 0.05 * $cent;
         if (!$cambia) continue;
         $txt = $nuevo ? "PRENDER {$C[$s]['nombre']}: {$x['motivo']} (" . ($probada ? 'tope de hoy' : 'arranque chico, sube si el registro sale bien:') . ' ARS ' . number_format($pres, 0, ',', '.') . ')'
                       : "AJUSTAR {$C[$s]['nombre']}: presupuesto ARS " . number_format($pres, 0, ',', '.')
