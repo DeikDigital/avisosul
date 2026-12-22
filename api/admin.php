@@ -838,6 +838,10 @@ if ($acao === 'mail_retener') {   // mail a los que están en la prueba gratis, 
     require_once __DIR__ . '/mail_retener.php';
     salir(!empty($e['enviar']) ? rt_correr(true) : rt_vista());
 }
+if ($acao === 'push_oferta') {   // push de oferta Premium a quienes vieron Premium en los últimos días: {} vista; {enviar:true} manda una vez por dispositivo (22/12, OK de Deik)
+    require_once __DIR__ . '/push_oferta.php';
+    salir(push_oferta($e));
+}
 if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no pagaron: {emails:[…], enviar:false} muestra el texto; enviar:true lo manda (una vez por email)
     require_once __DIR__ . '/mail_premium.php';
     $cu = (int)(leer('mercadopago.json')['cuotas_sin_interes'] ?? 0); $dir = dir_privado();
