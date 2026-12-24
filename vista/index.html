@@ -298,7 +298,7 @@ body.full .fresco{display:none}
 .gzC{flex:1;min-width:0}
 .gzB{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.gzB i{height:6px;border-radius:3px;background:rgba(233,241,248,.13)}
 .gzL{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;font-size:10px;letter-spacing:-.15px;color:var(--mut)}.gzL span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gzL span.on{color:var(--hielo);font-weight:700}
-.gzFam[hidden]{display:none!important}.gzFam{margin:7px 0 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(111,227,193,.45);background:rgba(37,211,102,.14);color:var(--hielo);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.cayo[hidden]{display:none!important}.cayo{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 10px;border-radius:14px;border:1px solid rgba(111,227,193,.45);background:rgba(16,26,46,.72);font-size:13.5px;font-weight:700}.cayo span{flex:1}.cayo button{padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}.cayo button[data-r=x]{padding:8px 11px;border-color:transparent;background:none;opacity:.7}.gzFam[hidden]{display:none!important}.gzFam{margin:7px 0 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(111,227,193,.45);background:rgba(37,211,102,.14);color:var(--hielo);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .gzX{margin:5px 0 0;font-size:12px;line-height:1.35;color:var(--bruma);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}/* granizo y lluvia en el mismo recuadro, uno encima del otro: alternan cada 5 s sin mover el resto */
 .gzS{display:grid}.gzS>.gzP{grid-area:1/1;min-width:0;transition:opacity .5s ease,visibility .5s}
 .gzh{cursor:pointer}.gzh.ll .gzG,.gzh:not(.ll) .gzLl{opacity:0;visibility:hidden}
@@ -449,6 +449,7 @@ body.full .fresco{display:none}
       <div><div class="nv" id="rNv"></div><h2 id="rTit"></h2><p id="rSub"></p></div><i class="rV" aria-hidden="true">›</i>
     </div>
 
+    <div class="cayo" id="cayo" hidden></div>
     <button class="anual" id="anual" hidden><span class="st">★</span><span><b id="anT">Premium anual: 7 días gratis</b><small id="anS">Te sigue el GPS, 10 lugares y avisos por WhatsApp</small></span><i id="anB">Probar</i></button>
 
     <div class="lugar" id="lugar">
@@ -592,6 +593,10 @@ body.full .fresco{display:none}
   function paso(){if(!PR)return 0;const t=AHORA();let i=0;PR.pasos.forEach((p,k)=>{if(Math.abs(p-t)<Math.abs(PR.pasos[i]-t))i=k});return i}
   function gzCiudad(s,desde,hasta){const c=PR&&PR.ciudades[s];if(!c)return null;let m=-1;for(let i=desde;i<=hasta&&i<c.g.length;i++){const v=c.g[i];if(v!=='-')m=Math.max(m,+v)}return m<0?null:m}
 
+  /* dónde se pinta el granizo de ahora: los núcleos que pasan el filtro (muchos rayos juntos y nube muy fría, 24/12/2026);
+     en las zonas sin filtro (EE.UU., Canadá, Sudáfrica), la tormenta entera como antes */
+  const gzCel=()=>!RY?[]:RY.granizo||(RY.tormentas||[]).filter(t=>t.gr>=2);
+  const gzEn=t=>RY&&RY.granizo?RY.granizo.some(g=>km(g.lat,g.lon,t.lat,t.lon)<=(t.radio||0)+15):t.gr>=2;
   /* rayos alrededor del punto (ciudad o ubicación precisa), últimos 15 min, hasta 40 km */
   function cerca(){if(!RY||!P)return null;let n10=0,n15=0,m=1e9;(RY.rayos||[]).forEach(r=>{const d=km(P.lat,P.lon,r[0],r[1]);if(d<=40){n15++;if(r[2]<=10)n10++;if(d<m)m=d}});
     if(!n15)return null;const x={n10:n10,n15:n15,km:Math.round(m)};const rc=MODO==='ciudad'&&RY.ciudades&&RY.ciudades[C.slug];if(rc&&rc.gv)x.gv=rc.gv;return x}
@@ -932,7 +937,7 @@ body.full .fresco{display:none}
   function capaRayos(){if(!RY)return;const g=L.layerGroup();
     (RY.rayos||[]).slice(0,3000).reverse().forEach(r=>{const nv=r[2]<=5;L.circleMarker([r[0],r[1]],{renderer:RYR,pane:'ryP',radius:nv?3.2:2,stroke:false,fillColor:nv?'#ffe45c':'#b9a45a',fillOpacity:nv?.95:.45,interactive:false}).addTo(g)});
     (RY.tormentas||[]).forEach(t=>{L.circle([t.lat,t.lon],{radius:Math.max(8,t.radio)*1000,color:'#ffe45c',weight:1.2,opacity:.7,fillColor:'#ffe45c',fillOpacity:.04})
-        .bindPopup('<b>'+T('Tormenta','Tempestade','Storm')+'</b><br>'+t.n10+T(' rayos en 10 min',' raios em 10 min',' strikes in 10 min')+(t.vel?T('<br>Va hacia ','<br>Vai para ','<br>Heading ')+HACIA[t.hacia]+T(' a ',' a ',' at ')+vel(t.vel):T('<br>Casi quieta','<br>Quase parada','<br>Almost stationary'))+(t.gr>=2?T('<br>Puede traer granizo','<br>Pode trazer granizo','<br>May bring hail'):'')+T('<br>Está a ','<br>Está a ','<br>It is ')+DK(km(P.lat,P.lon,t.lat,t.lon))+T(' de ',' de ',' from ')+esc(P.nombre)).addTo(g);
+        .bindPopup('<b>'+T('Tormenta','Tempestade','Storm')+'</b><br>'+t.n10+T(' rayos en 10 min',' raios em 10 min',' strikes in 10 min')+(t.vel?T('<br>Va hacia ','<br>Vai para ','<br>Heading ')+HACIA[t.hacia]+T(' a ',' a ',' at ')+vel(t.vel):T('<br>Casi quieta','<br>Quase parada','<br>Almost stationary'))+(gzEn(t)?T('<br>Puede traer granizo','<br>Pode trazer granizo','<br>May bring hail'):'')+T('<br>Está a ','<br>Está a ','<br>It is ')+DK(km(P.lat,P.lon,t.lat,t.lon))+T(' de ',' de ',' from ')+esc(P.nombre)).addTo(g);
       if(t.vel){const k=t.vel/111*.6,d={N:[1,0],NE:[.7,.7],E:[0,1],SE:[-.7,.7],S:[-1,0],SO:[-.7,-.7],O:[0,-1],NO:[.7,-.7]}[t.hacia]||[0,0];
         L.polyline([[t.lat,t.lon],[t.lat+d[0]*k,t.lon+d[1]*k/Math.cos(t.lat*Math.PI/180)]],{renderer:RYR,pane:'ryP',color:'#ff8a3c',weight:2.5,opacity:.95,interactive:false}).addTo(g)}});
     L_.c=g.addTo(map)}
@@ -950,12 +955,13 @@ body.full .fresco{display:none}
         if(z<1.3)continue;const n=z>=2.3?3:2,la=G.lat0+a*G.d+sa*h,lo=G.lon0+o*G.d+so*h;
         L.rectangle([[la,lo],[la+h,lo+h]],{renderer:GZR,pane:'gzP',stroke:false,fillColor:col[n],fillOpacity:n===3?.55:.42,interactive:false}).addTo(g)}}
     /* granizo en vivo: se pinta la tormenta misma (radio de sus rayos), con un halo, para que el riesgo de ahora se vea donde está */
-    (RY&&RY.tormentas||[]).filter(t=>t.gr>=2).forEach(t=>{const r=Math.max(10,t.radio||0)*1000,c=t.gr>=3?'#ff4d5e':'#ff8a3c';
+    gzCel().forEach(t=>{const r=Math.max(10,t.radio||0)*1000,c=t.gr>=3?'#ff4d5e':'#ff8a3c';
       L.circle([t.lat,t.lon],{renderer:GVR,pane:'gzV',radius:r*1.6,stroke:false,fillColor:c,fillOpacity:.25,interactive:false}).addTo(g);
       L.circle([t.lat,t.lon],{renderer:GVR,pane:'gzV',radius:r,stroke:false,fillColor:c,fillOpacity:.55,interactive:false}).addTo(g);
       L.circleMarker([t.lat,t.lon],{renderer:GVR,pane:'gzV',radius:22,stroke:false,fillColor:c,fillOpacity:.35,interactive:false}).addTo(g)});
     gzBlur();
-    (RY&&RY.tormentas||[]).filter(t=>t.gr>=2).forEach(t=>L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:celHtml(t),iconSize:[0,0]}),zIndexOffset:900}).bindPopup('<b>'+T('Granizo posible ahora','Granizo possível agora','Hail possible now')+'</b><br>'+T('Nivel ','Nível ','Level ')+GZ[t.gr].toLowerCase()+' · '+t.n10+T(' rayos en 10 min',' raios em 10 min',' strikes in 10 min')).addTo(g));
+    /* la nube con cara, una cada 80 km: con muchos núcleos juntos se taparían */
+    const pu=[];gzCel().filter(t=>!pu.some(q=>km(q.lat,q.lon,t.lat,t.lon)<80)&&pu.push(t)).forEach(t=>L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:celHtml(t),iconSize:[0,0]}),zIndexOffset:900}).bindPopup('<b>'+T('Granizo posible ahora','Granizo possível agora','Hail possible now')+'</b><br>'+T('Nivel ','Nível ','Level ')+GZ[t.gr].toLowerCase()+' · '+t.n10+T(' rayos en 10 min',' raios em 10 min',' strikes in 10 min')).addTo(g));
     L_.c=g.addTo(map)}
   /* rumbo de la tormenta en grados (0 = norte), si se mueve */
   function celRumbo(t){if(!t.vel)return null;if(t.dlat!=null&&(t.dlat||t.dlon))return Math.atan2(t.dlon*Math.cos(t.lat*Math.PI/180),t.dlat)*180/Math.PI;return DIRS[t.hacia]!=null?DIRS[t.hacia]:null}
@@ -1055,7 +1061,7 @@ body.full .fresco{display:none}
       if(m>80)C=(c0&&c0.virtual&&c0.lat===lat&&c0.lon===lon)?c0:{slug:'',nombre:nombre,lat:lat,lon:lon,pais:(extra&&extra.cc)||'',virtual:true}}
     $('ciudadN').textContent=MODO==='ciudad'?C.nombre:P.nombre;if(RY)LL=llegada(lat,lon,RY.tormentas);yo();contornos();
     if(C!==c0||!TI){AV=[];tiempo()}else pinta();capas();nombres();clearTimeout(ponerP.v);ponerP.v=setTimeout(vecinos,400)}
-  function modo(m){if(m!=='ciudad'&&PLAN!=='premium'){premiumHoja(m);return}if(m!==MODO)medir('vv_modo_'+m);MODO=m;clearInterval(gpsT);if(GEO!=null){try{navigator.geolocation.clearWatch(GEO)}catch(e){}GEO=null}
+  function modo(m){if(m!=='ciudad'&&PLAN!=='premium'){premiumHoja(m);return}if(m!==MODO)medir('vv_modo_'+m);MODO=m;clearInterval(gpsT);setTimeout(cayo,0);if(GEO!=null){try{navigator.geolocation.clearWatch(GEO)}catch(e){}GEO=null}
     document.querySelectorAll('#modos button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-m')===m||(m==='punto'&&b.getAttribute('data-m')==='buscar')));
     $('buscar').hidden=!(m==='buscar'||m==='punto');
     if(m==='ciudad'){if(C.virtual)C=CIU.find(c=>c.slug===LS('vista-ciudad'))||CIU.find(c=>c.slug===LS('avisosul-c'))||CIU[0];ponerP(C.lat,C.lon,C.nombre);sitio()}
@@ -1440,6 +1446,24 @@ body.full .fresco{display:none}
   $('aGz').onclick=()=>{medir('vv_rep');hoja('<h3>'+GZI+' '+T('Reportar granizo','Relatar granizo','Report hail')+'</h3><p>'+T('¿De qué tamaño cae donde estás? Tu reporte avisa a los vecinos y queda en el mapa.','De que tamanho cai onde você está? Seu relato avisa os vizinhos e fica no mapa.','What size is falling where you are? Your report alerts neighbors and stays on the map.')+'</p><div class="tam" id="tamB">'+
       ['ervilha','gude','noz','ovo'].map(t=>'<button data-t="'+t+'"><em>'+piedra(PZ[t][0],PZ[t][1])+'</em>'+TAM[t]+'<small>'+PZ[t][2]+'</small></button>').join('')+'</div><span class="gtx">'+T('Se manda con la hora y tu ubicación aproximada (100 m). No se guarda quién sos.','Vai com a hora e sua localização aproximada (100 m). Não guardamos quem você é.','It is sent with the time and your approximate location (100 m). We do not store who you are.')+'</span>');
     $('tamB').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.add('on');$('tamB').style.pointerEvents='none';reportar('granizo',b.dataset.t)}};
+  /* "¿Cayó granizo?" (24/12/2026): después de una alerta, Sí o No (api/cayo.php). La línea aparece sola cuando la tormenta ya pasó
+     y se va al contestar; desde la notificación o el mail (?cayo=id) se abre directo. */
+  const cyN=()=>{let u=LS('vista-cayo-u');if(!u){u=Math.random().toString(36).slice(2,10);LS('vista-cayo-u',u)}return u};
+  const cyYa=id=>(LS('vista-cayo')||'').split(',').indexOf(id)>=0,cyMarca=id=>LS('vista-cayo',(LS('vista-cayo')||'').split(',').filter(x=>x&&x!==id).slice(-9).concat(id).join(','));
+  const cyManda=(id,r,tam)=>fetch('/api/cayo.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,r:r,tam:tam||undefined,u:cyN()})}).then(x=>x.json()).then(j=>{if(!j.ok)throw j.error;cyMarca(id);$('cayo').hidden=true});
+  const cyMal=e=>toast(e==='vencida'?T('Esa tormenta ya pasó hace mucho. ¡Gracias igual!','Essa tempestade já passou faz tempo. Obrigado mesmo assim!','That storm was a while ago. Thanks anyway!'):T('No se pudo guardar. Probá de nuevo.','Não foi possível salvar. Tente de novo.','Could not save it. Try again.'));
+  const cyTit=ep=>T('¿Cayó granizo en ','Caiu granizo em ','Did it hail in ')+esc(ep.nombre)+'?';
+  function cyResp(ep,r){medir('vv_cayo_'+r);cyManda(ep.id,r).then(()=>{if(r==='no'){$('hoja').hidden=true;toast(T('¡Gracias! Así los próximos avisos son más precisos.','Obrigado! Assim os próximos avisos ficam mais precisos.','Thanks! It makes the next alerts more accurate.'));return}
+      hoja('<h3>'+GZI+' '+T('¿De qué tamaño?','De que tamanho?','How big?')+'</h3><p>'+T('Ya anotamos que cayó granizo. El tamaño es opcional.','Já anotamos que caiu granizo. O tamanho é opcional.','We noted that it hailed. The size is optional.')+'</p><div class="tam" id="tamB">'+
+        ['ervilha','gude','noz','ovo'].map(t=>'<button data-t="'+t+'"><em>'+piedra(PZ[t][0],PZ[t][1])+'</em>'+TAM[t]+'<small>'+PZ[t][2]+'</small></button>').join('')+'</div>');
+      $('tamB').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.add('on');cyManda(ep.id,'si',b.dataset.t).then(()=>{$('hoja').hidden=true;toast(T('¡Gracias! Quedó anotado.','Obrigado! Ficou anotado.','Thanks! Noted.'))}).catch(cyMal)}}).catch(cyMal)}
+  function cayoHoja(ep){hoja('<h3>'+GZI+' '+cyTit(ep)+'</h3><p>'+T('Tu respuesta mejora los próximos avisos. No se guarda quién sos.','Sua resposta melhora os próximos avisos. Não guardamos quem você é.','Your answer improves the next alerts. We do not store who you are.')+'</p><button class="cta" data-cy="si">'+T('Sí, cayó granizo','Sim, caiu granizo','Yes, it hailed')+'</button><button class="cta" data-cy="no" style="margin-top:8px;background:none;color:inherit;border:1px solid rgba(127,127,127,.5)">'+T('No cayó','Não caiu','No, it did not')+'</button>');
+    $('hojaIn').querySelectorAll('[data-cy]').forEach(b=>b.onclick=()=>cyResp(ep,b.dataset.cy))}
+  const cyTrae=q=>fetch('/api/cayo.php?'+q,{cache:'no-store'}).then(r=>r.json()).then(j=>j&&j.ok&&j.ep||null).catch(()=>null);
+  function cayo(){const e=$('cayo');if(MODO!=='ciudad'||!C||C.virtual){e.hidden=true;return}const s=C.slug;
+    cyTrae('c='+encodeURIComponent(s)).then(ep=>{if(!C||C.slug!==s||MODO!=='ciudad')return;if(!ep||cyYa(ep.id)){e.hidden=true;return}
+      e.innerHTML='<span>'+cyTit(ep)+'</span><button data-r="si">'+T('Sí','Sim','Yes')+'</button><button data-r="no">'+T('No','Não','No')+'</button><button data-r="x" aria-label="'+T('Cerrar','Fechar','Close')+'">×</button>';e.hidden=false;
+      e.onclick=v=>{const b=v.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='x'){cyMarca(ep.id);e.hidden=true}else cyResp(ep,b.dataset.r)}})}
   $('aLl').onclick=()=>{medir('vv_rep');hoja('<h3>💧 '+T('¿Está lloviendo?','Está chovendo?','Is it raining?')+'</h3><p>'+T('Contanos qué ves donde estás. Se suma al mapa con el de tus vecinos.','Conte o que você vê onde está. Entra no mapa com o dos seus vizinhos.','Tell us what you see where you are. It goes on the map with your neighbors\'.')+'</p><div class="comp">'+
       '<button data-r="chuva" data-i="llovizna"><span>🌦️</span><div>'+T('Llovizna','Garoa','Drizzle')+'<small>'+T('Gotitas finas, casi no moja','Gotinhas finas, quase não molha','Fine drops, barely wet')+'</small></div></button><button data-r="chuva" data-i="poca"><span>🌧️</span><div>'+T('Llueve poco','Chove pouco','Light rain')+'<small>'+T('Lluvia normal, se puede andar','Chuva normal, dá para andar','Normal rain, you can get around')+'</small></div></button><button data-r="chuva" data-i="mucha"><span>⛈️</span><div>'+T('Llueve mucho','Chove muito','Heavy rain')+'<small>'+T('Fuerte, cuesta ver o caminar','Forte, difícil ver ou andar','Strong, hard to see or walk')+'</small></div></button><button data-r="alagamento"><span>🌊</span><div>'+T('Hay calles inundadas','Tem rua alagada','Streets are flooded')+'</div></button><button data-r="no"><span>☀️</span><div>'+T('No llueve','Não chove','Not raining')+'</div></button></div>');
     $('hojaIn').querySelector('.comp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r==='no'){$('hoja').hidden=true;toast(T('Gracias por contarnos.','Obrigado por contar.','Thanks for telling us.'));return}reportar(b.dataset.r,b.dataset.i)}};
@@ -1583,6 +1607,8 @@ body.full .fresco{display:none}
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */
       const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
   setInterval(()=>{Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()});vecinos()},3*60*1000);
+  setInterval(cayo,10*60*1000);
+  {const q=new URLSearchParams(location.search),id=q.get('cayo');if(id)setTimeout(()=>cyTrae('id='+encodeURIComponent(id)).then(ep=>{if(!ep)return cyMal('vencida');if(q.get('r')==='si')cyResp(ep,'si');else cayoHoja(ep)}),1500)}
   setTimeout(luna,1500);setInterval(luna,10*60*1000);
   /* ?auto=1 (desde la vista clásica: "Dónde guardar el auto") abre la lista de techos */
   if(new URLSearchParams(location.search).get('auto')==='1')setTimeout(()=>{medir('vv_auto');techoHoja()},2500);
