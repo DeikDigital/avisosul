@@ -9,7 +9,7 @@ lluvia bajo nubes altas muy frías que no llueven. NOAA retiró en noviembre de 
 Escribe una imagen PNG en proyección Mercator (la del mapa) y un JSON con la hora y los bordes.
 Corre en GitHub Actions junto con los rayos (necesita netCDF4, numpy y Pillow).
 Uso: python3 agente_lluvia.py salida.png salida.json"""
-import sys, re, json, math, time, datetime, urllib.request
+import sys, os, re, json, math, time, datetime, tempfile, urllib.request
 
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
 CAJA = (-56.0, 13.0, -82.0, -34.0)   # lat mín, lat máx, lon mín, lon máx
@@ -48,6 +48,18 @@ def inicio(clave):
     return int((datetime.datetime(a, 1, 1, h, mi, s, tzinfo=datetime.timezone.utc) + datetime.timedelta(days=d - 1)).timestamp())
 
 
+def bajar_c13(clave):
+    """Baja la imagen y la deja en la carpeta temporal: agente_rayos.py y este agente usan la misma en cada pasada."""
+    d = os.path.join(tempfile.gettempdir(), "avisosul_c13"); os.makedirs(d, exist_ok=True); f = os.path.join(d, os.path.basename(clave))
+    if os.path.exists(f):
+        with open(f, "rb") as h: return h.read()
+    dato = bajar(f"{BUCKET}/{clave}", 120)
+    for x in os.listdir(d): os.remove(os.path.join(d, x))
+    with open(f + ".tmp", "wb") as h: h.write(dato)
+    os.replace(f + ".tmp", f)
+    return dato
+
+
 def lluvia_mmh(t):
     """Auto-Estimator de NOAA: lluvia (mm/h) según la temperatura de brillo (K)."""
     import numpy as np
@@ -62,7 +74,7 @@ def main(png, js):
     clave = ultimo_archivo()
     if not clave:
         print("no hay archivos del canal 13"); return 1
-    ds = netCDF4.Dataset("c13.nc", memory=bajar(f"{BUCKET}/{clave}", 120))
+    ds = netCDF4.Dataset("c13.nc", memory=bajar_c13(clave))
     cmi = ds.variables["CMI"][:]
     tb = np.ma.filled(cmi.astype("float32"), np.nan)
     xs = ds.variables["x"][:].astype("float64"); ys = ds.variables["y"][:].astype("float64")

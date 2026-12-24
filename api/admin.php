@@ -920,6 +920,13 @@ if ($acao === 'alertas_registro') {   // cuántos push, mails y WhatsApp saliero
            'reserva_alertas_dia' => $ra, 'reserva_alertas_mes' => $ram,
            'nota' => 'seguidores = suscripciones push que siguen esa ciudad; cuentas = cuentas con esa ciudad; wa_candidatos = Premium con WhatsApp en la zona.']);
 }
+if ($acao === 'granizo_aciertos') {   // "¿Cayó granizo?": aciertos y falsas alarmas por ciudad (api/cayo.php, 24/12/2026); {dias:n}
+    require_once __DIR__ . '/cayo.php';
+    $l = []; foreach (cayo_leer() as $id => $x) { unset($x['v']); $l[] = ['id' => $id, 'resultado' => cayo_veredicto($x)] + $x; }
+    usort($l, fn($a, $b) => $b['desde'] <=> $a['desde']);
+    salir(['ok' => true] + cayo_resumen(max(1, min(CAYO_DIAS, (int)($e['dias'] ?? CAYO_DIAS)))) + ['lista' => array_slice($l, 0, 200),
+           'nota' => 'granizo = avisos que decían granizo; fuerte = avisos de tormenta fuerte; fuerte_con_granizo = cayó y no lo dijimos. Un reporte de vecinos cuenta como sí.']);
+}
 if ($acao === 'mail_7dias') {   // mail único "7 dias grátis" a cuentas de Brasil: {enviar:false} cuenta, {enviar:true,max} manda tanda
     require_once __DIR__ . '/mail_7dias.php';
     salir(m7_correr(!empty($e['enviar']), (int)($e['max'] ?? 25)));

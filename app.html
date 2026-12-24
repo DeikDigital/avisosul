@@ -1694,7 +1694,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       var cv=RADAR.ryCv||(RADAR.ryCv=L.canvas({padding:.3})),g=L.layerGroup();
       (j.rayos||[]).slice(0,1500).reverse().forEach(function(r){var nuevo=r[2]<=5;L.circleMarker([r[0],r[1]],{renderer:cv,radius:nuevo?4:3,stroke:false,fillColor:nuevo?'#ffe45c':'#d8a93a',fillOpacity:nuevo?.95:.45,interactive:false}).addTo(g)});
       /* granizo posible ahora (igual que la vista en vivo): la tormenta misma se pinta en naranja (alto) o rojo (muy alto), con halo */
-      (j.tormentas||[]).filter(function(t){return t.gr>=2}).forEach(function(t){var rr=Math.max(10,t.radio||0)*1000,col=t.gr>=3?'#ff4d5e':'#ff8a3c';
+      (j.granizo||(j.tormentas||[]).filter(function(t){return t.gr>=2})).forEach(function(t){var rr=Math.max(10,t.radio||0)*1000,col=t.gr>=3?'#ff4d5e':'#ff8a3c';
         L.circle([t.lat,t.lon],{renderer:cv,radius:rr*1.6,stroke:false,fillColor:col,fillOpacity:.2,interactive:false}).addTo(g);
         L.circle([t.lat,t.lon],{renderer:cv,radius:rr,stroke:false,fillColor:col,fillOpacity:.5,interactive:false}).addTo(g);
         L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:'<div style="width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cfe6ff 60%,#9cc4ea);box-shadow:0 0 0 3px rgba(255,77,94,.6)"></div>',iconSize:[0,0]})})

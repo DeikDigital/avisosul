@@ -16,6 +16,10 @@ CAJA = (-56.0, 6.0, -82.0, -34.0)       # toda Argentina y todo Brasil, más Per
 ZONA = (-42.0, -14.5, -74.0, -41.0)      # donde están las ciudades de la app y las de Chile de la sala: sus rayos y tormentas van primero en el archivo
 CAJA_US = (24.0, 60.0, -135.0, -52.0)   # Estados Unidos continental y el sur de Canadá (el oeste queda en el borde de lo que ve GOES-19)
 RADIO_KM = 40
+# Filtro de granizo (24/12/2026): la palabra "granizo" sale solo con 20 rayos o más a 10 km o menos en 10 min y la cima de la nube
+# a menos de 208 K (−65 °C). Probado del 14 al 23/12 en 76 ciudades de AR, BR, PY y UY: baja de 291 a 99 las ciudades-día con
+# "granizo en vivo" y mantiene 5 de los 6 lugares con granizo en la prensa del 21/12 (los mismos que antes).
+GZ_KM, GZ_RAYOS, GZ_NUBE = 10, 20, 208
 MAX_PUNTOS = 5000
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 
@@ -159,22 +163,75 @@ def granizo_vivo(t, env):
     if base >= 2 and e >= 2: n = 3
     return max(0, min(3, n))
 
+def nube_fria():
+    """Función que da la temperatura mínima (K) de la cima de la nube a 15 km o menos de un punto, según la última imagen
+    infrarroja (canal 13) de GOES-19. None si no hay imagen de menos de 45 min. Corrige el corrimiento con que el satélite
+    ve las nubes altas (a unos 13 km de altura)."""
+    import numpy as np, netCDF4, agente_lluvia as al
+    clave = al.ultimo_archivo()
+    if not clave or time.time() - al.inicio(clave) > 45 * 60: return None
+    ds = netCDF4.Dataset("c13.nc", memory=al.bajar_c13(clave)); v = ds.variables["CMI"]
+    xs = ds.variables["x"][:].astype("float64"); ys = ds.variables["y"][:].astype("float64"); p = ds.variables["goes_imager_projection"]
+    re_, rp = float(p.semi_major_axis), float(p.semi_minor_axis); H = float(p.perspective_point_height) + re_
+    l0 = float(p.longitude_of_projection_origin); e2 = (re_ ** 2 - rp ** 2) / re_ ** 2
+    yy, xx = np.mgrid[-20:21, -20:21] * 1.0
+    def f(la, lo):
+        g = math.acos(math.cos(math.radians(la)) * math.cos(math.radians(lo - l0)))
+        d = 13 * math.tan(math.atan(math.sin(g) / (math.cos(g) - re_ / H)))                # km que hay que correrse, alejándose del satélite
+        dy, dx = la, (lo - l0) * math.cos(math.radians(la)); n = math.hypot(dx, dy) or 1
+        a, o = math.radians(la + d / 111.2 * dy / n), math.radians(lo + d / 111.2 * dx / n / math.cos(math.radians(la)) - l0)
+        pc = math.atan((rp / re_) ** 2 * math.tan(a)); rc = rp / math.sqrt(1 - e2 * math.cos(pc) ** 2)
+        sx, sy, sz = H - rc * math.cos(pc) * math.cos(o), -rc * math.cos(pc) * math.sin(o), rc * math.sin(pc)
+        i = round((math.asin(-sy / math.sqrt(sx * sx + sy * sy + sz * sz)) - xs[0]) / (xs[1] - xs[0]))
+        j = round((math.atan(sz / sx) - ys[0]) / (ys[1] - ys[0]))
+        if not (20 <= i < v.shape[1] - 20 and 20 <= j < v.shape[0] - 20): return None
+        q = np.ma.filled(v[j - 20:j + 21, i - 20:i + 21].astype("float32"), np.nan)
+        # tamaño real del píxel (2 km bajo el satélite, más hacia el borde)
+        px = np.hypot(xx * 2 / max(.3, math.cos(math.radians(abs(lo - l0)))), yy * 2 / math.cos(math.radians(abs(la) * 1.15)))
+        q = q[px <= 15]; q = q[np.isfinite(q)]
+        return float(q.min()) if len(q) else None
+    return f
+
+def pasa_filtro(n, k):
+    """¿Alcanza para decir granizo? n = rayos a GZ_KM o menos en 10 min; k = temperatura de la nube (None = sin imagen: decide solo la cantidad de rayos)."""
+    return n >= GZ_RAYOS and (k is None or k < GZ_NUBE)
+
+def nucleos(rayos10, tormentas, nube):
+    """Los lugares donde el filtro se cumple (para pintarlos en el mapa en vez de la tormenta entera, que puede medir 300 km)."""
+    import numpy as np
+    if len(rayos10) < GZ_RAYOS: return []
+    P = np.array([(r[0], r[1]) for r in rayos10]); cos = np.cos(np.radians(P[:, 0]))
+    cerca = lambda a, o: np.hypot((P[:, 0] - a) * 111.2, (P[:, 1] - o) * 111.2 * cos)
+    cta = np.array([(cerca(a, o) <= GZ_KM).sum() for a, o in P]); out = []
+    while len(out) < 200 and cta.max() >= GZ_RAYOS:
+        i = int(cta.argmax()); a, o = P[i]; n = int(cta[i]); d = cerca(a, o); cta[d <= 1.5 * GZ_KM] = 0
+        en = [t for t in tormentas if t["gr"] >= 2 and km(a, o, t["lat"], t["lon"]) <= t["radio"] + 15]
+        if not en: continue
+        k = nube(a, o) if nube else None
+        if not pasa_filtro(n, k): continue
+        t = max(en, key=lambda t: t["gr"])
+        out.append({"lat": round(float(a), 2), "lon": round(float(o), 2), "n10": n, "gr": t["gr"], "radio": GZ_KM, **({"k": round(k)} if k else {}),
+                    **{x: t[x] for x in ("vel", "hacia", "dlat", "dlon") if x in t}})
+    return out
+
 def ciudades_us():
     m = json.load(open(os.path.join(RAIZ, "ciudades_mundo.json"), encoding="utf-8"))
     return [c for c in m["ciudades"] if c.get("pais") in ("us", "ca")]
 
-def resumir(todos, ciudades_lista, ahora, ultimo, n_archivos, env, primero=lambda a, b: True):
-    """Arma el resumen de una zona: rayos de los últimos 15 min, tormentas con su movimiento y el dato de cada ciudad."""
+def resumir(todos, ciudades_lista, ahora, ultimo, n_archivos, env, primero=lambda a, b: True, filtrar=False, nube=None):
+    """Arma el resumen de una zona: rayos de los últimos 15 min, tormentas con su movimiento y el dato de cada ciudad.
+    Con filtrar, gv >= 2 (granizo) sale solo si se cumple pasa_filtro sobre la ciudad; si no, queda gv 1 con "f" = el nivel de la
+    tormenta: tormenta fuerte con rayos, encima o llegando, sin señal clara de granizo (la usa api/granizo_vivo.php)."""
     rayos = [r for r in todos if r[2] >= ahora - VENTANA_MIN * 60]
     tormentas = agrupar(todos, ahora)
     for t in tormentas: t["gr"] = granizo_vivo(t, env)
     ciudades = {}
     for c in ciudades_lista:
-        n15 = n10 = 0; cerca = None
+        n15 = n10 = c10 = 0; cerca = None
         for a, b, t in rayos:
             d = km(c["lat"], c["lon"], a, b)
             if d <= RADIO_KM:
-                n15 += 1; n10 += t >= ahora - 600
+                n15 += 1; n10 += t >= ahora - 600; c10 += t >= ahora - 600 and d <= GZ_KM
                 cerca = d if cerca is None else min(cerca, d)
         info = {"n15": n15, "n10": n10, "km": round(cerca)} if n15 else {}
         ll = llegada(c, tormentas)
@@ -182,12 +239,23 @@ def resumir(todos, ciudades_lista, ahora, ultimo, n_archivos, env, primero=lambd
         enc = [t["gr"] for t in tormentas if km(c["lat"], c["lon"], t["lat"], t["lon"]) <= t["radio"] + 15]   # tormentas encima de la ciudad
         gv = max(enc) if enc else (ll.get("gr") if ll else None)
         if gv: info["gv"] = {"n": gv, "min": 0 if enc else ll["min"]}
+        if filtrar:
+            sobre = max(enc) if enc else 0; viene = (ll or {}).get("gr", 0)
+            if max(sobre, viene) >= 2:
+                k = nube(c["lat"], c["lon"]) if nube else None
+                x = {"c10": c10, **({"k": round(k)} if k else {})}
+                if sobre >= 2 and pasa_filtro(c10, k): info["gv"].update(x)
+                else: info["gv"] = {"n": 1, "f": sobre if sobre >= 2 else viene, "min": 0 if sobre >= 2 else ll["min"], **x}
         if info: ciudades[c["slug"]] = info
     rayos.sort(key=lambda r: -r[2])
     out = {"t": int(ahora), "ultimo": int(ultimo), "ventana_min": VENTANA_MIN, "radio_km": RADIO_KM, "archivos": n_archivos, "total": len(rayos),
            "fuente": "NOAA GOES-19 GLM", "ciudades": ciudades,
            "tormentas": [{k: t[k] for k in ("lat", "lon", "n10", "n", "radio", "vel", "hacia", "salto", "gr", "dlat", "dlon") if k in t} for t in (sorted(tormentas, key=lambda t: not primero(t["lat"], t["lon"])))[:120]],
            "rayos": [[round(a, 2), round(b, 2), max(0, int((ahora - t) / 60))] for a, b, t in sorted(rayos, key=lambda r: not primero(r[0], r[1]))[:MAX_PUNTOS]]}
+    if filtrar:
+        out["filtro"] = "rayos+nube" if nube else "rayos"
+        out["granizo"] = nucleos([r for r in rayos if r[2] >= ahora - 600], tormentas, nube)
+        print(f"filtro {out['filtro']} · núcleos de granizo {len(out['granizo'])} · ciudades con granizo {sum(1 for v in ciudades.values() if v.get('gv', {}).get('n', 0) >= 2)} · solo tormenta fuerte {sum(1 for v in ciudades.values() if 'f' in v.get('gv', {}))}")
     print(f"rayos en la zona {len(rayos)} · tormentas {len(tormentas)} (con movimiento {sum(1 for t in tormentas if 'vel' in t)}) · ciudades con dato {len(ciudades)} · llegadas {sum(1 for v in ciudades.values() if 'llega' in v)}")
     return out
 
@@ -207,11 +275,14 @@ def main():
     env = entorno(pro, ahora)
     ultimo = max([inicio(c) for c in claves], default=0)
     print(f"archivos {len(claves)} · último dato hace {int((ahora - ultimo) / 60) if ultimo else '?'} min")
+    try: nube = nube_fria()
+    except Exception as e: print("sin imagen de nubes, el filtro de granizo usa solo rayos:", type(e).__name__, e); nube = None
     sur = [r for r in todos if en_caja(r[0], r[1], CAJA)]
-    out = resumir(sur, json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")), ahora, ultimo, len(claves), env, en_zona)
+    out = resumir(sur, json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8")), ahora, ultimo, len(claves), env, en_zona, filtrar=True, nube=nube)
     json.dump(out, open(salida, "w", encoding="utf-8"), separators=(",", ":"))
     if salida_us:
         us = [r for r in todos if en_caja(r[0], r[1], CAJA_US)]
+        # sin filtro de granizo: se probó solo en Sudamérica
         # el pronóstico propio cubre solo el sur de Sudamérica: en EE.UU. el granizo en vivo sale solo de los rayos
         out = resumir(us, ciudades_us(), ahora, ultimo, len(claves), lambda a, b: None)
         json.dump(out, open(salida_us, "w", encoding="utf-8"), separators=(",", ":"))

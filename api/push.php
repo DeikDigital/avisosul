@@ -9,6 +9,7 @@
         Además, si el satélite (GOES-19, NOAA) ve tormenta eléctrica sobre una ciudad (RAYO_MIN rayos a menos de
         RAYO_KM km en los últimos 10 min), manda "Tormenta eléctrica sobre X" aclarando que no es un aviso oficial.
         Como mucho una vez cada 3 horas por ciudad y suscripción.
+        Tormenta que ya pasó: a quien le llegó la alerta, "¿Cayó granizo?" con Sí y No (api/cayo.php).
         Granizo en vivo (api/granizo_vivo.php): si el satélite ve granizo sobre la ciudad o llegando, sale como un aviso
         más ("🧊 Granizo en vivo sobre X"), una vez por episodio, con las mismas alarmas y silencio que los oficiales.
    Granizo de vecinos (13/12/2026): si 2 o más personas marcan granizo (reporte + confirmación, o dos reportes juntos)
@@ -204,8 +205,9 @@ if (PHP_SAPI === 'cli') {
         foreach (array_slice($t['horas'] ?? [], 0, 3) as $h) if ((int)($h['prob'] ?? 0) >= 70) return true;
         return false;
     };
+    $cay = cayo_leer();   // alertas que ya pasaron, para preguntar si cayó granizo (api/cayo.php)
     $reg = [];   // registro por episodio de alerta (alertas_registro.json, 15/12/2026): push que salieron y cuántos siguen la ciudad
-    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ry, $rfresco, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, &$env, &$mal, &$borr, &$reg) {
+    con_archivo('push.json', function ($d) use ($avisos, $rayos, $ry, $rfresco, $vg, $ciud, $prem, $hoy, $prueba, $ahora, $esNoche, $manana, $nimbusOn, $inestable, $lunaOn, $novOn, $argv, $cay, &$env, &$mal, &$borr, &$reg) {
         foreach ($d as $id => &$s) {
             $sl0 = array_slice($s['slugs'] ?? [], 0, 11);
             $en = in_array($s['lang'] ?? '', ['en', 'fr'], true) || ($sl0 && !array_filter($sl0, fn($x) => ($ciud[$x]['lang'] ?? '') !== 'en'));   // Hail Ahead (14/12/2026): avisos en inglés y con la hora de la ciudad
@@ -250,6 +252,11 @@ if (PHP_SAPI === 'cli') {
                     ? 'Lo ve el satélite ahora. Guardá el auto y alejate de las ventanas. No es un aviso oficial. Tocá para ver el radar.'
                     : 'O satélite está vendo agora. Guarde o carro e fique longe das janelas. Não é um aviso oficial. Toque para ver o radar.'),
                     'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
+                if (!empty($a['fuerte'])) { $msg['title'] = '⛈️ ' . $t; $msg['body'] = $en   // tormenta fuerte sin señal clara de granizo (24/12/2026)
+                    ? 'The satellite sees a lot of lightning. Get indoors and park under cover if you can. If we see signs of hail, we will let you know. Not an official warning.'
+                    : ($es
+                    ? 'El satélite ve muchos rayos. Quedate bajo techo y guardá el auto si podés. Si vemos señales de granizo, te avisamos de nuevo. No es un aviso oficial.'
+                    : 'O satélite está vendo muitos raios. Fique em local coberto e guarde o carro se puder. Se houver sinais de granizo, avisamos de novo. Não é um aviso oficial.'); }
                 if (!$esPrem && !$en && ($s['upsell'] ?? '') !== $hoy) {   // en inglés no hay WhatsApp: sin esta invitación   // invitación a Premium: como mucho una vez por día
                     $msg['body'] .= $es ? ' Con Premium te llega también por WhatsApp.' : ' Com o Premium chega também pelo WhatsApp.';
                     $msg['premium'] = '/app/#premium'; $msg['accion'] = $es ? 'Ver Premium' : 'Ver Premium';
@@ -380,6 +387,19 @@ if (PHP_SAPI === 'cli') {
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']} | {$msg['url']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; }
                 elseif ($code >= 200 && $code < 300) { $s['nov'] = NOVEDAD_ID; $env++; } else $mal++;
+            }
+            /* "¿Cayó granizo?" (24/12/2026): cuando la tormenta ya pasó (20 min sin verla), a quien le llegó la alerta. Va sola, una por alerta
+               y como mucho una cada 12 h, de 8 a 22 h del teléfono. La respuesta va a api/cayo.php. */
+            if (!$Q && empty($s['_borrar']) && !$calla && $hLoc >= 8 && $hLoc < 22 && (int)($s['env']['cayo'] ?? 0) < $ahora - 12 * 3600) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {
+                if (!($ep = cayo_pendiente($slug, $ahora, $cay)) || !isset($s['env'][substr(sha1($slug . '|' . $ep['id']), 0, 16)]) || isset($s['env']['cayo-' . $ep['id']])) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $u = '/vista/?c=' . rawurlencode($slug) . '&cayo=' . rawurlencode($ep['id']);
+                $msg = $en ? ['title' => '❓ Did it hail in ' . $nom . '?', 'body' => 'The storm has passed. One tap helps us make the next alerts more accurate.']
+                    : ($es ? ['title' => '❓ ¿Cayó granizo en ' . $nom . '?', 'body' => 'La tormenta ya pasó. Con un toque nos ayudás a que los próximos avisos sean más precisos.']
+                           : ['title' => '❓ Caiu granizo em ' . $nom . '?', 'body' => 'A tempestade já passou. Com um toque você ajuda a deixar os próximos avisos mais precisos.']);
+                $msg += ['url' => $u, 'tag' => 'cayo-' . $ep['id'], 'cayo' => ['id' => $ep['id'], 'si' => $en ? 'Yes' : ($es ? 'Sí' : 'Sim'), 'no' => $en ? 'No' : ($es ? 'No' : 'Não')]];
+                $cola($msg, 6 * 3600); $s['env']['cayo'] = $s['env']['cayo-' . $ep['id']] = $ahora; $env++;
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                break;
             }
             if ($Q) {
                 $m = $Q[0][0]; $ttl = min(array_column($Q, 1));

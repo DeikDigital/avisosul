@@ -5,7 +5,10 @@
      1. Mira los rayos y tormentas de GOES-19 (api/rayos.php, datos de agente_rayos.py) y arma un "aviso de granizo en vivo"
         por ciudad. Mismo criterio que la sala (ciudades_fuertes de #53):
           - granizo encima: tormenta con granizo (gv >= 2) sobre la ciudad y rayos a menos de 30 km → naranja (gv 3 → rojo);
-          - granizo llegando: una celda con granizo (gr >= 2) llega en 90 min o menos → naranja.
+          - tormenta fuerte (gv.f >= 2, 24/12/2026): la tormenta es intensa y está encima o llega en 90 min o menos, pero todavía no
+            hay muchos rayos justo ahí con una nube muy fría (filtro de agente_rayos.py) → naranja, y el texto no dice granizo.
+            Si después se cumple el filtro, es un episodio nuevo y sale el aviso de granizo.
+          - en EE.UU., Canadá y Sudáfrica no hay filtro: una celda con granizo (gr >= 2) que llega en 90 min o menos avisa como antes.
         Un episodio dura mientras se siga viendo y hasta 90 minutos después de la última vez (mismo id: no se repite).
      2. Deja esos avisos en vivo/datos/granizo_vivo.json con la misma forma que los oficiales (id, nivel, titulo_es/pt,
         desde, hasta, poligonos = círculo de 20 km). Con eso:
@@ -19,20 +22,22 @@
         El tope diario propio no baja de GV_MAIL_TOPE_MIN aunque la configuración diga menos (el 14/12 estaba en 100 y quedaron
         30 cuentas sin aviso en plena tormenta). El mail cierra con UN botón al Premium anual (el momento de la alerta es
         cuando más sentido tiene comprarlo).
-     4. Anota en alertas_registro.json cuántos mails salieron por episodio y cuántos quedaron esperando.
+     4. Anota cada episodio para preguntar "¿Cayó granizo?" cuando pasa la tormenta (api/cayo.php).
+     5. Anota en alertas_registro.json cuántos mails salieron por episodio y cuántos quedaron esperando.
    Configuración (opcional): datos_privados/granizo_vivo.json {"activo":true,"push":true,"whatsapp":true,"mail":true,"mail_tope_dia":250}.
    Todo prendido por defecto. Estado: datos_privados/granizo_vivo_estado.json.
    php api/granizo_vivo.php --prueba   muestra qué detecta y a quién le escribiría, sin escribir ni mandar nada. */
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/rayos.php';
 if (!defined('BV_LIB')) define('BV_LIB', 1);
+require_once __DIR__ . '/cayo.php';
 require_once __DIR__ . '/bienvenida.php';   // solo funciones: link de baja, país de la cuenta
 
 const GV_RESTO = 90 * 60;   // el episodio sigue vigente 90 min después de la última detección
 const GV_KM = 20;           // radio del contorno alrededor de la ciudad
 const GV_MAIL_CORRIDA = 40; // correos por vuelta (cada envío tarda ~1 s; el paso tiene 120 s en agentes.sh)
 const GV_MAIL_TOPE_MIN = 250; // el tope diario de mails de granizo no baja de esto (alertas antes que marketing, 15/12/2026)
-const GV_MAIL_PERSONA = 2;  // correos de granizo por persona por día
+const GV_MAIL_PERSONA = 2;  // correos de granizo por persona por día (más uno de tormenta fuerte, si es el primero del día)
 
 function gv_cfg() {
     $f = dir_privado() . '/granizo_vivo.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
@@ -51,7 +56,8 @@ function gv_circulo($la, $lo, $km = GV_KM) {
     for ($i = 0; $i < 16; $i++) { $a = 2 * M_PI * $i / 16; $p[] = [round($la + $km * cos($a) / 111, 4), round($lo + $km * sin($a) / (111 * $k), 4)]; }
     return $p;
 }
-/* Ciudades con granizo en vivo ahora: [slug => ['niv' => 2|3, 'tipo' => 'encima'|'llega', 'min' => minutos, 'km' => km de los rayos]]. */
+/* Ciudades con granizo o tormenta fuerte en vivo ahora: [slug => ['cl' => 'granizo'|'fuerte', 'niv' => 2|3, 'tipo' => 'encima'|'llega',
+   'min' => minutos, 'km' => km de los rayos, 'c10' => rayos a 10 km, 'k' => temperatura de la nube]]. */
 function gv_detectar($ry, $ahora) {
     if (!$ry || $ahora - (int)($ry['ultimo'] ?? 0) > 20 * 60) return [];   // datos viejos: no inventamos granizo
     $C = gv_ciudades(); $out = [];
@@ -60,33 +66,50 @@ function gv_detectar($ry, $ahora) {
         $km = isset($y['km']) ? (float)$y['km'] : null;
         $cerca = $km !== null && $km <= 30 && (int)($y['n15'] ?? 0) > 0;
         $gv = (int)($y['gv']['n'] ?? 0); $gmin = (int)($y['gv']['min'] ?? 999); $ll = (array)($y['llega'] ?? []);
-        if ($gv >= 2 && $gmin === 0 && $cerca) $out[$s] = ['niv' => $gv >= 3 ? 3 : 2, 'tipo' => 'encima', 'min' => 0, 'km' => $km];
-        elseif ((int)($ll['gr'] ?? 0) >= 2 && (int)($ll['min'] ?? 999) <= 90) $out[$s] = ['niv' => 2, 'tipo' => 'llega', 'min' => max(5, (int)$ll['min']), 'km' => $km];
+        $f = (int)($y['gv']['f'] ?? 0); $mas = ['km' => $km, 'c10' => $y['gv']['c10'] ?? null, 'k' => $y['gv']['k'] ?? null];
+        if ($gv >= 2 && $gmin === 0 && $cerca) $out[$s] = ['cl' => 'granizo', 'niv' => $gv >= 3 ? 3 : 2, 'tipo' => 'encima', 'min' => 0] + $mas;
+        elseif ($f >= 2 && $gmin === 0 && $cerca) $out[$s] = ['cl' => 'fuerte', 'niv' => 2, 'tipo' => 'encima', 'min' => 0] + $mas;
+        elseif ((int)($ll['gr'] ?? 0) >= 2 && (int)($ll['min'] ?? 999) <= 90) $out[$s] = ['cl' => $f ? 'fuerte' : 'granizo', 'niv' => 2, 'tipo' => 'llega', 'min' => max(5, (int)$ll['min'])] + $mas;
     }
     return $out;
 }
 function gv_titulos($c, $e) {
     $n = $c['nombre'];
-    if ($e['tipo'] === 'encima') return ["Granizo en vivo sobre $n (satélite, no oficial)", "Granizo ao vivo sobre $n (satélite, não oficial)"];
-    return ["Tormenta con granizo llegando a $n en ~{$e['min']} min (satélite, no oficial)", "Tempestade com granizo chegando a $n em ~{$e['min']} min (satélite, não oficial)"];
+    $sat = [' (satélite, no oficial)', ' (satélite, não oficial)', ' (satellite, not official)'];
+    if (($e['cl'] ?? 'granizo') === 'fuerte') $t = $e['tipo'] === 'encima'
+        ? ["Tormenta fuerte con rayos sobre $n", "Tempestade forte com raios sobre $n", "Strong thunderstorm over $n"]
+        : ["Tormenta fuerte con rayos llegando a $n en ~{$e['min']} min", "Tempestade forte com raios chegando a $n em ~{$e['min']} min", "Strong thunderstorm reaching $n in ~{$e['min']} min"];
+    else $t = $e['tipo'] === 'encima'
+        ? ["Granizo en vivo sobre $n", "Granizo ao vivo sobre $n", "Live hail over $n"]
+        : ["Tormenta con granizo llegando a $n en ~{$e['min']} min", "Tempestade com granizo chegando a $n em ~{$e['min']} min", "Hailstorm reaching $n in ~{$e['min']} min"];
+    return array_map(fn($x, $y) => $x . $y, $t, $sat);
 }
 /* Actualiza los episodios y devuelve la lista de avisos vigentes (forma de aviso oficial + gv, slug, tipo). */
 function gv_ronda($prueba, $ahora) {
     $det = gv_detectar(rayos_todos(), $ahora); $C = gv_ciudades();
-    $fn = function ($d) use ($det, $C, $ahora) {
+    $anota = [];
+    $fn = function ($d) use ($det, $C, $ahora, &$anota) {
         $ep = (array)($d['ep'] ?? []);
         foreach ($det as $s => $e) {
             $x = $ep[$s] ?? null;
-            if (!$x || (int)$x['ult'] < $ahora - GV_RESTO) $x = ['id' => 'gv:' . $s . ':' . gmdate('YmdHi', $ahora), 'desde' => $ahora, 'niv' => 0];
-            $x['ult'] = $ahora; $x['niv'] = max((int)$x['niv'], $e['niv']); $x['e'] = $e;
+            $fresco = $x && (int)$x['ult'] >= $ahora - GV_RESTO; $cl = $x['e']['cl'] ?? 'granizo';
+            /* ya se avisó granizo y ahora solo se ve la tormenta: ni se alarga el aviso de granizo ni sale otro más suave ("sigue" = la última vez que se vio) */
+            if ($x && $e['cl'] === 'fuerte' && $cl === 'granizo' && max((int)$x['ult'], (int)($x['sigue'] ?? 0)) >= $ahora - GV_RESTO) $x['sigue'] = $ahora;
+            else {
+                if ($fresco && $e['cl'] === 'granizo' && $cl === 'fuerte') { $anota[$x['id']] = ['sube' => 1, 's' => $s, 'cl' => $cl, 'desde' => (int)$x['desde']]; $fresco = false; }   // pasó de tormenta fuerte a granizo: aviso nuevo
+                if (!$fresco) $x = ['id' => 'gv:' . $s . ':' . gmdate('YmdHi', $ahora), 'desde' => $ahora, 'niv' => 0];
+                $x['ult'] = $ahora; $x['niv'] = max((int)$x['niv'], $e['niv']); $x['e'] = $e;
+            }
             $ep[$s] = $x;
+            $anota[$x['id']] = ['s' => $s, 'cl' => $x['e']['cl'] ?? 'granizo', 'niv' => $x['niv'], 'desde' => (int)$x['desde'], 'c10' => $e['c10'], 'k' => $e['k']];
         }
         $av = [];
         foreach ($ep as $s => $x) {
-            if ((int)$x['ult'] < $ahora - GV_RESTO || !isset($C[$s])) { unset($ep[$s]); continue; }
-            [$tes, $tpt] = gv_titulos($C[$s], $x['e']);
-            $av[] = ['id' => $x['id'], 'slug' => $s, 'gv' => 1, 'tipo' => $x['e']['tipo'], 'nivel' => $x['niv'] >= 3 ? 'rojo' : 'naranja',
-                     'evento' => 'granizo', 'titulo_es' => $tes, 'titulo_pt' => $tpt, 'fuente' => 'GOES-19 (satélite, no oficial)',
+            if (max((int)$x['ult'], (int)($x['sigue'] ?? 0)) < $ahora - GV_RESTO || !isset($C[$s])) { unset($ep[$s]); continue; }
+            if ((int)$x['ult'] < $ahora - GV_RESTO) continue;   // el aviso de granizo venció, aunque la tormenta siga
+            [$tes, $tpt, $ten] = gv_titulos($C[$s], $x['e']); $fu = ($x['e']['cl'] ?? 'granizo') === 'fuerte';
+            $av[] = ['id' => $x['id'], 'slug' => $s, 'gv' => 1, 'fuerte' => $fu ? 1 : 0, 'tipo' => $x['e']['tipo'], 'nivel' => $x['niv'] >= 3 ? 'rojo' : 'naranja',
+                     'evento' => $fu ? 'tormenta' : 'granizo', 'titulo_es' => $tes, 'titulo_pt' => $tpt, 'titulo_en' => $ten, 'fuente' => 'GOES-19 (satélite, no oficial)',
                      'desde' => gmdate('c', (int)$x['desde']), 'hasta' => gmdate('c', (int)$x['ult'] + GV_RESTO),
                      'poligonos' => [gv_circulo($C[$s]['lat'], $C[$s]['lon'])]];
         }
@@ -95,6 +118,7 @@ function gv_ronda($prueba, $ahora) {
     };
     if ($prueba) { $f = dir_privado() . '/granizo_vivo_estado.json'; [, $av] = $fn(file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []); return $av; }
     $av = con_archivo('granizo_vivo_estado.json', $fn);
+    cayo_anotar($anota, $ahora);
     $dd = gv_dir_datos(); if (!is_dir($dd)) @mkdir($dd, 0755, true);
     file_put_contents("$dd/granizo_vivo.json.tmp", json_encode(['t' => $ahora, 'avisos' => $av], JSON_UNESCAPED_UNICODE)); rename("$dd/granizo_vivo.json.tmp", "$dd/granizo_vivo.json");
     return $av;
@@ -114,20 +138,22 @@ function gv_avisos_de($slug) {
 /* ---- correo ---- */
 function gv_correo($em, $pais, $a, $c) {
     $es = $pais !== 'br'; $marca = $es ? 'Alerta Sur' : 'Aviso Sul'; $n = $c['nombre']; $link = 'https://avisosul.com/' . $a['slug'] . '/';
-    $rojo = $a['nivel'] === 'rojo'; $encima = $a['tipo'] === 'encima';
+    $rojo = $a['nivel'] === 'rojo'; $encima = $a['tipo'] === 'encima'; $fu = !empty($a['fuerte']);
+    $cy = 'https://avisosul.com/vista/?c=' . $a['slug'] . '&cayo=' . rawurlencode($a['id']);   // "¿Cayó granizo?" (api/cayo.php)
+    $qes = $fu ? 'una tormenta fuerte con muchos rayos' : 'una tormenta con granizo'; $qpt = $fu ? 'uma tempestade forte com muitos raios' : 'uma tempestade com granizo';
     $pm = 'https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=granizo_vivo&utm_content=' . $a['slug'] . '#premium';
     $bt = $es ? 'Quiero Premium anual' : 'Quero o Premium anual';
-    $as = ($rojo ? '🔴 ' : '🟠 ') . ($es ? ($encima ? "Granizo ahora sobre $n" : "Se acerca una tormenta con granizo a $n")
-                                          : ($encima ? "Granizo agora sobre $n" : "Uma tempestade com granizo está chegando a $n"));
+    $as = ($rojo ? '🔴 ' : '🟠 ') . ($es ? ($encima ? ($fu ? "Tormenta fuerte sobre $n" : "Granizo ahora sobre $n") : ($fu ? "Se acerca una tormenta fuerte a $n" : "Se acerca una tormenta con granizo a $n"))
+                                          : ($encima ? ($fu ? "Tempestade forte sobre $n" : "Granizo agora sobre $n") : ($fu ? "Uma tempestade forte está chegando a $n" : "Uma tempestade com granizo está chegando a $n")));
     $tx = $es
-        ? "Hola,\n\nEl satélite está viendo " . ($encima ? "una tormenta con granizo sobre $n ahora." : "una tormenta con granizo que va hacia $n.") . "\n\n"
+        ? "Hola,\n\nEl satélite está viendo " . ($encima ? "$qes sobre $n ahora." : "$qes que va hacia $n.") . "\n\n"
           . "• Guardá el auto bajo techo si podés.\n• Alejate de las ventanas y no salgas mientras pase.\n• Entrá plantas y objetos sueltos.\n\n"
-          . "Mirá el radar en vivo: $link\n\nEs una detección del satélite (GOES-19), no un aviso oficial del servicio meteorológico.\n\n"
+          . "Mirá el radar en vivo: $link\n\nCuando pase, contanos si cayó granizo. Es un toque y mejora los próximos avisos: $cy\n\nEs una detección del satélite (GOES-19), no un aviso oficial del servicio meteorológico.\n\n"
           . "Con Premium anual te avisamos por WhatsApp en la próxima, aunque no abras la app, también para tu familia y cuando la tormenta está a pocos kilómetros.\n$bt: $pm\n\n"
           . "Servicio independiente y no oficial: no reemplaza a Defensa Civil. Emergencias: 911.\n\n—\n$marca · avisosul.com\nTe escribimos porque tenés una cuenta con $n como ciudad. Para no recibir más mails: " . bv_link_baja($em)
-        : "Olá,\n\nO satélite está vendo " . ($encima ? "uma tempestade com granizo sobre $n agora." : "uma tempestade com granizo indo para $n.") . "\n\n"
+        : "Olá,\n\nO satélite está vendo " . ($encima ? "$qpt sobre $n agora." : "$qpt indo para $n.") . "\n\n"
           . "• Guarde o carro na garagem se puder.\n• Fique longe das janelas e não saia enquanto passa.\n• Recolha plantas e objetos soltos.\n\n"
-          . "Veja o radar ao vivo: $link\n\nÉ uma detecção do satélite (GOES-19), não um aviso oficial.\n\n"
+          . "Veja o radar ao vivo: $link\n\nQuando passar, conte se caiu granizo. É um toque e melhora os próximos avisos: $cy\n\nÉ uma detecção do satélite (GOES-19), não um aviso oficial.\n\n"
           . "Com o Premium anual avisamos pelo WhatsApp na próxima, mesmo sem abrir o app, também para a sua família e quando a tempestade está a poucos quilômetros.\n$bt: $pm\n\n"
           . "Serviço independente e não oficial: não substitui a Defesa Civil (199) nem os Bombeiros (193).\n\n—\n$marca · avisosul.com\nVocê recebe este e-mail porque tem uma conta com $n como cidade. Para não receber mais e-mails: " . bv_link_baja($em);
     return [$as, $tx, $marca, $bt];
@@ -151,8 +177,10 @@ function gv_mails($av, $prueba, $ahora) {
         $s = bv_valor($aj['c'] ?? ''); if (!isset($por[$s])) continue;
         $ncta[$s] = ($ncta[$s] ?? 0) + 1;
         if ((int)($prem[$em]['hasta'] ?? 0) > $ahora && !empty($wa[$em])) continue;   // Premium con WhatsApp: ya le llegó por ahí
-        $p = $est['m'][$em] ?? []; if (($p['dia'] ?? '') === $hoy && (int)($p['n'] ?? 0) >= GV_MAIL_PERSONA) continue;
-        foreach ($por[$s] as $a) if (empty($p['ids'][$a['id']])) { $cola[] = [$a['nivel'] === 'rojo' ? 3 : 2, $em, $a, bv_pais($aj)]; break; }
+        $p = $est['m'][$em] ?? []; if (($p['dia'] ?? '') !== $hoy) $p = [];
+        foreach ($por[$s] as $a) if (empty($p['ids'][$a['id']])) {
+            if (!empty($a['fuerte']) ? !empty($p['n']) : (int)($p['n'] ?? 0) - (int)($p['nf'] ?? 0) >= GV_MAIL_PERSONA) continue;   // tormenta fuerte: solo si es el primer mail del día
+            $cola[] = [$a['nivel'] === 'rojo' ? 3 : (empty($a['fuerte']) ? 2 : 1), $em, $a, bv_pais($aj)]; break; }   // primero las rojas, después granizo, después tormenta fuerte
     }
     usort($cola, fn($x, $y) => $y[0] <=> $x[0]);
     $ok = 0; $mal = 0; $salen = array_slice($cola, 0, max(0, min(GV_MAIL_CORRIDA, $tope - $usados)));
@@ -170,7 +198,7 @@ function gv_mails($av, $prueba, $ahora) {
         con_archivo('granizo_vivo_estado.json', function ($d) use ($em, $a, $hoy, $r) {
             if (($d['mdia'] ?? '') !== $hoy) { $d['mdia'] = $hoy; $d['mn'] = 0; }
             $p = $d['m'][$em] ?? []; if (($p['dia'] ?? '') !== $hoy) $p = ['dia' => $hoy, 'n' => 0, 'ids' => []];
-            if ($r) { $p['ids'][$a['id']] = time(); $p['n']++; $d['mn']++; }   // si falla, se reintenta en la próxima vuelta
+            if ($r) { $p['ids'][$a['id']] = time(); $p['n']++; $d['mn']++; if (!empty($a['fuerte'])) $p['nf'] = ($p['nf'] ?? 0) + 1; }   // si falla, se reintenta en la próxima vuelta
             $d['m'][$em] = $p; return [$d, true];
         });
         $r ? $ok++ : $mal++;
@@ -184,5 +212,5 @@ if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     $prueba = in_array('--prueba', $argv, true); $ahora = time();
     if (empty(gv_cfg()['activo'])) { echo "granizo_vivo: apagado\n"; exit; }
     $av = gv_ronda($prueba, $ahora);
-    echo 'granizo_vivo: ' . count($av) . ' ciudades' . ($av ? ' (' . implode(', ', array_map(fn($a) => $a['slug'] . ' ' . $a['nivel'] . ' ' . $a['tipo'], $av)) . ')' : '') . ' · ' . gv_mails($av, $prueba, $ahora) . "\n";
+    echo 'granizo_vivo: ' . count($av) . ' ciudades' . ($av ? ' (' . implode(', ', array_map(fn($a) => $a['slug'] . ' ' . ($a['fuerte'] ? 'tormenta' : $a['nivel']) . ' ' . $a['tipo'], $av)) . ')' : '') . ' · ' . gv_mails($av, $prueba, $ahora) . "\n";
 }
