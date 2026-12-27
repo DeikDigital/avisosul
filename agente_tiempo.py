@@ -155,39 +155,71 @@ def h7_met(doc, LOCAL):
     return out
 
 
+# [M] 24/12/2026: con 217 ciudades, una por una, el paso pasaba los 180 s del cron (código 124) cada vez que
+# había muchas vencidas (por ejemplo después de una caída). Ahora se piden de a varias a la vez, primero las más
+# viejas, y se deja de arrancar ciudades nuevas al llegar a PRESUPUESTO segundos (110, con margen para los pedidos en curso, que esperan hasta 30 s): las que faltan quedan para la
+# vuelta siguiente y el paso termina bien. MET Norway acepta hasta 20 pedidos por segundo por cliente.
+HILOS = int(os.environ.get("AVISOSUL_TIEMPO_HILOS") or 4)
+PRESUPUESTO = int(os.environ.get("AVISOSUL_TIEMPO_SEG") or 110)
+
+
+def una(slug, lat, lon, tz, prueba, ahora):
+    from zoneinfo import ZoneInfo
+    zl = ZoneInfo(tz)
+    au = not tz.startswith(("America/Argentina", "America/Sao_Paulo"))   # fuera de AR/BR (Australia, EE.UU., Canadá, Sudáfrica): sin la tira de Open-Meteo, para no pasar su límite diario
+    try:
+        doc = leer(prueba or API.format(lat=lat, lon=lon))
+        if prueba:
+            ahora = dt.datetime.fromisoformat(doc["properties"]["timeseries"][0]["time"].replace("Z", "+00:00")).astimezone(LOCAL)
+        r = resumen(doc, ahora)
+        if r:
+            r["dias"] = dias(doc, ahora, zl)
+            r["h7"] = h7_met(doc, zl)
+    except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
+        return f"{slug}: sin datos ({e})"
+    nota = ""
+    if r and not prueba and not au:
+        try:
+            om = leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe="")))
+            r["horas"] = horas(om)
+            r["h7"] = horas7(om)
+        except Exception as e:
+            nota = f"{slug}: sin proximas horas ({e})"
+    if r:
+        tmp = os.path.join("datos", slug + "_tiempo.json.tmp")
+        json.dump(r, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+        os.replace(tmp, os.path.join("datos", slug + "_tiempo.json"))
+    return nota or None
+
+
 def main():
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time()
     prueba = sys.argv[1] if len(sys.argv) > 1 else None  # archivo JSON de ejemplo, para probar sin red
     ahora = dt.datetime.now(LOCAL)
     os.makedirs("datos", exist_ok=True)
-    from zoneinfo import ZoneInfo
-    for slug, (lat, lon, tz) in CIUDADES.items():
-        zl = ZoneInfo(tz)
-        f = os.path.join("datos", slug + "_tiempo.json")
-        # con 30 ciudades, cada una se actualiza cada ~30 min (no cada 10) para no pasar el limite diario de Open-Meteo
-        au = not tz.startswith(("America/Argentina", "America/Sao_Paulo"))   # fuera de AR/BR (Australia, EE.UU., Canadá, Sudáfrica): sin la tira de Open-Meteo, para no pasar su límite diario
-        if not prueba and os.path.exists(f) and (dt.datetime.now().timestamp() - os.path.getmtime(f)) < 25 * 60:
-            continue
-        try:
-            doc = leer(prueba or API.format(lat=lat, lon=lon))
-            if prueba:
-                ahora = dt.datetime.fromisoformat(doc["properties"]["timeseries"][0]["time"].replace("Z", "+00:00")).astimezone(LOCAL)
-            r = resumen(doc, ahora)
-            if r:
-                r["dias"] = dias(doc, ahora, zl)
-                r["h7"] = h7_met(doc, zl)
-        except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
-            print(f"{slug}: sin datos ({e})")
-            continue
-        if r and not prueba and not au:
-            try:
-                om = leer(OM.format(lat=lat, lon=lon, tz=urllib.request.quote(tz, safe="")))
-                r["horas"] = horas(om)
-                r["h7"] = horas7(om)
-            except Exception as e:
-                print(f"{slug}: sin proximas horas ({e})")
-        if r:
-            json.dump(r, open(os.path.join("datos", slug + "_tiempo.json"), "w", encoding="utf-8"), ensure_ascii=False)
-            print(slug, r)
+    # cada ciudad se actualiza cada ~25 min (no cada 10) para no pasar el limite diario de Open-Meteo
+    edad = lambda s: os.path.getmtime(os.path.join("datos", s + "_tiempo.json")) if os.path.exists(os.path.join("datos", s + "_tiempo.json")) else 0
+    vencidas = [s for s in CIUDADES if prueba or (time.time() - edad(s)) >= 25 * 60]
+    vencidas.sort(key=edad)   # primero las más viejas
+    hechas = sin = 0
+    with ThreadPoolExecutor(max_workers=HILOS) as pool:
+        pend = []
+        for slug in vencidas:
+            if time.time() - t0 > PRESUPUESTO:
+                break
+            lat, lon, tz = CIUDADES[slug]
+            pend.append(pool.submit(una, slug, lat, lon, tz, prueba, ahora))
+            while len([f for f in pend if not f.done()]) >= HILOS * 2:   # no encolar de más: el presupuesto se mide al arrancar
+                time.sleep(0.2)
+        for f in pend:
+            m = f.result()
+            hechas += 1
+            if m:
+                sin += 1
+                print(m)
+    print(f"tiempo: {hechas} de {len(vencidas)} ciudades vencidas actualizadas ({sin} con aviso), {len(CIUDADES)} en total, {round(time.time() - t0)} s")
 
 
 if __name__ == "__main__":
