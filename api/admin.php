@@ -708,6 +708,12 @@ if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, 
     $b = leer('brevo.json'); $msg = '';
     if (!empty($e['borrar'])) { $b = []; escribir('brevo.json', $b); $msg = 'Brevo borrado: los mails vuelven a salir por Hostinger.'; }
     if (isset($e['pausa'])) { $b['pausa'] = (bool)$e['pausa']; escribir('brevo.json', $b); }
+    if (array_key_exists('masivos_hasta', $e)) {   // {masivos_hasta:'AAAA-MM-DD'} frena los mails de venta hasta ese día (UTC); '' o null lo saca
+        $mh = trim((string)($e['masivos_hasta'] ?? ''));
+        if ($mh !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $mh)) salir(['ok' => false, 'error' => 'masivos_hasta: AAAA-MM-DD']);
+        if ($mh === '') unset($b['masivos_hasta']); else $b['masivos_hasta'] = $mh;
+        escribir('brevo.json', $b);
+    }
     $u = trim((string)($e['usuario'] ?? '')); $k = trim((string)($e['clave'] ?? ''));
     if ($u !== '' || $k !== '') {
         if ($u === '' || strlen($u) > 200 || strlen($k) > 300) salir(['ok' => false, 'error' => 'Falta el usuario (login SMTP) de Brevo.']);
@@ -719,7 +725,7 @@ if ($acao === 'brevo') {   // envío por Brevo (300 por día gratis). {usuario, 
         $msg = 'Guardado. Te mandé un mail de prueba por Brevo.';
     }
     $uso = leer('brevo_uso.json');
-    salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'desde' => $b['desde'] ?? null, 'msg' => $msg,
+    salir(['ok' => true, 'cargado' => !empty($b['clave']), 'usuario' => $b['usuario'] ?? '', 'pausa' => !empty($b['pausa']), 'masivos_hasta' => $b['masivos_hasta'] ?? null, 'desde' => $b['desde'] ?? null, 'msg' => $msg,
         'hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)$uso['n'] : 0, 'fallos_hoy' => ($uso['dia'] ?? '') === gmdate('Y-m-d') ? (int)($uso['fallos'] ?? 0) : 0, 'tope' => brevo_topes()[0], 'mes' => ($uso['mes'] ?? '') === brevo_ciclo() ? (int)($uso['nm'] ?? 0) : 0, 'tope_mes' => brevo_topes()[1]]);
 }
 if ($acao === 'asistente') {   // asistente con IA: clave de la API de Anthropic (la pega Deik; nunca se devuelve), encendido y topes. Devuelve el uso.
@@ -855,6 +861,21 @@ if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no
     };
     if (!empty($e['oferta']) && mo_activa()) $texto = fn($em) => mo_texto($em);   // {oferta:true}: el mail de la oferta del anual (link personal) en vez del de recupero
     $ems = array_values(array_filter(array_map(fn($x) => strtolower(trim((string)$x)), (array)($e['emails'] ?? [])), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL)));
+    /* {prueba_q:'abc'} (Deik 27/12/2026, prueba anual de Esperanza): a quien terminó la prueba gratis de Mercado Pago sin que se
+       pudiera cobrar (tarjeta rechazada, suscripción cancelada), un mail para volver a suscribirse con otra tarjeta. Se elige por
+       las 3 primeras letras que muestra la sala (pruebas_lista), para no pasar el email entero. */
+    $pq = strtolower(trim((string)($e['prueba_q'] ?? '')));
+    if ($pq !== '') {
+        foreach ((leer('premium.json') ?: []) as $em => $x)
+            if (is_array($x) && str_starts_with(strtolower((string)$em), $pq) && ($x['fuente'] ?? '') === 'mercadopago' && !empty($x['prueba']) && (int)($x['hasta'] ?? 0) < time())
+                $ems[] = strtolower((string)$em);
+        $ems = array_values(array_unique($ems));
+        $texto = function ($em) use ($ctas, $nvs) {
+            $aj = (array)(($ctas[$em] ?? $nvs[$em] ?? [])['ajustes'] ?? []); $slug = is_string($aj['c'] ?? null) ? trim($aj['c'], "\" \t\n") : '';
+            $a = precios_para($slug)['ar']['anual'] ?? [];
+            return ['Tu Premium de Alerta Sur: no pudimos cobrar con tu tarjeta', "Hola,\nTerminó tu semana gratis de Premium en Alerta Sur. Mercado Pago intentó cobrar el plan anual con la tarjeta que cargaste, el banco lo rechazó y la suscripción se dio de baja sola.\n\nSi querés seguir con las alertas por WhatsApp, Nimbus y los rayos cerca tuyo, podés volver a suscribirte con otra tarjeta o con dinero en tu cuenta de Mercado Pago. El anual está a " . ($a['fprecio'] ?? '') . ".\n\nVolver a Premium: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=prueba_caida#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
+        };
+    }
     if (empty($e['enviar'])) {   // vista: el texto de cada destino (sin mostrar el email entero)
         $vs = array_map(fn($em) => ['quien' => substr($em, 0, 3) . '…', 'texto' => $texto($em)[1]], $ems ?: ['ejemplo@correo.com']);
         salir(['ok' => true, 'asunto' => $texto($ems[0] ?? 'ejemplo@correo.com')[0], 'textos' => $vs, 'n' => count($ems)]);

@@ -124,6 +124,9 @@ function mail_masivo_ok($recupero = false) {
     // Deik 13/12: los recuperos de pago (mail_abandono, $recupero = true) tienen además una reserva propia del día
     // ('reserva_recupero' en brevo.json, 30 por defecto) que los demás masivos no pueden usar.
     $fb = dir_privado() . '/brevo.json'; $b = file_exists($fb) ? (json_decode(file_get_contents($fb), true) ?: []) : [];
+    // Deik 27/12/2026: los mails de venta, remarketing y recupero frenan hasta 'masivos_hasta' (AAAA-MM-DD, hora UTC; se pone desde
+    // /admin/, acao brevo) para que el cupo del mes de Brevo quede para las alertas. Los códigos, la bienvenida y las alertas siguen.
+    if (!empty($b['masivos_hasta']) && time() < (int)strtotime($b['masivos_hasta'] . ' 00:00:00 UTC')) return false;
     if (!empty($b['usuario']) && !empty($b['clave']) && empty($b['pausa'])) {
         $u = json_decode((string)@file_get_contents(dir_privado() . '/brevo_uso.json'), true) ?: [];
         $n = (($u['dia'] ?? '') === gmdate('Y-m-d')) ? (int)($u['n'] ?? 0) : 0;
