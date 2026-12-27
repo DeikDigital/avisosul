@@ -870,10 +870,8 @@ if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no
             if (is_array($x) && str_starts_with(strtolower((string)$em), $pq) && ($x['fuente'] ?? '') === 'mercadopago' && !empty($x['prueba']) && (int)($x['hasta'] ?? 0) < time())
                 $ems[] = strtolower((string)$em);
         $ems = array_values(array_unique($ems));
-        $texto = function ($em) use ($ctas, $nvs) {
-            $aj = (array)(($ctas[$em] ?? $nvs[$em] ?? [])['ajustes'] ?? []); $slug = is_string($aj['c'] ?? null) ? trim($aj['c'], "\" \t\n") : '';
-            $a = precios_para($slug)['ar']['anual'] ?? [];
-            return ['Tu Premium de Alerta Sur: no pudimos cobrar con tu tarjeta', "Hola,\nTerminó tu semana gratis de Premium en Alerta Sur. Mercado Pago intentó cobrar el plan anual con la tarjeta que cargaste, el banco lo rechazó y la suscripción se dio de baja sola.\n\nSi querés seguir con las alertas por WhatsApp, Nimbus y los rayos cerca tuyo, podés volver a suscribirte con otra tarjeta o con dinero en tu cuenta de Mercado Pago. El anual está a " . ($a['fprecio'] ?? '') . ".\n\nVolver a Premium: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=prueba_caida#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
+        $texto = function ($em) {   // sin precio: el de la app cambia con las campañas y el relámpago
+            return ['Tu Premium de Alerta Sur: no pudimos cobrar con tu tarjeta', "Hola,\nTerminó tu semana gratis de Premium en Alerta Sur. Mercado Pago intentó cobrar el plan anual con la tarjeta que cargaste, el banco lo rechazó y la suscripción se dio de baja sola.\n\nSi querés seguir con las alertas por WhatsApp, Nimbus y los rayos cerca tuyo, podés volver a suscribirte con otra tarjeta o con dinero en tu cuenta de Mercado Pago.\n\nVolver a Premium: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=prueba_caida#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
         };
     }
     if (empty($e['enviar'])) {   // vista: el texto de cada destino (sin mostrar el email entero)
