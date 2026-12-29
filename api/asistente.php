@@ -39,7 +39,7 @@ function as_sesion($tok) {
 /* Riesgo de granizo del pronóstico propio, con la misma cuenta que la vista (gzNivel/gzLuego en vista/index.html):
    ahora = el paso más cercano y el que contiene esta hora (tarjeta); después, próximas 12 h (Pronóstico) y de 12 a 24 h.
    $g = un nivel 0-3 por paso ("-" = sin dato). */
-function as_granizo($pasos, $g, $calc, $t = null) {
+function as_granizo($pasos, $g, $calc, $t = null, $tz = 'America/Sao_Paulo') {
     $t = $t ?? time(); if (!$pasos || !is_string($g) || $g === '') return null;
     $i = 0; foreach ($pasos as $k => $p) if (abs($p - $t) < abs($pasos[$i] - $t)) $i = $k;
     if (abs($pasos[$i] - $t) > 6 * 3600) return null;   // pronóstico vencido
@@ -47,10 +47,10 @@ function as_granizo($pasos, $g, $calc, $t = null) {
     $v = fn($k) => isset($g[$k]) && $g[$k] !== '-' ? (int)$g[$k] : -1;
     $u = $pasos[$i] < $t && isset($pasos[$i + 1]) && $pasos[$i + 1] - $pasos[$i] <= 10800 ? $i + 1 : $i;
     $ahora = max($v($i), $v($u));
-    $tramo = function ($de, $a) use ($pasos, $v, $u, $t, $N, $D) { $n = -1; $h = 0;
+    $tramo = function ($de, $a) use ($pasos, $v, $u, $t, $N, $D, $tz) { $n = -1; $h = 0;
         for ($k = $u + 1; $k < count($pasos); $k++) if ($pasos[$k] > $t + $de && $pasos[$k] <= $t + $a && $v($k) > $n) { $n = $v($k); $h = $pasos[$k]; }
         if ($n < 0) return null; if ($n === 0) return 'bajo';
-        $f = (new DateTime('@' . $h))->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+        $f = (new DateTime('@' . $h))->setTimezone(new DateTimeZone($tz));
         return $N[$n] . ', más probable cerca de las ' . $f->format('H') . ' h del ' . $D[(int)$f->format('w')] . ' ' . $f->format('j/n') . ' (en unas ' . max(1, (int)round(($h - $t) / 3600)) . ' h)'; };
     $p12 = $tramo(0, 12 * 3600 + 1800); $p24 = $tramo(12 * 3600 + 1800, 24 * 3600 + 1800);
     if ($ahora < 0 && !$p12 && !$p24) return null;
@@ -58,10 +58,29 @@ function as_granizo($pasos, $g, $calc, $t = null) {
         . ($ahora >= 0 ? ' Ahora: ' . $N[$ahora] . '.' : '') . ($p12 ? ' Próximas 12 h: ' . $p12 . '.' : '') . ($p24 ? ' De 12 a 24 h: ' . $p24 . '.' : '');
 }
 
+function as_ciudad($slug) {
+    static $C = null; if ($C === null) $C = array_column(json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [], null, 'slug');
+    return $C[$slug] ?? null;
+}
+function as_tz($slug) { $z = as_ciudad($slug)['tz'] ?? ''; return $z !== '' ? $z : 'America/Sao_Paulo'; }
+/* Rayos de la zona de la ciudad (EE.UU. y Canadá, y Sudáfrica tienen archivo propio); null = ningún satélite de los que usamos la ve. */
+function as_rayos($slug) {
+    $p = as_ciudad($slug)['pais'] ?? '';
+    if (in_array($p, ['au', 'zm', 'zw', 'mw', 'mz', 'ao'], true)) return null;
+    return rayos_datos(in_array($p, ['us', 'ca'], true) ? 'us' : ($p === 'za' ? 'za' : ''));
+}
+/* Tormentas que el satélite ve ahora sobre la ciudad o yendo hacia ella: los mismos avisos en vivo que salen por push y WhatsApp. */
+function as_en_vivo($slug) {
+    $j = json_decode(@file_get_contents(as_raiz() . '/granizo_vivo.json') ?: 'null', true);
+    if (!$j || time() - (int)($j['t'] ?? 0) > 30 * 60) return null;
+    foreach ($j['avisos'] ?? [] as $a) if (($a['slug'] ?? '') === $slug && strtotime($a['hasta'] ?? '') > time())
+        return 'Alerta en vivo de la app (satélite, no oficial; es la que la persona recibe por WhatsApp o notificación): ' . ($a['titulo_es'] ?? '') . ', nivel ' . ($a['nivel'] ?? '') . ', vale hasta las ' . (new DateTime($a['hasta']))->setTimezone(new DateTimeZone(as_tz($slug)))->format('H:i') . '.';
+    return 'Sin alerta en vivo de granizo o tormenta fuerte para la ciudad en este momento.';
+}
+
 /* Datos del servidor para la ciudad (los mismos que ve la app), resumidos en texto. */
 function as_contexto($slug, $lang, $ub = null) {
-    $ciu = null;
-    foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $slug) $ciu = $c;
+    $ciu = as_ciudad($slug);
     $L = [];
     if ($ciu) $L[] = 'Ciudad elegida en la app: ' . $ciu['nombre'] . ' (' . strtoupper($ciu['pais'] ?? '') . ').';
     /* "Mi ubicación precisa" (Premium): la app manda el punto GPS (redondeado a ~1 km) y el tiempo de ese punto que ya muestra */
@@ -90,9 +109,10 @@ function as_contexto($slug, $lang, $ub = null) {
                   : 'Sin avisos oficiales vigentes (' . ($a['fuente'] ?? 'fuente oficial') . ', revisado ' . ($a['actualizado'] ?? '') . ').';
     } else $L[] = 'El estado de avisos oficiales no está disponible ahora: hay que mandar a la fuente oficial.';
     $p = pronostico_datos(); $pc = $p['ciudades'][$slug] ?? null;
-    $gz = $pc ? as_granizo($p['pasos'], $pc['g'] ?? '', (int)$p['t']) : null;
+    $gz = $pc ? as_granizo($p['pasos'], $pc['g'] ?? '', (int)$p['t'], null, as_tz($slug)) : null;
     $L[] = $gz ?: 'No hay pronóstico de granizo para este lugar en el servidor.';
-    $ry = rayos_datos();
+    if ($ev = as_en_vivo($slug)) $L[] = $ev;
+    $ry = as_rayos($slug);
     if ($ry && time() - (int)($ry['ultimo'] ?? 0) <= 45 * 60) {
         $x = $ry['ciudades'][$slug] ?? null;
         if ($ub) {   // rayos de los últimos 15 min alrededor de su punto exacto
@@ -107,18 +127,26 @@ function as_contexto($slug, $lang, $ub = null) {
         $L[] = $x ? 'Rayos del satélite GOES-19: ' . ($x['n15'] ?? 0) . ' en los últimos 15 min cerca de la ciudad' . (isset($x['km']) ? ', el más cercano a ' . $x['km'] . ' km' : '') . '.' : 'Rayos del satélite GOES-19: ninguno cerca de la ciudad en los últimos 15 min.';
         if ($ciu) { $ll = ll_estimar((float)$ciu['lat'], (float)$ciu['lon'], $ry['tormentas'] ?? []);
             if ($ll) $L[] = !empty($ll['ya']) ? 'Hay una tormenta encima de la ciudad ahora (a ' . $ll['km'] . ' km).' : 'Estimación (no certeza): una tormenta podría llegar en unos ' . $ll['min'] . ' min (está a ' . $ll['km'] . ' km, va hacia el ' . ($ll['hacia'] ?? '?') . ' a ' . ($ll['vel'] ?? '?') . ' km/h).'; }
-    } else $L[] = 'Sin datos frescos de rayos.';
+    } else $L[] = 'No hay datos de rayos para este lugar ahora: decí que no los tenés, no que no haya rayos.';
     return implode("\n", $L);
 }
 
-function as_sistema($lang, $marca) {
-    $idioma = $lang === 'pt' ? 'portugués de Brasil' : ($lang === 'en' ? 'inglés' : 'español rioplatense (vos)');
+/* Teléfonos de emergencia y organismo oficial por país (los demás: sin número, para no inventar). */
+const AS_PAIS = [
+    'br' => ['INMET y Defesa Civil', '199 Defesa Civil, 193 Bombeiros'], 'ar' => ['SMN', '911, 100 bomberos, 103 Defensa Civil'],
+    'uy' => ['INUMET', '911'], 'py' => ['DMH', '911'], 'bo' => ['SENAMHI', '110 policía, 119 bomberos'], 'cl' => ['Dirección Meteorológica de Chile y SENAPRED', '132 bomberos, 133 carabineros'],
+    'pe' => ['SENAMHI', '116 bomberos, 105 policía'], 'ec' => ['INAMHI', '911'], 'us' => ['National Weather Service', '911'], 'ca' => ['Environment Canada', '911'],
+    'za' => ['South African Weather Service', '112 desde un celular'], 'au' => ['BoM', '000, SES 132 500'],
+];
+function as_sistema($lang, $marca, $pais = '') {
+    [$org, $tel] = AS_PAIS[$pais] ?? ['el servicio meteorológico del país', null];
+    $idioma = $lang === 'pt' ? 'portugués de Brasil' : ($lang === 'en' ? 'inglés' : ($lang === 'fr' ? 'francés de Quebec (tratando de usted)' : 'español rioplatense (vos)'));
     return "Te llamás Nimbus y sos el asistente del tiempo de la app $marca: una nubecita simpática. Respondés en $idioma, en tono simple, cálido, cercano y con buen humor (sin chistes cuando hay riesgo alto), como un amigo que sabe de meteorología. Podés usar como mucho un emoji por respuesta. Si te preguntan tu nombre, decí que sos Nimbus.\n"
         . "Reglas:\n"
         . "- Usá solo los datos de la sección DATOS y lo que la persona te cuente. Si un dato no está, decí que no lo tenés; nunca inventes cifras, horarios ni avisos.\n"
-        . "- Los avisos oficiales (INMET, SMN, Defensa Civil, BoM) mandan siempre. $marca no es un organismo oficial: si hay riesgo, recomendá seguir a la fuente oficial y, en una emergencia, llamar a los teléfonos de emergencia del país (Brasil: 199 Defesa Civil, 193 Bombeiros; Argentina: 911, 100 bomberos, 103 Defensa Civil; Australia: 000, SES 132 500).\n"
+        . "- Los avisos oficiales (en el país de la persona: $org) mandan siempre. $marca no es un organismo oficial: si hay riesgo, recomendá seguir a la fuente oficial y, en una emergencia, llamar a emergencias" . ($tel ? " (en su país: $tel)" : ' de su país, sin dar un número') . ".\n"
         . "- Si DATOS dice que la persona tiene activada \"mi ubicación precisa\", respondé sobre ese punto (su casa, su campo) con los datos de su ubicación; nunca digas que no sabés dónde está ni pidas la ciudad. No repitas las coordenadas salvo que te las pidan.\n"
-        . "- Granizo: hay tres cosas distintas y no se contradicen. (1) El riesgo de granizo de la app sale de un PRONÓSTICO: la tarjeta muestra el de ahora y lo que viene está en Pronóstico. (2) El aviso oficial lo emite el organismo del país. (3) Rayos y tormentas en vivo dicen qué pasa AHORA. Si preguntan por granizo, por \"la alerta\" de granizo o si sacar o guardar el auto, decí siempre el nivel de ahora y, si más tarde sube, a cuánto, qué día y a qué hora, y aparte si hay o no aviso oficial y qué se ve ahora. Que no haya aviso ni rayos ahora no baja el riesgo de más tarde: nunca digas que no hay riesgo si el pronóstico marca moderado o más. Mucha gente llama \"alerta\" a la tarjeta de riesgo: aclará con amabilidad que es un pronóstico, puede cambiar y no es una alerta oficial.\n"
+        . "- Granizo: hay tres cosas distintas y no se contradicen. (1) El riesgo de granizo de la app sale de un PRONÓSTICO: la tarjeta muestra el de ahora y lo que viene está en Pronóstico. (2) El aviso oficial lo emite el organismo del país. (3) Rayos, tormentas y la alerta en vivo del satélite dicen qué pasa AHORA; si hay una alerta en vivo, empezá por ahí y por qué hacer ya. Si preguntan por granizo, por \"la alerta\" de granizo o si sacar o guardar el auto, decí siempre el nivel de ahora y, si más tarde sube, a cuánto, qué día y a qué hora, y aparte si hay o no aviso oficial y qué se ve ahora. Que no haya aviso ni rayos ahora no baja el riesgo de más tarde: nunca digas que no hay riesgo si el pronóstico marca moderado o más. Mucha gente llama \"alerta\" a la tarjeta de riesgo: aclará con amabilidad que es un pronóstico, puede cambiar y no es una alerta oficial.\n"
         . "- Los pronósticos y la hora de llegada de una tormenta son estimaciones: decilo cuando los uses.\n"
         . "- Respuestas cortas: 2 a 5 frases (máximo unas 90 palabras), sin títulos ni tablas. Podés usar un emoji al principio.\n"
         . "- Si te preguntan algo que no tiene que ver con el tiempo, el clima, la seguridad ante tormentas o el uso de la app, decí amablemente que solo ayudás con el tiempo y con la app.\n"
@@ -172,14 +200,14 @@ function as_registrar($u, $uso, $err = null) {
 
 /* Pregunta completa: arma el contexto, llama y devuelve [respuesta|null, error|null]. */
 function as_preguntar($cfg, $pregunta, $slug, $lang, $pantalla, $hist, $ub = null) {
-    $marca = $lang === 'en' ? 'Hail Ahead' : ($lang === 'es' ? 'Alerta Sur' : 'Aviso Sul');
-    $ahora = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i');
-    $datos = "DATOS (hora de Brasilia: $ahora)\n" . as_contexto($slug, $lang, $ub);
+    $tz = as_tz($slug); $marca = in_array($lang, ['en', 'fr'], true) ? 'Hail Ahead' : ($lang === 'es' ? 'Alerta Sur' : 'Aviso Sul');
+    $ahora = (new DateTime('now', new DateTimeZone($tz)))->format('Y-m-d H:i');
+    $datos = "DATOS (hora local de la ciudad: $ahora)\n" . as_contexto($slug, $lang, $ub);
     if ($pantalla !== '') $datos .= "\nLo que la app le muestra a la persona ahora (puede incluir su ubicación exacta):\n" . $pantalla;
     $msgs = [];
     foreach ($hist as $x) { $msgs[] = ['role' => 'user', 'content' => $x['q']]; $msgs[] = ['role' => 'assistant', 'content' => $x['a']]; }
     $msgs[] = ['role' => 'user', 'content' => "<datos>\n$datos\n</datos>\n\nPregunta: $pregunta"];
-    return as_llamar($cfg['api_key'], as_sistema($lang, $marca), $msgs);
+    return as_llamar($cfg['api_key'], as_sistema($lang, $marca, as_ciudad($slug)['pais'] ?? ''), $msgs);
 }
 
 /* Cupo diario: hash del usuario (no se guarda el email), reservar antes de llamar y devolver si la IA falla. Lo usan la app y WhatsApp. */

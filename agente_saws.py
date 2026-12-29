@@ -138,7 +138,7 @@ def main():
     except Exception as x:
         if a.espejo_salida: print(f"SAWS: sin RSS ({x})"); return 1
         todos = del_espejo(ahora, x)
-        if todos is None: return 0   # sin RSS ni espejo no se escribe nada: la app sigue con lo último
+        if todos is None: return 1   # sin RSS ni espejo no se escribe nada: la app sigue con lo último
     if todos is None:
         todos = de_rss(rss, ahora, a)
     if a.espejo_salida:

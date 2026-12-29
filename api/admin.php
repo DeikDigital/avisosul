@@ -18,7 +18,7 @@ function sesion_admin($tok) {
     return $em && in_array($em, ADMINS, true) ? $em : null;
 }
 function leer($n) { $f = dir_privado() . '/' . $n; return file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
-function escribir($n, $d) { $f = dir_privado() . '/' . $n; file_put_contents($f, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); @chmod($f, 0600); }
+function escribir($n, $d) { $f = dir_privado() . '/' . $n; $j = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); if ($j === false) return; file_put_contents($f, $j, LOCK_EX); @chmod($f, 0600); }
 function cola($s) { $s = (string)$s; return $s === '' ? null : '…' . substr($s, -4); }
 /* Windy Webcams (API v3): webcams públicas cerca de un punto, ordenadas por distancia. null si Windy rechaza el pedido.
    En el plan gratis las imágenes vencen a los 10 minutos: por eso la sala las pide de nuevo cada 8. */

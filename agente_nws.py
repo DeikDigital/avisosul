@@ -133,10 +133,11 @@ def main():
             print(f"{c['slug']}: sin datos del NWS ({e})"); return c, None
 
     os.makedirs("datos", exist_ok=True)
-    con = 0
+    con = leidas = 0
     with ThreadPoolExecutor(4) as ex:      # el NWS limita el ritmo: pocas consultas a la vez
         for c, geo in ex.map(traer, cs):
             if geo is None: continue        # sin respuesta: se deja el archivo anterior
+            leidas += 1
             pub = avisos(geo, ahora)
             json.dump({"ciudad": c["slug"], "fuente": "NWS", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                       open(os.path.join("datos", c["slug"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
@@ -144,7 +145,8 @@ def main():
             if pub:
                 con += 1
                 print(f"{c['nombre']}: " + "; ".join(f"{x['titulo_en']} ({x['nivel']}) hasta {x['hasta']}" for x in pub))
-    print(f"NWS: {len(cs)} ciudades, {con} con avisos")
+    print(f"NWS: {leidas} de {len(cs)} ciudades leídas, {con} con avisos")
+    return 0 if leidas or not cs else 1   # sin ninguna respuesta: agentes_control avisa si dura horas
 
 
 if __name__ == "__main__":

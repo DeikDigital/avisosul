@@ -48,10 +48,13 @@ function ref_leer($ref) {
 }
 $PLANES = ['mensal' => ['dias' => 31, 'nombre' => 'Mensual'], 'anual' => ['dias' => 366, 'nombre' => 'Anual'], 'temporada' => ['hasta' => '03-31', 'nombre' => 'Pase de temporada']];
 $cfg = cfg_mp();
-function aplicar($email, $plan, $st, $refExt) {
-    global $PLANES; $pl = $PLANES[$plan]; $tx = 'mr' . substr(hash('sha256', $refExt), 0, 20);   // una marca por cobro, venga por order, payment o verificación
-    return con_archivo('premium.json', function ($p) use ($email, $plan, $pl, $st, $tx) {
+/* $vieja: la marca que usaba antes el mismo cobro (hasta el 29/12/2026), para no contarlo dos veces. */
+function aplicar($email, $plan, $st, $refExt, $vieja = null) {
+    global $PLANES; $pl = $PLANES[$plan]; $mk = fn($r) => 'mr' . substr(hash('sha256', $r), 0, 20); $tx = $mk($refExt);   // una marca por cobro, venga por order, payment o verificación
+    $tv = $vieja !== null ? $mk($vieja) : null;
+    return con_archivo('premium.json', function ($p) use ($email, $plan, $pl, $st, $tx, $tv) {
         $x = $p[$email] ?? ['hasta' => 0, 'tx' => []]; $ahora = time();
+        if ($tv && in_array($tv, $x['tx'] ?? [], true) && !in_array($tx, $x['tx'], true)) $x['tx'][] = $tx;
         if ($st === 'approved') {
             if (in_array($tx, $x['tx'] ?? [], true)) return [$p, 'ya contado'];
             if (!empty($pl['hasta'])) { [$m, $d] = array_map('intval', explode('-', $pl['hasta'])); $y = (int)date('Y'); $lim = mktime(23, 59, 59, $m, $d, $y); if ($lim < $ahora) $lim = mktime(23, 59, 59, $m, $d, $y + 1); $x['hasta'] = max($x['hasta'] ?? 0, $lim); }
@@ -67,6 +70,10 @@ function aplicar($email, $plan, $st, $refExt) {
         $x['act'] = $ahora; $p[$email] = $x; return [$p, $x['estado']];
     });
 }
+
+/* Cada cobro de una suscripción llega dos veces: como "payment" y como "subscription_authorized_payment". Los dos llevan el mismo
+   número de pago, así que la marca es ese número (si no, un cobro sumaba dos años y un reembolso no quitaba el Premium). */
+function mp_marca($pago, $ref) { return ($pago['operation_type'] ?? '') === 'recurring_payment' && !empty($pago['id']) ? 'rp#' . $pago['id'] : $ref; }
 
 /* ---------- anual con prueba gratis (suscripción de Mercado Pago con tarjeta) ----------
    Con "prueba_dias" > 0 en mercadopago.json, el plan anual se cobra como suscripción anual (preapproval) con N días gratis:
@@ -122,7 +129,7 @@ if (isset($_GET['hook'])) {
         [$code, $pago] = mp_api('GET', '/v1/payments/' . $id, $cfg);
         if ($code === 404) salir(['ok' => true, 'nota' => 'no existe']);
         if ($code !== 200 || !$pago) salir(['ok' => false, 'error' => 'consulta'], 502);
-        $st = (string)($pago['status'] ?? ''); $refExt = (string)($pago['external_reference'] ?? ''); $monto = $pago['transaction_amount'] ?? null; $cobro = 'pago:' . $id;
+        $st = (string)($pago['status'] ?? ''); $refExt = (string)($pago['external_reference'] ?? ''); $monto = $pago['transaction_amount'] ?? null; $cobro = 'pago:' . $id; $marca = mp_marca($pago, $refExt);
     } elseif (in_array($tipo, ['subscription_preapproval', 'preapproval'], true) && preg_match('/^[A-Za-z0-9_-]{4,64}$/', $id)) {
         [$code, $pre] = mp_api('GET', '/preapproval/' . rawurlencode($id), $cfg);
         if ($code === 404) salir(['ok' => true, 'nota' => 'no existe']);
@@ -137,14 +144,15 @@ if (isset($_GET['hook'])) {
         if ($refExt === '' && $preId !== '') { [$c2, $pre] = mp_api('GET', '/preapproval/' . rawurlencode($preId), $cfg); $refExt = (string)($pre['external_reference'] ?? ''); }
         $ps = strtolower((string)($ap['payment']['status'] ?? ($ap['status'] ?? '')));
         $st = $ps === 'approved' || $ps === 'processed' ? 'approved' : (in_array($ps, ['refunded', 'charged_back'], true) ? $ps : $ps);
-        $monto = $ap['transaction_amount'] ?? null; $cobro = 'cuota:' . $id; $refExt = $refExt . '#' . $id;   // una marca por cada cobro anual
-        [$email, $plan] = ref_leer(explode('#', $refExt)[0]); $email = strtolower((string)$email); $plan = 'anual';
+        $monto = $ap['transaction_amount'] ?? null; $cobro = 'cuota:' . $id; $vieja = $refExt . '#' . $id;   // una marca por cada cobro anual
+        $marca = !empty($ap['payment']['id']) ? 'rp#' . $ap['payment']['id'] : $vieja;
+        [$email, $plan] = ref_leer($refExt); $email = strtolower((string)$email); $plan = 'anual';
         con_archivo('mp_eventos.json', function ($l) use ($cobro, $email, $plan, $st, $monto) {
             $l[] = ['t' => time(), 'pago' => $cobro, 'email' => $email, 'plan' => $plan, 'estado' => $st, 'monto' => $monto];
             return [array_slice($l, -300), true];
         });
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) salir(['ok' => true, 'nota' => 'sin referencia']);
-        salir(['ok' => true, 'estado' => aplicar($email, 'anual', $st, $refExt)]);
+        salir(['ok' => true, 'estado' => aplicar($email, 'anual', $st, $marca, $vieja)]);
     } else {
         salir(['ok' => true, 'nota' => 'ignorado']);
     }
@@ -154,7 +162,7 @@ if (isset($_GET['hook'])) {
         return [array_slice($l, -300), true];
     });
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !isset($PLANES[$plan])) salir(['ok' => true, 'nota' => 'sin referencia']);
-    $res = aplicar($email, $plan, $st, $refExt);
+    $res = aplicar($email, $plan, $st, $marca ?? $refExt);
     salir(['ok' => true, 'estado' => $res]);
 }
 
@@ -178,7 +186,7 @@ if (($e['acao'] ?? '') === 'verificar') {   // respaldo del webhook: la app preg
         if ($code !== 200) continue;
         foreach (($b['results'] ?? []) as $pg) {
             $st = (string)($pg['status'] ?? '');
-            if (in_array($st, ['approved', 'refunded', 'charged_back'], true)) { $out[] = aplicar($email, $pl, $st, $ref); break; }
+            if (in_array($st, ['approved', 'refunded', 'charged_back'], true)) { $out[] = aplicar($email, $pl, $st, mp_marca($pg, $ref)); break; }
         }
     }
     salir(['ok' => true, 'estados' => $out]);

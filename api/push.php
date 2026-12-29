@@ -94,6 +94,10 @@ function hora_en($iso, $tz) {
     if (!($x = strtotime($iso ?? ''))) return '';
     try { $d = new DateTime('@' . $x); $d->setTimezone(new DateTimeZone($tz)); return $d->format('M j, g:i A'); } catch (Exception $e) { return gmdate('M j, H:i', $x) . ' UTC'; }
 }
+/* hora de la ciudad (Bolivia, Perú y Ecuador no están en UTC-3) */
+function hora_ciudad($t, $tz, $f = 'H:i') {
+    try { return (new DateTime('@' . (int)$t))->setTimezone(new DateTimeZone($tz ?: 'America/Argentina/Buenos_Aires'))->format($f); } catch (Exception $e) { return gmdate($f, (int)$t - 3 * 3600); }
+}
 const FR_CIUDADES = ['montreal', 'quebec'];   // ciudades donde la mayoría habla francés
 function hora_fr($iso, $tz) {   // "14 déc. à 18 h 00"
     if (!($x = strtotime($iso ?? ''))) return '';
@@ -232,7 +236,7 @@ if (PHP_SAPI === 'cli') {
                 $acp = ($a['tipo'] ?? '') === 'corto_plazo' ? 'acp-' . $slug : null;   // el SMN renueva estos avisos cada tanto: uno cada 90 min por ciudad, salvo que suba de nivel
                 if ($acp && array_filter(range(nivel_num($a), 3), fn($x) => (int)($s['env'][$acp . '-' . $x] ?? 0) > $ahora - 90 * 60)) { $s['env'][$k] = $ahora; continue; }
                 $nom = $ciud[$slug]['nombre'] ?? $slug; $t = $en ? ($a['titulo_en'] ?? ($a['titulo_es'] ?? '')) : ($es ? ($a['titulo_es'] ?? '') : ($a['titulo_pt'] ?? ''));
-                $hs = fn($x) => ($x = strtotime($x ?? '')) ? gmdate('d/m H:i', $x - 3 * 3600) : '';
+                $tzs = $ciud[$slug]['tz'] ?? null; $hs = fn($x) => ($x = strtotime($x ?? '')) ? hora_ciudad($x, $tzs, 'd/m H:i') : '';
                 if ($fr && !empty($a['titulo_fr'])) $t = $a['titulo_fr'];
                 if ($fr) $nom = ['quebec' => 'Québec'][$slug] ?? $nom;
                 $cuerpo = $fr ? 'Jusqu’à ' . hora_fr($a['hasta'] ?? null, $ciud[$slug]['tz'] ?? 'America/Toronto') . '. Touchez pour voir la carte et quoi faire.'
@@ -240,7 +244,7 @@ if (PHP_SAPI === 'cli') {
                     : ($es ? 'Hasta ' : 'Até ') . $hs($a['hasta'] ?? null) . '. ' . ($es ? 'Tocá para ver el mapa y qué hacer.' : 'Toque para ver o mapa e o que fazer.'));
                 if (($a['tipo'] ?? '') === 'corto_plazo' && !$en && !$fr) {   // aviso a muy corto plazo (tormenta encima o por llegar): qué hacer ya y, si el satélite la sigue, en cuánto llega (18/12/2026)
                     $ll = $rfresco ? ($ry['ciudades'][$slug]['llega'] ?? null) : null; $mn = $ll ? max(5, (int)($ll['min'] ?? 0)) : 0;
-                    $cuerpo = ($mn ? ($es ? "La tormenta podría llegar en unos $mn min, cerca de las " : "A tempestade pode chegar em uns $mn min, perto das ") . gmdate('H:i', $ahora + $mn * 60 - 3 * 3600) . '. ' : '')
+                    $cuerpo = ($mn ? ($es ? "La tormenta podría llegar en unos $mn min, cerca de las " : "A tempestade pode chegar em uns $mn min, perto das ") . hora_ciudad($ahora + $mn * 60, $ciud[$slug]['tz'] ?? null) . '. ' : '')
                         . ($es ? 'Guardá el auto y buscá un techo mientras pase. Vale hasta las ' : 'Guarde o carro e procure abrigo enquanto passa. Vale até as ') . substr($hs($a['hasta'] ?? null), -5) . '. '
                         . ($es ? 'Tocá para ver el radar.' : 'Toque para ver o radar.');
                 }
@@ -300,7 +304,7 @@ if (PHP_SAPI === 'cli') {
                     : ($es ? ['title' => '🧊 Vecinos reportan granizo cerca de ' . $nom, 'body' => "{$r[4]} personas marcaron granizo" . ($tam ? " tamaño {$tam[0]}" : '') . ($dist ? " a $dist km" : ' ahí mismo') . " hace $min min. No es un aviso oficial. Tocá para ver el mapa."]
                            : ['title' => '🧊 Vizinhos relatam granizo perto de ' . $nom, 'body' => "{$r[4]} pessoas marcaram granizo" . ($tam ? " tamanho {$tam[1]}" : '') . ($dist ? " a $dist km" : ' aí mesmo') . " há $min min. Não é um aviso oficial. Toque para ver o mapa."]);
                 $ll = $rfresco ? ($ry['ciudades'][$slug]['llega'] ?? null) : null; $mn = $ll ? max(5, (int)($ll['min'] ?? 0)) : 0;
-                if ($mn && !$en) $msg['body'] = ($es ? "La tormenta podría llegar en unos $mn min, cerca de las " : "A tempestade pode chegar em uns $mn min, perto das ") . gmdate('H:i', $ahora + $mn * 60 - 3 * 3600) . '. ' . $msg['body'];
+                if ($mn && !$en) $msg['body'] = ($es ? "La tormenta podría llegar en unos $mn min, cerca de las " : "A tempestade pode chegar em uns $mn min, perto das ") . hora_ciudad($ahora + $mn * 60, $ciud[$slug]['tz'] ?? null) . '. ' . $msg['body'];
                 $msg += ['url' => '/' . $slug . '/#vecinos', 'tag' => 'vecinos-' . $slug . '-' . $ahora];
                 $code = $cola($msg, 3600);
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";

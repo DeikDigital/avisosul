@@ -102,10 +102,11 @@ def main():
             print(f"{c['slug']}: sin datos de ECCC ({x})"); return c, None
 
     os.makedirs("datos", exist_ok=True)
-    con = 0
+    con = leidas = 0
     with ThreadPoolExecutor(4) as ex:
         for c, geo in ex.map(traer, cs):
             if geo is None or "features" not in geo: continue
+            leidas += 1
             pub = avisos(geo, ahora)
             json.dump({"ciudad": c["slug"], "fuente": "Environment Canada", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                       open(os.path.join("datos", c["slug"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
@@ -113,7 +114,8 @@ def main():
             if pub:
                 con += 1
                 print(f"{c['nombre']}: " + "; ".join(f"{x['titulo_en']} ({x['nivel']}) hasta {x['hasta']}" for x in pub))
-    print(f"ECCC: {len(cs)} ciudades, {con} con avisos")
+    print(f"ECCC: {leidas} de {len(cs)} ciudades leídas, {con} con avisos")
+    return 0 if leidas or not cs else 1   # sin ninguna respuesta: agentes_control avisa si dura horas
 
 
 if __name__ == "__main__":

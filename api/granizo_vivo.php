@@ -165,7 +165,7 @@ function gv_mails($av, $prueba, $ahora) {
     if (!$prueba && !mail_alerta_ok()) { gv_cola(0); return 'mail: sin cupo de Brevo (solo queda la reserva para códigos)'; }
     $C = gv_ciudades(); $P = dir_privado(); $leer = fn($n) => json_decode(@file_get_contents("$P/$n") ?: '{}', true) ?: [];
     $prem = $leer('premium.json'); $bv = $leer('bienvenida.json'); $wa = [];
-    foreach ($leer('whatsapp_inscritos.json') as $x) if (($x['estado'] ?? '') === 'ativo' && !empty($x['email'])) $wa[strtolower($x['email'])] = 1;
+    if (!wa_caido()) foreach ($leer('whatsapp_inscritos.json') as $x) if (($x['estado'] ?? '') === 'ativo' && !empty($x['email'])) $wa[strtolower($x['email'])] = 1;
     $por = []; foreach ($av as $a) $por[$a['slug']][] = $a;   // ciudades con granizo
     $ctas = [];
     foreach ($leer('cuentas.json') as $em => $c) $ctas[strtolower($em)] = (array)($c['ajustes'] ?? []);

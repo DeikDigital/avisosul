@@ -121,19 +121,20 @@ def _dentro(lat, lon, poly):
 
 
 def leer_alertas(origen=ALERTAS):
-    """Lista de alertas generales del SMN: {evento, nivel, desde, hasta, url, poligonos}."""
-    out = []
+    """(lista, completa): alertas generales del SMN {evento, nivel, desde, hasta, url, poligonos} y si se pudo leer todo."""
+    out, completa = [], True
     try:
         rss = ET.fromstring(leer_feed(origen))
     except Exception as e:
         print(f"alertas SMN: sin feed ({e})")
-        return out
+        return out, False
     for it in rss.iter("item"):
         link = (it.findtext("link") or "").strip()
         try:
             cap = ET.fromstring(leer_feed(link))
         except Exception as e:
             print(f"alertas SMN: no se pudo leer {link} ({e})")
+            completa = False
             continue
         for info in cap.iter(NS + "info"):
             nivel = NIVEL_CAP.get((info.findtext(NS + "severity") or "").strip())
@@ -149,7 +150,18 @@ def leer_alertas(origen=ALERTAS):
             evento = norm(info.findtext(NS + "event") or "")
             clave = next((k for k in FEN_ES if k in evento), evento.split(" ")[0] if evento else "")
             out.append({"evento": clave, "nivel": nivel, "desde": desde, "hasta": hasta, "url": link, "poligonos": polis})
-    return out
+    return out, completa
+
+
+def alertas_previas(slug, pub, ahora):
+    """Si el SMN no respondió, las alertas de la vuelta anterior que siguen vigentes no se borran: antes la ciudad quedaba
+    "sin avisos" y, al volver el feed, el mismo aviso salía otra vez."""
+    try:
+        viejo = json.load(open(os.path.join("datos", slug + ".json"), encoding="utf-8")).get("avisos", [])
+        ids = {x.get("id") for x in pub}
+        return [x for x in viejo if x.get("tipo") == "alerta" and x.get("id") not in ids and dt.datetime.fromisoformat(x["hasta"]) > ahora]
+    except Exception:
+        return []
 
 
 COLOR_TXT = (("roj", "rojo"), ("naranja", "naranja"), ("amarill", "amarillo"))
@@ -256,7 +268,7 @@ def main():
     ahora = dt.datetime.strptime(a.ahora, "%Y-%m-%d %H:%M").replace(tzinfo=ART) if a.ahora else dt.datetime.now(ART)
     global ZONAS, NOMBRE
     todos = parsear(leer_feed(a.feed))
-    generales = leer_alertas(a.alertas)
+    generales, completas = leer_alertas(a.alertas)
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
     lista = [c for c in json.load(open(ruta, encoding="utf-8")) if c["pais"] == "ar"]
     vistos = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
@@ -281,6 +293,8 @@ def main():
                         "hasta": det.get("hasta") or (x["emitido"] + limite).isoformat(timespec="seconds"),
                         "url": x["url"], "tipo": "corto_plazo"})
         pub += alertas_de(generales, c["lat"], c["lon"], ahora)
+        if not completas:
+            pub += alertas_previas(slug, pub, ahora)
         json.dump({"ciudad": slug, "fuente": "SMN", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                   open(os.path.join("datos", slug + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
         historial(slug, "SMN", pub, ahora)

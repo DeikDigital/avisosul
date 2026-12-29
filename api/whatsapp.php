@@ -83,14 +83,19 @@ if ($acao === 'inscrever') {
     if ($lat < -60 || $lat > 72 || $lon < -170 || $lon > 60 || (!$lat && !$lon)) salir(['ok' => false, 'error' => 'local'], 400);   // Sudamérica, África, EE.UU. y Canadá
     $lang = in_array($e['lang'] ?? '', ['es', 'pt', 'en'], true) ? $e['lang'] : 'pt';
     if ($lang === 'en' && in_array($cidade, ['montreal', 'quebec'], true)) $lang = 'fr';   // Hail Ahead en Québec: avisos en francés (como el push, PR 108)
-    $vis = visitante();
-    $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $lat, $lon, $cidade, $lang, $vis, $email, $promo) {
+    $vis = visitante(); $prem = json_decode(@file_get_contents(dir_privado() . '/premium.json') ?: '{}', true) ?: [];
+    $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $lat, $lon, $cidade, $lang, $vis, $email, $promo, $prem) {
         $n = 0; foreach ($d as $x) if (($x['vis'] ?? '') === $vis && time() - ($x['criado'] ?? 0) < 86400) $n++;
         if ($n >= 3 && !isset($d[$tel])) return [$d, ['ok' => false, 'error' => 'limite']];
-        $cod = isset($d[$tel]) ? $d[$tel]['codigo'] : (string)random_int(1000, 9999);
-        $d[$tel] = ['codigo' => $cod, 'estado' => ($d[$tel]['estado'] ?? 'pendente'), 'lat' => $lat, 'lon' => $lon,
-                    'cidade' => $cidade, 'lang' => $lang, 'criado' => $d[$tel]['criado'] ?? time(), 'vis' => $vis, 'email' => $email,
-                    'promo' => $promo, 'enviados' => $d[$tel]['enviados'] ?? []];
+        // el mismo dueño vuelve a guardar: conserva su código, preferencias y lugares. Otra cuenta con un número ajeno: código nuevo y a confirmar desde ese celular
+        $x = $d[$tel] ?? null; if ($x && strtolower((string)($x['email'] ?? '')) !== strtolower($email)) $x = null;
+        if (!$x && isset($d[$tel])) {   // ajeno y en uso (con Premium vigente o gratis por país): se libera mandando PARAR desde ese celular
+            $o = $d[$tel]; if (($o['estado'] ?? '') === 'ativo' && (!empty($o['promo']) || (int)($prem[$o['email'] ?? '']['hasta'] ?? 0) > time())) return [$d, ['ok' => false, 'error' => 'tel_usado']];
+        }
+        $cod = $x ? $x['codigo'] : (string)random_int(1000, 9999);
+        $d[$tel] = ['codigo' => $cod, 'estado' => ($x['estado'] ?? 'pendente'), 'lat' => $lat, 'lon' => $lon,
+                    'cidade' => $cidade, 'lang' => $lang, 'criado' => $x['criado'] ?? time(), 'vis' => $vis, 'email' => $email,
+                    'promo' => $promo, 'enviados' => $x['enviados'] ?? []] + ($x ?: []);
         return [$d, ['ok' => true, 'codigo' => $cod, 'estado' => $d[$tel]['estado']]];
     });
     if ($r['ok']) $r['numero'] = $numero;   // null mientras el servicio no este encendido
@@ -112,7 +117,7 @@ if ($acao === 'prefs') {   /* nivel minimo (1-3), fenomenos y silencio de noche,
 if ($acao === 'lugar') {   /* avisar también por otro lugar consultado (Premium): on=true lo suma, on=false lo saca */
     $cod = (string)($e['codigo'] ?? ''); $lat = round((float)($e['lat'] ?? 0), 3); $lon = round((float)($e['lon'] ?? 0), 3);
     $nome = mb_substr(strip_tags((string)($e['nome'] ?? '')), 0, 60); $on = !empty($e['on']);
-    if ($lat < -60 || $lat > 15 || $lon < -90 || $lon > -30) salir(['ok' => false, 'error' => 'local'], 400);
+    if ($lat < -60 || $lat > 72 || $lon < -170 || $lon > 60 || (!$lat && !$lon)) salir(['ok' => false, 'error' => 'local'], 400);
     $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $cod, $lat, $lon, $nome, $on) {
         if (!isset($d[$tel]) || !hash_equals($d[$tel]['codigo'], $cod)) return [$d, ['ok' => false, 'error' => 'tel']];
         $k = $lat . ',' . $lon; $ex = $d[$tel]['extras'] ?? [];
@@ -124,7 +129,7 @@ if ($acao === 'lugar') {   /* avisar también por otro lugar consultado (Premium
 }
 if ($acao === 'ubicar') {   /* la app manda la ubicacion actual al abrirse y cada hora: el punto principal del aviso sigue a la persona */
     $cod = (string)($e['codigo'] ?? ''); $lat = round((float)($e['lat'] ?? 0), 3); $lon = round((float)($e['lon'] ?? 0), 3);
-    if ($lat < -60 || $lat > 15 || $lon < -90 || $lon > -30) salir(['ok' => false, 'error' => 'local'], 400);
+    if ($lat < -60 || $lat > 72 || $lon < -170 || $lon > 60 || (!$lat && !$lon)) salir(['ok' => false, 'error' => 'local'], 400);
     $r = con_archivo('whatsapp_inscritos.json', function ($d) use ($tel, $cod, $lat, $lon) {
         if (!isset($d[$tel]) || !hash_equals($d[$tel]['codigo'], $cod)) return [$d, ['ok' => false, 'error' => 'tel']];
         $d[$tel]['lat'] = $lat; $d[$tel]['lon'] = $lon; $d[$tel]['ubic_ts'] = time(); return [$d, ['ok' => true]];

@@ -103,7 +103,7 @@ def main():
                 html = r.read().decode("utf-8", "replace")
         alerta = leer_alerta(html)
     except Exception as x:   # sin datos no se escribe nada: la app sigue con lo último o muestra la ciudad sin avisos
-        print(f"INUMET: sin datos ({x})"); return 0
+        print(f"INUMET: sin datos ({x})"); return 1   # agentes_control avisa si dura horas
     os.makedirs("datos", exist_ok=True)
     cs = ciudades(); con = 0
     for c in cs:

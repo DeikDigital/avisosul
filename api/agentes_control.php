@@ -9,9 +9,9 @@ require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_admins.php';
 
 /* Minutos sin una vuelta buena para avisar, por paso. Lo que no está acá usa 40. */
-const AG_LIMITE = ['estaciones' => 90, 'respaldo' => 1600];
+const AG_LIMITE = ['estaciones' => 90, 'respaldo' => 1600, 'inumet' => 360, 'dmh' => 360, 'saws' => 360, 'nws' => 360, 'eccc' => 360];   // sitios de otros países: se caen seguido, avisa a las 6 h
 const AG_NOMBRE = ['inmet' => 'Avisos INMET (Brasil)', 'smn' => 'Alertas SMN (Argentina)', 'nws' => 'NWS (EE.UU.)', 'eccc' => 'ECCC (Canadá)',
-    'inumet' => 'INUMET (Uruguay)', 'tiempo' => 'Tiempo por ciudad', 'whatsapp' => 'WhatsApp a Premium', 'push' => 'Notificaciones push',
+    'inumet' => 'INUMET (Uruguay)', 'dmh' => 'DMH (Paraguay)', 'saws' => 'SAWS (Sudáfrica)', 'tiempo' => 'Tiempo por ciudad', 'whatsapp' => 'WhatsApp a Premium', 'push' => 'Notificaciones push',
     'anuncios' => 'Campañas de Meta automáticas', 'historial' => 'Historial', 'bienvenida' => 'Mails de bienvenida', 'disparo' => 'Lanzar rayos y pronóstico (GitHub)',
     'estaciones' => 'Estaciones', 'respaldo' => 'Copia de seguridad',
     'mail7dias' => 'Mails de prueba 7 días (correo trabado si falla)', 'mailprem' => 'Mails de Premium y ofertas (correo trabado si falla)', 'abandono' => 'Mail a pagos sin terminar (tormenta próxima)'];
@@ -58,24 +58,29 @@ if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     $l = ag_leer_log(); ag_recortar($l);
     $r = ag_resumen($l);
     $mal = array_values(array_filter($r['pasos'], function ($q) { return $q['mal']; }));
-    $est = con_archivo('agentes_estado.json', function ($d) use ($r, $mal) {
+    wa_revisar_meta(); $wc = wa_caido();   // Meta acepta el envío y después no lo entrega: el paso "whatsapp" termina bien igual
+    $est = con_archivo('agentes_estado.json', function ($d) use ($r, $mal, $wc) {
         $antes = $d['aviso'] ?? ['t' => 0, 'mal' => []];
-        $nombres = array_map(function ($q) { return $q['n']; }, $mal); sort($nombres);
+        $nombres = array_map(function ($q) { return $q['n']; }, $mal); if ($wc) $nombres[] = 'whatsapp_meta'; sort($nombres);
         $mandar = null;
-        if ($nombres && ($nombres !== ($antes['mal'] ?? []) || time() - (int)$antes['t'] > 3 * 3600)) $mandar = 'falla';
+        if ($nombres && ($nombres !== ($antes['mal'] ?? []) || time() - (int)$antes['t'] > ($mal ? 3 : 24) * 3600)) $mandar = 'falla';
         elseif (!$nombres && !empty($antes['mal'])) $mandar = 'arreglado';
         $d = ['t' => time(), 'resumen' => $r, 'aviso' => $mandar ? ['t' => time(), 'mal' => $nombres, 'tipo' => $mandar] : $antes];
         return [$d, $mandar];
     });
     if ($est) {
         if ($est === 'falla') {
-            $txt = "Hola, Deik:\n\nEn la tarea del servidor de Aviso Sul (cada 10 minutos) hay pasos que no terminan bien hace rato:\n\n";
+            $wt = $wc ? "WhatsApp a Premium: Meta no está entregando los mensajes desde el " . gmdate('d/m H:i', $wc['desde'] - 3 * 3600) . " (hora AR). Error {$wc['codigo']}: {$wc['msg']}\n"
+                . ($wc['codigo'] === 131042 ? "Hay un pago pendiente en la cuenta de WhatsApp Business. Se paga en https://business.facebook.com/billing_hub/accounts → Aviso Sul → Pagar ahora.\n" : '')
+                . "Mientras tanto, esas personas reciben las alertas de granizo por mail. Se vuelve a probar solo.\n\n" : '';
+            $txt = !$mal ? "Hola, Deik:\n\n" . $wt : "Hola, Deik:\n\n" . $wt . "En la tarea del servidor de Aviso Sul (cada 10 minutos) hay pasos que no terminan bien hace rato:\n\n";
             foreach ($mal as $q) $txt .= '- ' . $q['nombre'] . ': última vez bien ' . ($q['ok'] ? gmdate('d/m H:i', $q['ok'] - 3 * 3600) . ' (hora AR)' : 'nunca') . ', último código ' . $q['cod'] . "\n";
-            $txt .= "\nEl detalle está en avisosul.com/admin/ → Tareas del servidor. Te aviso de nuevo en 3 horas si sigue igual, y cuando se arregle.\n";
-            $as = 'Aviso Sul: ' . count($mal) . ' tarea' . (count($mal) > 1 ? 's' : '') . ' del servidor con problemas';
+            if ($mal) $txt .= "\nEl detalle está en avisosul.com/admin/ → Tareas del servidor. Te aviso de nuevo en 3 horas si sigue igual, y cuando se arregle.\n";
+            $as = $wc ? 'Aviso Sul: los WhatsApp a Premium no están llegando' : 'Aviso Sul: ' . count($mal) . ' tarea' . (count($mal) > 1 ? 's' : '') . ' del servidor con problemas';
         } else { $txt = "Hola, Deik:\n\nLas tareas del servidor de Aviso Sul volvieron a funcionar bien.\n"; $as = 'Aviso Sul: tareas del servidor funcionando de nuevo'; }
         foreach (ADMINS as $a) enviar_mail($a, $as, $txt);
         echo "control: mail '$est' enviado\n";
     }
+    if ($wc) echo "control: WHATSAPP NO ENTREGA (Meta {$wc['codigo']}: {$wc['msg']})\n";
     echo 'control: ' . count($r['pasos']) . ' pasos, ' . count($mal) . " con problemas\n";
 }
