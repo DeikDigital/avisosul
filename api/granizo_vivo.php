@@ -38,6 +38,7 @@ const GV_KM = 20;           // radio del contorno alrededor de la ciudad
 const GV_MAIL_CORRIDA = 40; // correos por vuelta (cada envío tarda ~1 s; el paso tiene 120 s en agentes.sh)
 const GV_MAIL_TOPE_MIN = 250; // el tope diario de mails de granizo no baja de esto (alertas antes que marketing, 15/12/2026)
 const GV_MAIL_PERSONA = 1;  // correos de granizo por persona por día; otro más solo si la alerta sube de nivel (28/12/2026)
+const GV_MAIL_VIEJO = 2 * 3600;   // un mail de alerta que no salió en 2 h desde que empezó el episodio ya no se manda (cupo de Brevo)
 function gv_rango($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (empty($a['fuerte']) ? 2 : 1); }   // 3 rojo, 2 granizo, 1 tormenta fuerte
 
 function gv_cfg() {
@@ -182,6 +183,7 @@ function gv_mails($av, $prueba, $ahora) {
         foreach ($por[$s] as $a) if (empty($p['ids'][$a['id']])) {
             // 28/12/2026 (cupo de Brevo): un mail por persona por día; otro solo si la alerta sube de nivel (tormenta fuerte → granizo → rojo)
             $rk = gv_rango($a);
+            if (strtotime($a['desde'] ?? '') < $ahora - GV_MAIL_VIEJO) continue;   // 29/12/2026: si esperó más de 2 h por cupo, ya llega tarde: no se manda
             if (!empty($p['n']) && $rk <= (int)($p['niv'] ?? 3)) continue;
             $cola[] = [$rk, $em, $a, bv_pais($aj)]; break; }   // primero las rojas, después granizo, después tormenta fuerte
     }
