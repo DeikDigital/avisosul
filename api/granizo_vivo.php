@@ -16,7 +16,7 @@
           - agente_whatsapp.py los manda por WhatsApp a Premium (plantilla de siempre), una vez por episodio.
         Los dos respetan las alarmas y el silencio de cada uno, igual que con los avisos oficiales. El texto dice que no es oficial.
      3. Correo a las cuentas cuya ciudad es esa (salvo Premium con WhatsApp activo, a quien ya le llegó por ahí, y quien se dio
-        de baja de los mails). Una vez por episodio y persona, como mucho 2 por día. Primero las rojas.
+        de baja de los mails). Uno por persona por día (desde el 28/12/2026, por el cupo de Brevo); otro solo si la alerta sube de nivel. Primero las rojas.
         Desde el 15/12/2026 las alertas van ANTES que el marketing: usan mail_alerta_ok (todo el cupo de Brevo salvo lo de los
         códigos) y, mientras haya alertas en espera, los mails de venta frenan (alertas_cola.json, ver mail_masivo_ok).
         El tope diario propio no baja de GV_MAIL_TOPE_MIN aunque la configuración diga menos (el 14/12 estaba en 100 y quedaron
@@ -37,7 +37,8 @@ const GV_RESTO = 90 * 60;   // el episodio sigue vigente 90 min después de la �
 const GV_KM = 20;           // radio del contorno alrededor de la ciudad
 const GV_MAIL_CORRIDA = 40; // correos por vuelta (cada envío tarda ~1 s; el paso tiene 120 s en agentes.sh)
 const GV_MAIL_TOPE_MIN = 250; // el tope diario de mails de granizo no baja de esto (alertas antes que marketing, 15/12/2026)
-const GV_MAIL_PERSONA = 2;  // correos de granizo por persona por día (más uno de tormenta fuerte, si es el primero del día)
+const GV_MAIL_PERSONA = 1;  // correos de granizo por persona por día; otro más solo si la alerta sube de nivel (28/12/2026)
+function gv_rango($a) { return ($a['nivel'] ?? '') === 'rojo' ? 3 : (empty($a['fuerte']) ? 2 : 1); }   // 3 rojo, 2 granizo, 1 tormenta fuerte
 
 function gv_cfg() {
     $f = dir_privado() . '/granizo_vivo.json'; $c = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
@@ -179,8 +180,10 @@ function gv_mails($av, $prueba, $ahora) {
         if ((int)($prem[$em]['hasta'] ?? 0) > $ahora && !empty($wa[$em])) continue;   // Premium con WhatsApp: ya le llegó por ahí
         $p = $est['m'][$em] ?? []; if (($p['dia'] ?? '') !== $hoy) $p = [];
         foreach ($por[$s] as $a) if (empty($p['ids'][$a['id']])) {
-            if (!empty($a['fuerte']) ? !empty($p['n']) : (int)($p['n'] ?? 0) - (int)($p['nf'] ?? 0) >= GV_MAIL_PERSONA) continue;   // tormenta fuerte: solo si es el primer mail del día
-            $cola[] = [$a['nivel'] === 'rojo' ? 3 : (empty($a['fuerte']) ? 2 : 1), $em, $a, bv_pais($aj)]; break; }   // primero las rojas, después granizo, después tormenta fuerte
+            // 28/12/2026 (cupo de Brevo): un mail por persona por día; otro solo si la alerta sube de nivel (tormenta fuerte → granizo → rojo)
+            $rk = gv_rango($a);
+            if (!empty($p['n']) && $rk <= (int)($p['niv'] ?? 3)) continue;
+            $cola[] = [$rk, $em, $a, bv_pais($aj)]; break; }   // primero las rojas, después granizo, después tormenta fuerte
     }
     usort($cola, fn($x, $y) => $y[0] <=> $x[0]);
     $ok = 0; $mal = 0; $salen = array_slice($cola, 0, max(0, min(GV_MAIL_CORRIDA, $tope - $usados)));
@@ -198,7 +201,7 @@ function gv_mails($av, $prueba, $ahora) {
         con_archivo('granizo_vivo_estado.json', function ($d) use ($em, $a, $hoy, $r) {
             if (($d['mdia'] ?? '') !== $hoy) { $d['mdia'] = $hoy; $d['mn'] = 0; }
             $p = $d['m'][$em] ?? []; if (($p['dia'] ?? '') !== $hoy) $p = ['dia' => $hoy, 'n' => 0, 'ids' => []];
-            if ($r) { $p['ids'][$a['id']] = time(); $p['n']++; $d['mn']++; if (!empty($a['fuerte'])) $p['nf'] = ($p['nf'] ?? 0) + 1; }   // si falla, se reintenta en la próxima vuelta
+            if ($r) { $p['ids'][$a['id']] = time(); $p['n']++; $d['mn']++; $p['niv'] = max((int)($p['niv'] ?? 0), gv_rango($a)); if (!empty($a['fuerte'])) $p['nf'] = ($p['nf'] ?? 0) + 1; }   // si falla, se reintenta en la próxima vuelta
             $d['m'][$em] = $p; return [$d, true];
         });
         $r ? $ok++ : $mal++;
