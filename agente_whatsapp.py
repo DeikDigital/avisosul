@@ -9,13 +9,20 @@ Configuracion en datos_privados/whatsapp.json (fuera de public_html; la completa
    "plantilla": "aviso_clima", "verify_token": "...", "app_secret": "..."}
 Sin esa configuracion, o con "activo": false, no envia nada.  --prueba muestra lo que mandaria sin enviar.
 """
-import json, math, os, sys, time, urllib.request, fcntl
+import json, math, os, sys, time, urllib.error, urllib.request, fcntl
 from datetime import datetime
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))                       # public_html
 PRIV = os.environ.get("AVISOSUL_DATOS") or os.path.join(os.path.dirname(RAIZ), "datos_privados")
 PRUEBA = "--prueba" in sys.argv
 MAX_POR_CORRIDA = 200                                                   # tope de seguridad de gasto por corrida
+MAX_SEG = 90                                                            # agentes.sh corta a los 120 s: paramos antes, con todo guardado
+MAX_ENV = 120                                                           # avisos ya mandados que se recuerdan por persona
+GV_JUNTAS = 3 * 3600                                                    # granizo en vivo de ciudades vecinas: un solo mensaje por lugar
+# Errores de Meta que son de NUESTRA cuenta (pago pendiente, bloqueo, token): no sale ningún mensaje hasta resolverlos
+WA_CUENTA = (131042, 131031, 368, 131045, 133010, 190, 10, 200)
+WA_REINTENTA = WA_CUENTA + (131000, 131016, 131048, 131056, 130429, 131057, 1, 2, 4, 80007)
+WA_INTENTOS = 6
 
 
 def dentro(lat, lon, poly):
@@ -92,7 +99,7 @@ def hora_fin(iso, tz, pais, lg):
     d = datetime.fromisoformat(iso)
     if d.tzinfo is None:
         d = d.replace(tzinfo=LOCAL)
-    d = d.astimezone(zona(tz)) if tz else d
+    d = d.astimezone(zona(tz))                                          # sin tz (AR y BR) = UTC-3; el granizo en vivo viene en UTC
     if pais == "us":
         return d.strftime("%b %d, %I:%M %p ").replace(" 0", " ") + (d.tzname() or "")
     if lg in ("en", "fr"):
@@ -173,7 +180,78 @@ def enviar(cfg, para, params, lang, botones=None):
                                  data=json.dumps(cuerpo).encode(), method="POST",
                                  headers={"Authorization": "Bearer " + cfg["token"], "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=15) as r:
-        return r.status
+        j = json.loads(r.read().decode("utf-8", "replace") or "{}")
+    return ((j.get("messages") or [{}])[0] or {}).get("id") or ""
+
+
+def error_meta(e):
+    """(código, texto) de un envío que falló. El texto es el de Meta, para poder saber qué pasó."""
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            x = json.loads(e.read().decode("utf-8", "replace")).get("error") or {}
+        except Exception:
+            x = {}
+        return int(x.get("code") or 0), f"HTTP {e.code} {x.get('code', '')} {(x.get('error_data') or {}).get('details') or x.get('message') or ''}"[:200]
+    return 0, type(e).__name__
+
+
+def leer(nombre, defecto=None):
+    """JSON de datos_privados con bloqueo de lectura (PHP los escribe con bloqueo). Si está roto, falla: mejor un error
+    a la vista que creer que nadie es Premium."""
+    f = os.path.join(PRIV, nombre)
+    if not os.path.exists(f):
+        return {} if defecto is None else defecto
+    with open(f, encoding="utf-8") as h:
+        fcntl.flock(h, fcntl.LOCK_SH)
+        txt = h.read()
+        fcntl.flock(h, fcntl.LOCK_UN)
+    d = json.loads(txt) if txt.strip() else {}
+    return d if isinstance(d, dict) else {}
+
+
+def salud_falla(cod, msg):
+    """Error de la cuenta al enviar: queda en whatsapp_salud.json (mismo archivo que wa_salud_anotar() en api/_comun.php)."""
+    try:
+        with open(os.path.join(PRIV, "whatsapp_salud.json"), "a+", encoding="utf-8") as h:
+            fcntl.flock(h, fcntl.LOCK_EX)
+            h.seek(0); txt = h.read()
+            try:
+                d = json.loads(txt) if txt.strip() else {}
+            except Exception:
+                d = {}
+            if not isinstance(d, dict):
+                d = {}
+            d.update({"fallo": int(time.time()), "codigo": cod, "msg": msg})
+            nuevo = json.dumps(d, ensure_ascii=False)
+            h.seek(0); h.truncate(); h.write(nuevo)
+            fcntl.flock(h, fcntl.LOCK_UN)
+    except Exception as e:
+        print("whatsapp: no pude anotar la falla", type(e).__name__)
+
+
+def vigente(a, ahora):
+    try:
+        return datetime.fromisoformat(a["hasta"]).timestamp() > ahora
+    except Exception:
+        return True                                                      # sin vencimiento claro: lo decide la fuente
+
+
+def slug_de(a):
+    return a.get("slug") or (a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else "")
+
+
+def rango(a):
+    """Granizo en vivo: tormenta fuerte (1) < granizo naranja (2) < rojo (3). Los oficiales, por su color."""
+    return 3 if a.get("nivel") == "rojo" else 1 if a.get("fuerte") else 2
+
+
+def firma(a, clave):
+    """El mismo aviso visto desde dos ciudades vecinas es un solo mensaje para la persona."""
+    if a["id"].startswith("gv:"):
+        return "gv|" + clave
+    if a.get("tipo") == "corto_plazo":                                   # el SMN los renueva cada rato: uno cada 90 min, salvo que suba de nivel
+        return "acp|" + clave
+    return "|".join(("of", clave, a.get("titulo_pt") or a.get("titulo_es") or "", a.get("nivel") or "", a.get("hasta") or ""))
 
 
 def granizo_vivo():
@@ -195,10 +273,10 @@ def granizo_vivo():
     return [a for a in j.get("avisos", []) if a.get("poligonos") and datetime.fromisoformat(a["hasta"]).timestamp() > time.time()]
 
 
-def registrar(sumas):
+def registrar(sumas, fallas=None):
     """Suma los WhatsApp que salieron por episodio en datos_privados/alertas_registro.json (mismo archivo y bloqueo que
     alertas_registrar() en api/_comun.php; 15/12/2026: "no queda registro de cuantos salieron")."""
-    if not sumas or PRUEBA:
+    if not (sumas or fallas) or PRUEBA:
         return
     f = os.path.join(PRIV, "alertas_registro.json")
     try:
@@ -218,7 +296,12 @@ def registrar(sumas):
                 e["wa_candidatos"] = max(int(e.get("wa_candidatos", 0)), int(x.get("wa_candidatos", 0)))
                 e["ult"] = ahora
                 d[k] = e
-            h.seek(0); h.truncate(); h.write(json.dumps(d, ensure_ascii=False))
+            for k, n in (fallas or {}).items():                          # Meta avisó después que no los entregó
+                if k in d:
+                    d[k]["wa"] = max(0, int(d[k].get("wa", 0)) - n)
+                    d[k]["wa_fallo"] = int(d[k].get("wa_fallo", 0)) + n
+            nuevo = json.dumps(d, ensure_ascii=False)
+            h.seek(0); h.truncate(); h.write(nuevo)
             fcntl.flock(h, fcntl.LOCK_UN)
     except Exception as e:
         print("whatsapp: no pude anotar el registro", type(e).__name__)
@@ -232,141 +315,204 @@ def main():
     zf = os.path.join("datos", "zonas.json")
     if not os.path.exists(zf):
         print("whatsapp: sin zonas"); return
-    avisos = json.load(open(zf, encoding="utf-8")).get("avisos", [])
+    t0 = ahora_ts = time.time()
+    avisos = [a for a in json.load(open(zf, encoding="utf-8")).get("avisos", []) if vigente(a, ahora_ts)]
     avisos = granizo_vivo() + avisos                                    # granizo en vivo del satelite, aunque no haya aviso oficial
     ins_f = os.path.join(PRIV, "whatsapp_inscritos.json")
     if not os.path.exists(ins_f):
         print("whatsapp: sin inscritos"); return
-    enviados = 0
+    prem = leer("premium.json")
+    fallidos = leer("whatsapp_salud.json").get("fallidos") or {}         # los anota el webhook cuando Meta no entrega
+    if not isinstance(fallidos, dict):
+        fallidos = {}
+    enviados = errores = 0
+    ult_error = ""
     reg = {}                                                             # por aviso: WhatsApp que salieron y Premium que lo tenian
+    fallas = {}                                                          # por aviso: los que Meta no entregó
     cuenta = {"activos": 0, "premium": 0, "con_aviso": 0}                # por que da 0: diagnostico en la salida de la tarea
-    with open(ins_f, "r+") as h:                                         # mismo bloqueo que usa la API en PHP
+    try:                                                                  # clientes empresa: su nombre va adelante del aviso
+        MARCAS = json.load(open(os.path.join(RAIZ, "marcas", "marcas.json"), encoding="utf-8"))
+    except Exception:
+        MARCAS = {}
+
+    def marca_de(email):
+        r = str((prem.get(email or "") or {}).get("regalo") or "")
+        m = MARCAS.get(r[8:]) if r.startswith("empresa:") else None
+        return (m or {}).get("nome") if isinstance(m, dict) else None
+    ciudad_av = {}                                                       # avisos por ciudad (SMN y los que no traen contorno)
+
+    def de_ciudad(slug):
+        if slug not in ciudad_av:
+            try:
+                d = json.load(open(os.path.join("datos", slug + ".json"), encoding="utf-8"))
+            except Exception:
+                d = {}
+            ciudad_av[slug] = [dict(a, id="c:" + slug + ":" + (a.get("url") or "") + ":" + (a.get("desde") or ""))
+                               for a in d.get("avisos", []) if a.get("hasta") and vigente(a, ahora_ts)]
+        return ciudad_av[slug]
+    try:
+        TODAS = json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8"))
+    except Exception:
+        TODAS = []
+    CIUD = [c for c in TODAS if c.get("pais") in PAISES_CIUDAD]
+    NOMBRE = {c["slug"]: c.get("nombre") or c["slug"] for c in TODAS}
+    TZC = {c["slug"]: c.get("tz") for c in TODAS}
+    PAISC = {c["slug"]: c.get("pais") for c in TODAS}
+
+    def ciudades_cerca(la, lo, km):
+        """Argentina: el SMN avisa por ciudad/zona; tomamos las ciudades cuyo centro esta a menos de km + 15 del punto."""
+        return [c["slug"] for c in CIUD if dist_km(la, lo, c["lat"], c["lon"]) <= km + 15]
+
+    def pais_punto(la, lo):
+        c = min(TODAS, key=lambda c: dist_km(la, lo, c["lat"], c["lon"]), default=None)
+        return c.get("pais") if c and dist_km(la, lo, c["lat"], c["lon"]) <= 200 else None
+    hoy = datetime.now(LOCAL).strftime("%Y-%m-%d")
+
+    def persona(tel, x):
+        nonlocal enviados, errores, ult_error
+        if x.get("estado") != "ativo":
+            return
+        cuenta["activos"] += 1
+        x["enviados"] = list(x.get("enviados") or [])
+        firmas = x["firmas"] = {k: v for k, v in (x.get("firmas") or {}).items() if v[0] > ahora_ts - 2 * 86400}
+        rein = x["rein"] = {k: v for k, v in (x.get("rein") or {}).items() if v[1] > ahora_ts - 2 * 86400}
+        wam = x["wam"] = {k: v for k, v in (x.get("wam") or {}).items() if v["t"] > ahora_ts - 2 * 86400}
+        if (x.get("dia") or {}).get("f") != hoy:
+            x["dia"] = {"f": hoy, "n": 0, "lug": {}}
+        dia = x["dia"]
+        if not isinstance(dia.get("lug"), dict):                         # PHP guarda el {} vacío como []
+            dia["lug"] = {}
+        # los que Meta no entregó: se descuentan y, si el error es pasajero o de nuestra cuenta, se vuelve a intentar mientras el aviso siga vigente
+        for w in [w for w in wam if w in fallidos]:
+            v = wam.pop(w)
+            fallas[v["a"]] = fallas.get(v["a"], 0) + 1
+            if v.get("d") == hoy and dia["n"] > 0:
+                dia["n"] -= 1
+                if v.get("c") and dia["lug"].get(v["c"], 0) > 0:
+                    dia["lug"][v["c"]] -= 1
+            if int((fallidos[w] or {}).get("c") or 0) in WA_REINTENTA:
+                n = (rein.get(v["k"]) or [0, 0])[0] + 1
+                rein[v["k"]] = [n, ahora_ts + 600 * 2 ** (n - 1) - 60]   # 10, 20, 40, 80… min
+                if n < WA_INTENTOS:
+                    x["enviados"] = [i for i in x["enviados"] if i != v["k"]]
+                    firmas.pop(v["f"], None)
+        em = x.get("email") or ""
+        pago = int((prem.get(em) or {}).get("hasta", 0)) >= ahora_ts
+        if not pago and not x.get("promo"):                              # solo Premium vigente (cada mensaje cuesta)
+            return
+        cuenta["premium"] += 1
+        pr = dict(x.get("prefs") or {})
+        if not pago:                                                     # Premium gratis (UY/PY/BO): solo alertas naranja y roja
+            pr["nivel"] = max(2, int(pr.get("nivel", 2)))
+        km = float(pr.get("km", 5))
+        ciudad = x.get("cidade") or ""
+        pais_c = PAISC.get(ciudad)
+        tz_c = TZC.get(ciudad)
+        lg = lang_de(x)
+        # puntos: el principal (se actualiza solo al abrir la app y cada hora) y los lugares de familia activos
+        puntos = [("", x["lat"], x["lon"], ciudad)] + \
+                 [(k, p["lat"], p["lon"], p.get("nome", "")) for k, p in (x.get("extras") or {}).items() if not p.get("mute")]
+        cand, por_ciudad = [], {}                                        # (aviso, clave del punto) en orden: principal primero
+        for clave, la, lo, _ in puntos:
+            # avisos por ciudad: SMN (Argentina), INUMET (Uruguay), DMH (Paraguay), NWS (EE.UU.), Environment Canada y SAWS (Sudáfrica).
+            # Lo decide el lugar, no solo el teléfono: un celular de Brasil con la casa en Córdoba también los recibe.
+            pc = por_ciudad[clave] = tel.startswith(("54", "598", "595")) or ((pais_c if clave == "" and pais_c else pais_punto(la, lo)) in PAISES_CIUDAD)
+            if pc:
+                slugs = ([ciudad] if clave == "" and ciudad else []) + ciudades_cerca(la, lo, km)
+                for s in dict.fromkeys(slugs):
+                    cand += [(a, clave) for a in de_ciudad(s)]
+            cand += [(a, clave) for a in avisos if a.get("poligonos") and toca(la, lo, a, km)]
+        if cand:
+            cuenta["con_aviso"] += 1
+        for a, _ in cand:
+            r = reg.setdefault(a["id"], {"slug": slug_de(a),
+                                         "titulo": a.get("titulo_es") or a.get("titulo") or "", "nivel": a.get("nivel", ""), "wa": 0, "wa_candidatos": 0})
+            r["wa_candidatos"] += 1
+        # primero su lugar, después lo más grave y su propia ciudad
+        cand.sort(key=lambda t: (t[1] != "", -rango(t[0]), slug_de(t[0]) != ciudad))
+        for a, clave in cand:
+            rojo = a.get("nivel") == "rojo"
+            env = a["id"] + ("|rojo" if rojo else "")                    # si el aviso sube a rojo, sale de nuevo
+            if env in x["enviados"] or a["id"] + "|rojo" in x["enviados"]:
+                continue
+            if enviados >= MAX_POR_CORRIDA or time.time() - t0 > MAX_SEG:
+                break
+            if rein.get(env, [0, 0])[1] > ahora_ts or not pasa(a, pr, tz_c):
+                continue
+            fi = firma(a, clave)
+            ya = firmas.get(fi)
+            junta = GV_JUNTAS if fi.startswith("gv|") else 5400 if fi.startswith("acp|") else 2 * 86400
+            if ya and ya[0] > ahora_ts - junta and ya[1] >= rango(a):
+                x["enviados"].append(env)                                # ya le llegó por la ciudad vecina
+                continue
+            if not rojo and dia["n"] >= MAX_DIA:
+                continue
+            if not rojo and por_ciudad[clave] and clave and dia["lug"].get(clave, 0) >= MAX_DIA_LUGAR:
+                continue
+            hasta = hora_fin(a["hasta"], tz_c, pais_c, lg)
+            lugar = next((n for k, _, _, n in puntos if k == clave), "")
+            titulo = titulo_de(a, lg) + ((" — " + lugar) if clave and lugar else "")
+            mc = marca_de(em)
+            if mc:
+                titulo = mc + {"es": " te avisa: ", "en": " alert: ", "fr": " vous avertit : "}.get(lg, " avisa: ") + titulo
+            dest = (slug_de(a) if a["id"].startswith(("c:", "gv:")) else "") or ciudad or "app"
+            params = [titulo, hasta, ("https://hailahead.com/" if lg in ("en", "fr") else "https://avisosul.com/") + dest + "/"]
+            w = ""
+            if PRUEBA:
+                print("PRUEBA ->", tel[:4] + "…" + tel[-2:], params)
+            else:
+                bid = None
+                if con_botones(cfg, tel):
+                    la, lo = next(((pla, plo) for k, pla, plo, _ in puntos if k == clave), (x["lat"], x["lon"]))
+                    try:
+                        bid = registrar_botones(tel, la, lo, lugar if clave else NOMBRE.get(ciudad, {"es": "tu zona", "en": "your area", "fr": "votre secteur"}.get(lg, "sua região")), titulo,
+                                                datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"), tz_c if pais_c in ("us", "ca", "za") else None)
+                        w = enviar(cfg, tel, params, x.get("lang"), bid)
+                    except Exception as e:                               # plantilla con botones sin aprobar: sale la comun
+                        print("whatsapp: sin botones para", tel[-2:], error_meta(e)[1]); bid = None
+                if not bid:
+                    try:
+                        w = enviar(cfg, tel, params, x.get("lang"))
+                    except Exception as e:                               # un envio fallido no frena al resto
+                        cod, ult_error = error_meta(e); errores += 1
+                        print("whatsapp: error con", tel[-2:], ult_error)
+                        if cod in WA_CUENTA:
+                            salud_falla(cod, ult_error)
+                        continue
+            x["enviados"].append(env); enviados += 1
+            reg[a["id"]]["wa"] += 1
+            firmas[fi] = [ahora_ts, rango(a)]
+            if w:
+                wam[w] = {"a": a["id"], "k": env, "f": fi, "t": ahora_ts, "c": clave, "d": None if rojo else hoy}
+            if not rojo:
+                dia["n"] += 1
+                if clave:
+                    dia["lug"][clave] = dia["lug"].get(clave, 0) + 1
+        x["enviados"] = x["enviados"][-MAX_ENV:]                         # se recuerdan aunque la fuente falle una vuelta (antes se repetían)
+
+    with open(ins_f, "r+", encoding="utf-8") as h:                       # mismo bloqueo que usa la API en PHP
         fcntl.flock(h, fcntl.LOCK_EX)
         txt = h.read()
         ins = json.loads(txt) if txt.strip() else {}
-        prem = {}
         try:
-            prem = json.load(open(os.path.join(PRIV, "premium.json")))
-        except Exception:
-            pass
-        ahora_ts = time.time()
-        try:                                                              # clientes empresa: su nombre va adelante del aviso
-            MARCAS = json.load(open(os.path.join(RAIZ, "marcas", "marcas.json"), encoding="utf-8"))
-        except Exception:
-            MARCAS = {}
-        def marca_de(email):
-            r = str((prem.get(email or "") or {}).get("regalo") or "")
-            m = MARCAS.get(r[8:]) if r.startswith("empresa:") else None
-            return (m or {}).get("nome") if isinstance(m, dict) else None
-        ciudad_av = {}                                                    # avisos por ciudad (SMN y los que no traen contorno)
-        def de_ciudad(slug):
-            if slug not in ciudad_av:
+            for tel, x in (ins or {}).items():
                 try:
-                    d = json.load(open(os.path.join("datos", slug + ".json"), encoding="utf-8"))
-                except Exception:
-                    d = {}
-                ciudad_av[slug] = [dict(a, id="c:" + slug + ":" + (a.get("url") or "") + ":" + (a.get("desde") or ""))
-                                   for a in d.get("avisos", []) if a.get("hasta") and datetime.fromisoformat(a["hasta"]).timestamp() > ahora_ts]
-            return ciudad_av[slug]
-        vigentes = {a["id"] for a in avisos}
-        try:
-            TODAS = json.load(open(os.path.join(RAIZ, "ciudades.json"), encoding="utf-8"))
-        except Exception:
-            TODAS = []
-        CIUD = [c for c in TODAS if c.get("pais") in PAISES_CIUDAD]
-        NOMBRE = {c["slug"]: c.get("nombre") or c["slug"] for c in TODAS}
-        TZC = {c["slug"]: c.get("tz") for c in TODAS}
-        PAISC = {c["slug"]: c.get("pais") for c in TODAS}
-        def ciudades_cerca(la, lo, km):
-            """Argentina: el SMN avisa por ciudad/zona; tomamos las ciudades cuyo centro esta a menos de km + 15 del punto."""
-            return [c["slug"] for c in CIUD if dist_km(la, lo, c["lat"], c["lon"]) <= km + 15]
-        hoy = datetime.now(LOCAL).strftime("%Y-%m-%d")
-        for tel, x in ins.items():
-            if x.get("estado") != "ativo":
-                continue
-            cuenta["activos"] += 1
-            pago = int((prem.get(x.get("email") or "") or {}).get("hasta", 0)) >= ahora_ts
-            if not pago and not x.get("promo"):                          # solo Premium vigente (cada mensaje cuesta)
-                continue
-            cuenta["premium"] += 1
-            pr = dict(x.get("prefs") or {})
-            if not pago:                                                 # Premium gratis (UY/PY/BO): solo alertas naranja y roja
-                pr["nivel"] = max(2, int(pr.get("nivel", 2)))
-            km = float(pr.get("km", 5))
-            pais_c = PAISC.get(x.get("cidade") or "")
-            # avisos por ciudad: SMN (Argentina), INUMET (Uruguay), DMH (Paraguay), NWS (EE.UU.), Environment Canada y SAWS (Sudáfrica)
-            ar = tel.startswith(("54", "598", "595")) or pais_c in ("us", "ca", "za")
-            tz_c = TZC.get(x.get("cidade") or "")
-            lg = lang_de(x)
-            if (x.get("dia") or {}).get("f") != hoy:
-                x["dia"] = {"f": hoy, "n": 0, "lug": {}}
-            dia = x["dia"]
-            # puntos: el principal (se actualiza solo al abrir la app y cada hora) y los lugares de familia activos
-            puntos = [("", x["lat"], x["lon"], x.get("cidade") or "")] + \
-                     [(k, p["lat"], p["lon"], p.get("nome", "")) for k, p in (x.get("extras") or {}).items() if not p.get("mute")]
-            cand = []                                                    # (aviso, clave del punto) en orden: principal primero
-            for clave, la, lo, _ in puntos:
-                if ar:
-                    slugs = ciudades_cerca(la, lo, km) + ([x.get("cidade")] if clave == "" and x.get("cidade") else [])
-                    for s in dict.fromkeys(slugs):
-                        cand += [(a, clave) for a in de_ciudad(s)]
-                cand += [(a, clave) for a in avisos if a.get("poligonos") and toca(la, lo, a, km)]
-            ids_vivos = {a["id"] for a, _ in cand}
-            if cand:
-                cuenta["con_aviso"] += 1
-            for a, _ in cand:
-                r = reg.setdefault(a["id"], {"slug": a.get("slug") or (a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else ""),
-                                             "titulo": a.get("titulo_es") or a.get("titulo") or "", "nivel": a.get("nivel", ""), "wa": 0, "wa_candidatos": 0})
-                r["wa_candidatos"] += 1
-            x["enviados"] = [i for i in x.get("enviados", []) if i in vigentes or i in ids_vivos]   # olvida los vencidos
-            for a, clave in cand:
-                if a["id"] in x["enviados"] or enviados >= MAX_POR_CORRIDA:
-                    continue
-                if not pasa(a, pr, tz_c):
-                    continue
-                rojo = a.get("nivel") == "rojo"
-                if not rojo and dia["n"] >= MAX_DIA:
-                    continue
-                if not rojo and ar and clave and dia["lug"].get(clave, 0) >= MAX_DIA_LUGAR:
-                    continue
-                hasta = hora_fin(a["hasta"], tz_c, pais_c, lg)
-                lugar = next((n for k, _, _, n in puntos if k == clave), "")
-                titulo = titulo_de(a, lg) + ((" — " + lugar) if clave and lugar else "")
-                mc = marca_de(x.get("email"))
-                if mc:
-                    titulo = mc + {"es": " te avisa: ", "en": " alert: ", "fr": " vous avertit : "}.get(lg, " avisa: ") + titulo
-                dest = a["id"].split(":")[1] if a["id"].startswith(("c:", "gv:")) else (x.get("cidade") or "app")
-                params = [titulo, hasta, ("https://hailahead.com/" if lg in ("en", "fr") else "https://avisosul.com/") + dest + "/"]
-                if PRUEBA:
-                    print("PRUEBA ->", tel[:4] + "…" + tel[-2:], params)
-                else:
-                    bid = None
-                    if con_botones(cfg, tel):
-                        la, lo = next(((pla, plo) for k, pla, plo, _ in puntos if k == clave), (x["lat"], x["lon"]))
-                        try:
-                            bid = registrar_botones(tel, la, lo, lugar if clave else NOMBRE.get(x.get("cidade") or "", {"es": "tu zona", "en": "your area", "fr": "votre secteur"}.get(lg, "sua região")), titulo,
-                                                    datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"), tz_c if pais_c in ("us", "ca", "za") else None)
-                            enviar(cfg, tel, params, x.get("lang"), bid)
-                        except Exception as e:                           # plantilla con botones sin aprobar: sale la comun
-                            print("whatsapp: sin botones para", tel[-2:], type(e).__name__); bid = None
-                    if not bid:
-                        try:
-                            enviar(cfg, tel, params, x.get("lang"))
-                        except Exception as e:                           # un envio fallido no frena al resto
-                            print("whatsapp: error con", tel[-2:], type(e).__name__); continue
-                x["enviados"].append(a["id"]); enviados += 1
-                reg[a["id"]]["wa"] += 1
-                if not rojo:
-                    dia["n"] += 1
-                    if clave:
-                        dia["lug"][clave] = dia["lug"].get(clave, 0) + 1
-        if not PRUEBA:
-            h.seek(0); h.truncate(); h.write(json.dumps(ins, ensure_ascii=False))
-        fcntl.flock(h, fcntl.LOCK_UN)
-    registrar(reg)
+                    persona(tel, x)
+                except Exception as e:                                   # una ficha rota no frena al resto ni pierde lo ya mandado
+                    errores += 1; ult_error = f"ficha {tel[-2:]}: {type(e).__name__} {e}"
+                    print("whatsapp: error en la", ult_error)
+        finally:
+            if not PRUEBA and ins:
+                nuevo = json.dumps(ins, ensure_ascii=False)
+                nuevo.encode("utf-8")                                    # si no se puede escribir, falla acá y no con el archivo vacío
+                h.seek(0); h.write(nuevo); h.truncate()
+            fcntl.flock(h, fcntl.LOCK_UN)
+    registrar(reg, fallas)
     print(f"whatsapp: {enviados} avisos {'simulados' if PRUEBA else 'enviados'} · inscriptos activos {cuenta['activos']}, "
-          f"con Premium {cuenta['premium']}, con un aviso en su zona {cuenta['con_aviso']}")
+          f"con Premium {cuenta['premium']}, con un aviso en su zona {cuenta['con_aviso']}"
+          + (f" · {sum(fallas.values())} no entregados por Meta" if fallas else "") + (f" · {errores} con error ({ult_error})" if errores else ""))
+    return 1 if errores and not enviados else 0                          # agentes_control avisa si se repite
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -19,14 +19,79 @@ function con_archivo($nombre, $fn) {
     $h = fopen($ruta, 'c+');
     if (!$h) { http_response_code(500); echo json_encode(['ok' => false, 'error' => 'almacenamiento']); exit; }
     flock($h, LOCK_EX);
-    $txt = stream_get_contents($h);
-    $datos = $txt ? json_decode($txt, true) : null;
-    if (!is_array($datos)) $datos = [];
+    $txt = (string)stream_get_contents($h);
+    $datos = trim($txt) !== '' ? json_decode($txt, true) : null;
+    if (!is_array($datos)) {
+        if (trim($txt) !== '' && trim($txt) !== 'null') {   // archivo roto: se guarda una copia; las cuentas y los pagos no se pisan con una lista vacía
+            @copy($ruta, "$ruta.roto");
+            if (in_array($nombre, ARCHIVOS_CLAVE, true)) {
+                flock($h, LOCK_UN); fclose($h); error_log("Aviso Sul: $nombre no se puede leer, hay copia en $nombre.roto");
+                http_response_code(500); echo json_encode(['ok' => false, 'error' => 'almacenamiento']); exit(1);
+            }
+        }
+        $datos = [];
+    }
     [$datos, $respuesta] = $fn($datos);
-    ftruncate($h, 0); rewind($h);
-    fwrite($h, json_encode($datos, JSON_UNESCAPED_UNICODE));
+    // primero se arma el texto y recién después se toca el archivo: antes, un texto con caracteres inválidos lo dejaba vacío
+    $nuevo = json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($nuevo === false) error_log("Aviso Sul: no se pudo guardar $nombre: " . json_last_error_msg());
+    elseif ($nuevo !== $txt) {
+        rewind($h);
+        if (fwrite($h, $nuevo) === strlen($nuevo)) ftruncate($h, strlen($nuevo));
+        else { error_log("Aviso Sul: no entró $nombre en el disco"); rewind($h); fwrite($h, $txt); ftruncate($h, strlen($txt)); }
+    }
     fflush($h); flock($h, LOCK_UN); fclose($h);
     return $respuesta;
+}
+const ARCHIVOS_CLAVE = ['cuentas.json', 'cuentas_nv.json', 'premium.json', 'whatsapp_inscritos.json', 'push.json', 'mp_refs.json'];
+
+/* ---- ¿Meta está entregando los WhatsApp? (29/12/2026) ----
+   La API acepta el envío (200) y después avisa por el webhook si no lo entregó. Del 23 al 26/12 rechazó todos por un pago
+   pendiente (131042) y nadie se enteró. whatsapp_salud.json guarda: ok (último entregado), fallo (último error de NUESTRA cuenta),
+   codigo, msg, fallidos {id del mensaje: {t, c}} (los reintenta agente_whatsapp.py) y meta (lo que dice Meta del número). */
+const WA_ERR_CUENTA = [131042, 131031, 368, 131045, 133010, 190, 10, 200];   // pago, bloqueo, permisos o token: no sale ninguno
+function wa_salud_anotar(array $eventos) {   // [['id', 'estado' => sent|delivered|read|failed, 't', 'codigo', 'msg']]
+    con_archivo('whatsapp_salud.json', function ($d) use ($eventos) {
+        $f = array_filter((array)($d['fallidos'] ?? []), fn($x) => (int)($x['t'] ?? 0) > time() - 2 * 86400);
+        foreach ($eventos as $e) {
+            $t = (int)$e['t'];
+            if (in_array($e['estado'], ['delivered', 'read'], true)) $d['ok'] = max((int)($d['ok'] ?? 0), $t);
+            if ($e['estado'] !== 'failed') continue;
+            if ($e['id'] !== '') $f[$e['id']] = ['t' => $t, 'c' => (int)$e['codigo']];
+            if (in_array((int)$e['codigo'], WA_ERR_CUENTA, true) && $t >= (int)($d['fallo'] ?? 0)) { $d['fallo'] = $t; $d['codigo'] = (int)$e['codigo']; $d['msg'] = mb_substr((string)$e['msg'], 0, 200); }
+        }
+        $d['fallidos'] = (object)array_slice($f, -400, null, true);
+        return [$d, true];
+    });
+}
+/* null si anda; si no, ['desde','codigo','msg']. Se limpia solo con el primer mensaje entregado o cuando Meta deja de marcar el número como bloqueado. */
+function wa_caido() {
+    $d = json_decode((string)@file_get_contents(dir_privado() . '/whatsapp_salud.json'), true) ?: [];
+    if (($d['meta']['puede'] ?? '') === 'BLOCKED' && (int)($d['meta']['t'] ?? 0) > time() - 6 * 3600) return ['desde' => (int)($d['meta']['desde'] ?? $d['meta']['t']), 'codigo' => (int)($d['meta']['codigo'] ?? 0), 'msg' => (string)($d['meta']['msg'] ?? '')];
+    if ((int)($d['fallo'] ?? 0) > (int)($d['ok'] ?? 0)) return ['desde' => (int)$d['fallo'], 'codigo' => (int)($d['codigo'] ?? 0), 'msg' => (string)($d['msg'] ?? '')];
+    return null;
+}
+/* Le pregunta a Meta si el número puede mandar (health_status). Lo corre agentes_control.php, como mucho una vez por hora. */
+function wa_revisar_meta() {
+    $P = dir_privado(); $c = json_decode((string)@file_get_contents("$P/whatsapp.json"), true) ?: [];
+    if (empty($c['activo']) || empty($c['token']) || empty($c['phone_number_id'])) return;
+    $s = json_decode((string)@file_get_contents("$P/whatsapp_salud.json"), true) ?: [];
+    if (time() - (int)($s['meta']['t'] ?? 0) < (wa_caido() ? 9 : 55) * 60) return;
+    $ch = curl_init((getenv('AVISOSUL_GRAPH_URL') ?: 'https://graph.facebook.com/v21.0/') . $c['phone_number_id'] . '?fields=health_status');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $c['token']]]);
+    $j = json_decode((string)curl_exec($ch), true); curl_close($ch);
+    if (!is_array($j)) return;   // sin respuesta: no dice nada
+    $puede = (string)($j['health_status']['can_send_message'] ?? ''); $er = null;
+    foreach ((array)($j['health_status']['entities'] ?? []) as $en) if (($en['can_send_message'] ?? '') === 'BLOCKED' && !empty($en['errors'][0])) { $er = $en['errors'][0]; break; }
+    if (!empty($j['error']) && in_array((int)($j['error']['code'] ?? 0), [190, 10, 200], true)) { $puede = 'BLOCKED'; $er = ['error_code' => $j['error']['code'], 'error_description' => $j['error']['message'] ?? '']; }
+    con_archivo('whatsapp_salud.json', function ($d) use ($puede, $er) {
+        $antes = $d['meta'] ?? [];
+        if (isset($d['fallidos'])) $d['fallidos'] = (object)$d['fallidos'];
+        if (($antes['puede'] ?? '') === 'BLOCKED' && in_array($puede, ['AVAILABLE', 'LIMITED'], true)) $d['ok'] = max((int)($d['ok'] ?? 0), time());   // se destrabó
+        $d['meta'] = ['t' => time(), 'puede' => $puede, 'codigo' => (int)($er['error_code'] ?? 0), 'msg' => mb_substr((string)($er['error_description'] ?? ''), 0, 200),
+            'desde' => $puede === 'BLOCKED' ? (($antes['puede'] ?? '') === 'BLOCKED' ? (int)($antes['desde'] ?? time()) : time()) : 0];
+        return [$d, true];
+    });
 }
 /* Identificador anonimo del visitante: hash de la IP con una sal propia que cambia cada dia. No se guarda la IP. */
 function visitante() {

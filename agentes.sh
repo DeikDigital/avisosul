@@ -57,5 +57,5 @@ paso techos     90 1 php ../api/techos.php --precalcular
 paso tiempo    180 2 "$PY" ../agente_tiempo.py
 paso estaciones 300 3 "$PY" ../agente_estaciones.py
 paso respaldo  120 1 php ../api/respaldo.php
-php ../api/agentes_control.php 2>&1 | tail -2
+php ../api/agentes_control.php 2>&1 | tail -4
 ls datos | wc -l; date
