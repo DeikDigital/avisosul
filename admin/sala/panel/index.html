@@ -228,7 +228,7 @@ body,section,.hist{text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.4
   function api(b){b.token=tok;return fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function dice(t,k){var s=$('st');s.textContent=t;s.className=k||''}
   function toque(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-  function manda(c,a,txt){toque();return api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){if(j.ok)dice('Enviado a la sala: '+txt,'ok');else dice('No se pudo enviar. Entrá primero en /admin/ con tu cuenta.','mal');return j}).catch(function(){dice('Sin conexión: la orden no salió.','mal')})}
+  function manda(c,a,txt){toque();return api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){if(j.ok){dice('Enviado a la sala: '+txt,'ok');try{var bc=new BroadcastChannel('avisosul-sala');bc.postMessage(1);bc.close()}catch(x){}}else dice('No se pudo enviar. Entrá primero en /admin/ con tu cuenta.','mal');return j}).catch(function(){dice('Sin conexión: la orden no salió.','mal')})}
 
   function pintaVista(){[].forEach.call($('vista').children,function(b){b.classList.toggle('on',b.dataset.v===vista)})}
   function tecla(x){var a=x.av&&x.av[0],hh=function(t){return new Date(t*1000).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})},sub=x.fu?x.fu.por+(x.fu.camp.length?' · 📣 campaña':' · sin campaña'):!x.niv&&x.prox?'aviso '+['','amarillo','naranja','rojo'][x.prox]+' desde las '+hh(x.proxD):x.niv?(a&&a.t?a.t.split(/[—:-]/)[0].trim()+' · ':'')+NIV[x.niv].replace('aviso ',''):(x.temp!=null?Math.round(x.temp)+'° · ':'')+'sin aviso';

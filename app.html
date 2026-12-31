@@ -1748,7 +1748,10 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
     if(!navigator.permissions||!navigator.geolocation){ok(null);return}
     navigator.permissions.query({name:'geolocation'}).then(function(p){if(p.state!=='granted'){ok(null);return}
       navigator.geolocation.getCurrentPosition(function(q){VZPOS=[q.coords.latitude,q.coords.longitude];ok(VZPOS)},function(){ok(null)},{maximumAge:300000,timeout:6000})}).catch(function(){ok(null)})})}
-  function vzCargar(){if(!WEB)return;vzPos().then(function(gp){vzCargar2(gp||refPunto())})}
+  /* 30/12/2026: con la pestaña oculta el navegador no contesta la ubicación y guarda cada pedido; al volver los contesta todos juntos.
+     Una pestaña olvidada 3 días soltó 1.395 pedidos en un minuto y Hostinger puso captcha al sitio. Por eso: uno a la vez, y nada con la pestaña oculta. */
+  var VZOC=0,VZT0=0;
+  function vzCargar(){if(!WEB||VZOC&&Date.now()-VZOC<30000)return;var n=VZOC=Date.now();VZT0=n;vzPos().then(function(gp){if(VZOC!==n)return;VZOC=0;vzCargar2(gp||refPunto())})}
   function vzCargar2(g){
     fetch('/api/reportes.php?lat='+g[0].toFixed(3)+'&lon='+g[1].toFixed(3)+'&r='+VZ.r,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.ok){VZ.lista=j.reportes||[];vzPintar();safe(vzCapa)}}).catch(function(){var b=document.getElementById('vzList');if(b&&!VZ.lista.length)b.innerHTML='<p class="vzn">'+L2('No se pudieron cargar los reportes.','Não foi possível carregar os relatos.')+'</p>'})}
   function vzCapa(){if(!RADAR||!RADAR.map||!window.L)return;if(RADAR.vz)RADAR.map.removeLayer(RADAR.vz);var g=L.featureGroup(),l=root.getAttribute('data-lang')==='es'?1:0;
@@ -1787,7 +1790,8 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
             else{st.textContent=j.error==='espera'?L2('Ya enviaste un reporte hace poco. Probá en unos minutos.','Você já enviou um relato há pouco. Tente em alguns minutos.'):j.error==='formato'||j.error==='archivo'?L2('Ese archivo no se puede subir. Probá con una foto o un video más corto.','Esse arquivo não pode ser enviado. Tente uma foto ou um vídeo mais curto.'):L2('No se pudo enviar. Probá de nuevo.','Não foi possível enviar. Tente de novo.');snd.disabled=false}})
           .catch(function(){st.textContent=L2('No se pudo enviar. Revisá la conexión.','Não foi possível enviar. Confira a conexão.');snd.disabled=false})},
         function(){st.textContent=L2('Para reportar hace falta permitir la ubicación.','Para relatar é preciso permitir a localização.');snd.disabled=false},{enableHighAccuracy:true,timeout:15000})});
-    vzCargar();setInterval(function(){safe(vzCargar)},3*60000)});
+    vzCargar();setInterval(function(){if(!document.hidden)safe(vzCargar)},3*60000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-VZT0>3*60000)safe(vzCargar)})});
   /* ---- consultar un lugar (Premium): búsqueda en OpenStreetMap, pronóstico de Open-Meteo y avisos oficiales que tocan ese punto ---- */
   safe(function(){var b=document.getElementById('bCq'),S=document.getElementById('cqS'),P=document.getElementById('cqP'),M=document.getElementById('cqM'),R=document.getElementById('cqR');if(!b)return;
     var WMO={0:['☀️','Céu limpo','Cielo despejado'],1:['🌤️','Poucas nuvens','Poco nublado'],2:['⛅','Parcialmente nublado','Parcialmente nublado'],3:['☁️','Nublado','Nublado'],45:['🌫️','Neblina','Niebla'],48:['🌫️','Neblina','Niebla'],51:['🌦️','Garoa','Llovizna'],53:['🌦️','Garoa','Llovizna'],55:['🌧️','Garoa forte','Llovizna fuerte'],61:['🌦️','Chuva fraca','Lluvia débil'],63:['🌧️','Chuva','Lluvia'],65:['🌧️','Chuva forte','Lluvia fuerte'],80:['🌦️','Pancadas','Chaparrones'],81:['🌧️','Pancadas fortes','Chaparrones fuertes'],82:['🌧️','Pancadas muito fortes','Chaparrones muy fuertes'],95:['⛈️','Tempestade','Tormenta'],96:['⛈️','Tempestade com granizo','Tormenta con granizo'],99:['⛈️','Tempestade com granizo forte','Tormenta con granizo fuerte']};
@@ -2224,7 +2228,7 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
   safe(function(){var b=document.getElementById('bPrec');if(!b)return;
     b.addEventListener('click',function(){if(!esPremium()){bloqueo();return}if(b.dataset.busca)return;if(PREC){PREC=null;LS('prec','');precUI();safe(pintar);safe(cargarWx);return}precPedir(false)});
     if(LS('prec')==='on'){if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state!=='denied')precPedir(true)}).catch(function(){precPedir(true)});else precPedir(true)}
-    setInterval(function(){if(PREC)precPedir(true)},10*60000)});
+    setInterval(function(){if(PREC&&!document.hidden)precPedir(true)},10*60000)});
   function escena(){var ok=WX&&WX.ahora&&(Date.now()-new Date(WX.actualizado).getTime()<90*60000),ic=ok?WX.ahora.ico:'',n={lluvia:0,granizo:false,rayos:false};
     if(ic==='⛈️'){n.lluvia=1;n.rayos=true}else if(ic==='🌧️')n.lluvia=.8;else if(ic==='🌦️')n.lluvia=.35;
     var av=(DATOS&&DATOS.avisos)||[];if(n.lluvia>0)for(var i=0;i<av.length;i++)if(/granizo/i.test((av[i].titulo_es||'')+(av[i].titulo_pt||'')))n.granizo=true;
@@ -2275,9 +2279,10 @@ html.iosbar .pmoc{max-height:calc(100dvh - 120px)}html.iosbar .onb{padding-botto
       if(b.dataset.v==='auto'){LS('tema','');setTheme(temaHora())}else setTheme(b.dataset.v);pinta()});
     window.__avPinta=pinta;pinta()});
   /* ---- WhatsApp: la ubicacion del aviso se actualiza al abrir la app y cada una hora (solo si ya dio permiso) ---- */
-  function waUbicar(){var t=LS('waTel'),c=LS('waCod');if(!WEB||!t||!c||!navigator.geolocation||!navigator.permissions)return;
+  var WAUB=0;   /* número del último pedido: si la ubicación contesta varios juntos, solo se manda uno */
+  function waUbicar(){var t=LS('waTel'),c=LS('waCod');if(!WEB||document.hidden||!t||!c||!navigator.geolocation||!navigator.permissions)return;var n=++WAUB;
     navigator.permissions.query({name:'geolocation'}).then(function(p){if(p.state!=='granted')return;
-      navigator.geolocation.getCurrentPosition(function(q){fetch('/api/whatsapp.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'ubicar',tel:t,codigo:c,lat:q.coords.latitude,lon:q.coords.longitude,pais:PAISM})}).catch(function(){})},function(){},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}).catch(function(){})}
+      navigator.geolocation.getCurrentPosition(function(q){if(n!==WAUB)return;fetch('/api/whatsapp.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'ubicar',tel:t,codigo:c,lat:q.coords.latitude,lon:q.coords.longitude,pais:PAISM})}).catch(function(){})},function(){},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}).catch(function(){})}
   safe(function(){setTimeout(function(){safe(waUbicar)},4000);setInterval(function(){safe(waUbicar)},3600000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden){var u=+(LS('waUbT')||0);if(Date.now()-u>3600000){LS('waUbT',String(Date.now()));safe(waUbicar)}}})});
   /* ---- precios: vienen del motor del servidor (/api/precios.php), según campaña o relámpago por temporal en la ciudad ---- */
