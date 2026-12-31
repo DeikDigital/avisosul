@@ -873,6 +873,16 @@ if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no
         $texto = function ($em) {   // sin precio: el de la app cambia con las campañas y el relámpago
             return ['Tu Premium de Alerta Sur: no pudimos cobrar con tu tarjeta', "Hola,\nTerminó tu semana gratis de Premium en Alerta Sur. Mercado Pago intentó cobrar el plan anual con la tarjeta que cargaste, el banco lo rechazó y la suscripción se dio de baja sola.\n\nSi querés seguir con las alertas por WhatsApp, Nimbus y los rayos cerca tuyo, podés volver a suscribirte con otra tarjeta o con dinero en tu cuenta de Mercado Pago.\n\nVolver a Premium: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=prueba_caida#premium\n\nSi tuviste algún problema con el pago, respondé este mail y te ayudamos.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
         };
+        /* {prueba_q, mensual:true} (Deik "ok", 31/12/2026): segundo mail a quien volvió a intentar el anual y el banco lo rechazó otra vez:
+           el mensual (monto más chico) u otra tarjeta. Se registra aparte, así no lo frena el primero. */
+        if (!empty($e['mensual'])) {
+            $clave_reg = '|mensual';
+            $texto = function ($em) use ($ctas, $nvs) {
+                $aj = (array)(($ctas[$em] ?? $nvs[$em] ?? [])['ajustes'] ?? []); $slug = is_string($aj['c'] ?? null) ? trim($aj['c'], "\" \t\n") : '';
+                $p = precios_para($slug); $m = $p['ar']['mensal'] ?? [];
+                return ['Alerta Sur: otra forma de seguir con Premium', "Hola,\nVimos que volviste a intentar el plan anual de Premium y el banco rechazó otra vez la tarjeta. Gracias por insistir.\n\nDos opciones que suelen funcionar:\n• El plan mensual, a " . ($m['fprecio'] ?? '') . " por mes: es un monto más chico y muchas tarjetas lo aceptan sin problema. Lo podés pasar al anual cuando quieras.\n• Otra tarjeta, o dinero en tu cuenta de Mercado Pago.\n\nSeguir con Premium: https://avisosul.com/app/?utm_source=mail&utm_medium=email&utm_campaign=prueba_mensual#premium\n\nSi querés, respondé este mail y te ayudamos con el pago.\n\nEquipo Alerta Sur\n\n—\nAlerta Sur · avisosul.com\nRecibís este mail porque creaste una cuenta. Para no recibir más: " . bv_link_baja($em)];
+            };
+        }
     }
     if (empty($e['enviar'])) {   // vista: el texto de cada destino (sin mostrar el email entero)
         $vs = array_map(fn($em) => ['quien' => substr($em, 0, 3) . '…', 'texto' => $texto($em)[1]], $ems ?: ['ejemplo@correo.com']);
@@ -880,8 +890,9 @@ if ($acao === 'mail_recuperar') {   // mail a los que abrieron Mercado Pago y no
     }
     $reg = leer('mail_recuperar.json'); $out = [];
     foreach (array_slice($ems, 0, 20) as $em) {
-        if (!empty($reg[$em]['ok']) || bv_premium($em)) { $out[] = 'ya'; continue; }
-        [$as, $tx] = $texto($em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur'); $reg[$em] = ['t' => time(), 'ok' => $r]; $out[] = $r ? 'ok' : 'fallo';
+        $kr = $em . ($clave_reg ?? '');
+        if (!empty($reg[$kr]['ok']) || bv_premium($em)) { $out[] = 'ya'; continue; }
+        [$as, $tx] = $texto($em); $r = (bool)enviar_mail($em, $as, $tx, 'Alerta Sur'); $reg[$kr] = ['t' => time(), 'ok' => $r]; $out[] = $r ? 'ok' : 'fallo';
     }
     escribir('mail_recuperar.json', $reg);
     salir(['ok' => true, 'resultado' => $out]);
