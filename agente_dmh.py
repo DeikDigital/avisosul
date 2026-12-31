@@ -46,6 +46,7 @@ def texto(html):
 
 def leer_aviso(html):
     t = texto(html)
+    if "No hay aviso meteorológico vigente" in t and "Fenómeno esperado" not in t: return None   # 31/12/2026: sin aviso = ninguna ciudad con aviso, no es falla
     i = t.find("Fenómeno esperado")
     if i < 0: raise ValueError("no encontré 'Fenómeno esperado' en la página")
     b = t[i:i + 4000]
@@ -61,6 +62,7 @@ def leer_aviso(html):
 
 
 def aviso_para(av, depto, ahora):
+    if av is None: return []
     deps = [sin_tildes(re.sub(r"^(el |la )?((centro|norte|sur|este|oeste|noreste|noroeste|sureste|suroeste)( y |, | )?)+de ", "", d.strip()))
             for d in re.split(r",| y (?=[A-ZÁÉÍÓÚÑ])", av["departamentos"].rstrip("."))]
     if sin_tildes(depto) not in [d.rstrip(". ") for d in deps]: return []
@@ -111,7 +113,7 @@ def main():
         historial(c["slug"], pub, ahora)
         if pub:
             con += 1; print(f"{c['nombre']}: " + "; ".join(f"{x['titulo_es']} ({x['nivel']}) hasta {x['hasta']}" for x in pub))
-    print(f"DMH: {len(cs)} ciudades, {con} con aviso (emitido {av['emision']:%d/%m %H:%M})")
+    print(f"DMH: {len(cs)} ciudades, {con} con aviso " + (f"(emitido {av['emision']:%d/%m %H:%M})" if av else "(no hay aviso vigente)"))
     return 0
 
 
