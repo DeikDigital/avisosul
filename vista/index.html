@@ -1627,7 +1627,9 @@ body.full .fresco{display:none}
     detectarPlan().then(()=>{elegir(C.slug);
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */
       const prec=PA&&PA.precOn?PA.precOn():LS('avisosul-prec')==='on';if(PLAN==='premium'&&prec)modo('gps')});setTimeout(()=>{ubicar();momento('iaLlega',650);setTimeout(()=>momento('iaSaluda',2600),700)},300)});
-  setInterval(()=>{Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()});vecinos()},3*60*1000);
+  /* con la pestaña oculta no se pide nada; al volver se pone al día */
+  let vivoT=Date.now();const alDia=()=>{if(document.hidden)return;vivoT=Date.now();Promise.all([rayos(),lluvia()]).then(()=>{capas();pinta()});vecinos()};
+  setInterval(alDia,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-vivoT>3*60*1000)alDia()});
   setInterval(cayo,10*60*1000);
   {const q=new URLSearchParams(location.search),id=q.get('cayo');if(id)setTimeout(()=>cyTrae('id='+encodeURIComponent(id)).then(ep=>{if(!ep)return cyMal('vencida');if(q.get('r')==='si')cyResp(ep,'si');else cayoHoja(ep)}),1500)}
   setTimeout(luna,1500);setInterval(luna,10*60*1000);

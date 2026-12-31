@@ -478,6 +478,7 @@ if ($acao === 'sala' || $acao === 'sala_cmd') {   // Sala de control (/admin/sal
         $pais_de[$c['slug']] = $c['pais'];
         $ciu[$c['slug']] = ['s' => $c['slug'], 'n' => $c['nombre'], 'p' => $c['pais'], 'lat' => $c['lat'], 'lon' => $c['lon'], 'niv' => $niv, 'prox' => $prox, 'proxD' => $proxD, 'av' => $av,
             'act' => strtotime((string)($a['actualizado'] ?? '')) ?: 0, 'wact' => strtotime((string)($w['actualizado'] ?? '')) ?: 0, 'temp' => $w['temp'] ?? null, 'ico' => $w['ahora']['ico'] ?? '', 'viento' => $w['viento_kmh'] ?? null,
+            'vdir' => $w['viento_dir'] ?? null, 'racha' => $w['horas'][0]['racha'] ?? null,   // para la capa de viento: la sala no baja un archivo por ciudad
             'reg' => 0, 'reg24' => 0, 'prem' => 0,
             // horas con tormenta eléctrica en el pronóstico de las próximas 6 h (MET Norway), solo con dato fresco
             'torm' => (time() - (strtotime((string)($w['actualizado'] ?? '')) ?: 0) < 5400) ? count((array)($w['tormenta'] ?? [])) : 0];

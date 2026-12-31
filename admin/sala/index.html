@@ -406,7 +406,7 @@ body.dockon .cmd{top:102px}
 
   /* ---- capas del mapa: lluvia (radar RainViewer), viento (MET Norway por ciudad), rayos (GOES-19) y granizo (avisos oficiales que lo nombran + reportes de vecinos) ---- */
   var CAP={lluvia:true,viento:false,rayos:true,granizo:true,nubes:false};try{var g0=JSON.parse(localStorage.getItem('sala-capas')||'null');if(g0)CAP=Object.assign(CAP,g0)}catch(e){}
-  var llL=null,llT=null,llOn=false,vtL=null,vtT=0,VT={},gzL=null;
+  var llL=null,llT=null,llOn=false,vtL=null,VT={},gzL=null;
   function capaNota(){var n=[];if(CAP.lluvia)n.push('<span id="llHora">radar</span> '+(window.__llRango||'')+' RainViewer (solo Brasil)');if(CAP.lluvia&&window.__stHora)n.push('lluvia por satélite '+window.__stHora+' GOES-19 (todos los países)');if(CAP.nubes)n.push('nubes '+(window.__irRango||'')+' GOES-19');if(CAP.viento)n.push('viento: MET Norway');if(CAP.rayos)n.push('rayos: GOES-19');if(CAP.granizo)n.push('granizo: avisos y vecinos');$('capaNota').innerHTML=n.join(' · ')}
   function capa(k,v){CAP[k]=v===undefined?!CAP[k]:!!v;try{localStorage.setItem('sala-capas',JSON.stringify(CAP))}catch(e){}capasPinta()}
   var llFr=[],llI=0,irL=null,irT=null,irOn=false,irFr=[],irI=0,stLL=null;
@@ -431,8 +431,8 @@ body.dockon .cmd{top:102px}
       D.ciudades.forEach(function(c){var w=VT[c.s];if(!w||w.kmh==null)return;var r=(w.dir==null?null:(w.dir+180)%360),k=w.kmh,lg=Math.min(34,12+k*.45),col=vColor(Math.max(k,w.racha||0));
         var fl=r==null?'':'<svg width="'+lg+'" height="'+lg+'" viewBox="-12 -12 24 24" style="transform:rotate('+r+'deg)"><path d="M0 10V-9M-4.5-4.5L0-10l4.5 5.5" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         L.marker([c.lat,c.lon],{interactive:false,zIndexOffset:-200,icon:L.divIcon({className:'',html:'<div class="vto">'+fl+'<span>'+k+(w.racha&&w.racha>k+8?'–'+w.racha:'')+'</span></div>',iconSize:[0,0]})}).addTo(vtL)});vtL.addTo(map)};
-    if(Date.now()-vtT<600000){dibuja();return}vtT=Date.now();
-    Promise.all(D.ciudades.map(function(c){return fetch('/vivo/datos/'+c.s+'_tiempo.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j)VT[c.s]={kmh:j.viento_kmh,dir:j.viento_dir,racha:j.horas&&j.horas[0]?j.horas[0].racha:null}}).catch(function(){})})).then(dibuja)}
+    /* viene en los datos de la sala: antes se pedía un archivo por ciudad (217 de golpe) y Hostinger limitó el sitio el 30/12/2026 */
+    D.ciudades.forEach(function(c){VT[c.s]=c.viento==null?null:{kmh:c.viento,dir:c.vdir,racha:c.racha}});dibuja()}
   function granizo(){if(gzL){map.removeLayer(gzL);gzL=null}if(!CAP.granizo||!D)return;gzL=L.layerGroup();
     D.ciudades.forEach(function(c){if(c.av.some(function(a){return /granizo/i.test(a.t||'')}))L.marker([c.lat,c.lon],{interactive:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="gzo"></div>',iconSize:[0,0]})}).addTo(gzL)});
     (D.vecinos||[]).forEach(function(v){if(v.tipo==='granizo'&&v.lat!=null)L.marker([v.lat,v.lon],{interactive:false,icon:L.divIcon({className:'',html:'<div class="gzo rep"></div>',iconSize:[0,0]})}).addTo(gzL)});gzL.addTo(map)}
@@ -595,7 +595,8 @@ body.dockon .cmd{top:102px}
     cmd:function(c,a){api({acao:'sala_cmd',cmd:c,arg:a||''}).then(function(j){if(j&&j.cmd)cmdId=j.cmd.id}).catch(function(){})},
     redibuja:function(){lqHecho={};liquido();if(D)pinta(D)}});
   rayos();setInterval(rayos,60000);
-  trae();setInterval(trae,5000);
+  /* cada 15 s; si la mesa táctil está en esta misma computadora, avisa por el canal y la orden se ve al instante */
+  trae();setInterval(trae,15000);try{new BroadcastChannel('avisosul-sala').onmessage=trae}catch(e){}
   document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea,select'))return;var k=e.key.toLowerCase();if(k==='escape'&&!$('camBig').hidden){camVer(null);return}if(k==='g'||k==='escape')orden({cmd:'general'});if(k==='r')orden({cmd:'ronda'});if('12345'.indexOf(k)>=0&&k){cuadro=CU[+k-1][0];pintaFocoActual()}if(k==='s')orden({cmd:'sonido',arg:sonido?'off':'on'});if(k==='l')capa('lluvia');if(k==='v')capa('viento');if(k==='y')capa('rayos');if(k==='h')capa('granizo');if(k==='t')abre('wTv');if(k==='c')abre('wCam');if(k==='n')abre('wRed');if(k==='m')minTodo();if(k==='u')capa('nubes');if(k==='x')vidrio();if(k==='p')window.open('/admin/sala/panel/','avisosul-mesa');if(k==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
 })();
 /* se recarga sola cuando se publica una versión nueva de esta página (la pantalla grande queda abierta días enteros
