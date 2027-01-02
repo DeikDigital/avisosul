@@ -68,7 +68,7 @@ def dentro(lat, lon, pol):
 
 def leer(feed, ahora):
     """Del feed de un país: [{tipo, nivel, desde, hasta, id, texto, areas: [(nombre, [polígonos])]}] sin los vencidos ni cancelados."""
-    out, viejos = [], set()
+    out, viejos = [], set(); leer.fuera = []
     alertas = [(w.get("alert") or w) for w in _lista(feed.get("warnings"))]
     for a in alertas:       # una actualización nombra al aviso que reemplaza: "remitente,identificador,fecha"
         for r in str(a.get("references") or "").split():
@@ -81,7 +81,8 @@ def leer(feed, ahora):
         par = {p.get("valueName"): str(p.get("value")) for p in _lista(i.get("parameter")) if isinstance(p, dict)}
         niv = NIVEL.get(par.get("awareness_level", "").split(";")[0].strip()); tipo = par.get("awareness_type", "").split(";")[0].strip()
         desde = _fecha(i.get("onset")) or _fecha(i.get("effective")) or _fecha(a.get("sent")); hasta = _fecha(i.get("expires"))
-        if not niv or tipo not in TIPO or not desde or not hasta or hasta <= ahora: continue
+        if not niv or tipo not in TIPO or not desde or not hasta or hasta <= ahora:
+            leer.fuera.append([tipo, niv, i.get("expires"), " | ".join(str(z.get("areaDesc")) for z in _lista(i.get("area")))[:80], any(z.get("polygon") for z in _lista(i.get("area")))]); continue
         areas = []
         for z in _lista(i.get("area")):
             areas.append((z.get("areaDesc") or "", [p for p in _lista(z.get("polygon")) if isinstance(p, str)],
@@ -92,8 +93,9 @@ def leer(feed, ahora):
 
 def toca(c, w):
     for nom, pols, _ in w["areas"]:
-        if any(norma(n) in c["areas"] for n in re.split(r"[,;]", nom)): return True
-        if any(dentro(c["lat"], c["lon"], p) for p in pols): return True
+        if pols:        # el dibujo manda: el Met Office nombra regiones enteras aunque el aviso cubra una parte
+            if any(dentro(c["lat"], c["lon"], p) for p in pols): return True
+        elif any(norma(n) in c["areas"] for n in re.split(r"[,;|]", nom)): return True
     return False
 
 
@@ -124,7 +126,7 @@ def anotar(pais, feed, ws, ahora):
     ruta = os.path.join("datos", "europa_areas.json")
     try: d = json.load(open(ruta, encoding="utf-8"))
     except (OSError, ValueError): d = {}
-    e = d.setdefault(pais, {"areas": {}}); e.update(visto=ahora.isoformat(timespec="seconds"), en_feed=len(_lista(feed.get("warnings"))), vigentes=len(ws))
+    e = d.setdefault(pais, {"areas": {}}); e.update(visto=ahora.isoformat(timespec="seconds"), en_feed=len(_lista(feed.get("warnings"))), vigentes=len(ws), descartados=leer.fuera[-12:])
     for w in ws:
         for nom, pols, cod in w["areas"]: e["areas"][nom] = {"codigos": cod[:4], "poligono": bool(pols)}
     json.dump(d, open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
