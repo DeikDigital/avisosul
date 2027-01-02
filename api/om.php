@@ -124,8 +124,9 @@ function om_uno($lat, $lon, $q) {
                     case 'precipitation_probability_max': $a = $col('precipitation_probability'); $d[$v][] = $a ? max($a) : null; break;
                     case 'wind_gusts_10m_max': $a = $col('wind_gusts_10m'); $d[$v][] = $a ? max($a) : null; break;
                     case 'uv_index_max': $a = $col('uv_index'); $d[$v][] = $a ? max($a) : null; break;
-                    case 'snowfall_sum':   // cm de nieve: lluvia en horas a 1 °C o menos, 1 mm ≈ 0,7 cm
-                        $s = 0; foreach ($xs as $x) if (($x['temperature_2m'] ?? 9) <= 1 && $x['precipitation']) $s += $x['precipitation'] * 0.7;
+                    case 'snowfall_sum':   // cm de nieve, igual que invierno.py: solo horas con nieve o aguanieve (la lluvia que se congela no es nieve); con más frío, más altura por mm
+                        $s = 0; foreach ($xs as $x) { $wc = (int)($x['weather_code'] ?? 0); $tn = $x['temperature_2m'] ?? 9; $ag = in_array($wc, [66, 67], true);
+                            if ($x['precipitation'] && ($ag || in_array($wc, [71, 73, 75, 85, 86], true))) $s += $x['precipitation'] * ($tn > 0 ? 0.7 : ($tn > -5 ? 1.0 : ($tn > -10 ? 1.3 : 1.5))) * ($ag ? 0.3 : 1); }
                         $d[$v][] = $xs ? round($s, 1) : null; break;
                     case 'sunrise': $d[$v][] = is_int($sol['sunrise'] ?? null) ? $loc($sol['sunrise'])->format('Y-m-d\TH:i') : null; break;
                     case 'sunset': $d[$v][] = is_int($sol['sunset'] ?? null) ? $loc($sol['sunset'])->format('Y-m-d\TH:i') : null; break;

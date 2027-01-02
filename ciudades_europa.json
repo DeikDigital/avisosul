@@ -1,0 +1,33 @@
+{
+ "_nota": "Ciudades de Europa (Hail Ahead). areas = nombre del condado o región como lo publica MeteoAlarm (sin mayúsculas). pob = área metropolitana, aproximado, en miles.",
+ "ciudades": [
+  {"slug": "london", "nombre": "London", "pais": "gb", "lat": 51.51, "lon": -0.13, "pob": 9700, "areas": ["greater london", "london"]},
+  {"slug": "birminghamuk", "nombre": "Birmingham", "pais": "gb", "lat": 52.48, "lon": -1.9, "pob": 2700, "areas": ["west midlands conurbation", "west midlands", "birmingham"]},
+  {"slug": "manchester", "nombre": "Manchester", "pais": "gb", "lat": 53.48, "lon": -2.24, "pob": 2800, "areas": ["greater manchester", "manchester"]},
+  {"slug": "leeds", "nombre": "Leeds", "pais": "gb", "lat": 53.8, "lon": -1.55, "pob": 1900, "areas": ["west yorkshire", "leeds"]},
+  {"slug": "sheffield", "nombre": "Sheffield", "pais": "gb", "lat": 53.38, "lon": -1.47, "pob": 730, "areas": ["south yorkshire", "sheffield"]},
+  {"slug": "liverpool", "nombre": "Liverpool", "pais": "gb", "lat": 53.41, "lon": -2.98, "pob": 920, "areas": ["merseyside", "liverpool"]},
+  {"slug": "newcastleuk", "nombre": "Newcastle upon Tyne", "pais": "gb", "lat": 54.98, "lon": -1.61, "pob": 820, "areas": ["tyne and wear", "tyne & wear", "newcastle upon tyne"]},
+  {"slug": "bristol", "nombre": "Bristol", "pais": "gb", "lat": 51.45, "lon": -2.59, "pob": 680, "areas": ["bristol"]},
+  {"slug": "nottingham", "nombre": "Nottingham", "pais": "gb", "lat": 52.95, "lon": -1.15, "pob": 790, "areas": ["nottingham", "nottinghamshire"]},
+  {"slug": "leicester", "nombre": "Leicester", "pais": "gb", "lat": 52.64, "lon": -1.13, "pob": 550, "areas": ["leicester", "leicestershire"]},
+  {"slug": "norwich", "nombre": "Norwich", "pais": "gb", "lat": 52.63, "lon": 1.3, "pob": 220, "areas": ["norfolk"]},
+  {"slug": "york", "nombre": "York", "pais": "gb", "lat": 53.96, "lon": -1.08, "pob": 200, "areas": ["york"]},
+  {"slug": "carlisle", "nombre": "Carlisle", "pais": "gb", "lat": 54.89, "lon": -2.94, "pob": 110, "areas": ["cumbria", "cumberland"]},
+  {"slug": "plymouth", "nombre": "Plymouth", "pais": "gb", "lat": 50.37, "lon": -4.14, "pob": 265, "areas": ["plymouth"]},
+  {"slug": "cardiff", "nombre": "Cardiff", "pais": "gb", "lat": 51.48, "lon": -3.18, "pob": 480, "areas": ["cardiff"]},
+  {"slug": "swansea", "nombre": "Swansea", "pais": "gb", "lat": 51.62, "lon": -3.94, "pob": 300, "areas": ["swansea"]},
+  {"slug": "edinburgh", "nombre": "Edinburgh", "pais": "gb", "lat": 55.95, "lon": -3.19, "pob": 530, "areas": ["edinburgh", "midlothian"]},
+  {"slug": "glasgow", "nombre": "Glasgow", "pais": "gb", "lat": 55.86, "lon": -4.25, "pob": 1000, "areas": ["glasgow"]},
+  {"slug": "aberdeen", "nombre": "Aberdeen", "pais": "gb", "lat": 57.15, "lon": -2.1, "pob": 230, "areas": ["aberdeen"]},
+  {"slug": "dundee", "nombre": "Dundee", "pais": "gb", "lat": 56.46, "lon": -2.97, "pob": 150, "areas": ["dundee"]},
+  {"slug": "inverness", "nombre": "Inverness", "pais": "gb", "lat": 57.48, "lon": -4.22, "pob": 65, "areas": ["highland", "highlands"]},
+  {"slug": "belfast", "nombre": "Belfast", "pais": "gb", "lat": 54.6, "lon": -5.93, "pob": 640, "areas": ["belfast", "antrim"]},
+  {"slug": "dublin", "nombre": "Dublin", "pais": "ie", "lat": 53.35, "lon": -6.26, "pob": 1300, "areas": ["dublin"]},
+  {"slug": "cork", "nombre": "Cork", "pais": "ie", "lat": 51.9, "lon": -8.47, "pob": 225, "areas": ["cork"]},
+  {"slug": "galway", "nombre": "Galway", "pais": "ie", "lat": 53.27, "lon": -9.06, "pob": 86, "areas": ["galway"]},
+  {"slug": "limerick", "nombre": "Limerick", "pais": "ie", "lat": 52.66, "lon": -8.63, "pob": 102, "areas": ["limerick"]},
+  {"slug": "waterford", "nombre": "Waterford", "pais": "ie", "lat": 52.26, "lon": -7.11, "pob": 60, "areas": ["waterford"]},
+  {"slug": "sligo", "nombre": "Sligo", "pais": "ie", "lat": 54.27, "lon": -8.47, "pob": 21, "areas": ["sligo"]}
+ ]
+}

@@ -36,6 +36,7 @@ function rayo_min($km) { return $km <= 10 ? 5 : ($km >= 50 ? 15 : RAYO_MIN); }  
 require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/rayos.php';
+require_once __DIR__ . '/_invierno.php';   // nieve, hielo y frío en el hemisferio norte (2/1/2027)
 require_once __DIR__ . '/granizo_vivo.php';
 require_once __DIR__ . '/pronostico.php';   // riesgo de granizo de mañana por franja de 3 h, gratis para todos (15/12/2026)   // granizo en vivo del satélite, aunque no haya aviso oficial (12/12/2026)
 const NOCHE_HORA = 21;   // hora local (UTC-3) del aviso de la noche anterior
@@ -86,7 +87,7 @@ function fen_de($a) {
     if (preg_match('/tempestade|tormenta|raio|rayo|el[eé]tric/u', $t)) $f[] = 'raios';
     if (preg_match('/calor|temperaturas? (muito )?altas?|temperaturas? extremas?/u', $t)) $f[] = 'calor';
     if (preg_match('/fr[ií]o|geada|helada|freeze|frost|cold|chill/u', $t)) $f[] = 'frio';
-    if (preg_match('/neve|nieve|nevada|nevasca|ventisca|snow|blizzard|winter storm|ice storm|freezing|hielo|gelo/u', $t)) $f[] = 'neve';
+    if (preg_match('/neve|nieve|nevada|nevasca|ventisca|snow|blizzard|winter storm|ice storm|winter weather|squall|sleet|freezing|hielo|gelo|\bice\b|icy/u', $t)) $f[] = 'neve';
     return $f;
 }
 /* hora local de la ciudad para los avisos en inglés: "Dec 14, 6:00 PM" */
@@ -178,7 +179,7 @@ if (PHP_SAPI === 'cli') {
         if (!isset($cache[$slug])) {
             $d = json_decode(@file_get_contents(raiz_datos() . "/$slug.json") ?: '{}', true) ?: [];
             $cache[$slug] = array_merge(gv_avisos_de($slug),   // primero el granizo en vivo (api/granizo_vivo.php)
-                array_values(array_filter($d['avisos'] ?? [], fn($a) => strtotime($a['hasta'] ?? '') > $ahora && (strtotime($a['desde'] ?? '') ?: 0) <= $ahora + 3 * 3600)));
+                array_values(array_filter($d['avisos'] ?? [], fn($a) => strtotime($a['hasta'] ?? '') > $ahora && (strtotime($a['desde'] ?? '') ?: 0) <= $ahora + (empty($a['inv']) ? 3 : 48) * 3600)));
         }
         return $cache[$slug];
     };
@@ -248,7 +249,14 @@ if (PHP_SAPI === 'cli') {
                         . ($es ? 'Guardá el auto y buscá un techo mientras pase. Vale hasta las ' : 'Guarde o carro e procure abrigo enquanto passa. Vale até as ') . substr($hs($a['hasta'] ?? null), -5) . '. '
                         . ($es ? 'Tocá para ver el radar.' : 'Toque para ver o radar.');
                 }
-                $tit = ($a['tipo'] ?? '') === 'corto_plazo' ? '⚠️ ' . $nom . ': ' . mb_strtolower(mb_substr($t, 0, 1)) . mb_substr($t, 1) : '⚠️ ' . $t . ' · ' . $nom;   // la ciudad primero: el iPhone corta los títulos largos
+                $ti = $a['titulo_en'] ?? '';
+                if (!empty($a['inv'])) {   // nieve, hielo o frío: llega hasta 48 h antes, así que dice cuándo empieza y qué conviene hacer antes
+                    $fut = (strtotime($a['desde'] ?? '') ?: 0) > $ahora + 1800; $tzi = $ciud[$slug]['tz'] ?? 'America/New_York';
+                    $hh = $fr ? fn($x) => hora_fr($x, $tzi) : ($en ? fn($x) => hora_en($x, $tzi) : $hs);
+                    $w = $fr ? ['Du ', ' au ', 'Jusqu’à '] : ($en ? ['From ', ' to ', 'Until '] : ($es ? ['Desde ', ' hasta ', 'Hasta '] : ['De ', ' até ', 'Até ']));
+                    $cuerpo = ($fut ? $w[0] . $hh($a['desde']) . $w[1] : $w[2]) . $hh($a['hasta']) . '. ' . inv_consejo($ti, $fr ? 'fr' : ($en ? 'en' : ($es ? 'es' : 'pt')));
+                }
+                $tit = !empty($a['inv']) ? inv_emoji($ti) . $t . ' · ' . $nom : (($a['tipo'] ?? '') === 'corto_plazo' ? '⚠️ ' . $nom . ': ' . mb_strtolower(mb_substr($t, 0, 1)) . mb_substr($t, 1) : '⚠️ ' . $t . ' · ' . $nom);   // la ciudad primero: el iPhone corta los títulos largos
                 $msg = ['title' => $tit, 'body' => $cuerpo, 'url' => '/' . $slug . '/', 'tag' => 'aviso-' . $k];
                 if (!empty($a['gv'])) $msg = ['title' => '🧊 ' . $t, 'body' => $en
                     ? 'The satellite sees it now. Park your car under cover and stay away from windows. Not an official warning. Tap to see the radar.'
@@ -341,6 +349,20 @@ if (PHP_SAPI === 'cli') {
                 if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
                 if ($code === 404 || $code === 410) { $s['_borrar'] = 1; $borr++; break; }
                 if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $s['env']['n-' . $slug . '-' . $manana] = $ahora; $env++; } else $mal++;
+            }
+            /* Invierno (2/1/2027): la tarde anterior, si mañana el pronóstico trae nieve, hielo o frío fuerte (nivel alto o más) y todavía no hay
+               aviso oficial de invierno para ese lugar. Mismas reglas que el de granizo: uno por lugar y fecha; gratis, solo su primer lugar. */
+            if ($esNoche && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1) && (!$pf || array_intersect(['neve', 'frio'], $pf['f'] ?? FENS))) foreach (array_slice($s['slugs'] ?? [], 0, $esPrem ? 11 : 1) as $slug) {
+                $k = 'i-' . $slug . '-' . $manana; $x = isset($ciud[$slug]) ? (inv_leer(raiz_datos(), $slug, $ahora)['man'] ?? null) : null;
+                if (isset($s['env'][$k]) || !$x || ($x['f'] ?? '') !== $manana || ($x['n'] ?? 0) < 2 || array_filter($avisos($slug), fn($a) => !empty($a['inv']))) continue;
+                $nom = $ciud[$slug]['nombre'] ?? $slug; $us = ($ciud[$slug]['pais'] ?? '') === 'us'; $q = $x['por'][0] ?? 'nieve'; $det = inv_texto($x, $us, !$en);
+                $tt = $en ? ['nieve' => '❄️ Snow likely tomorrow in ', 'hielo' => '🧊 Icy roads likely tomorrow in ', 'frio' => '🥶 Dangerous cold tomorrow in ', 'viento' => '💨 Strong wind tomorrow in ']
+                    : ['nieve' => '❄️ Mañana puede nevar en ', 'hielo' => '🧊 Mañana puede haber hielo en ', 'frio' => '🥶 Mañana, frío peligroso en ', 'viento' => '💨 Mañana, viento fuerte en '];
+                $msg = ['title' => $tt[$q] . $nom, 'body' => ($det ? mb_strtoupper(mb_substr($det, 0, 1)) . mb_substr($det, 1) . '. ' : '') . ($en ? 'Forecast, not an official warning: if one is issued, we will let you know.' : 'Es pronóstico, no aviso oficial: si sale uno, te avisamos.'),
+                    'url' => '/' . $slug . '/', 'tag' => 'inv-' . $slug . '-' . $manana];
+                $code = $cola($msg);
+                if ($prueba) echo "prueba → $id: {$msg['title']} | {$msg['body']}\n";
+                if ($code >= 200 && $code < 300) { $s['env'][$k] = $ahora; $env++; } else $mal++;
             }
             /* Premium: aviso la noche anterior si mañana hay tormenta en alguno de sus lugares (uno por lugar y fecha) */
             if ($esNoche && $esPrem && !$calla && empty($s['_borrar']) && ($s['nant'] ?? 1)) foreach (array_slice($s['slugs'] ?? [], 0, 11) as $slug) {

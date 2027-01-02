@@ -13,6 +13,8 @@ Es un MODELO de pronostico, no una medicion de estacion: la pagina lo dice.
 """
 import datetime as dt, json, os, sys, urllib.request
 
+import invierno
+
 API = "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat={lat}&lon={lon}"   # complete = compact + probabilidad de lluvia
 CONTACTO = os.environ.get("AVISOSUL_CONTACTO") or "https://avisosul.com"
 _RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ciudades.json")
@@ -175,6 +177,8 @@ def una(slug, lat, lon, tz, prueba, ahora):
         if r:
             r["dias"] = dias(doc, ahora, zl)
             r["h7"] = h7_met(doc, zl)
+            if invierno.corresponde(float(lat), ahora):   # nieve, hielo y frío (Hail Ahead, 2/1/2027)
+                r["inv"] = invierno.resumen(doc, zl, ahora)
     except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
         return f"{slug}: sin datos ({e})"
     nota = ""

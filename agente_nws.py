@@ -21,14 +21,18 @@ respuesta para todas las ciudades, para probar sin red)
 import argparse, datetime as dt, json, os, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import invierno
+
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.weather.gov/alerts/active?status=actual&point={lat:.4f},{lon:.4f}"
 UA = "AvisoSul/1.0 (https://hailahead.com, contato@avisosul.com)"
 
 # Palabras de eventos del tiempo que interesan (en el nombre del evento del NWS)
 DEL_TIEMPO = ("tornado", "thunderstorm", "flood", "wind", "hail", "hurricane", "tropical", "storm", "blizzard",
-              "ice", "winter", "freeze", "frost", "heat", "cold", "chill", "dust", "fire weather", "red flag")
-ROJO = ("tornado warning", "extreme wind warning", "flash flood emergency", "tornado emergency")
+              "ice", "winter", "freez", "frost", "snow", "squall", "sleet", "heat", "cold", "chill", "dust", "fire weather", "red flag")
+ROJO = ("tornado warning", "extreme wind warning", "flash flood emergency", "tornado emergency",
+        "blizzard warning", "ice storm warning")   # 2/1/2027: ventisca y tormenta de hielo también cortan rutas y luz
+NARANJA = ("snow squall warning", "lake effect snow warning", "winter storm warning", "extreme cold warning")   # al menos naranja
 NIVEL = {"Extreme": "rojo", "Severe": "naranja", "Moderate": "amarillo"}
 
 # Traducción de los eventos más comunes; el resto queda en inglés con el prefijo traducido
@@ -42,6 +46,9 @@ EVENTO_ES = {
     "Winter Storm Warning": "Aviso de tormenta invernal", "Blizzard Warning": "Aviso de ventisca",
     "Ice Storm Warning": "Aviso de tormenta de hielo", "Excessive Heat Warning": "Aviso de calor extremo",
     "Heat Advisory": "Advertencia de calor", "Freeze Warning": "Aviso de helada",
+    "Winter Storm Watch": "Vigilancia de tormenta invernal", "Winter Weather Advisory": "Advertencia de nieve o hielo",
+    "Lake Effect Snow Warning": "Aviso de nieve por efecto lago", "Snow Squall Warning": "Aviso de ráfaga de nieve",
+    "Extreme Cold Warning": "Aviso de frío extremo", "Extreme Cold Watch": "Vigilancia de frío extremo", "Cold Weather Advisory": "Advertencia de frío",
 }
 EVENTO_PT = {
     "Tornado Warning": "Aviso de tornado", "Tornado Watch": "Vigilância de tornado",
@@ -53,6 +60,9 @@ EVENTO_PT = {
     "Winter Storm Warning": "Aviso de tempestade de inverno", "Blizzard Warning": "Aviso de nevasca",
     "Ice Storm Warning": "Aviso de chuva congelada", "Excessive Heat Warning": "Aviso de calor extremo",
     "Heat Advisory": "Alerta de calor", "Freeze Warning": "Aviso de geada",
+    "Winter Storm Watch": "Vigilância de tempestade de inverno", "Winter Weather Advisory": "Alerta de neve ou gelo",
+    "Lake Effect Snow Warning": "Aviso de neve por efeito lago", "Snow Squall Warning": "Aviso de rajada de neve",
+    "Extreme Cold Warning": "Aviso de frio extremo", "Extreme Cold Watch": "Vigilância de frio extremo", "Cold Weather Advisory": "Alerta de frio",
 }
 
 
@@ -79,12 +89,22 @@ def nivel_de(p):
     if not any(k in e for k in DEL_TIEMPO) or "test" in e: return None
     if any(k in e for k in ROJO): return "rojo"
     niv = NIVEL.get(p.get("severity") or "")
+    if any(k in e for k in NARANJA) and niv != "rojo": return "naranja"
     if niv == "rojo" and "watch" in e: return "naranja"   # una vigilancia (watch) nunca es roja: puede pasar, no está pasando
     return niv
 
 
-def avisos(geo, ahora):
-    """Del GeoJSON del NWS, los avisos vigentes (o que empiezan en las próximas 12 h); uno por evento, el de mayor nivel."""
+def vtec(p):
+    """Identificador que no cambia cuando el NWS actualiza el mismo aviso: oficina.fenómeno.tipo.número.año, del código VTEC.
+    Con el id de la API la gente recibía tres veces la misma notificación (visto el 28/12/2026)."""
+    for v in (p.get("parameters") or {}).get("VTEC") or []:
+        t = v.strip("/").split(".")
+        if len(t) >= 7: return ".".join(t[2:6]) + ".20" + (t[6] if t[6][:2] != "00" else t[6].split("-")[-1])[:2]
+    return None
+
+
+def avisos(geo, ahora, c=None):
+    """Del GeoJSON del NWS, los avisos vigentes (o que empiezan en las próximas 12 h; los de invierno, 48 h); uno por evento, el de mayor nivel."""
     orden = {"amarillo": 1, "naranja": 2, "rojo": 3}
     mejor = {}
     for f in (geo or {}).get("features", []):
@@ -94,12 +114,13 @@ def avisos(geo, ahora):
         if not niv: continue
         desde = _fecha(p.get("onset")) or _fecha(p.get("effective"))
         hasta = _fecha(p.get("ends")) or _fecha(p.get("expires"))
-        if not (desde and hasta) or hasta <= ahora or desde > ahora + dt.timedelta(hours=12): continue
         ev = p["event"].strip()
+        if not (desde and hasta) or hasta <= ahora or desde > ahora + invierno.anticipo(ev): continue
         x = {"titulo_en": ev, "titulo_es": EVENTO_ES.get(ev, "Aviso del NWS: " + ev), "titulo_pt": EVENTO_PT.get(ev, "Aviso do NWS: " + ev),
              "nivel": niv, "desde": desde.isoformat(timespec="seconds"), "hasta": hasta.isoformat(timespec="seconds"),
-             "url": p.get("@id") or f.get("id") or "https://alerts.weather.gov", "tipo": "alerta",
-             "id": "nws|" + (p.get("id") or f.get("id") or ev), "descripcion": (p.get("headline") or "")[:300]}
+             "url": f"https://forecast.weather.gov/MapClick.php?lat={c['lat']}&lon={c['lon']}" if c else "https://www.weather.gov/", "tipo": "alerta",
+             "id": "nws|" + (vtec(p) or p.get("id") or f.get("id") or ev), "descripcion": (p.get("headline") or "")[:300]}
+        if invierno.es_inv(ev): x["inv"] = 1
         if ev not in mejor or orden[niv] > orden[mejor[ev]["nivel"]]: mejor[ev] = x
     return sorted(mejor.values(), key=lambda x: -orden[x["nivel"]])
 
@@ -138,7 +159,7 @@ def main():
         for c, geo in ex.map(traer, cs):
             if geo is None: continue        # sin respuesta: se deja el archivo anterior
             leidas += 1
-            pub = avisos(geo, ahora)
+            pub = invierno.heredar(os.path.join("datos", c["slug"] + ".json"), avisos(geo, ahora, c))
             json.dump({"ciudad": c["slug"], "fuente": "NWS", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                       open(os.path.join("datos", c["slug"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
             historial(c["slug"], pub, ahora)

@@ -18,6 +18,8 @@ Uso: python3 agente_eccc.py [--archivo prueba.json --ahora "AAAA-MM-DD HH:MM"]
 import argparse, datetime as dt, json, os, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import invierno
+
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 API = ("https://api.weather.gc.ca/collections/weather-alerts/items?f=json&lang=en&limit=50"
        "&bbox={a:.3f},{b:.3f},{c:.3f},{d:.3f}")
@@ -59,13 +61,14 @@ def avisos(geo, ahora):
         niv = COLOR.get((p.get("risk_colour_en") or "").strip().lower()) or TIPO[tipo]
         desde = _fecha(p.get("validity_datetime")) or _fecha(p.get("publication_datetime")) or ahora
         hasta = _fecha(p.get("event_end_datetime")) or _fecha(p.get("expiration_datetime"))
-        if not hasta or hasta <= ahora or desde > ahora + dt.timedelta(hours=12): continue
         nom = (p.get("alert_name_en") or p.get("alert_short_name_en") or tipo).strip()
+        if not hasta or hasta <= ahora or desde > ahora + invierno.anticipo(nom): continue
         nom = nom[:1].upper() + nom[1:]
         x = {"titulo_en": nom, "titulo_es": ES[tipo] + " de Environment Canada: " + nom, "titulo_pt": PT[tipo] + " do Environment Canada: " + nom,
              "nivel": niv, "desde": desde.isoformat(timespec="seconds"), "hasta": hasta.isoformat(timespec="seconds"),
              "url": "https://weather.gc.ca/warnings/index_e.html", "tipo": "alerta",
              "id": "eccc|" + str(p.get("id") or f.get("id") or nom), "descripcion": (p.get("alert_text_en") or "")[:300]}
+        if invierno.es_inv(nom): x["inv"] = 1
         fr = (p.get("alert_name_fr") or p.get("alert_short_name_fr") or "").strip()
         if fr:   # Montréal y Québec (14/12/2026): avisos en francés para quien usa el teléfono en francés
             x["titulo_fr"] = fr[:1].upper() + fr[1:]
@@ -107,7 +110,7 @@ def main():
         for c, geo in ex.map(traer, cs):
             if geo is None or "features" not in geo: continue
             leidas += 1
-            pub = avisos(geo, ahora)
+            pub = invierno.heredar(os.path.join("datos", c["slug"] + ".json"), avisos(geo, ahora))
             json.dump({"ciudad": c["slug"], "fuente": "Environment Canada", "actualizado": ahora.isoformat(timespec="seconds"), "avisos": pub},
                       open(os.path.join("datos", c["slug"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
             historial(c["slug"], pub, ahora)
