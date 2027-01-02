@@ -107,3 +107,42 @@ def resumen(doc, tz, ahora=None):
 def corresponde(lat, ahora):
     """Hemisferio norte templado, del 1 de noviembre al 15 de abril."""
     return lat >= 24 and (ahora.month in (11, 12, 1, 2, 3) or (ahora.month == 4 and ahora.day <= 15))
+
+
+def escuela(doc, tz, ahora=None, previo=None):
+    """Lo que pesa para suspender los micros escolares, por mañana (hailahead.com/snow-day/): hasta 5 fechas,
+    de 18 h de la víspera a 9 h. [{"f", "cm", "mad": cm desde las 0 h, "hielo", "sens": a las 7, "viento": 4 a 9 h, "hs"}].
+    "hs" (solo la primera fecha) = cm y hielo por hora; las horas ya pasadas salen de la vuelta anterior, porque el modelo
+    solo mira para adelante y a las 6 de la mañana lo que nevó de noche es justamente lo que importa."""
+    ahora = (ahora or dt.datetime.now(dt.timezone.utc)).astimezone(tz)
+    ini = ahora.replace(minute=0, second=0, microsecond=0)
+    hs = {}
+    for p in doc["properties"]["timeseries"]:
+        t = dt.datetime.fromisoformat(p["time"].replace("Z", "+00:00")).astimezone(tz)
+        d = p["data"]; b = d.get("next_1_hours"); horas = 1
+        if b is None: b, horas = d.get("next_6_hours"), 6
+        if not b: continue
+        i = d["instant"]["details"]; T = i["air_temperature"]; v = (i.get("wind_speed") or 0) * 3.6
+        mm = (b.get("details", {}).get("precipitation_amount") or 0) / horas
+        s = b.get("summary", {}).get("symbol_code") or ""
+        cm = _cm(mm, T) if "snow" in s else _cm(mm, T) * 0.3 if "sleet" in s else 0
+        hielo = mm if ("rain" in s or "sleet" in s) and T <= 0 else 0
+        for h in range(horas):
+            x = t + dt.timedelta(hours=h)
+            if x >= ini: hs.setdefault(x.strftime("%Y-%m-%dT%H"), [round(cm, 2), round(hielo, 2), sensacion(T, v), v])
+    viejas = {}
+    for e in previo or []: viejas.update(e.get("hs") or {})
+    r = []
+    f = ini.date() if ahora.hour < 9 else ini.date() + dt.timedelta(days=1)
+    for n in range(5):
+        dia = f + dt.timedelta(days=n); vis = dia - dt.timedelta(days=1)
+        ks = [f"{vis}T{h:02d}" for h in range(18, 24)] + [f"{dia}T{h:02d}" for h in range(9)]
+        noche = {k: hs[k][:2] if k in hs else viejas[k] for k in ks if k in hs or k in viejas}
+        man = [hs[k] for k in (f"{dia}T{h:02d}" for h in range(4, 9)) if k in hs]
+        if not man: break
+        siete = hs.get(f"{dia}T07") or man[-1]
+        x = {"f": dia.isoformat(), "cm": round(sum(v[0] for v in noche.values()), 1), "mad": round(sum(v[0] for k, v in noche.items() if k[:10] == dia.isoformat()), 1),
+             "hielo": round(sum(v[1] for v in noche.values()), 1), "sens": round(siete[2]), "viento": round(max(v[3] for v in man))}
+        if n == 0: x["hs"] = noche
+        r.append(x)
+    return r

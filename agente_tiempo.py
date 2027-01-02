@@ -165,6 +165,12 @@ HILOS = int(os.environ.get("AVISOSUL_TIEMPO_HILOS") or 4)
 PRESUPUESTO = int(os.environ.get("AVISOSUL_TIEMPO_SEG") or 110)
 
 
+def _previo(slug):
+    """Bloque "esc" de la vuelta anterior: guarda la nieve de las horas de esta noche que ya pasaron."""
+    try: return json.load(open(os.path.join("datos", slug + "_tiempo.json"), encoding="utf-8")).get("esc")
+    except (OSError, ValueError): return None
+
+
 def una(slug, lat, lon, tz, prueba, ahora):
     from zoneinfo import ZoneInfo
     zl = ZoneInfo(tz)
@@ -179,6 +185,7 @@ def una(slug, lat, lon, tz, prueba, ahora):
             r["h7"] = h7_met(doc, zl)
             if invierno.corresponde(float(lat), ahora):   # nieve, hielo y frío (Hail Ahead, 2/1/2027)
                 r["inv"] = invierno.resumen(doc, zl, ahora)
+                r["esc"] = invierno.escuela(doc, zl, ahora, _previo(slug))
     except Exception as e:  # si falla una ciudad no se escribe nada: la pagina oculta el bloque
         return f"{slug}: sin datos ({e})"
     nota = ""
