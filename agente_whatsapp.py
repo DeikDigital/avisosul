@@ -78,7 +78,7 @@ def zona(tz):
 
 
 IDIOMA_META = {"es": "es", "pt": "pt_BR", "en": "en", "fr": "fr"}     # plantillas aprobadas por idioma (en/fr desde 14/12)
-PAISES_CIUDAD = ("ar", "uy", "py", "us", "ca", "za")                    # avisos que llegan por ciudad (sin contorno)
+PAISES_CIUDAD = ("ar", "uy", "py", "us", "ca", "gb", "ie", "za")        # avisos que llegan por ciudad (sin contorno)
 
 
 def lang_de(x):
@@ -471,7 +471,7 @@ def main():
                     la, lo = next(((pla, plo) for k, pla, plo, _ in puntos if k == clave), (x["lat"], x["lon"]))
                     try:
                         bid = registrar_botones(tel, la, lo, lugar if clave else NOMBRE.get(ciudad, {"es": "tu zona", "en": "your area", "fr": "votre secteur"}.get(lg, "sua região")), titulo,
-                                                datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"), tz_c if pais_c in ("us", "ca", "za") else None)
+                                                datetime.fromisoformat(a["hasta"]).timestamp(), x.get("lang"), tz_c if pais_c in ("us", "ca", "gb", "ie", "za") else None)
                         w = enviar(cfg, tel, params, x.get("lang"), bid)
                     except Exception as e:                               # plantilla con botones sin aprobar: sale la comun
                         print("whatsapp: sin botones para", tel[-2:], error_meta(e)[1]); bid = None

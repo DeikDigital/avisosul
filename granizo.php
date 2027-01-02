@@ -32,12 +32,14 @@ $PAIS = [
     'us' => ['United States', 'NWS', 'National Weather Service', true, 'https://www.weather.gov/', '911', 'America/Chicago'],
     'ca' => ['Canada', 'Environment Canada', 'Environment and Climate Change Canada', true, 'https://weather.gc.ca/', '911', 'America/Toronto'],
     'au' => ['Australia', 'BoM', 'Bureau of Meteorology', false, 'http://www.bom.gov.au/', '000 (or 132 500 for the SES)', 'Australia/Sydney'],
+    'gb' => ['United Kingdom', 'Met Office', 'Met Office (via MeteoAlarm, EUMETNET)', true, 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings', '999', 'Europe/London'],
+    'ie' => ['Ireland', 'Met Éireann', 'Met Éireann (via MeteoAlarm, EUMETNET)', true, 'https://www.met.ie/warnings', '112 or 999', 'Europe/Dublin'],
     'za' => ['South Africa', 'SAWS', 'South African Weather Service', false, 'https://www.weathersa.co.za/', '112', 'Africa/Johannesburg'],
     'zm' => ['Zambia', 'ZMD', 'Zambia Meteorological Department', false, 'https://www.zmd.gov.zm/', '', 'Africa/Lusaka'],
     'zw' => ['Zimbabwe', 'MSD', 'Meteorological Services Department', false, 'https://www.weatherzw.org.zw/', '', 'Africa/Harare'],
     'mw' => ['Malawi', 'DCCMS', 'Department of Climate Change and Meteorological Services', false, 'https://www.metmalawi.gov.mw/', '', 'Africa/Blantyre'],
 ];
-$ORDEN = ['br', 'ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'mz', 'ao', 'us', 'ca', 'au', 'za', 'zm', 'zw', 'mw'];
+$ORDEN = ['br', 'ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'mz', 'ao', 'us', 'ca', 'gb', 'ie', 'au', 'za', 'zm', 'zw', 'mw'];
 $host = strtolower(preg_replace('/^www\./', '', (string)($_SERVER['HTTP_HOST'] ?? 'avisosul.com')));
 $EN_HOST = $host === 'hailahead.com';
 $urlDe = fn($c) => ($c['lang'] ?? '') === 'en' ? 'https://hailahead.com/hail/' . $c['slug'] . '/' : 'https://avisosul.com/granizo/' . $c['slug'] . '/';
@@ -271,7 +273,7 @@ echo '<h2>' . h($T('Preguntas frecuentes', 'Perguntas frequentes', 'Frequently a
 foreach ($faq as $q) echo '<dt>' . h($q[0]) . '</dt><dd>' . h($q[1]) . '</dd>';
 echo '</dl>';
 
-echo '<h2>' . h($T("Otras ciudades de " . $nomPais($p), "Outras cidades de " . $nomPais($p), "Other cities in " . ($p === 'us' ? 'the United States' : $P[0]))) . '</h2><div class="ciu">';
+echo '<h2>' . h($T("Otras ciudades de " . $nomPais($p), "Outras cidades de " . $nomPais($p), "Other cities in " . (['us' => 'the United States', 'gb' => 'the United Kingdom'][$p] ?? $P[0]))) . '</h2><div class="ciu">';
 foreach ($CIU as $x) if ($x['pais'] === $p && $x['slug'] !== $slug) echo '<a href="' . h(parse_url($urlDe($x), PHP_URL_PATH)) . '">' . h($x['nombre']) . '</a>';
 echo '</div>';
 echo '<p class="nota" style="margin-top:28px">' . h($T(

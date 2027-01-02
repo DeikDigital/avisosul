@@ -474,7 +474,7 @@ body.full .fresco{display:none}
       <div id="p12"></div>
       <p class="tit" id="diasTit"></p>
       <div class="dias" id="dias"></div>
-      <p class="nota" id="nota" data-pt="Raios e chuva: satélite GOES-19 (NOAA). Granizo e vento: previsão própria com ECMWF, GFS e ICON (DWD). Horas e temperaturas: MET Norway. Probabilidade de chuva: estimada com MET Norway, ECMWF e GFS. A chegada de uma tempestade é uma estimativa, não uma certeza." data-en="Lightning and rain: GOES-19 satellite (NOAA). Hail and wind: our own forecast with ECMWF, GFS and ICON (DWD). Hours and temperatures: MET Norway. Chance of rain: estimated from MET Norway, ECMWF and GFS. A storm's arrival time is an estimate, not a certainty.">Rayos y lluvia: satélite GOES-19 (NOAA). Granizo y viento: pronóstico propio con ECMWF, GFS e ICON (DWD). Horas y temperaturas: MET Norway. Probabilidad de lluvia: estimada con MET Norway, ECMWF y GFS. La llegada de una tormenta es una estimación, no una certeza.</p>
+      <p class="nota" id="nota" data-pt="Raios e chuva: satélite GOES-19 (NOAA). Granizo e vento: previsão própria com ECMWF, GFS e ICON (DWD). Horas e temperaturas: MET Norway. Probabilidade de chuva: estimada com MET Norway, ECMWF e GFS. A chegada de uma tempestade é uma estimativa, não uma certeza." data-en="Lightning and rain: GOES-19 satellite (NOAA), Americas only. Hail and wind: our own forecast with ECMWF, GFS and ICON (DWD). Hours and temperatures: MET Norway. Official warnings in the UK and Ireland: Met Office and Met Éireann via EUMETNET – MeteoAlarm; they can arrive late, see www.meteoalarm.org for the current ones. Chance of rain: estimated from MET Norway, ECMWF and GFS. A storm's arrival time is an estimate, not a certainty.">Rayos y lluvia: satélite GOES-19 (NOAA). Granizo y viento: pronóstico propio con ECMWF, GFS e ICON (DWD). Horas y temperaturas: MET Norway. Probabilidad de lluvia: estimada con MET Norway, ECMWF y GFS. La llegada de una tormenta es una estimación, no una certeza.</p>
     </div>
   </div>
 
@@ -522,7 +522,7 @@ body.full .fresco{display:none}
   /* °F en EE.UU. (como espera la gente de allá); el resto en °C */
   const DG=c=>c==null||c===''?c:EN&&typeof C!=='undefined'&&C&&C.pais==='us'?Math.round(c*9/5+32):Math.round(c);
   /* marca por país, igual que la app: Alerta Sur en los de habla hispana, Hail Ahead en los de inglés, Aviso Sul en Brasil (el dominio sigue siendo avisosul.com) */
-  const MARCA=()=>{const p=(typeof C!=='undefined'&&C&&C.pais)||'';return ['au','us','ca','za','zm','zw','mw'].includes(p)?'Hail Ahead':['ar','uy','py','bo','cl','pe','ec'].includes(p)?'Alerta Sur':['br','mz','ao'].includes(p)?'Aviso Sul':EN?'Hail Ahead':ES?'Alerta Sur':'Aviso Sul'};
+  const MARCA=()=>{const p=(typeof C!=='undefined'&&C&&C.pais)||'';return ['au','us','ca','gb','ie','za','zm','zw','mw'].includes(p)?'Hail Ahead':['ar','uy','py','bo','cl','pe','ec'].includes(p)?'Alerta Sur':['br','mz','ao'].includes(p)?'Aviso Sul':EN?'Hail Ahead':ES?'Alerta Sur':'Aviso Sul'};
   document.documentElement.lang=LANG;
   if(EN)document.querySelectorAll('[data-en]').forEach(e=>{const v=e.getAttribute('data-en');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
   if(!ES&&!EN)document.querySelectorAll('[data-pt]').forEach(e=>{const v=e.getAttribute('data-pt');if(e.classList.contains('clas'))e.innerHTML=esc(v).replace('|','<br>');else e.textContent=v});
@@ -546,7 +546,7 @@ body.full .fresco{display:none}
 
   /* ---- unidades de viento ---- */
   /* EE.UU. en millas y mph; Canadá, Sudáfrica, Australia y el resto en km (14/12) */
-  const US=()=>!!(C&&C.pais==='us'),UNI=()=>uniG||(US()?'mph':'kmh'),DK=k=>US()?Math.round(k*0.621371)+' mi':Math.round(k)+' km',EK=(k,m)=>US()?m:k;
+  const US=()=>!!(C&&C.pais==='us'),GB=()=>!!(C&&C.pais==='gb'),UNI=()=>uniG||(US()||GB()?'mph':'kmh'),DK=k=>US()||GB()?Math.round(k*0.621371)+' mi':Math.round(k)+' km',EK=(k,m)=>US()||GB()?m:k;
   const vel=k=>UNI()==='mph'?Math.round(k*0.621371)+' mph':Math.round(k)+' km/h';
 
   /* ---- mapa con el estilo de la sala ---- */
@@ -761,7 +761,7 @@ body.full .fresco{display:none}
     $('gzL').innerHTML=GZ.map((t,k)=>'<span class="'+(na>=0&&k===n?'on':'')+'">'+t+'</span>').join('');
     $('gzF').innerHTML=C.virtual?'<i></i>'+T('Ahora · sin avisos oficiales','Agora · sem avisos oficiais','Now · no official warnings'):PR?'<i></i>'+T('Ahora · 3 modelos · ','Agora · 3 modelos · ','Now · 3 models · ')+hace(PR.t):'<i class="v"></i>'+T('Sin pronóstico por ahora','Sem previsão por enquanto','No forecast for now');
     /* una línea: el aviso oficial con su hora, o la hora más probable, o lo que reportan los vecinos */
-    const a=avisos().slice().sort((x,y)=>({rojo:3,naranja:2,amarillo:1}[y.nivel]||0)-({rojo:3,naranja:2,amarillo:1}[x.nivel]||0))[0],org=AVF?String(AVF).split(/[ ,(]/)[0]:(C.pais==='br'?'INMET':C.pais==='ar'?'SMN':''),vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=180);
+    const a=avisos().slice().sort((x,y)=>({rojo:3,naranja:2,amarillo:1}[y.nivel]||0)-({rojo:3,naranja:2,amarillo:1}[x.nivel]||0))[0],org=ORG(),vg=VEC.filter(v=>v.tipo==='granizo'&&v.min<=180);
     let x='';
     if(a){const nv={amarillo:T('amarilla','amarelo','yellow'),naranja:T('naranja','laranja','orange'),rojo:T('roja','vermelho','red')}[a.nivel]||a.nivel,ha=a.hasta?new Date(a.hasta):null;
       x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+(org?' '+T('del ','do ','from ')+esc(org):'')+'</b>: '+esc(sinNivel(((EN&&a.titulo_en?a.titulo_en:ES?a.titulo_es||a.titulo_pt:a.titulo_pt||a.titulo_es)||'').split(/ [—-] /)[0]))+(ha?T(' hasta las ',' até as ',' until ')+p2(ha.getHours())+' h':'')}
@@ -819,7 +819,7 @@ body.full .fresco{display:none}
     $('llF').innerHTML=g.n<0?'<i class="v"></i>'+T('Sin pronóstico por ahora','Sem previsão por enquanto','No forecast for now'):'<i style="background:#7cc8ff"></i>'+T('Ahora','Agora','Now')+(TI&&TI.actualizado?' · '+hace(Date.parse(TI.actualizado)/1000):'');
     let x='';
     if(g.ag){const nv={amarillo:T('amarilla','amarelo','yellow'),naranja:T('naranja','laranja','orange'),rojo:T('roja','vermelho','red')}[g.ag.nivel]||g.ag.nivel;
-      const org=AVF?String(AVF).split(/[ ,(]/)[0]:(C.pais==='br'?'INMET':C.pais==='ar'?'SMN':'');
+      const org=ORG();
       x='⚠️ <b>'+T('Alerta ','Alerta ','Warning ')+nv+(org?' '+T('del ','do ','from ')+esc(org):'')+'</b>: '+esc(sinNivel(((EN&&g.ag.titulo_en?g.ag.titulo_en:ES?g.ag.titulo_es||g.ag.titulo_pt:g.ag.titulo_pt||g.ag.titulo_es)||'').split(/ [—-] /)[0]))}
     else if(g.vec&&g.vec.length)x='🌊 <b>'+(g.vec.some(v=>v.tipo==='alagamento')?T('Vecinos reportan calles inundadas','Vizinhos relatam ruas alagadas','Neighbors report flooded streets'):T('Vecinos reportan lluvia','Vizinhos relatam chuva','Neighbors report rain'))+'</b> '+T('a ','a ','within ')+DK(Math.min(...g.vec.map(v=>v.km)));
     else if(g.ya)x=LLI2+' <b>'+T('Lloviendo ahora','Chovendo agora','Raining now')+'</b>'+(g.hFin?' · '+T('para cerca de las ','para perto das ','stops around ')+hs(g.hFin):'');
@@ -1120,7 +1120,7 @@ body.full .fresco{display:none}
     if(prem)g.push(L.circle(ll,{radius:cf.km*1000,color:'#1fae5b',weight:1.2,dashArray:'4 6',fill:false,interactive:false}));
     /* zona que cubre el aviso: Gratis = provincia/estado (lo pinta estilo()); Premium = límite de la ciudad (IBGE en Brasil) o un área aproximada, y el GPS */
     const mu=MODO==='ciudad'&&MUN&&MUN.features.find(f=>f.properties.s===C.slug);let etq='';
-    if(!prem){const pv=SEL.prov&&SEL.prov.properties.n;etq='<b>'+T('Aviso gratis','Aviso grátis','Free alert')+'</b> · '+(pv?esc(pv)+' '+T('entera','inteira','entire'):T('tu provincia','seu estado',C&&['ca','za'].includes(C.pais)?'your province':'your state'))+' <u>🔒 '+T('Tu ciudad: Premium','Sua cidade: Premium','Your city: Premium')+'</u>';
+    if(!prem){const pv=SEL.prov&&SEL.prov.properties.n;etq='<b>'+T('Aviso gratis','Aviso grátis','Free alert')+'</b> · '+(pv?esc(pv)+' '+T('entera','inteira','entire'):T('tu provincia','seu estado',C&&['ca','za'].includes(C.pais)?'your province':C&&['gb','ie'].includes(C.pais)?'your county':'your state'))+' <u>🔒 '+T('Tu ciudad: Premium','Sua cidade: Premium','Your city: Premium')+'</u>';
       if(MODO==='ciudad')g.push(L.circle(ll,{radius:7000,color:'#ffd27a',weight:1.2,dashArray:'3 5',opacity:.7,fill:false,interactive:false}))}
     else if(mu){g.push(L.geoJSON(mu,{interactive:false,style:{color:'#ffd27a',weight:2.6,opacity:1,fillColor:'#ffb321',fillOpacity:.16}}));etq='<b>'+T('Tu aviso','Seu aviso','Your alert')+'</b> · '+esc(C.nombre)+' · '+T('límite oficial','limite oficial','official boundary')}
     else if(MODO==='ciudad'){const pob=POB[C.slug];g.push(L.circle(ll,{radius:pob?Math.max(4,Math.min(16,.3*Math.sqrt(pob)))*1000:8000,color:'#ffd27a',weight:2.2,dashArray:'7 5',fillColor:'#ffb321',fillOpacity:.16,interactive:false}));etq='<b>'+T('Tu aviso','Seu aviso','Your alert')+'</b> · '+esc(C.nombre)+' · '+T('área aproximada','área aproximada','approximate area')}
@@ -1686,7 +1686,7 @@ body.full .fresco{display:none}
   Promise.all([fetch('/ciudades.json').then(r=>r.json()),rayos(),lluvia(),pronostico()]).then(([l])=>{TODAS=l.filter(c=>!c.solo_sala);
     /* la ciudad es la misma que eligió en la app (avisosul-c); suelta, también */
     const s=(PA&&PA.ciudad())||new URLSearchParams(location.search).get('c')||LS('avisosul-c')||LS('vista-ciudad');
-    CIU=TODAS.filter(c=>(EN?['us','ca','au','za','zm','zw','mw']:['ar','br','uy','py','bo','cl','pe','ec','mz','ao']).indexOf(c.pais)>=0||c.slug===s);
+    CIU=TODAS.filter(c=>(EN?['us','ca','gb','ie','au','za','zm','zw','mw']:['ar','br','uy','py','bo','cl','pe','ec','mz','ao']).indexOf(c.pais)>=0||c.slug===s);
     C=CIU.filter(c=>c.slug===(s||'foz'))[0]||CIU[0];if(!PA&&C.pais)document.documentElement.setAttribute('data-pais',C.pais);capasDefecto(C.lat);if(COMP&&!PA&&!sessionStorage.getItem('vv-comp')){sessionStorage.setItem('vv-comp','1');medir('vv_visita_comp')}
     detectarPlan().then(()=>{elegir(C.slug);
       /* si en la app tiene prendida la ubicación precisa (Premium), arranca siguiéndolo */

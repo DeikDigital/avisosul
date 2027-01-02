@@ -66,7 +66,7 @@ function as_tz($slug) { $z = as_ciudad($slug)['tz'] ?? ''; return $z !== '' ? $z
 /* Rayos de la zona de la ciudad (EE.UU. y Canadá, y Sudáfrica tienen archivo propio); null = ningún satélite de los que usamos la ve. */
 function as_rayos($slug) {
     $p = as_ciudad($slug)['pais'] ?? '';
-    if (in_array($p, ['au', 'zm', 'zw', 'mw', 'mz', 'ao'], true)) return null;
+    if (in_array($p, ['au', 'gb', 'ie', 'zm', 'zw', 'mw', 'mz', 'ao'], true)) return null;
     return rayos_datos(in_array($p, ['us', 'ca'], true) ? 'us' : ($p === 'za' ? 'za' : ''));
 }
 /* Tormentas que el satélite ve ahora sobre la ciudad o yendo hacia ella: los mismos avisos en vivo que salen por push y WhatsApp. */

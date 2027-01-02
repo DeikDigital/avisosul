@@ -38,7 +38,7 @@ if (PHP_SAPI !== 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'rayos
     if ($s !== '') foreach (json_decode(@file_get_contents(dirname(__DIR__) . '/ciudades.json') ?: '[]', true) ?: [] as $c) if ($c['slug'] === $s) $cc = $c;
     $zq = preg_replace('/[^a-z]/', '', (string)($_GET['z'] ?? ''));
     $zona = $cc && in_array($cc['pais'], ['us', 'ca'], true) ? 'us' : ($cc && $cc['pais'] === 'za' ? 'za' : (in_array($zq, ['us', 'za'], true) ? $zq : ''));
-    if ($cc && in_array($cc['pais'], ['au', 'zm', 'zw', 'mw', 'mz', 'ao'], true)) salir(['ok' => true, 'viejo' => false, 'sin_cobertura' => true, 'rayos' => [], 'total' => 0, 'ciudad' => null]);
+    if ($cc && in_array($cc['pais'], ['au', 'gb', 'ie', 'zm', 'zw', 'mw', 'mz', 'ao'], true)) salir(['ok' => true, 'viejo' => false, 'sin_cobertura' => true, 'rayos' => [], 'total' => 0, 'ciudad' => null]);
     $j = rayos_datos($zona); header('Cache-Control: public, max-age=60');
     if (!$j) salir(['ok' => false], 503);
     $viejo = time() - (int)($j['ultimo'] ?? 0) > 45 * 60;   // sin datos frescos: no mostrar rayos viejos como si fueran de ahora
