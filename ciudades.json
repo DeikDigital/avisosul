@@ -2005,5 +2005,248 @@
   "lat": -12.3833,
   "lon": 16.9333,
   "tz": "Africa/Luanda"
+ },
+ {
+  "slug": "boston",
+  "nombre": "Boston",
+  "pais": "us",
+  "lang": "en",
+  "lat": 42.36,
+  "lon": -71.06,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "buffalo",
+  "nombre": "Buffalo",
+  "pais": "us",
+  "lang": "en",
+  "lat": 42.89,
+  "lon": -78.88,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "pittsburgh",
+  "nombre": "Pittsburgh",
+  "pais": "us",
+  "lang": "en",
+  "lat": 40.44,
+  "lon": -80.0,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "cleveland",
+  "nombre": "Cleveland",
+  "pais": "us",
+  "lang": "en",
+  "lat": 41.5,
+  "lon": -81.69,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "milwaukee",
+  "nombre": "Milwaukee",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.04,
+  "lon": -87.91,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "baltimore",
+  "nombre": "Baltimore",
+  "pais": "us",
+  "lang": "en",
+  "lat": 39.29,
+  "lon": -76.61,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "albany",
+  "nombre": "Albany",
+  "pais": "us",
+  "lang": "en",
+  "lat": 42.65,
+  "lon": -73.76,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "syracuse",
+  "nombre": "Syracuse",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.05,
+  "lon": -76.15,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "rochester",
+  "nombre": "Rochester",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.16,
+  "lon": -77.61,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "hartford",
+  "nombre": "Hartford",
+  "pais": "us",
+  "lang": "en",
+  "lat": 41.77,
+  "lon": -72.67,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "providence",
+  "nombre": "Providence",
+  "pais": "us",
+  "lang": "en",
+  "lat": 41.82,
+  "lon": -71.41,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "burlington",
+  "nombre": "Burlington",
+  "pais": "us",
+  "lang": "en",
+  "lat": 44.48,
+  "lon": -73.21,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "portlandme",
+  "nombre": "Portland (Maine)",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.66,
+  "lon": -70.26,
+  "tz": "America/New_York"
+ },
+ {
+  "slug": "grandrapids",
+  "nombre": "Grand Rapids",
+  "pais": "us",
+  "lang": "en",
+  "lat": 42.96,
+  "lon": -85.66,
+  "tz": "America/Detroit"
+ },
+ {
+  "slug": "madison",
+  "nombre": "Madison",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.07,
+  "lon": -89.4,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "duluth",
+  "nombre": "Duluth",
+  "pais": "us",
+  "lang": "en",
+  "lat": 46.79,
+  "lon": -92.1,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "fargo",
+  "nombre": "Fargo",
+  "pais": "us",
+  "lang": "en",
+  "lat": 46.88,
+  "lon": -96.79,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "siouxfalls",
+  "nombre": "Sioux Falls",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.55,
+  "lon": -96.73,
+  "tz": "America/Chicago"
+ },
+ {
+  "slug": "billings",
+  "nombre": "Billings",
+  "pais": "us",
+  "lang": "en",
+  "lat": 45.78,
+  "lon": -108.5,
+  "tz": "America/Denver"
+ },
+ {
+  "slug": "saltlakecity",
+  "nombre": "Salt Lake City",
+  "pais": "us",
+  "lang": "en",
+  "lat": 40.76,
+  "lon": -111.89,
+  "tz": "America/Denver"
+ },
+ {
+  "slug": "boise",
+  "nombre": "Boise",
+  "pais": "us",
+  "lang": "en",
+  "lat": 43.62,
+  "lon": -116.2,
+  "tz": "America/Boise"
+ },
+ {
+  "slug": "spokane",
+  "nombre": "Spokane",
+  "pais": "us",
+  "lang": "en",
+  "lat": 47.66,
+  "lon": -117.43,
+  "tz": "America/Los_Angeles"
+ },
+ {
+  "slug": "seattle",
+  "nombre": "Seattle",
+  "pais": "us",
+  "lang": "en",
+  "lat": 47.61,
+  "lon": -122.33,
+  "tz": "America/Los_Angeles"
+ },
+ {
+  "slug": "portland",
+  "nombre": "Portland (Oregon)",
+  "pais": "us",
+  "lang": "en",
+  "lat": 45.52,
+  "lon": -122.68,
+  "tz": "America/Los_Angeles"
+ },
+ {
+  "slug": "anchorage",
+  "nombre": "Anchorage",
+  "pais": "us",
+  "lang": "en",
+  "lat": 61.22,
+  "lon": -149.9,
+  "tz": "America/Anchorage"
+ },
+ {
+  "slug": "stjohns",
+  "nombre": "St. John's",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 47.56,
+  "lon": -52.71,
+  "tz": "America/St_Johns"
+ },
+ {
+  "slug": "moncton",
+  "nombre": "Moncton",
+  "pais": "ca",
+  "lang": "en",
+  "lat": 46.09,
+  "lon": -64.78,
+  "tz": "America/Moncton"
  }
 ]

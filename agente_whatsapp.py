@@ -251,6 +251,8 @@ def firma(a, clave):
         return "gv|" + clave
     if a.get("tipo") == "corto_plazo":                                   # el SMN los renueva cada rato: uno cada 90 min, salvo que suba de nivel
         return "acp|" + clave
+    if str(a["id"]).startswith("c:") and a.get("inv"):   # nieve y frío: la fuente corre la hora de fin varias veces y es el mismo aviso
+        return "|".join(("inv", clave, a.get("titulo_en") or "", a.get("nivel") or ""))
     return "|".join(("of", clave, a.get("titulo_pt") or a.get("titulo_es") or "", a.get("nivel") or "", a.get("hasta") or ""))
 
 
@@ -347,7 +349,8 @@ def main():
                 d = json.load(open(os.path.join("datos", slug + ".json"), encoding="utf-8"))
             except Exception:
                 d = {}
-            ciudad_av[slug] = [dict(a, id="c:" + slug + ":" + (a.get("url") or "") + ":" + (a.get("desde") or ""))
+            ciudad_av[slug] = [dict(a, id="c:" + slug + ":" + (a["id"] if str(a.get("id")).startswith(("nws|", "eccc|", "meteoalarm|"))   # id propio que no cambia al actualizarse
+                                                            else (a.get("url") or "") + ":" + (a.get("desde") or "")))
                                for a in d.get("avisos", []) if a.get("hasta") and vigente(a, ahora_ts)]
         return ciudad_av[slug]
     try:
@@ -452,6 +455,8 @@ def main():
             hasta = hora_fin(a["hasta"], tz_c, pais_c, lg)
             lugar = next((n for k, _, _, n in puntos if k == clave), "")
             titulo = titulo_de(a, lg) + ((" — " + lugar) if clave and lugar else "")
+            if a.get("inv") and a.get("desde") and datetime.fromisoformat(a["desde"]).timestamp() > ahora_ts + 1800:   # sale hasta 48 h antes: dice cuándo empieza
+                titulo += {"es": ", desde el ", "en": ", starting ", "fr": ", à partir du "}.get(lg, ", a partir de ") + hora_fin(a["desde"], tz_c, pais_c, lg)
             mc = marca_de(em)
             if mc:
                 titulo = mc + {"es": " te avisa: ", "en": " alert: ", "fr": " vous avertit : "}.get(lg, " avisa: ") + titulo

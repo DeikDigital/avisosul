@@ -38,6 +38,7 @@ paso eccc       90 1 "$PY" ../agente_eccc.py
 paso inumet     60 1 "$PY" ../agente_inumet.py
 paso dmh        60 1 "$PY" ../agente_dmh.py
 paso saws       60 1 "$PY" ../agente_saws.py
+paso meteoalarm 90 1 "$PY" ../agente_meteoalarm.py
 paso granizo   120 1 php ../api/granizo_vivo.php
 paso whatsapp  120 2 "$PY" ../agente_whatsapp.py
 paso seguimiento 90 1 php ../api/wa_seguir.php

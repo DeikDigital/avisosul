@@ -9,9 +9,9 @@ require_once __DIR__ . '/_comun.php';
 require_once __DIR__ . '/_admins.php';
 
 /* Minutos sin una vuelta buena para avisar, por paso. Lo que no está acá usa 40. */
-const AG_LIMITE = ['estaciones' => 90, 'respaldo' => 1600, 'inumet' => 360, 'dmh' => 360, 'saws' => 360, 'nws' => 360, 'eccc' => 360];   // sitios de otros países: se caen seguido, avisa a las 6 h
+const AG_LIMITE = ['estaciones' => 90, 'respaldo' => 1600, 'inumet' => 360, 'dmh' => 360, 'saws' => 360, 'nws' => 360, 'eccc' => 360, 'meteoalarm' => 360];   // sitios de otros países: se caen seguido, avisa a las 6 h
 const AG_NOMBRE = ['inmet' => 'Avisos INMET (Brasil)', 'smn' => 'Alertas SMN (Argentina)', 'nws' => 'NWS (EE.UU.)', 'eccc' => 'ECCC (Canadá)',
-    'inumet' => 'INUMET (Uruguay)', 'dmh' => 'DMH (Paraguay)', 'saws' => 'SAWS (Sudáfrica)', 'tiempo' => 'Tiempo por ciudad', 'whatsapp' => 'WhatsApp a Premium', 'push' => 'Notificaciones push',
+    'inumet' => 'INUMET (Uruguay)', 'dmh' => 'DMH (Paraguay)', 'saws' => 'SAWS (Sudáfrica)', 'meteoalarm' => 'MeteoAlarm (Reino Unido e Irlanda)', 'tiempo' => 'Tiempo por ciudad', 'whatsapp' => 'WhatsApp a Premium', 'push' => 'Notificaciones push',
     'anuncios' => 'Campañas de Meta automáticas', 'historial' => 'Historial', 'bienvenida' => 'Mails de bienvenida', 'disparo' => 'Lanzar rayos y pronóstico (GitHub)',
     'estaciones' => 'Estaciones', 'respaldo' => 'Copia de seguridad',
     'mail7dias' => 'Mails de prueba 7 días (correo trabado si falla)', 'mailprem' => 'Mails de Premium y ofertas (correo trabado si falla)', 'abandono' => 'Mail a pagos sin terminar (tormenta próxima)'];
