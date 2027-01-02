@@ -24,6 +24,8 @@ function tel_ok($t, $pais = '') {
     // celular brasileño de São Paulo (11…) se confundiría con un +1 (14/12)
     if ($pais === 'us' || $pais === 'ca') { if (strlen($t) === 11 && $t[0] === '1') $t = substr($t, 1); return preg_match('/^[2-9]\d{9}$/', $t) ? '1' . $t : null; }
     if ($pais === 'za') { if (strlen($t) === 11 && strpos($t, '27') === 0) $t = substr($t, 2); return preg_match('/^[6-8]\d{8}$/', $t) ? '27' . $t : null; }
+    if ($pais === 'gb') { if (strlen($t) === 12 && strpos($t, '44') === 0) $t = substr($t, 2); $t = ltrim($t, '0'); return preg_match('/^7\d{9}$/', $t) ? '44' . $t : null; }   // celulares 07…
+    if ($pais === 'ie') { if (strlen($t) === 12 && strpos($t, '353') === 0) $t = substr($t, 3); $t = ltrim($t, '0'); return preg_match('/^8\d{8}$/', $t) ? '353' . $t : null; }   // celulares 08…
     $cc = ['uy' => ['598', 8], 'py' => ['595', 9], 'bo' => ['591', 8], 'cl' => ['56', 9], 'pe' => ['51', 9], 'ec' => ['593', 9], 'mz' => ['258', 9], 'ao' => ['244', 9]];   // Uruguay, Paraguay y Bolivia: codigo de pais + celular
     foreach ($cc as $pp => [$c, $n]) {
         if (strpos($t, $c) === 0 && strlen($t) === strlen($c) + $n) return $t;

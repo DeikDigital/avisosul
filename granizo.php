@@ -32,12 +32,14 @@ $PAIS = [
     'us' => ['United States', 'NWS', 'National Weather Service', true, 'https://www.weather.gov/', '911', 'America/Chicago'],
     'ca' => ['Canada', 'Environment Canada', 'Environment and Climate Change Canada', true, 'https://weather.gc.ca/', '911', 'America/Toronto'],
     'au' => ['Australia', 'BoM', 'Bureau of Meteorology', false, 'http://www.bom.gov.au/', '000 (or 132 500 for the SES)', 'Australia/Sydney'],
+    'gb' => ['United Kingdom', 'Met Office', 'Met Office (via MeteoAlarm, EUMETNET)', true, 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings', '999', 'Europe/London'],
+    'ie' => ['Ireland', 'Met Éireann', 'Met Éireann (via MeteoAlarm, EUMETNET)', true, 'https://www.met.ie/warnings', '112 or 999', 'Europe/Dublin'],
     'za' => ['South Africa', 'SAWS', 'South African Weather Service', false, 'https://www.weathersa.co.za/', '112', 'Africa/Johannesburg'],
     'zm' => ['Zambia', 'ZMD', 'Zambia Meteorological Department', false, 'https://www.zmd.gov.zm/', '', 'Africa/Lusaka'],
     'zw' => ['Zimbabwe', 'MSD', 'Meteorological Services Department', false, 'https://www.weatherzw.org.zw/', '', 'Africa/Harare'],
     'mw' => ['Malawi', 'DCCMS', 'Department of Climate Change and Meteorological Services', false, 'https://www.metmalawi.gov.mw/', '', 'Africa/Blantyre'],
 ];
-$ORDEN = ['br', 'ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'mz', 'ao', 'us', 'ca', 'au', 'za', 'zm', 'zw', 'mw'];
+$ORDEN = ['br', 'ar', 'uy', 'py', 'bo', 'cl', 'pe', 'ec', 'mz', 'ao', 'us', 'ca', 'gb', 'ie', 'au', 'za', 'zm', 'zw', 'mw'];
 $host = strtolower(preg_replace('/^www\./', '', (string)($_SERVER['HTTP_HOST'] ?? 'avisosul.com')));
 $EN_HOST = $host === 'hailahead.com';
 $urlDe = fn($c) => ($c['lang'] ?? '') === 'en' ? 'https://hailahead.com/hail/' . $c['slug'] . '/' : 'https://avisosul.com/granizo/' . $c['slug'] . '/';
@@ -116,6 +118,7 @@ if (!$c) {
 }
 
 /* ---------- página de una ciudad ---------- */
+if ($c['pais'] === 'ie') ob_start(fn($t) => str_replace([' the Met Éireann', '>the Met Éireann'], [' Met Éireann', '>Met Éireann'], $t));
 $p = $c['pais']; $P = $PAIS[$p]; $n = $c['nombre']; $url = $urlDe($c);
 $marca = $T('Alerta Sur', 'Aviso Sul', 'Hail Ahead');
 $org = $P[1]; $orgL = $P[2]; $conAvisos = $P[3]; $orgU = $P[4];
@@ -127,8 +130,10 @@ $dist = fn($v) => $US ? round($v / 1.609) . ' mi' : $v . ' km';
 $av = avisos_de($DD, $slug, $ahora); $w = leerj("$DD/{$slug}_tiempo.json"); $dat = leerj("$DD/$slug.json");
 if ($dat && !empty($dat['fuente']) && !$conAvisos) $conAvisos = true;
 $act = strtotime((string)($dat['actualizado'] ?? ($w['actualizado'] ?? ''))) ?: 0;
-$ry = null; $rf = "$PRIV/rayos.json";
-if (is_file($rf)) { $rj = leerj($rf); if ($ahora - (int)($rj['ultimo'] ?? 0) < 30 * 60) $ry = $rj['ciudades'][$slug] ?? ['n15' => 0]; }
+/* cada zona tiene su archivo de rayos; donde no hay cobertura (Europa, Australia, África del centro) no se dice nada: antes salía "sin rayos" sin haber mirado */
+$rz = ['us' => 'rayos_us', 'ca' => 'rayos_us', 'za' => 'rayos_za', 'gb' => '', 'ie' => '', 'au' => '', 'zm' => '', 'zw' => '', 'mw' => '', 'mz' => '', 'ao' => ''][$p] ?? 'rayos';
+$ry = null; $rf = "$PRIV/$rz.json";
+if ($rz !== '' && is_file($rf)) { $rj = leerj($rf); if ($ahora - (int)($rj['ultimo'] ?? 0) < 30 * 60) $ry = $rj['ciudades'][$slug] ?? ['n15' => 0]; }
 $dias = $L === 'es' ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] : ($L === 'pt' ? ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
 $fecha = fn($d) => $L === 'en' ? ($US ? $d->format('n/j') : $d->format('j/n')) : $d->format('j/n');
 $fh = function ($t, $conDia = true) use ($TZ, $dias, $T, $fecha, $US) { if (!$t) return ''; $d = (new DateTime("@$t"))->setTimezone($TZ);
@@ -181,7 +186,7 @@ if ($inv) { $i1 = inv_texto($inv['d1'], $US); $i2 = !empty($inv['man']) ? inv_te
     $rgTxt = "Winter weather risk in $n for the next 24 hours: " . $RGN[$inv['d1']['n']] . ($i1 ? " ($i1)" : ' (no snow or ice expected)') . '.' . (!empty($inv['man']) ? ' Tomorrow: ' . $RGN[$inv['man']['n']] . ($i2 ? " ($i2)" : '') . '.' : ''); }
 
 $tit = $T("Granizo en $n hoy: alertas, riesgo y tormentas | Alerta Sur", "Granizo em $n hoje: avisos, risco e temporais | Aviso Sul", $inv ? "Snow, ice and storm warnings in $n today | Hail Ahead" : "Hail in $n today: warnings, risk and storms | Hail Ahead");
-$des = trim($estado . ' ' . $rgTxt) . ' ' . $T('Rayos cerca, próximas horas y tormentas de la temporada.', 'Raios por perto, próximas horas e temporais da temporada.', 'Lightning nearby, the next hours and this season\'s storms.');
+$des = trim($estado . ' ' . $rgTxt) . ' ' . $T('Rayos cerca, próximas horas y tormentas de la temporada.', 'Raios por perto, próximas horas e temporais da temporada.', ($rz !== '' ? 'Lightning nearby, the next hours' : 'The next hours') . ' and this season\'s storms.');
 
 $horas = array_slice((array)($w['horas'] ?? []), 0, 8); $pmax = 0; $hmax = '';
 foreach ($horas as $x) if (($x['prob'] ?? 0) > $pmax) { $pmax = (int)$x['prob']; $hmax = (string)($x['h'] ?? ''); }
@@ -226,7 +231,7 @@ if ($rgTxt) echo '<p class="est">' . ($inv ? '<span class="rg" style="background
 echo '<p class="nota">' . h($T('Actualizado el ', 'Atualizado ', 'Updated ') . $fh($act ?: $ahora) . ($conAvisos ? $T(" · alertas del $org", " · avisos do $org", " · warnings from the $org") : '') . $T(' · pronóstico de MET Norway', ' · previsão do MET Norway', ' · MET Norway forecast')) . '</p>';
 if ($ry !== null) echo '<p class="est">⚡ ' . h(!empty($ry['n15'])
     ? $T("{$ry['n15']} rayos a menos de 40 km de $n en los últimos 15 minutos; el más cercano, a {$ry['km']} km.", "{$ry['n15']} raios a menos de 40 km de $n nos últimos 15 minutos; o mais próximo, a {$ry['km']} km.", "{$ry['n15']} lightning strikes within " . $dist(40) . " of $n in the last 15 minutes; the closest " . $dist($ry['km']) . " away.")
-    : $T("Sin rayos a menos de 40 km de $n en los últimos 15 minutos.", "Sem raios a menos de 40 km de $n nos últimos 15 minutos.", "No lightning within " . $dist(40) . " of $n in the last 15 minutes.")) . ' <span class="nota">' . h($T('Satélite GOES-19 (NOAA).', 'Satélite GOES-19 (NOAA).', 'GOES-19 satellite (NOAA).')) . '</span></p>';
+    : $T("Sin rayos a menos de 40 km de $n en los últimos 15 minutos.", "Sem raios a menos de 40 km de $n nos últimos 15 minutos.", "No lightning within " . $dist(40) . " of $n in the last 15 minutes.")) . ' <span class="nota">' . h($p === 'za' ? 'MTG satellite (EUMETSAT).' : $T('Satélite GOES-19 (NOAA).', 'Satélite GOES-19 (NOAA).', 'GOES-19 satellite (NOAA).')) . '</span></p>';
 if (!empty($ry['llega'])) { $l = $ry['llega']; echo '<p class="est" style="color:#ff8a1f">' . h($T("Hay una tormenta a {$l['km']} km que se mueve a {$l['vel']} km/h: llegaría a $n en unos {$l['min']} minutos (estimación con los rayos del satélite).", "Há uma tempestade a {$l['km']} km a {$l['vel']} km/h: chegaria a $n em cerca de {$l['min']} minutos (estimativa com os raios do satélite).", "A storm " . $dist($l['km']) . " away is moving at " . $vel($l['vel']) . ": it could reach $n in about {$l['min']} minutes (estimate from satellite lightning).")) . '</p>'; }
 echo '<div class="cta"><a class="btn btn-sol" href="' . $app . '">' . h($T("Ver $n en vivo y recibir el aviso", "Ver $n ao vivo e receber o aviso", "See $n live and get alerts")) . '</a><a class="btn" href="' . h($orgU) . '" target="_blank" rel="noopener">' . h($T("Ir al $org", "Ir ao $org", "Go to the $org")) . '</a></div>';
 
@@ -271,11 +276,11 @@ echo '<h2>' . h($T('Preguntas frecuentes', 'Perguntas frequentes', 'Frequently a
 foreach ($faq as $q) echo '<dt>' . h($q[0]) . '</dt><dd>' . h($q[1]) . '</dd>';
 echo '</dl>';
 
-echo '<h2>' . h($T("Otras ciudades de " . $nomPais($p), "Outras cidades de " . $nomPais($p), "Other cities in " . ($p === 'us' ? 'the United States' : $P[0]))) . '</h2><div class="ciu">';
+echo '<h2>' . h($T("Otras ciudades de " . $nomPais($p), "Outras cidades de " . $nomPais($p), "Other cities in " . (['us' => 'the United States', 'gb' => 'the United Kingdom'][$p] ?? $P[0]))) . '</h2><div class="ciu">';
 foreach ($CIU as $x) if ($x['pais'] === $p && $x['slug'] !== $slug) echo '<a href="' . h(parse_url($urlDe($x), PHP_URL_PATH)) . '">' . h($x['nombre']) . '</a>';
 echo '</div>';
 echo '<p class="nota" style="margin-top:28px">' . h($T(
     'Fuentes: ' . ($conAvisos ? "alertas del $orgL, " : '') . 'pronóstico de MET Norway, ' . ($rg ? 'riesgo de granizo calculado con ECMWF, NOAA GFS e ICON (Deutscher Wetterdienst), ' : '') . 'rayos del satélite GOES-19 (NOAA). ' . $marca . " es un servicio independiente: no es un organismo del gobierno ni habla en nombre del $org. Un aviso puede demorarse o no llegar: ante una emergencia, hay que seguir a la Defensa Civil.",
     'Fontes: ' . ($conAvisos ? "avisos do $orgL, " : '') . 'previsão do MET Norway, ' . ($rg ? 'risco de granizo calculado com ECMWF, NOAA GFS e ICON (Deutscher Wetterdienst), ' : '') . 'raios do satélite GOES-19 (NOAA). ' . $marca . " é um serviço independente: não é um órgão do governo nem fala em nome do $org. Um aviso pode atrasar ou não chegar: em emergência siga a Defesa Civil.",
-    'Sources: ' . ($conAvisos ? "warnings from the $orgL, " : '') . "MET Norway forecast and GOES-19 satellite lightning (NOAA). $marca is an independent service: it is not a government agency and does not speak for the $org. An alert can be delayed or fail to arrive: in an emergency, follow your local emergency services.")) . '</p>';
+    'Sources: ' . ($conAvisos ? "warnings from the $orgL, " : '') . "MET Norway forecast" . ($rz === "rayos_us" ? " and GOES-19 satellite lightning (NOAA)" : ($p === "za" ? " and MTG satellite lightning (EUMETSAT)" : "")) . "." . (in_array($p, ["gb", "ie"], true) ? " Time delays between this page and www.meteoalarm.org are possible: for the most up to date warnings, see www.meteoalarm.org." : "") . " $marca is an independent service: it is not a government agency and does not speak for the $org. An alert can be delayed or fail to arrive: in an emergency, follow your local emergency services.")) . '</p>';
 echo '</div></main>' . $PIE . '</html>';

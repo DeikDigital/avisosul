@@ -315,7 +315,7 @@
     'Sin avisos oficiales vigentes en la región.': 'No official warnings in the region.', 'Ningún aviso oficial vigente menciona granizo.': 'No official warning mentions hail.'
   };
   for (var k3 in OF) RY[k3] = OF[k3];
-  var SITIO = { us: 'weather.gov', ca: 'weather.gc.ca', za: 'weathersa.co.za' };
+  var SITIO = { us: 'weather.gov', ca: 'weather.gc.ca', za: 'weathersa.co.za', gb: 'metoffice.gov.uk', ie: 'met.ie' };
   function conRayos() { var p = R.getAttribute('data-pc'); return p === 'us' || p === 'ca'; }
   ['Sin rayos a menos de 40 km en los últimos 15 min.', 'Sin rayos a menos de 300 km en los últimos 15 minutos.', 'No hay tormentas activas a menos de 300 km.'].forEach(function (k) {
     if (D[k]) D[k] = D[k].replace('in Australia', 'here');

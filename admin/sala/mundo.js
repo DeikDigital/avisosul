@@ -10,6 +10,8 @@
     au:{n:'Australia',geo:'Australia',a3:'AUS',c:[-26,134],b:[[-43.7,113.2],[-10.6,153.7]]},
     us:{n:'Estados Unidos',geo:'United States',a3:'USA',c:[39,-97],b:[[24.5,-125],[49.4,-66.9]]},
     ca:{n:'Canadá',geo:'Canada',a3:'CAN',c:[52,-100],b:[[42,-130],[56,-60]]},
+    gb:{n:'Reino Unido',geo:'United Kingdom',a3:'GBR',c:[54.5,-3],b:[[49.9,-8.2],[58.7,1.8]]},
+    ie:{n:'Irlanda',geo:'Ireland',a3:'IRL',c:[53.4,-8],b:[[51.4,-10.5],[55.4,-6]]},
     za:{n:'Sudáfrica',geo:'South Africa',a3:'ZAF',c:[-29,25],b:[[-34.8,16.5],[-22.1,32.9]]},
     uy:{n:'Uruguay',geo:'Uruguay',a3:'URY',c:[-32.8,-56],b:[[-35,-58.5],[-30,-53]]},
     py:{n:'Paraguay',geo:'Paraguay',a3:'PRY',c:[-23.4,-58.4],b:[[-27.6,-62.7],[-19.3,-54.2]]},
@@ -23,7 +25,7 @@
     mw:{n:'Malaui',geo:'Malawi',a3:'MWI',c:[-13.3,34.3],b:[[-17.2,32.6],[-9.3,36]]},
     mz:{n:'Mozambique',geo:'Mozambique',a3:'MOZ',c:[-18.7,35.5],b:[[-26.9,30.2],[-10.4,40.9]]},
     ao:{n:'Angola',geo:'Angola',a3:'AGO',c:[-12.3,17.5],b:[[-18.1,11.6],[-4.3,24.1]]}};   /* Chile (10/12/2026): solo monitoreo en la sala, sin campañas */
-  var ORD=['ar','br','uy','py','bo','cl','pe','ec','au','us','ca','za','zm','zw','mw','mz','ao'];
+  var ORD=['ar','br','uy','py','bo','cl','pe','ec','au','us','ca','gb','ie','za','zm','zw','mw','mz','ao'];
   var S=null,pais='todos',K=.74,MAPA=null,MUNDO=null,TZC={},US=[],hl=null,hlFoco=null,last=null,totV=0,usL=null;
   try{pais=localStorage.getItem('sala-pais')||'todos';var k0=parseFloat(localStorage.getItem('sala-escala'));if(k0>=.45&&k0<=1.3)K=k0}catch(e){}
   if(pais!=='todos'&&!P[pais])pais='todos';
@@ -49,6 +51,8 @@
     else if(p==='bo')s+='<rect width="30" height="20" fill="#007934"/><rect width="30" height="13.33" fill="#f9e300"/><rect width="30" height="6.67" fill="#d52b1e"/>';
     else if(p==='mx')s+='<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#006847"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2.2" fill="#8c5a2b"/>';
     else if(p==='eu'){s+='<rect width="30" height="20" fill="#003399"/>';for(var k=0;k<12;k++)s+='<circle cx="'+(15+6*Math.cos(k*Math.PI/6)).toFixed(2)+'" cy="'+(10+6*Math.sin(k*Math.PI/6)).toFixed(2)+'" r=".9" fill="#ffcc00"/>'}
+    else if(p==='ie')s+='<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#169b62"/><rect x="20" width="10" height="20" fill="#ff883e"/>';
+    else if(p==='gb')s+='<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4"/>';
     else if(p==='za')s+='<rect width="30" height="20" fill="#002395"/><rect width="30" height="10" fill="#de3831"/><path d="M0 0 13 10 0 20z" fill="#000"/><path d="M0 0l13 10L0 20" stroke="#ffb612" stroke-width="1.6" fill="none"/><path d="M0 -1 15 8.5H30v3H15L0 21" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M4 10h26" stroke="#007a4d" stroke-width="3.2"/>';
     else s+='<rect width="30" height="20" fill="#2b3d58"/>';
     return s+'</svg></span>'}
@@ -111,7 +115,7 @@
 
   /* ---------- panel derecho: globo + estación; panel izquierdo: suscriptos por país ---------- */
   function horaLocal(tz){try{return new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:tz})}catch(e){return ''}}
-  var TZP={ar:'America/Argentina/Cordoba',br:'America/Sao_Paulo',au:'Australia/Sydney',us:'America/Chicago',ca:'America/Toronto',za:'Africa/Johannesburg',uy:'America/Montevideo',py:'America/Asuncion',bo:'America/La_Paz',cl:'America/Santiago',pe:'America/Lima',ec:'America/Guayaquil',zm:'Africa/Lusaka',zw:'Africa/Harare',mw:'Africa/Blantyre',mz:'Africa/Maputo',ao:'Africa/Luanda'};
+  var TZP={ar:'America/Argentina/Cordoba',br:'America/Sao_Paulo',au:'Australia/Sydney',us:'America/Chicago',ca:'America/Toronto',gb:'Europe/London',ie:'Europe/Dublin',za:'Africa/Johannesburg',uy:'America/Montevideo',py:'America/Asuncion',bo:'America/La_Paz',cl:'America/Santiago',pe:'America/Lima',ec:'America/Guayaquil',zm:'Africa/Lusaka',zw:'Africa/Harare',mw:'Africa/Blantyre',mz:'Africa/Maputo',ao:'Africa/Luanda'};
   function pintaGlobo(){var d=$('glD');if(!d)return;var c=S&&S.foco()?S.ciu(S.foco()):null,h='';
     if(c){var e=estacion(c.lat),r=region(c);gl.tl=c.lon;gl.tt=c.lat;
       h='<b>'+flag(c.p,14)+esc(c.n)+'</b>'+(r?'<span>'+esc(r.properties.n)+'</span><br>':'')+'<span class="co" id="glK"></span>'+estaH(e)+'<span>hora local '+horaLocal(TZC[c.s]||TZP[c.p])+'</span>'}
