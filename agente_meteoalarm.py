@@ -80,9 +80,12 @@ def leer(feed, ahora):
         if not i: continue
         par = {p.get("valueName"): str(p.get("value")) for p in _lista(i.get("parameter")) if isinstance(p, dict)}
         niv = NIVEL.get(par.get("awareness_level", "").split(";")[0].strip()); tipo = par.get("awareness_type", "").split(";")[0].strip()
+        if tipo.isdigit() and int(tipo) > 13:      # tipos nuevos (Met Éireann usa el 22): se clasifica por el texto
+            t = " ".join(str(i.get(k) or "") for k in ("event", "headline", "description")).lower()
+            tipo = "2" if re.search(r"\b(snow|ice|icy|sleet|freezing|frost)\b", t) else "6" if re.search(r"\b(cold|low temperatures?)\b", t) else tipo
         desde = _fecha(i.get("onset")) or _fecha(i.get("effective")) or _fecha(a.get("sent")); hasta = _fecha(i.get("expires"))
         if not niv or tipo not in TIPO or not desde or not hasta or hasta <= ahora:
-            leer.fuera.append([tipo, niv, i.get("expires"), " | ".join(str(z.get("areaDesc")) for z in _lista(i.get("area")))[:80], any(z.get("polygon") for z in _lista(i.get("area")))]); continue
+            leer.fuera.append([tipo, niv, i.get("expires"), " | ".join(str(z.get("areaDesc")) for z in _lista(i.get("area")))[:80], any(z.get("polygon") for z in _lista(i.get("area"))), str(i.get("headline") or i.get("event"))[:120]]); continue
         areas = []
         for z in _lista(i.get("area")):
             areas.append((z.get("areaDesc") or "", [p for p in _lista(z.get("polygon")) if isinstance(p, str)],
@@ -95,6 +98,7 @@ def toca(c, w):
     for nom, pols, _ in w["areas"]:
         if pols:        # el dibujo manda: el Met Office nombra regiones enteras aunque el aviso cubra una parte
             if any(dentro(c["lat"], c["lon"], p) for p in pols): return True
+        elif norma(nom) == "ireland" and c["pais"] == "ie": return True      # aviso para todo el país
         elif any(norma(n) in c["areas"] for n in re.split(r"[,;|]", nom)): return True
     return False
 
