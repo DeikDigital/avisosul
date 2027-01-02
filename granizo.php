@@ -51,7 +51,8 @@ if (isset($_GET['sitemap'])) {
     $hoy = gmdate('Y-m-d');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     if ($EN_HOST) {
-        foreach (['/', '/pricing/', '/cities/'] as $u) echo "<url><loc>https://hailahead.com$u</loc><changefreq>daily</changefreq></url>\n";
+        foreach (['/', '/pricing/', '/cities/', '/snow-day/'] as $u) echo "<url><loc>https://hailahead.com$u</loc><changefreq>daily</changefreq></url>\n";
+        foreach (array_keys(require "$R/snowday_ciudades.php") as $s) echo "<url><loc>https://hailahead.com/snow-day/$s/</loc><lastmod>$hoy</lastmod><changefreq>hourly</changefreq></url>\n";
         foreach ($CIU as $c) if ($c['lang'] === 'en') echo '<url><loc>' . h($urlDe($c)) . "</loc><lastmod>$hoy</lastmod><changefreq>hourly</changefreq></url>\n";
     } else {
         foreach (['/', '/planos/', '/instalar/', '/granizo/'] as $u) echo "<url><loc>https://avisosul.com$u</loc><changefreq>daily</changefreq></url>\n";
@@ -62,6 +63,7 @@ if (isset($_GET['sitemap'])) {
 
 $slug = preg_replace('/[^a-z0-9]/', '', strtolower((string)($_GET['c'] ?? '')));
 $c = null; foreach ($CIU as $x) if ($x['slug'] === $slug) $c = $x;
+if (isset($_GET['sd']) && !$EN_HOST) { header('Location: https://hailahead.com/snow-day/' . ($slug !== '' ? "$slug/" : ''), true, 301); exit; }
 /* cada ciudad vive en un solo dominio y una sola dirección */
 if ($c) { $u = $urlDe($c); if (($c['lang'] === 'en') !== $EN_HOST || (($c['lang'] === 'en') !== isset($_GET['en']))) { header('Location: ' . $u, true, 301); exit; } }
 $L = $c ? $c['lang'] : ($EN_HOST || isset($_GET['en']) ? 'en' : 'pt');
@@ -77,7 +79,7 @@ $CSS = '<style>.gz{max-width:860px}.gz h1{font-size:clamp(30px,5vw,46px);margin:
 if ($L === 'en') {
     $HEAD = '<meta name="theme-color" content="#142235"><link rel="icon" href="/icon-192.png?v=3" type="image/png"><style>:root{--bg:#142235;--ink:#eef3fa;--mut:#9fb1c7;--amber:#ffb238}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.wrap{max-width:960px;margin:0 auto;padding:0 20px}header.top{padding:22px 0}header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}header.top a.marca{color:var(--ink);text-decoration:none;font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}a{color:var(--amber)}.btn{display:inline-block;background:transparent;border:1px solid #2b3d55;color:var(--ink);font-weight:700;text-decoration:none;border-radius:10px;padding:10px 16px}.btn-sol{background:var(--amber);border-color:var(--amber);color:#142235}main.pag{padding:10px 0 40px}footer.pie{border-top:1px solid #2b3d55;color:var(--mut);font-size:14px;padding:22px 0 40px}footer.pie a{margin-right:14px}</style>';
     $CAB = '<header class="top"><div class="wrap"><a class="marca" href="/"><img src="/assets/logo-nube-96.png?v=3" alt="" width="36" height="36">Hail Ahead</a><a class="btn btn-sol" href="/app/">Open the app</a></div></header>';
-    $PIE = '<footer class="pie"><div class="wrap"><a href="/cities/">Hail by city</a><a href="/pricing/">Pricing</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><p>Hail Ahead is an independent service, not a government agency. © 2026 Hail Ahead</p></div></footer><script src="/assets/medir.js?v=7" defer></script></body>';
+    $PIE = '<footer class="pie"><div class="wrap"><a href="/cities/">Hail by city</a><a href="/snow-day/">Snow day chances</a><a href="/pricing/">Pricing</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><p>Hail Ahead is an independent service, not a government agency. © 2026 Hail Ahead</p></div></footer><script src="/assets/medir.js?v=7" defer></script></body>';
 } else {
     $base = @file_get_contents("$R/instalar/index.html") ?: '';
     preg_match('~<meta name="theme-color".*?(?=</head>)~s', $base, $m); $HEAD = $m[0] ?? '';
@@ -94,6 +96,9 @@ function avisos_de($DD, $s, $ahora) {
     return $o;
 }
 $nomPais = fn($p) => $p === 'br' && $L === 'es' ? 'Brasil' : ($p === 'mz' && $L === 'es' ? 'Mozambique' : $PAIS[$p][0]);
+
+/* ---------- ¿mañana hay clases? (hailahead.com/snow-day/) ---------- */
+if (isset($_GET['sd'])) { require "$R/snowday.php"; exit; }
 
 /* ---------- índice ---------- */
 if (!$c) {
@@ -272,6 +277,7 @@ if ($conTorm) {
         echo '</table>'; }
 }
 
+if ($inv && isset((require "$R/snowday_ciudades.php")[$slug])) echo '<p class="est">🎒 <a href="/snow-day/' . $slug . '/">Will there be a snow day in ' . h($n) . '? See the chance for the next school day</a></p>';
 echo '<h2>' . h($T('Preguntas frecuentes', 'Perguntas frequentes', 'Frequently asked questions')) . '</h2><dl>';
 foreach ($faq as $q) echo '<dt>' . h($q[0]) . '</dt><dd>' . h($q[1]) . '</dd>';
 echo '</dl>';
